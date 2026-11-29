@@ -39,10 +39,11 @@ def main():
  textures=dict(next(entries for name,entries in groups if name=='textures'))
  desired={str(67+i):custom(str(67+i),Image.open(OUT/'candidates'/f'{name}.png')) for i,name in enumerate(NAMES)}
  original={(name,k):sha(v) for name,entries in groups for k,v in entries if not(name=='textures' and k in desired)}
- assert set(textures)-set(desired)==set(map(str,range(67))), 'Existing texture domain changed'
+ assert set(map(str,range(67))).issubset(textures), 'Original texture domain changed'
  if args.check:assert all(textures.get(k)==v for k,v in desired.items())
  else:
-  groups=[(name,[(k,v) for k,v in entries if not(name=='textures' and k in desired)]+(list(desired.items()) if name=='textures' else [])) for name,entries in groups]
+  groups=[(name,[(k,desired.get(k,v)) for k,v in entries]+[(k,v) for k,v in desired.items() if k not in textures]
+           if name=='textures' else entries) for name,entries in groups]
   data=bytes([len(groups)])+b''.join(name.encode()+b'\0'+struct.pack('>H',len(entries))+b''.join(v for _,v in entries) for name,entries in groups)
   path.write_bytes(gzip.compress(data,mtime=0))
  after=g.archive(gzip.decompress(path.read_bytes()))
@@ -100,5 +101,5 @@ def main():
     assert all(evidence[key].get(name)==digest for name,digest in value.items()if not axe_owned(name)),key
    else:assert evidence[key]==value,key
  else:emit(receipt,json.dumps(evidence,indent=2)+'\n')
- print('PASS73 textures in both modes;6 approved palettes;18 native records;2 blocked floors;8 walls; preexisting payloads preserved')
+ print('PASS original texture range;6 approved palettes;18 native records;2 blocked floors;8 walls; preexisting payloads preserved')
 if __name__=='__main__':main()

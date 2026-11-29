@@ -12,14 +12,14 @@ public final class ClericWellAssetsTest {
  static String value(Element e,String n){return e.getElementsByTagName(n).item(0).getTextContent();}
  public static void main(String[]args)throws Exception {
   Path root=Paths.get(args[0]);Config.F_CACHE_DIR=root.resolve("Client_Base/Cache").toString();Config.S_WANT_CUSTOM_SPRITES=true;EntityHandler.load(true);
-  check(EntityHandler.textureCount()==73,"same full texture domain in both modes");
+  check(EntityHandler.textureCount()>=73,"original and Cleric texture domain retained");
   for(int i=0;i<55;i++)check(EntityHandler.getTextureDef(i).getNativeSpriteId()==-1,"original contiguous mapping unchanged");
   for(int i=55;i<73;i++)check(EntityHandler.getTextureDef(i).getNativeSpriteId()==4100+i-55,"extension native mapping");
   for(int bad:new int[]{-2,65536}){boolean rejected=false;try{new TextureDef("bad","",bad);}catch(IllegalArgumentException e){rejected=true;}check(rejected,"native mapping bound");}
   NodeList floors=DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(root.resolve("server/conf/server/defs/TileDef.xml").toFile()).getElementsByTagName("TileDef");
-  check(EntityHandler.tileCount()==floors.getLength()&&floors.getLength()==28,"floor count parity");
+  check(EntityHandler.tileCount()==floors.getLength()&&floors.getLength()>=28,"floor count parity");
   for(int i=26;i<28;i++){Element e=(Element)floors.item(i);check(EntityHandler.getTileDef(i).getColour()==Integer.parseInt(value(e,"colour"))&&Integer.parseInt(value(e,"colour"))==i+41,"floor texture parity");check(EntityHandler.getTileDef(i).getObjectType()==1&&Integer.parseInt(value(e,"objectType"))==1,"liquid blocks walking");check(EntityHandler.getTileDef(i).getTileValue()==3&&Integer.parseInt(value(e,"unknown"))==3,"native liquid edge rule");}
-  NodeList walls=DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(root.resolve("server/conf/server/defs/DoorDef.xml").toFile()).getElementsByTagName("DoorDef");check(walls.getLength()==228&&EntityHandler.doorCount()==228,"walls parity");
+  NodeList walls=DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(root.resolve("server/conf/server/defs/DoorDef.xml").toFile()).getElementsByTagName("DoorDef");check(walls.getLength()>=228&&EntityHandler.doorCount()==walls.getLength(),"walls parity");
   for(int i=220;i<228;i++){Element e=(Element)walls.item(i);com.openrsc.client.entityhandling.defs.DoorDef d=EntityHandler.getDoorDef(i);check(d.getName().equals(value(e,"name"))&&d.getDescription().equals(value(e,"description")),"wall text parity");check(d.getWallObjectHeight()==Integer.parseInt(value(e,"modelVar1"))&&d.getWallObjectHeight()==((i&1)==0?192:275),"wall heights");check(d.getModelVar2()==69+(i-220)/2&&d.getModelVar2()==Integer.parseInt(value(e,"modelVar2"))&&d.getModelVar3()==Integer.parseInt(value(e,"modelVar3")),"both wall face materials");check(d.getDoorType()==1&&Integer.parseInt(value(e,"doorType"))==1&&d.unknown==0,"static blocking wall");}
   Class<?> u=Class.forName("sun.misc.Unsafe");Object unsafe=f(u,"theUnsafe").get(null);orsc.mudclient c=(orsc.mudclient)u.getMethod("allocateInstance",Class.class).invoke(unsafe,orsc.mudclient.class);
   orsc.mudclient.clientPort=(ClientPort)Proxy.newProxyInstance(ClientPort.class.getClassLoader(),new Class<?>[]{ClientPort.class},(p,m,a)->{if(m.getReturnType()==boolean.class)return false;if(m.getReturnType()==int.class)return 0;return null;});

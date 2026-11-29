@@ -134,4 +134,6 @@
   <TileDef><colour>67</colour><unknown>3</unknown><objectType>1</objectType></TileDef>
   <TileDef><colour>68</colour><unknown>3</unknown><objectType>1</objectType></TileDef>
 <!-- CLERIC WELL FLOORS END -->
+  <TileDef><colour>73</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>74</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
 </TileDef-array>

@@ -1391,8 +1391,8 @@
     <command1>WalkTo</command1>
     <command2>Examine</command2>
     <modelVar1>192</modelVar1>
-    <modelVar2>45</modelVar2>
-    <modelVar3>45</modelVar3>
+    <modelVar2>75</modelVar2>
+    <modelVar3>75</modelVar3>
     <doorType>1</doorType>
     <unknown>0</unknown>
   </DoorDef>
@@ -2466,4 +2466,11 @@
     <doorType>1</doorType><unknown>0</unknown>
   </DoorDef>
 <!-- CLERIC WELL WALLS END -->
+  <DoorDef>
+    <name>High wooden window</name><description>A wooden window with planks above</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <modelVar1>275</modelVar1><modelVar2>75</modelVar2><modelVar3>75</modelVar3>
+    <doorType>1</doorType><unknown>0</unknown>
+    <wallLowerHeight>192</wallLowerHeight><wallUpperFront>3</wallUpperFront><wallUpperBack>3</wallUpperBack>
+  </DoorDef>
 </DoorDef-array>

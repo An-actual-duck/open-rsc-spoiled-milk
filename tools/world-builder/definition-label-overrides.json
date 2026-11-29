@@ -20,6 +20,15 @@
         "fence",
         "loose panels"
       ]
+    },
+    {
+      "id": 126,
+      "label": "Wooden window",
+      "reason": "Label the centered standard-height wooden window separately from the taller variant.",
+      "tags": [
+        "wooden window",
+        "plank wall"
+      ]
     }
   ]
 }
