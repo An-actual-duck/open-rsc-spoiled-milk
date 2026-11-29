@@ -277,6 +277,7 @@ public class CombatFormula {
 
   private static AttackRoll rollMeleeDamage(
       final Mob source, final Mob victim, final boolean directAttack, final int capDivisor) {
+    if (source.isNpc() && source.getID() == NpcId.SICKLY_HALF_DEAD_RAT.id()) return AttackRoll.normal(0);
     if (directAttack && com.openrsc.server.content.npccombat.CanonicalNpcCombat.disabledPrimary(source, CombatStyle.MELEE)) return AttackRoll.normal(0);
 		int attackMax = getDragonBreathMainAttackMax(source, offenseToMaxHit(source, source.getMeleeOffense())) / capDivisor;
         if(source instanceof com.openrsc.server.model.entity.npc.Npc)

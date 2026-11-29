@@ -1,14 +1,20 @@
 package com.openrsc.server.combat;
 
+import com.openrsc.server.constants.ItemId;
+import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.Slow;
 import com.openrsc.server.content.npccombat.*;
 import com.openrsc.server.event.rsc.impl.combat.PvmMeleeEvent;
 import com.openrsc.server.event.rsc.impl.combat.CombatFormula;
+import com.openrsc.server.event.rsc.impl.combat.OSRSCombatFormula;
 import com.openrsc.server.model.Point;
 import com.openrsc.server.model.combat.*;
+import com.openrsc.server.model.entity.GroundItem;
 import com.openrsc.server.model.entity.npc.*;
 import com.openrsc.server.model.entity.player.*;
+import com.openrsc.server.model.world.region.Region;
+import com.openrsc.server.util.rsc.Formulae;
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 import org.json.*;
@@ -24,7 +30,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject data = new JSONObject(new String(Files.readAllBytes(
                 Paths.get("conf/server/defs/NpcCombatMyWorld.json")), StandardCharsets.UTF_8));
             NpcCombatCatalog catalog = h.server().getNpcCombatCatalog();
-            check(catalog.canonicalCount() == 275, "275 canonical definitions");
+            check(catalog.canonicalCount() == 276, "276 canonical definitions");
             for (int i = 0; i < data.getJSONArray("npcs").length(); i++) {
                 JSONObject row = data.getJSONArray("npcs").getJSONObject(i);
                 Npc n = new Npc(h.world(), i, 440, 440, 5);
@@ -59,6 +65,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject duplicate = new JSONObject(data.toString()); duplicate.getJSONArray("npcs").put(duplicate.getJSONArray("npcs").getJSONObject(23));
             expectReject(h, duplicate);
             zeroAndCompatibility(h);
+            tutorialRat(h);
             meleePresentation(h);
             timing(h);
             alignedMagic(h);
@@ -75,6 +82,55 @@ public final class CanonicalNpcCombatFixture {
         boolean rejected = false;
         try { NpcCombatCatalog.parse(h.server(), altered); } catch (IllegalArgumentException | JSONException expected) { rejected = true; }
         check(rejected, "malformed/missing catalog must fail closed");
+    }
+    private static void tutorialRat(CurrentCombatHarness h) {
+        Npc rat = h.npc(NpcId.SICKLY_HALF_DEAD_RAT.id(), 466, 445);
+        Player ranged = h.player("rat ranged", 466, 446);
+        Player melee = h.player("rat melee", 467, 445);
+        check(rat.getDef().isAttackable() && !rat.getDef().isAggressive()
+            && rat.getLevel(Skill.HITS.id()) == 5, "passive, attackable tutorial rat has 5 HP");
+        check(java.util.Arrays.equals(rat.getDef().sprites,
+            h.server().getEntityHandler().getNpcDef(NpcId.RAT_LVL13.id()).sprites), "reuses Large Rat sprites");
+        int tailId = ItemId.TUTORIAL_RATS_TAIL.id();
+        check(h.server().getEntityHandler().getItemDef(tailId).isUntradable()
+            && h.server().getEntityHandler().getItemDef(tailId).getName().equals("Rat's tail")
+            && tailId != ItemId.RATS_TAIL.id(), "tutorial tail and classic quest tail are separate");
+        check(CombatFormula.rollMeleeDamage(rat, melee).getDamage() == 0
+            && OSRSCombatFormula.Melee.doMeleeDamage(rat, melee) == 0, "both melee formulas are harmless");
+
+        boolean oldHitXp = h.server().getConfig().RANGED_GIVES_XP_HIT;
+        double oldRate = h.server().getConfig().COMBAT_EXP_RATE;
+        try {
+            h.server().getConfig().RANGED_GIVES_XP_HIT = true;
+            h.server().getConfig().COMBAT_EXP_RATE = 3.0;
+            check(Formulae.rangedHitExperience(rat, 3) == 0, "the rat gives XP on kills only");
+            int rangeXp = ranged.getSkills().getExperience(Skill.RANGED.id());
+            int meleeXp = melee.getSkills().getExperience(Skill.MELEE.id());
+            Point lootTile = rat.getLocation();
+            rat.addRangeDamage(ranged, 3);
+            rat.addCombatDamage(melee, 2);
+            rat.getSkills().setLevel(Skill.HITS.id(), 0);
+            rat.killedBy(melee);
+            check(ranged.getSkills().getExperience(Skill.RANGED.id()) - rangeXp == 4
+                && melee.getSkills().getExperience(Skill.MELEE.id()) == meleeXp, "one displayed XP despite group kill and 3x rate");
+            Region region = h.world().getRegionManager().getRegion(lootTile);
+            GroundItem tail = region.getItem(tailId, lootTile, ranged);
+            check(tail != null, "tutorial tail spawns at the death tile");
+            check(tail.getAmount() == 1 && tail.belongsTo(ranged), "one tail belongs to the kill owner");
+            check(region.getItem(ItemId.BONES.id(), lootTile, ranged) == null
+                && region.getItem(ItemId.RATS_TAIL.id(), lootTile, ranged) == null, "no bones or classic tails");
+            check(tail.isInvisibleTo(melee), "other players cannot see the untradeable tail");
+            tail.remove();
+            check(region.getItem(tailId, lootTile, ranged) == null
+                && region.getItem(tailId, lootTile, melee) == null, "one reward even with multiple contributors");
+            rat.killedBy(melee);
+            check(region.getItem(tailId, lootTile, ranged) == null, "a repeated death cannot drop another tail");
+        } finally {
+            h.server().getConfig().RANGED_GIVES_XP_HIT = oldHitXp;
+            h.server().getConfig().COMBAT_EXP_RATE = oldRate;
+            h.logout(melee);
+            h.logout(ranged);
+        }
     }
     private static void zeroAndCompatibility(CurrentCombatHarness h) {
         Npc spider = h.npc(23, 440, 440);

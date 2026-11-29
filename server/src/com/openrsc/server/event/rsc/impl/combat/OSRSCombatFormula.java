@@ -1,6 +1,7 @@
 package com.openrsc.server.event.rsc.impl.combat;
 
 import com.openrsc.server.constants.ItemId;
+import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.SkillCapes;
 import com.openrsc.server.content.cleric.runtime.ClericDirectCombatRuntime;
@@ -165,7 +166,8 @@ public class OSRSCombatFormula {
 		private static int doMeleeDamage(final Mob attacker, final Mob defender,
 				final boolean directAttack) {
 			// Break out early if it's a weak mob.
-			if (attacker.isNpc() && attacker.getSkills().getLevel(Skill.STRENGTH.id()) < 5)
+			if (attacker.isNpc() && (attacker.getID() == NpcId.SICKLY_HALF_DEAD_RAT.id()
+				|| attacker.getSkills().getLevel(Skill.STRENGTH.id()) < 5))
 				return 0;
 
 			final double hitChance = calcHitChance(attacker, defender);

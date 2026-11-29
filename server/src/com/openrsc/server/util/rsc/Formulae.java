@@ -1,6 +1,7 @@
 package com.openrsc.server.util.rsc;
 
 import com.openrsc.server.constants.ItemId;
+import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.constants.Skills;
 import com.openrsc.server.constants.custom.MyWorldItemId;
@@ -289,6 +290,9 @@ public final class Formulae {
 	 * Value returned is already set as server experience
 	 */
 	public static int rangedHitExperience(Mob mob, int damageMade) {
+		if (mob.isNpc() && mob.getID() == NpcId.SICKLY_HALF_DEAD_RAT.id()) {
+			return 0;
+		}
 		// ranged vs npc is not per hit but per mob kill, see combatExperience
 		// except retro rsc where it gave some xp per ranged hit
 		if (mob.isNpc() && !mob.getWorld().getServer().getConfig().RANGED_GIVES_XP_HIT) {
