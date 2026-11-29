@@ -328,6 +328,8 @@ public class EntityHandler {
 		tiles.add(new TileDef(67, 3, 1));
 		tiles.add(new TileDef(68, 3, 1));
 		// CLERIC WELL FLOORS END
+		tiles.add(new TileDef(73, 2, 0)); // Floor overlay 29: cobblestone
+		tiles.add(new TileDef(74, 2, 0)); // Floor overlay 30: wide planks
 
 	}
 
@@ -414,6 +416,9 @@ public class EntityHandler {
 		textures.add(new TextureDef("divine-water-stone-seep", "", 4116));
 		textures.add(new TextureDef("divine-water-dirt-seep", "", 4117));
 		// CLERIC WELL TEXTURES END
+		textures.add(new TextureDef("floor-cobblestone", "", 4118)); // 73
+		textures.add(new TextureDef("floor-wide-planks", "", 4119)); // 74
+		textures.add(new TextureDef("planks-window-centered", "", 4120)); // 75
 
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {
@@ -8847,7 +8852,7 @@ public class EntityHandler {
 		doors.add(new DoorDef("Door", "The door is shut", "Open", "Examine", 1,
 			1, 192, 0, 0, i++));
 		doors.add(new DoorDef("plankswindow", "", "WalkTo", "Examine", 1, 0,
-			192, 45, 45, i++));
+			192, 75, 75, i++));
 		doors.add(new DoorDef("Low Fence", "", "WalkTo", "Examine", 1, 0, 96,
 			10, 10, i++));
 		doors.add(new DoorDef("Door", "The door is shut", "Open", "Examine", 1,
@@ -9056,6 +9061,8 @@ public class EntityHandler {
 		doors.add(new DoorDef("Divine-water-seeping dirt wall", "Divine water seeps through cracks to the ground.", "WalkTo", "Examine", 1, 0, 192, 72, 72, i++));
 		doors.add(new DoorDef("High divine-water-seeping dirt wall", "Divine water seeps through cracks to the ground.", "WalkTo", "Examine", 1, 0, 275, 72, 72, i++));
 		// CLERIC WELL WALLS END
+		doors.add(new DoorDef("High wooden window", "A wooden window with planks above", "WalkTo", "Examine",
+			1, 0, 275, 75, 75, i++, 0, 0, 192, 3, 3)); // 228
 
 	}
 

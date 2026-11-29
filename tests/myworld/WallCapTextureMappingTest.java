@@ -76,7 +76,7 @@ public final class WallCapTextureMappingTest {
         @SuppressWarnings("unchecked") List<DoorDef> defs=(List<DoorDef>)field(EntityHandler.class,"doors").get(null);
         int synthetic=defs.size();defs.add(new DoorDef("generic","","WalkTo","Examine",1,0,360,47,47,synthetic,0,0,123,9,9));
         try{
-            for(int id:new int[]{7,214,215,216,217,218,219,synthetic})for(int direction=0;direction<4;direction++){
+            for(int id:new int[]{7,214,215,216,217,218,219,228,synthetic})for(int direction=0;direction<4;direction++){
                 DoorDef d=EntityHandler.getDoorDef(id);int[][] endpoints={{2,2,3,2},{2,2,2,3},{3,2,2,3},{2,2,3,3}};int[] e=endpoints[direction];List<Object> segments=new ArrayList<Object>();
                 add.invoke(world,segments,source,heights,id+1,direction,e[0],e[1],e[2],e[1],e[0],e[3]);Object array=Array.newInstance(segment,segments.size());for(int i=0;i<segments.size();i++)Array.set(array,i,segments.get(i));Object wallInput=ic.newInstance(array);
                 RSModel nativeModel=new RSModel(8,2);field(World.class,"modelAccumulate").set(world,nativeModel);emit.invoke(world,wallInput,false,null);

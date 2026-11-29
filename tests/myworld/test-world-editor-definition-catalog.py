@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
@@ -75,8 +76,8 @@ class WorldEditorDefinitionCatalogTest(unittest.TestCase):
     def test_catalog_covers_every_stable_scenery_and_boundary_id(self) -> None:
         scenery_ids = sorted(key[1] for key in self.rows if key[0] == "scenery")
         boundary_ids = sorted(key[1] for key in self.rows if key[0] == "boundary")
-        self.assertEqual(list(range(1332)), scenery_ids)
-        self.assertEqual(list(range(214)), boundary_ids)
+        self.assertEqual(list(range(len(ET.parse(SCENERY_XML).getroot().findall("GameObjectDef")))), scenery_ids)
+        self.assertEqual(list(range(len(ET.parse(BOUNDARY_XML).getroot().findall("DoorDef")))), boundary_ids)
         for row in self.rows.values():
             self.assertTrue(row["canonical"].strip())
             self.assertTrue(row["label"].strip())
@@ -95,6 +96,8 @@ class WorldEditorDefinitionCatalogTest(unittest.TestCase):
             ("scenery", 1240): ("Pine Tree (festive)", "override"),
             ("boundary", 8): ("Door (Gray Bricks)", "constant"),
             ("boundary", 101): ("Fence (loose panels)", "override"),
+            ("boundary", 126): ("Wooden window", "override"),
+            ("boundary", 228): ("High wooden window", "canonical"),
         }
         for key, (label, source) in expected.items():
             self.assertEqual(label, self.rows[key]["label"], key)
@@ -154,16 +157,23 @@ public final class WorldEditorDefinitionCatalogFixture {
         expect("Rock (tin) [#104]", WorldEditorDefinitionCatalog.sceneryReference(104));
         expect("Ladder (Mining Guild, down)", WorldEditorDefinitionCatalog.sceneryLabel(223));
         expect("Door (Gray Bricks)", WorldEditorDefinitionCatalog.boundaryLabel(8));
+        expect("Wooden window", WorldEditorDefinitionCatalog.boundaryLabel(126));
+        expect("High stone window", WorldEditorDefinitionCatalog.boundaryLabel(216));
+        expect("High wooden window", WorldEditorDefinitionCatalog.boundaryLabel(228));
         expect("Grey Road", WorldEditorDefinitionCatalog.floorTextureLabel(1));
         expect("Lava", WorldEditorDefinitionCatalog.floorTextureLabel(11));
         expect("Invisible Path", WorldEditorDefinitionCatalog.floorTextureLabel(26));
         expect("Bridge Transition", WorldEditorDefinitionCatalog.floorTextureLabel(250));
-        expect("Undefined Texture", WorldEditorDefinitionCatalog.floorTextureLabel(27));
+        expect("Ichor", WorldEditorDefinitionCatalog.floorTextureLabel(27));
+        expect("Divine Water", WorldEditorDefinitionCatalog.floorTextureLabel(28));
+        expect("Cobblestone", WorldEditorDefinitionCatalog.floorTextureLabel(29));
+        expect("Wide Wood Planks", WorldEditorDefinitionCatalog.floorTextureLabel(30));
+        expect("Undefined Texture", WorldEditorDefinitionCatalog.floorTextureLabel(31));
         expect("runtime mismatch", WorldEditorDefinitionCatalog.sceneryLabel(104, "runtime mismatch"));
-        if (WorldEditorDefinitionCatalog.sceneryEntries().size() != 1332) {
+        if (WorldEditorDefinitionCatalog.sceneryEntries().size() != EntityHandler.objectCount()) {
             throw new AssertionError("wrong scenery catalog size");
         }
-        if (WorldEditorDefinitionCatalog.boundaryEntries().size() != 214) {
+        if (WorldEditorDefinitionCatalog.boundaryEntries().size() != EntityHandler.doorCount()) {
             throw new AssertionError("wrong boundary catalog size");
         }
     }

@@ -57,7 +57,11 @@ public final class WorldEditorDefinitionCatalog {
 		"Sand Floor",
 		"Mud Floor",
 		"Shallow Water",
-		"Invisible Path"
+		"Invisible Path",
+		"Ichor",
+		"Divine Water",
+		"Cobblestone",
+		"Wide Wood Planks"
 	};
 
 	public static final class Entry {
