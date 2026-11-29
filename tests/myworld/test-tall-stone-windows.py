@@ -13,6 +13,11 @@ after = list(ET.parse(ROOT/PATH).getroot())
 assert len(before)==216 and len(after)>=220
 for wall_id, (a, b) in enumerate(zip(before, after)):
     original = [(x.tag, x.text) for x in a]
+    if wall_id == 6:
+        assert a.findtext("name") == "Stained glass window"
+        assert [a.findtext(key) for key in ("modelVar2", "modelVar3")] == ["18", "18"]
+        original = [(tag, "76" if tag in ("modelVar2", "modelVar3") else value)
+                    for tag, value in original]
     if wall_id == 126:
         assert a.findtext("name") == "plankswindow"
         assert [a.findtext(key) for key in ("modelVar2", "modelVar3")] == ["45", "45"]
@@ -22,7 +27,7 @@ for wall_id, (a, b) in enumerate(zip(before, after)):
 for offset,source in enumerate((3,6,13,34)):
     d = after[216+offset]
     assert [d.findtext(k) for k in ("modelVar1","wallLowerHeight","wallUpperFront","wallUpperBack","doorType","unknown")]==["275","192","2","2","1","0"]
-    for key in ("modelVar2","modelVar3"): assert d.findtext(key)==before[source].findtext(key)
+    for key in ("modelVar2","modelVar3"): assert d.findtext(key)==after[source].findtext(key)
 build = ROOT/"Client_Base/build"
 assert (build/"orsc/graphics/three/World.class").is_file(), "Build the maintained client first: ./scripts/build-client.sh"
 with tempfile.TemporaryDirectory(prefix="tall-window-tests-") as directory:

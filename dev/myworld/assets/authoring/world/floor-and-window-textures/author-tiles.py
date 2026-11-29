@@ -146,7 +146,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     outputs = {
         "floor-cobblestone": tile(cobble),
-        "floor-wide-planks": tile(plank),
+        "floor-brick": tile(plank),
         "planks-window-centered": centered_window(source),
     }
     for name,image in outputs.items():

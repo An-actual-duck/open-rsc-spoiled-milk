@@ -94,9 +94,11 @@ class WorldEditorDefinitionCatalogTest(unittest.TestCase):
             ("scenery", 223): ("Ladder (Mining Guild, down)", "constant"),
             ("scenery", 1190): ("Mysterious Ruins (air)", "behavior:runecrafting"),
             ("scenery", 1240): ("Pine Tree (festive)", "override"),
+            ("boundary", 6): ("Cathedral Window", "override"),
             ("boundary", 8): ("Door (Gray Bricks)", "constant"),
             ("boundary", 101): ("Fence (loose panels)", "override"),
             ("boundary", 126): ("Wooden window", "override"),
+            ("boundary", 217): ("High Cathedral Window", "override"),
             ("boundary", 228): ("High wooden window", "canonical"),
         }
         for key, (label, source) in expected.items():
@@ -156,9 +158,11 @@ public final class WorldEditorDefinitionCatalogFixture {
         expect("Rock (tin)", WorldEditorDefinitionCatalog.sceneryLabel(104));
         expect("Rock (tin) [#104]", WorldEditorDefinitionCatalog.sceneryReference(104));
         expect("Ladder (Mining Guild, down)", WorldEditorDefinitionCatalog.sceneryLabel(223));
+        expect("Cathedral Window", WorldEditorDefinitionCatalog.boundaryLabel(6));
         expect("Door (Gray Bricks)", WorldEditorDefinitionCatalog.boundaryLabel(8));
         expect("Wooden window", WorldEditorDefinitionCatalog.boundaryLabel(126));
         expect("High stone window", WorldEditorDefinitionCatalog.boundaryLabel(216));
+        expect("High Cathedral Window", WorldEditorDefinitionCatalog.boundaryLabel(217));
         expect("High wooden window", WorldEditorDefinitionCatalog.boundaryLabel(228));
         expect("Grey Road", WorldEditorDefinitionCatalog.floorTextureLabel(1));
         expect("Lava", WorldEditorDefinitionCatalog.floorTextureLabel(11));
@@ -167,7 +171,7 @@ public final class WorldEditorDefinitionCatalogFixture {
         expect("Ichor", WorldEditorDefinitionCatalog.floorTextureLabel(27));
         expect("Divine Water", WorldEditorDefinitionCatalog.floorTextureLabel(28));
         expect("Cobblestone", WorldEditorDefinitionCatalog.floorTextureLabel(29));
-        expect("Wide Wood Planks", WorldEditorDefinitionCatalog.floorTextureLabel(30));
+        expect("Brick Floor", WorldEditorDefinitionCatalog.floorTextureLabel(30));
         expect("Undefined Texture", WorldEditorDefinitionCatalog.floorTextureLabel(31));
         expect("runtime mismatch", WorldEditorDefinitionCatalog.sceneryLabel(104, "runtime mismatch"));
         if (WorldEditorDefinitionCatalog.sceneryEntries().size() != EntityHandler.objectCount()) {

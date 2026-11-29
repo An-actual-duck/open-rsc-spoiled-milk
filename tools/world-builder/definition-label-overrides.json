@@ -13,6 +13,15 @@
   ],
   "boundary": [
     {
+      "id": 6,
+      "label": "Cathedral Window",
+      "reason": "Identify the standard-height cathedral window using its familiar stained glass name in searches.",
+      "tags": [
+        "cathedral",
+        "stained glass"
+      ]
+    },
+    {
       "id": 101,
       "label": "Fence (loose panels)",
       "reason": "Correct the source-definition spelling while retaining the authoritative boundary ID.",
@@ -28,6 +37,16 @@
       "tags": [
         "wooden window",
         "plank wall"
+      ]
+    },
+    {
+      "id": 217,
+      "label": "High Cathedral Window",
+      "reason": "Distinguish the cathedral window with an upper stone band.",
+      "tags": [
+        "cathedral",
+        "stained glass",
+        "high window"
       ]
     }
   ]
