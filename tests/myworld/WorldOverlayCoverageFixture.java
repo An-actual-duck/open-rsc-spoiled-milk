@@ -13,6 +13,7 @@ import orsc.Config;
 public final class WorldOverlayCoverageFixture {
     interface Draw { void run(GraphicsController g) throws Exception; }
     static final int W=40,H=32;
+    static final Draw VERTICAL_GRADIENT = g -> g.drawVerticalGradient(-3, 2, 24, 22, 0xffffff, 0x202020);
     static int checks,maxError;
     static long squareError,channels;
     static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
@@ -41,7 +42,7 @@ public final class WorldOverlayCoverageFixture {
                 ops.add(g->g.drawCircle(8,8,10,color,alpha,0));
             }
         }
-        ops.add(g->g.drawVerticalGradient(-3,2,24,22,0xffffff,0x202020));
+        ops.add(VERTICAL_GRADIENT);
         ops.add(g->g.blackScreen(false));ops.add(g->g.blackScreen(true));
         for(final int alpha:new int[]{0,1,128,255,256}){
             ops.add(g->g.a(sprite(false),0,-1,alpha,2));

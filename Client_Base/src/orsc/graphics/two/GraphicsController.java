@@ -708,6 +708,12 @@ public class GraphicsController {
 	}
 
 	private boolean recordRenderer2DPrimitive(int x, int y, int width, int height, int color, int alpha) {
+		return recordRenderer2DPrimitive(x, y, width, height, color, alpha, 0, 0, 0);
+	}
+
+	private boolean recordRenderer2DPrimitive(
+		int x, int y, int width, int height, int color, int alpha,
+		int gradientEndColor, int gradientRowOffset, int gradientLength) {
 		if (!canCaptureRenderer2DNativeUiCommand()
 			|| this.interlace
 			|| width <= 0
@@ -729,6 +735,9 @@ public class GraphicsController {
 				height,
 				color,
 				alpha,
+				gradientEndColor,
+				gradientRowOffset,
+				gradientLength,
 				renderer2DPhase,
 				renderer2DCommandSequence++));
 		return true;
@@ -2739,8 +2748,6 @@ public class GraphicsController {
         if(BROWSER_OVERLAY_JOURNAL_OBSERVE)observeOverlayJournalBarrier(OverlayJournalObserver.GRADIENT);
 
 		try {
-			markRenderer2DNativeUiSoftwareDirty(Renderer2DNativeUiBlocker.GRADIENT);
-
 			if (this.clipLeft > x) {
 				width -= this.clipLeft - x;
 				x = this.clipLeft;
@@ -2748,6 +2755,16 @@ public class GraphicsController {
 
 			if (this.clipRight < width + x) {
 				width = this.clipRight - x;
+			}
+			int visibleTop = Math.max(y, this.clipTop);
+			int visibleBottom = Math.min(y + height, this.clipBottom);
+			if (width <= 0 || visibleTop >= visibleBottom) {
+				return;
+			}
+			// The software fill starts with bottomColor and uses the original row range after clipping.
+			if (!recordRenderer2DPrimitive(x, visibleTop, width, visibleBottom - visibleTop,
+				bottomColor, 256, topColor, visibleTop - y, height)) {
+				markRenderer2DNativeUiSoftwareDirty(Renderer2DNativeUiBlocker.GRADIENT);
 			}
 
 			int topR = (topColor & 0xFF0000) >> 16;
