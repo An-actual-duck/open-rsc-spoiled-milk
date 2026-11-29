@@ -1,0 +1,25 @@
+{
+  "sourceArchiveSha256": "edabd984ef4bed99df0f7d4874c66b36acda1f7e3dff08f46c20f6afb64eb340",
+  "models": [
+    {
+      "name": "Support short",
+      "model": "sm_support_short",
+      "nativeTopY": -48,
+      "nativeBottomY": 96,
+      "vertices": 54,
+      "faces": 35,
+      "sha256": "63491d798ecb916ad50e47d2ece451b8eac55f7dcb619ee414adc60ddb59683a"
+    },
+    {
+      "name": "Support tall",
+      "model": "sm_support_tall",
+      "nativeTopY": -184,
+      "nativeBottomY": 192,
+      "vertices": 54,
+      "faces": 35,
+      "sha256": "4033ea2c3a4506d83ad78ff09bd7ac52ddf311784ad86ae3207e5661328ff710"
+    }
+  ],
+  "preservedRecords": 517,
+  "reviewArchiveSha256": "93e47c40bdd466996c6b8d5c8c59d6b97159d7bd087c0c4ed06c5652d78297cf"
+}

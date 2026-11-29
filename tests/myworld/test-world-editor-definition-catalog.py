@@ -94,6 +94,8 @@ class WorldEditorDefinitionCatalogTest(unittest.TestCase):
             ("scenery", 223): ("Ladder (Mining Guild, down)", "constant"),
             ("scenery", 1190): ("Mysterious Ruins (air)", "behavior:runecrafting"),
             ("scenery", 1240): ("Pine Tree (festive)", "override"),
+            ("scenery", 1356): ("Support short", "canonical"),
+            ("scenery", 1357): ("Support tall", "canonical"),
             ("boundary", 6): ("Cathedral Window", "override"),
             ("boundary", 8): ("Door (Gray Bricks)", "constant"),
             ("boundary", 101): ("Fence (loose panels)", "override"),
@@ -158,6 +160,8 @@ public final class WorldEditorDefinitionCatalogFixture {
         expect("Rock (tin)", WorldEditorDefinitionCatalog.sceneryLabel(104));
         expect("Rock (tin) [#104]", WorldEditorDefinitionCatalog.sceneryReference(104));
         expect("Ladder (Mining Guild, down)", WorldEditorDefinitionCatalog.sceneryLabel(223));
+        expect("Support short [#1356]", WorldEditorDefinitionCatalog.sceneryReference(1356));
+        expect("Support tall [#1357]", WorldEditorDefinitionCatalog.sceneryReference(1357));
         expect("Cathedral Window", WorldEditorDefinitionCatalog.boundaryLabel(6));
         expect("Door (Gray Bricks)", WorldEditorDefinitionCatalog.boundaryLabel(8));
         expect("Wooden window", WorldEditorDefinitionCatalog.boundaryLabel(126));

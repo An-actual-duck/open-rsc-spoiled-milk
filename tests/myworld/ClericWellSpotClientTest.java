@@ -27,11 +27,15 @@ public final class ClericWellSpotClientTest {
   byte[] archive=Files.readAllBytes(root.resolve("Client_Base/Cache/video/models.orsc"));body=Arrays.copyOfRange(archive,6,archive.length);offset=DataOperations.getDataFileOffset("interaction_spot.ob3",body);check(offset>0,"native model exists");
   Config.S_WANT_CUSTOM_SPRITES=true;EntityHandler.load(true);
   NodeList defs=DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(root.resolve("server/conf/server/defs/GameObjectDef.xml").toFile()).getElementsByTagName("GameObjectDef");
-  check(defs.getLength()==1356 && EntityHandler.objectCount()==1356,"paired registry count");
-  for(int id=0;id<1356;id++){
+  check(defs.getLength()>=1356 && EntityHandler.objectCount()==defs.getLength(),"paired registry count");
+  for(int id=0;id<defs.getLength();id++){
    GameObjectDef d=EntityHandler.getObjectDef(id);Element xml=(Element)defs.item(id);
-   check(d.isInteractionOnly()==(id>=1354),"old behavior defaults false and new opt-in "+id);
-   if(id>=1354){check(d.getType()==0&&d.getWidth()==1&&d.getHeight()==1,"nonblocking footprint");check(d.getCommand1().equals("Dip sigils")&&d.getCommand2().equals("Examine"),"native commands");check(xml.getElementsByTagName("interactionOnly").item(0).getTextContent().equals("true"),"server flag");check(d.getObjectModel().equals("interaction_spot"),"ordinary registry model selector");}
+   Node flag=xml.getElementsByTagName("interactionOnly").item(0);
+   boolean serverInteractionOnly=flag!=null&&Boolean.parseBoolean(flag.getTextContent());
+   boolean clericWell=id==1354||id==1355;
+   check(d.isInteractionOnly()==serverInteractionOnly,"client/server interaction-only parity "+id);
+   if(id<=1355)check(serverInteractionOnly==clericWell,"older objects preserve their interaction flags "+id);
+   if(clericWell){check(d.getType()==0&&d.getWidth()==1&&d.getHeight()==1,"nonblocking footprint");check(d.getCommand1().equals("Dip sigils")&&d.getCommand2().equals("Examine"),"native commands");check(d.getObjectModel().equals("interaction_spot"),"ordinary registry model selector");}
   }
  }
  static void lifecycle()throws Exception{
