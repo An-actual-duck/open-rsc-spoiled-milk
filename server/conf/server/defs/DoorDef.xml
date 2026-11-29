@@ -2382,30 +2382,26 @@
   <DoorDef>
     <name>High stone window</name><description>A stone window with masonry above</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <modelVar1>275</modelVar1><modelVar2>5</modelVar2><modelVar3>5</modelVar3>
+    <modelVar1>275</modelVar1><modelVar2>77</modelVar2><modelVar3>77</modelVar3>
     <doorType>1</doorType><unknown>0</unknown>
-    <wallLowerHeight>192</wallLowerHeight><wallUpperFront>2</wallUpperFront><wallUpperBack>2</wallUpperBack>
   </DoorDef>
   <DoorDef>
     <name>High stained glass window</name><description>Stained glass with stone masonry above</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <modelVar1>275</modelVar1><modelVar2>76</modelVar2><modelVar3>76</modelVar3>
+    <modelVar1>275</modelVar1><modelVar2>78</modelVar2><modelVar3>78</modelVar3>
     <doorType>1</doorType><unknown>0</unknown>
-    <wallLowerHeight>192</wallLowerHeight><wallUpperFront>2</wallUpperFront><wallUpperBack>2</wallUpperBack>
   </DoorDef>
   <DoorDef>
     <name>High stone arrowslit</name><description>An arrowslit with stone masonry above</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <modelVar1>275</modelVar1><modelVar2>7</modelVar2><modelVar3>7</modelVar3>
+    <modelVar1>275</modelVar1><modelVar2>79</modelVar2><modelVar3>79</modelVar3>
     <doorType>1</doorType><unknown>0</unknown>
-    <wallLowerHeight>192</wallLowerHeight><wallUpperFront>2</wallUpperFront><wallUpperBack>2</wallUpperBack>
   </DoorDef>
   <DoorDef>
     <name>High barred stone window</name><description>A barred window with stone masonry above</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <modelVar1>275</modelVar1><modelVar2>27</modelVar2><modelVar3>27</modelVar3>
+    <modelVar1>275</modelVar1><modelVar2>80</modelVar2><modelVar3>80</modelVar3>
     <doorType>1</doorType><unknown>0</unknown>
-    <wallLowerHeight>192</wallLowerHeight><wallUpperFront>2</wallUpperFront><wallUpperBack>2</wallUpperBack>
   </DoorDef>
 
 <!-- CLERIC WELL WALLS START -->

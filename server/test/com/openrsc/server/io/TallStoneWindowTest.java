@@ -17,8 +17,9 @@ import orsc.graphics.three.Renderer3DWorldChunkFrame;
 import orsc.graphics.three.Scene;
 import orsc.graphics.two.MudClientGraphics;
 
-/** Offline maintained client/server definition, native band and roof/collision proof. */
+/** Offline maintained client/server definition, native wall and roof/collision proof. */
 public final class TallStoneWindowTest {
+    private static final int HIGHWALL_ID = 7;
     private static int checks;
     private static void check(boolean result,String message){checks++;if(!result)throw new AssertionError(message);}
     private static Field field(Class<?> c,String name)throws Exception{Field f=c.getDeclaredField(name);f.setAccessible(true);return f;}
@@ -51,15 +52,17 @@ public final class TallStoneWindowTest {
             Scene scene=new Scene(graphics,16,4096,4);scene.setMidpoints(256,true,960,480,256,9,480);
             scene.fogLandscapeDistance=4000;scene.fogEntityDistance=4000;scene.setFrustum(0,11,7,EntityHandler.textureCount());
             field(orsc.mudclient.class,"scene").set(client,scene);
-            for(int texture:new int[]{2,5,7,27,76}){
-                Path p=texture == 76 ? Paths.get("dev/myworld/assets/runtime/world/textures/cathedral-window-centered.png")
+            int shortMaterial=EntityHandler.getDoorDef(originals[variant]).getModelVar2();
+            int tallMaterial=EntityHandler.getDoorDef(216+variant).getModelVar2();
+            for(int texture:new int[]{2,shortMaterial,tallMaterial}){
+                Path p=texture >= 76 ? Paths.get("dev/myworld/assets/runtime/world/textures",EntityHandler.getTextureDef(texture).getDataName()+".png")
                     : textures.resolve(String.format("id-%05d.png",3225+texture));
                 BufferedImage image=ImageIO.read(p.toFile());int w=image.getWidth(),h=image.getHeight();
                 int[] pixels=image.getRGB(0,0,w,h,null,0,w);for(int i=0;i<pixels.length;i++)pixels[i]&=0xffffff;
                 // Exercise the maintained client's exact histogram/palette conversion.
                 load.invoke(client,texture,pixels,w,h,w/64-1);
             }
-            int[] ids={7,originals[variant],216+variant,214};
+            int[] ids={HIGHWALL_ID,originals[variant],216+variant,214};
             for(int i=0;i<ids.length;i++)scene.addModel(client.createWallObjectModel(i,0,ids[i],0,i));
             scene.setCamera(256,-137,0,1008,512,0,550);scene.forceLegacyWorldRasterOnce();scene.endScene(0);
             BufferedImage image=new BufferedImage(960,512,BufferedImage.TYPE_INT_RGB);image.setRGB(0,0,960,512,graphics.pixelData,0,960);
@@ -112,29 +115,28 @@ public final class TallStoneWindowTest {
         Class<?> segmentType=Class.forName("orsc.graphics.three.World$WallSegmentInput"),inputType=Class.forName("orsc.graphics.three.World$WallModelInput"),rasterType=Class.forName("orsc.graphics.three.World$NativeMinimapRaster");
         Constructor<?> inputCtor=inputType.getDeclaredConstructor(Array.newInstance(segmentType,0).getClass());inputCtor.setAccessible(true);
         Method emit=method(World.class,"emitWallProduct",inputType,boolean.class,rasterType);
-        int[] originals={3,6,13,34};
         int[][] endpoints={{2,2,3,2},{2,2,2,3},{3,2,2,3},{2,2,3,3}};
         for(int id=216;id<220;id++)for(int kind=0;kind<4;kind++){
-            int[] e=endpoints[kind];List<Object> bands=new ArrayList<Object>(),old=new ArrayList<Object>();
-            add.invoke(world,bands,source,elevations,id+1,kind,e[0],e[1],e[2],e[1],e[0],e[3]);
-            add.invoke(world,old,source,elevations,originals[id-216]+1,kind,e[0],e[1],e[2],e[1],e[0],e[3]);
-            check(bands.size()==2&&old.size()==1,"two declared bands");
-            int[] lower=(int[])field(segmentType,"vertexCoords").get(bands.get(0)),upper=(int[])field(segmentType,"vertexCoords").get(bands.get(1));
-            check(Arrays.equals(lower,(int[])field(segmentType,"vertexCoords").get(old.get(0))),"original lower window coordinates unchanged");
-            check(lower[4]==upper[1]&&lower[7]==upper[10],"shared seam on sloped endpoints");
-            check(upper[1]-upper[4]==83&&upper[10]-upper[7]==83,"upper stone band height83");
-            check((Integer)field(segmentType,"frontTexture").get(bands.get(0))==definitions[id].modelVar2&&(Integer)field(segmentType,"frontTexture").get(bands.get(1))==2,"static materials");
-            Object array=Array.newInstance(segmentType,2);for(int i=0;i<2;i++)Array.set(array,i,bands.get(i));
-            RSModel nativeModel=new RSModel(8,2);field(World.class,"modelAccumulate").set(world,nativeModel);emit.invoke(world,inputCtor.newInstance(array),false,null);
-            check((Integer)field(RSModel.class,"faceHead").get(nativeModel)==2,"native emission two faces");
-            check(Arrays.equals(face(nativeModel,0),lower)&&Arrays.equals(face(nativeModel,1),upper),"native emission matches immutable input");
-            RSModel legacy=new RSModel(8,2);insert.invoke(world,id,legacy,e[2],e[1],e[0],-14584,e[3]);
-            check(Arrays.equals(face(legacy,0),lower)&&Arrays.equals(face(legacy,1),upper),"legacy/native sloped geometry parity");
-            RSModel directed=client.createWallObjectModel(2,2,id,kind,0),original=client.createWallObjectModel(2,2,originals[id-216],kind,0);
-            check(Arrays.equals(face(directed,0),face(original,0)),"directed original192 window shape unchanged");
-            int[] low=face(directed,0),high=face(directed,1);check(low[1]==0&&low[4]==-192&&high[1]==-192&&high[4]==-275,"directed total height275");
+            int[] e=endpoints[kind];List<Object> window=new ArrayList<Object>(),highwall=new ArrayList<Object>();
+            add.invoke(world,window,source,elevations,id+1,kind,e[0],e[1],e[2],e[1],e[0],e[3]);
+            add.invoke(world,highwall,source,elevations,HIGHWALL_ID+1,kind,e[0],e[1],e[2],e[1],e[0],e[3]);
+            check(window.size()==1&&highwall.size()==1,"one continuous boundary face");
+            Object segment=window.get(0);
+            int[] coordinates=(int[])field(segmentType,"vertexCoords").get(segment);
+            check(Arrays.equals(coordinates,(int[])field(segmentType,"vertexCoords").get(highwall.get(0))),"sloped window coordinates match Highwall");
+            check((Integer)field(segmentType,"frontTexture").get(segment)==definitions[id].modelVar2
+                &&(Integer)field(segmentType,"backTexture").get(segment)==definitions[id].modelVar3,"both static window faces use the complete material");
+            Object array=Array.newInstance(segmentType,1);Array.set(array,0,segment);
+            RSModel nativeModel=new RSModel(4,1);field(World.class,"modelAccumulate").set(world,nativeModel);emit.invoke(world,inputCtor.newInstance(array),false,null);
+            check((Integer)field(RSModel.class,"faceHead").get(nativeModel)==1,"native emission one face");
+            check(Arrays.equals(face(nativeModel,0),coordinates),"native emission matches immutable input");
+            RSModel legacy=new RSModel(4,1);insert.invoke(world,id,legacy,e[2],e[1],e[0],-14584,e[3]);
+            check(Arrays.equals(face(legacy,0),coordinates),"legacy/native sloped geometry parity");
+            RSModel directed=client.createWallObjectModel(2,2,id,kind,0),solid=client.createWallObjectModel(2,2,HIGHWALL_ID,kind,0);
+            check(Arrays.equals(face(directed,0),face(solid,0)),"directed window geometry matches Highwall");
+            check(directed.getFaceTextureUStart(0)==0.0f&&directed.getFaceTextureUScale(0)==1.0f,"directed window uses complete texture range");
             Renderer3DWorldChunkFrame.ChunkMesh mesh=RSModel.buildRenderer3DObjectChunkMesh(0,0,0,0,0,new RSModel[]{directed},1);
-            check(mesh.getTriangleCount()==8,"renderer-v2 retains both bands and sides");
+            check(mesh.getTriangleCount()==4,"renderer-v2 renders one quad on both sides");
             int minY=0,maxY=Integer.MIN_VALUE;for(int i=0;i<mesh.getVertexCount();i++){minY=Math.min(minY,mesh.getVertexCoord(i*3+1));maxY=Math.max(maxY,mesh.getVertexCoord(i*3+1));}
             check(minY==-275&&maxY==0,"renderer-v2 full bounds");
             check(mesh.getShadowCasterCount()==1&&mesh.getShadowCaster(0).getHeight()==275,"renderer-v2 shadow height275");

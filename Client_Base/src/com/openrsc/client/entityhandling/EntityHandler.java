@@ -420,6 +420,10 @@ public class EntityHandler {
 		textures.add(new TextureDef("floor-brick", "", 4119)); // 74
 		textures.add(new TextureDef("planks-window-centered", "", 4120)); // 75
 		textures.add(new TextureDef("cathedral-window-centered", "", 4121)); // 76
+		textures.add(new TextureDef("high-stone-window", "", 4122)); // 77
+		textures.add(new TextureDef("high-cathedral-window", "", 4123)); // 78
+		textures.add(new TextureDef("high-stone-arrowslit", "", 4124)); // 79
+		textures.add(new TextureDef("high-barred-stone-window", "", 4125)); // 80
 
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {
@@ -9045,13 +9049,13 @@ public class EntityHandler {
 			"Stone masonry above a doorway in an ancient wall", "WalkTo", "Examine",
 			0, 0, 275, 2, 2, i++, 192, 212));
 		doors.add(new DoorDef("High stone window", "A stone window with masonry above", "WalkTo", "Examine",
-			1, 0, 275, 5, 5, i++, 0, 0, 192, 2, 2)); //216
+			1, 0, 275, 77, 77, i++)); //216
 		doors.add(new DoorDef("High stained glass window", "Stained glass with stone masonry above", "WalkTo", "Examine",
-			1, 0, 275, 76, 76, i++, 0, 0, 192, 2, 2)); //217
+			1, 0, 275, 78, 78, i++)); //217
 		doors.add(new DoorDef("High stone arrowslit", "An arrowslit with stone masonry above", "WalkTo", "Examine",
-			1, 0, 275, 7, 7, i++, 0, 0, 192, 2, 2)); //218
+			1, 0, 275, 79, 79, i++)); //218
 		doors.add(new DoorDef("High barred stone window", "A barred window with stone masonry above", "WalkTo", "Examine",
-			1, 0, 275, 27, 27, i++, 0, 0, 192, 2, 2)); //219
+			1, 0, 275, 80, 80, i++)); //219
 		// CLERIC WELL WALLS START
 		doors.add(new DoorDef("Ichor-seeping stone wall", "Deep-purple ichor seeps through cracks to the ground.", "WalkTo", "Examine", 1, 0, 192, 69, 69, i++));
 		doors.add(new DoorDef("High ichor-seeping stone wall", "Deep-purple ichor seeps through cracks to the ground.", "WalkTo", "Examine", 1, 0, 275, 69, 69, i++));

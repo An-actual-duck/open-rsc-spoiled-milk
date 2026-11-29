@@ -78,12 +78,13 @@ public final class FloorAndWindowTexturesTest {
         check(tall.getWallLowerHeight() == 192 && value(serverTall, "wallLowerHeight") == 192, "Window cap boundary");
         check(tall.getWallUpperFront() == 3 && value(serverTall, "wallUpperFront") == 3, "Wooden cap front");
         check(tall.getWallUpperBack() == 3 && value(serverTall, "wallUpperBack") == 3, "Wooden cap back");
-        check(EntityHandler.getDoorDef(216).getWallObjectHeight() == 275, "Tall stone window retained");
-        for (int id : new int[] {6, 217}) {
+        for (int id = 216; id <= 219; id++) {
             DoorDef client = EntityHandler.getDoorDef(id);
             Element server = (Element) walls.item(id);
-            check(client.getModelVar2() == 76 && client.getModelVar3() == 76, "Cathedral window uses the centered texture");
-            check(value(server, "modelVar2") == 76 && value(server, "modelVar3") == 76, "Server cathedral material parity");
+            int texture = 77 + id - 216;
+            check(client.getWallObjectHeight() == 275 && value(server, "modelVar1") == 275, "Tall stone window height " + id);
+            check(client.getModelVar2() == texture && client.getModelVar3() == texture, "Full-height stone window material " + id);
+            check(value(server, "modelVar2") == texture && value(server, "modelVar3") == texture, "Server stone material parity " + id);
         }
     }
 
@@ -129,16 +130,21 @@ public final class FloorAndWindowTexturesTest {
         check(Math.abs(wall.getFaceTextureUStart(1) - 192.0f / 275) < 0.00001f, "Wood cap UV phase");
     }
 
-    private static void verifyCathedralWindowModels(mudclient client) {
-        RSModel shortWindow = client.createWallObjectModel(2, 3, 6, 0, 0);
-        RSModel tallWindow = client.createWallObjectModel(2, 3, 217, 0, 0);
-        check(shortWindow.faceHead == 1 && tallWindow.faceHead == 2, "Original cathedral window banding");
-        for (RSModel wall : new RSModel[] {shortWindow, tallWindow}) {
-            check(wall.faceTextureFront[0] == 76 && wall.faceTextureBack[0] == 76, "Centered cathedral inset on both faces");
-            check(wall.getFaceTextureUStart(0) == 0.0f && wall.getFaceTextureUScale(0) == 1.0f, "Cathedral inset fits the lower face");
+    private static void verifyStoneMaterials(Renderer3DTextureData[] resources) {
+        int size = 128;
+        int[] stone = resources[2].getRgbaPixels();
+        for (int texture = 77; texture <= 80; texture++) {
+            int[] window = resources[texture].getRgbaPixels();
+            check(!Arrays.equals(window, stone), "Window insert present " + texture);
+            for (int y = 0; y < size; y++) {
+                for (int x = 0; x < size; x++) {
+                    if (x == 0 || x >= 89 || y == 0 || y == size - 1) {
+                        int pixel = y * size + x;
+                        check(window[pixel] == stone[pixel], "Highwall stone matches every border and the space above the window " + texture);
+                    }
+                }
+            }
         }
-        check(tallWindow.faceTextureFront[1] == 2 && tallWindow.faceTextureBack[1] == 2, "Tall cathedral masonry cap");
-        check(Math.abs(tallWindow.getFaceTextureUStart(1) - 192.0f / 275) < 0.00001f, "Cathedral cap UV phase");
     }
 
     public static void main(String[] args) throws Exception {
@@ -156,7 +162,7 @@ public final class FloorAndWindowTexturesTest {
         constructor.setAccessible(true);
         field(mudclient.class, "externalAssetLoader").set(client, constructor.newInstance());
         field(mudclient.class, "tileSize").setInt(client, 128);
-        int[][] authentic = new int[4][];
+        int[][] authentic = new int[8][];
         for (boolean custom : new boolean[]{false, true}) {
             Config.S_WANT_CUSTOM_SPRITES = custom;
             MudClientGraphics graphics = new MudClientGraphics(512, 384, 4501);
@@ -166,22 +172,22 @@ public final class FloorAndWindowTexturesTest {
             field(mudclient.class, "scene").set(client, scene);
             method(mudclient.class, custom ? "loadTextures" : "loadTexturesAuthentic").invoke(client);
             Renderer3DTextureData[] resources = (Renderer3DTextureData[]) field(Scene.class, "renderer3DTextures").get(scene);
-            for (int texture = 73; texture <= 76; texture++) {
+            for (int texture = 73; texture <= 80; texture++) {
                 Renderer3DTextureData material = resources[texture];
-                int size = texture == 76 ? 128 : 64;
+                int size = texture >= 76 ? 128 : 64;
                 check(material != null && material.getWidth() == size && material.getHeight() == size, "New native material " + texture);
                 int[] pixels = material.getRgbaPixels();
                 if (custom) check(Arrays.equals(authentic[texture - 73], pixels), "Native source mode pixel parity " + texture);
                 else authentic[texture - 73] = pixels;
             }
+            verifyStoneMaterials(resources);
             World world = new World(scene, graphics, false);
             field(mudclient.class, "world").set(client, world);
             Sector[] sectors = (Sector[]) field(World.class, "sectors").get(world);
             for (int i = 0; i < sectors.length; i++) sectors[i] = Sector.blankLoaded();
             verifyFloorFaces(world, sectors);
             verifyTallWindowModel(client);
-            verifyCathedralWindowModels(client);
         }
-        System.out.println("PASS floor/wall definition parity, usable editor labels, walkable terrain faces, wood and cathedral window UVs, and both native texture loaders");
+        System.out.println("PASS floor/wall definition parity, usable editor labels, walkable terrain faces, wood window UVs, seamless stone materials, and both native texture loaders");
     }
 }
