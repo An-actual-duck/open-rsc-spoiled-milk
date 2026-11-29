@@ -1145,6 +1145,9 @@ public final class Renderer2DFrame {
 		private final int height;
 		private final int color;
 		private final int alpha;
+		private final int gradientEndColor;
+		private final int gradientRowOffset;
+		private final int gradientLength;
 		private final Phase phase;
 		private final int sequence;
 
@@ -1157,6 +1160,21 @@ public final class Renderer2DFrame {
 			int alpha,
 			Phase phase,
 			int sequence) {
+			this(x, y, width, height, color, alpha, 0, 0, 0, phase, sequence);
+		}
+
+		public PrimitiveCommand(
+			int x,
+			int y,
+			int width,
+			int height,
+			int color,
+			int alpha,
+			int gradientEndColor,
+			int gradientRowOffset,
+			int gradientLength,
+			Phase phase,
+			int sequence) {
 			if (width <= 0 || height <= 0) {
 				throw new IllegalArgumentException("primitive dimensions must be positive");
 			}
@@ -1166,6 +1184,9 @@ public final class Renderer2DFrame {
 			this.height = height;
 			this.color = color & RendererTransparency.RGB_MASK;
 			this.alpha = Math.max(0, Math.min(256, alpha));
+			this.gradientEndColor = gradientEndColor & RendererTransparency.RGB_MASK;
+			this.gradientRowOffset = gradientRowOffset;
+			this.gradientLength = gradientLength;
 			this.phase = phase == null ? Phase.UNKNOWN : phase;
 			this.sequence = sequence;
 		}
@@ -1192,6 +1213,19 @@ public final class Renderer2DFrame {
 
 		public int getAlpha() {
 			return alpha;
+		}
+
+		public boolean isVerticalGradient() {
+			return gradientLength > 0;
+		}
+
+		public int getGradientRowColor(int row) {
+			int endWeight = gradientRowOffset + row;
+			int startWeight = gradientLength - endWeight;
+			int red = ((color >>> 16) * startWeight + (gradientEndColor >>> 16) * endWeight) / gradientLength;
+			int green = (((color >>> 8) & 255) * startWeight + ((gradientEndColor >>> 8) & 255) * endWeight) / gradientLength;
+			int blue = ((color & 255) * startWeight + (gradientEndColor & 255) * endWeight) / gradientLength;
+			return (red << 16) | (green << 8) | blue;
 		}
 
 		public Phase getPhase() {

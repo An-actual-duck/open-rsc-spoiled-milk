@@ -2527,22 +2527,51 @@ final class OpenGLFramePresenter implements AutoCloseable {
 
 	private void drawPrimitiveCommand(Renderer2DFrame.PrimitiveCommand command) throws Exception {
 		prepareOverlaySolidReplayState();
-		float red = ((command.getColor() >> 16) & 0xFF) / 255.0f;
-		float green = ((command.getColor() >> 8) & 0xFF) / 255.0f;
-		float blue = (command.getColor() & 0xFF) / 255.0f;
-		float alpha = command.getAlpha() / 256.0f;
 		float x0 = command.getX();
 		float y0 = command.getY();
 		float x1 = command.getX() + command.getWidth();
 		float y1 = command.getY() + command.getHeight();
 
-		gl.glDisable(gl.GL_TEXTURE_2D);
 		try {
-			gl.glColor4f(red, green, blue, alpha);
-			drawScreenSolidQuad(x0, y0, x1, y1);
+			if (command.isVerticalGradient()) {
+				drawVerticalGradient(command, x0, x1);
+			} else {
+				setOverlayColor(command.getColor(), command.getAlpha() / 256.0f);
+				drawScreenSolidQuad(x0, y0, x1, y1);
+			}
 		} finally {
 			gl.glEnable(gl.GL_TEXTURE_2D);
 		}
+	}
+
+	private void drawVerticalGradient(Renderer2DFrame.PrimitiveCommand command, float x0, float x1) throws Exception {
+		// Color bands retain the software renderer's integer rounding at every scale.
+		gl.glBegin(gl.GL_QUADS);
+		try {
+			int height = command.getHeight();
+			int row = 0;
+			while (row < height) {
+				int color = command.getGradientRowColor(row);
+				int next = row + 1;
+				while (next < height && command.getGradientRowColor(next) == color) {
+					++next;
+				}
+				float y0 = command.getY() + row;
+				float y1 = command.getY() + next;
+				setOverlayColor(color, 1.0f);
+				gl.glVertex3f(x0, y0, 0.0f);
+				gl.glVertex3f(x1, y0, 0.0f);
+				gl.glVertex3f(x1, y1, 0.0f);
+				gl.glVertex3f(x0, y1, 0.0f);
+				row = next;
+			}
+		} finally {
+			gl.glEnd();
+		}
+	}
+
+	private void setOverlayColor(int color, float alpha) throws Exception {
+		gl.glColor4f(((color >>> 16) & 255) / 255.0f, ((color >>> 8) & 255) / 255.0f, (color & 255) / 255.0f, alpha);
 	}
 
 	private void drawCircleCommand(Renderer2DFrame.CircleCommand command) throws Exception {

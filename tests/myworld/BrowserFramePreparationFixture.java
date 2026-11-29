@@ -47,18 +47,32 @@ public final class BrowserFramePreparationFixture {
    System.out.println("PASS disabled telemetry clocks and counters remain untouched");return;
   }
   Config.S_WANT_CUSTOM_SPRITES=true;font();String mode=args[0];boolean browser=mode.equals("browser")||mode.equals("scratch")||mode.equals("login");Renderer3DSettings.setBrowserPresentationAvailable(browser);Renderer3DSettings.setOpenGLPresentationAvailable(mode.startsWith("native"));
-  MessageDigest pixels=MessageDigest.getInstance("SHA-256"),coverage=MessageDigest.getInstance("SHA-256"),commands=MessageDigest.getInstance("SHA-256");int commandCount=0;
+  MessageDigest pixels=MessageDigest.getInstance("SHA-256"),coverage=MessageDigest.getInstance("SHA-256"),commands=MessageDigest.getInstance("SHA-256");
+  MessageDigest nonGradientCommands=MessageDigest.getInstance("SHA-256");
+  int commandCount=0,gradientCommandCount=0;
   for(boolean interlace:new boolean[]{false,true})for(boolean clip:new boolean[]{false,true})for(WorldOverlayCoverageFixture.Draw op:WorldOverlayCoverageFixture.operations()){
-   GraphicsController g=start(mode,Renderer2DFrame.Phase.UI_OVERLAY);g.interlace=interlace;if(clip)g.setClip(2,WorldOverlayCoverageFixture.W-3,WorldOverlayCoverageFixture.H-2,1);int[] base=WorldOverlayCoverageFixture.background(3);System.arraycopy(base,0,g.pixelData,0,base.length);op.run(g);for(int v:g.pixelData)add(pixels,v);WorldOverlayCoverage.Frame f=g.borrowWorldOverlayCoverage();if(f!=null){check(f.valid,"writer invalidated coverage");add(coverage,f.mode);if(f.transmittance!=null)for(float t:f.transmittance)add(coverage,Float.floatToIntBits(t));}Renderer2DFrame consumed=g.consumeRenderer2DFrame();commandCount+=commands(consumed);fingerprint(commands,consumed);
+   GraphicsController g=start(mode,Renderer2DFrame.Phase.UI_OVERLAY);g.interlace=interlace;if(clip)g.setClip(2,WorldOverlayCoverageFixture.W-3,WorldOverlayCoverageFixture.H-2,1);int[] base=WorldOverlayCoverageFixture.background(3);System.arraycopy(base,0,g.pixelData,0,base.length);op.run(g);for(int v:g.pixelData)add(pixels,v);WorldOverlayCoverage.Frame f=g.borrowWorldOverlayCoverage();if(f!=null){check(f.valid,"writer invalidated coverage");add(coverage,f.mode);if(f.transmittance!=null)for(float t:f.transmittance)add(coverage,Float.floatToIntBits(t));}
+   Renderer2DFrame consumed=g.consumeRenderer2DFrame();
+   commandCount+=commands(consumed);
+   fingerprint(commands,consumed);
+   if (op==WorldOverlayCoverageFixture.VERTICAL_GRADIENT) {
+    for (Renderer2DFrame.PrimitiveCommand command:consumed.getPrimitiveCommands()) {
+     check(command.isVerticalGradient(), "Unexpected primitive for standalone gradient draw");
+     ++gradientCommandCount;
+    }
+   } else {
+    fingerprint(nonGradientCommands,consumed);
+   }
   }
   for(Renderer2DFrame.Phase phase:new Renderer2DFrame.Phase[]{Renderer2DFrame.Phase.UI_OVERLAY,Renderer2DFrame.Phase.WORLD_OVERLAY}){
    GraphicsController g=start(mode,phase);g.captureRenderer2DUiBaseFrame();g.drawBox(2,2,6,7,0);g.drawBoxAlpha(4,4,8,8,0xabcdef,128);g.drawSprite(WorldOverlayCoverageFixture.sprite(false),10,11);g.drawColoredString(4,25,"A@red@Bc",0,0xffffff,0);g.drawMinimapSprite(WorldOverlayCoverageFixture.sprite(true),14,18,0,128,20);g.drawCircle(20,18,4,0xff0000,128,-1057205208);for(int v:g.pixelData)add(pixels,v);WorldOverlayCoverage.Frame f=g.borrowWorldOverlayCoverage();if(f!=null&&f.transmittance!=null)for(float t:f.transmittance)add(coverage,Float.floatToIntBits(t));Renderer2DFrame consumed=g.consumeRenderer2DFrame();commandCount+=commands(consumed);fingerprint(commands,consumed);
+   fingerprint(nonGradientCommands,consumed);
   }
   // Retained frames preserve RGB/T/mode across consume; no fresh-world clear.
   GraphicsController retained=start(mode,Renderer2DFrame.Phase.UI_OVERLAY);retained.drawBoxAlpha(1,1,6,6,0xabcdef,128);retained.consumeRenderer2DFrame();retained.beginRenderer2DFrame();retained.fade2black(16316665);retained.drawBox(3,3,4,4,0);WorldOverlayCoverage.Frame held=retained.borrowWorldOverlayCoverage();for(int v:retained.pixelData)add(pixels,v);if(held!=null){add(coverage,held.mode);add(coverage,held.retainedFadeCount);if(held.transmittance!=null)for(float t:held.transmittance)add(coverage,Float.floatToIntBits(t));}
   // Scoped scene actor capture remains fully accepted, including masks/skew.
   SceneSpriteRasterPolicyFixture.Actor actor=new SceneSpriteRasterPolicyFixture.Actor();actor.mirror=true;actor.skew=3;Renderer3DFrame frame=SceneSpriteRasterPolicyFixture.frame();SceneSpriteRasterPolicyFixture.start(actor,Renderer2DFrame.Phase.SCENE,true);SceneSpriteRasterPolicyFixture.draw(actor,frame,GraphicsController.SceneSpriteRasterPolicy.GPU_OWNED);String scene=SceneSpriteRasterPolicyFixture.commandFingerprint(frame);check(frame.getWorldSpriteSnapshot(0).getLayerCount()==2,"scene layers lost");check(actor.getSceneSpriteRasterFailure().isEmpty(),"scene ownership failed");int sceneCount=actor.consumeRenderer2DFrame().getSpriteCommands().length;check(sceneCount==2,"scene stream changed");
   String[] names=BrowserTelemetryData.names().split("\\|");check(names.length<=32,"telemetry schema bound");Method record=RenderTelemetry.class.getDeclaredMethod("recordClientDrawPreparation",long.class,long.class,long.class,long.class);record.setAccessible(true);record.invoke(null,1L,2L,3L,4L);double[] data=BrowserTelemetryData.snapshot();for(String name:new String[]{"clientDrawBeforeSceneStats","clientDrawResidentObjectsStats","clientDrawWorldOverlayStats","clientDrawUiOverlayStats","renderer2DFrameSnapshotStats"}){int at=Arrays.asList(names).indexOf(name);check(at>=0&&data[at*2]>0,"missing measured stage "+name);}
-  System.out.println("{\"mode\":\""+mode+"\",\"rgb\":\""+hex(pixels.digest())+"\",\"coverage\":\""+hex(coverage.digest())+"\",\"scene\":\""+hex(MessageDigest.getInstance("SHA-256").digest(scene.getBytes("UTF-8")))+"\",\"commands\":"+commandCount+",\"commandFingerprint\":\""+hex(commands.digest())+"\",\"sceneCommands\":"+sceneCount+"}");
+  System.out.println("{\"mode\":\""+mode+"\",\"rgb\":\""+hex(pixels.digest())+"\",\"coverage\":\""+hex(coverage.digest())+"\",\"scene\":\""+hex(MessageDigest.getInstance("SHA-256").digest(scene.getBytes("UTF-8")))+"\",\"commands\":"+commandCount+",\"commandFingerprint\":\""+hex(commands.digest())+"\",\"nonGradientCommandFingerprint\":\""+hex(nonGradientCommands.digest())+"\",\"gradientCommands\":"+gradientCommandCount+",\"sceneCommands\":"+sceneCount+"}");
  }
 }
