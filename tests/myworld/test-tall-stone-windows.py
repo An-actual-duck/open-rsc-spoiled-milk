@@ -24,10 +24,12 @@ for wall_id, (a, b) in enumerate(zip(before, after)):
         original = [(tag, "75" if tag in ("modelVar2", "modelVar3") else value)
                     for tag, value in original]
     assert original == [(x.tag, x.text) for x in b], f"Existing boundary definition changed: {wall_id}"
-for offset,source in enumerate((3,6,13,34)):
-    d = after[216+offset]
-    assert [d.findtext(k) for k in ("modelVar1","wallLowerHeight","wallUpperFront","wallUpperBack","doorType","unknown")]==["275","192","2","2","1","0"]
-    for key in ("modelVar2","modelVar3"): assert d.findtext(key)==after[source].findtext(key)
+for offset, texture in enumerate(range(77, 81)):
+    d = after[216 + offset]
+    assert [d.findtext(k) for k in ("modelVar1", "doorType", "unknown")] == ["275", "1", "0"]
+    assert [d.findtext(k) for k in ("modelVar2", "modelVar3")] == [str(texture), str(texture)]
+    for field in ("wallLowerHeight", "wallUpperFront", "wallUpperBack"):
+        assert d.findtext(field) is None, f"Tall stone window has an extra material band: {216 + offset}"
 build = ROOT/"Client_Base/build"
 assert (build/"orsc/graphics/three/World.class").is_file(), "Build the maintained client first: ./scripts/build-client.sh"
 with tempfile.TemporaryDirectory(prefix="tall-window-tests-") as directory:
@@ -35,4 +37,4 @@ with tempfile.TemporaryDirectory(prefix="tall-window-tests-") as directory:
     subprocess.run(["javac","-cp",cp,"-d",directory,str(ROOT/"server/src/com/openrsc/server/external/DoorDef.java"),str(ROOT/"server/test/com/openrsc/server/io/TallStoneWindowTest.java"),str(ROOT/"server/test/com/openrsc/server/io/StoneDoorSurroundTest.java")],check=True,cwd=ROOT)
     for test in ("TallStoneWindowTest","StoneDoorSurroundTest"):
         subprocess.run(["java","-Xmx384m","-Djava.awt.headless=true","-cp",directory+":"+cp,"com.openrsc.server.io."+test,str(ROOT/PATH)],check=True,cwd=ROOT)
-print("PASS four additive tall windows; prior wall geometry and legacy/header behavior preserved")
+print("PASS four seamless tall windows, historical boundary definitions, and doorway headers")

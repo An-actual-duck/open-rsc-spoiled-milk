@@ -21,6 +21,10 @@ TEXTURES = (
     ("74", "4119", "floor-brick.png", 64),
     ("75", "4120", "planks-window-centered.png", 64),
     ("76", "4121", "cathedral-window-centered.png", 128),
+    ("77", "4122", "high-stone-window.png", 128),
+    ("78", "4123", "high-cathedral-window.png", 128),
+    ("79", "4124", "high-stone-arrowslit.png", 128),
+    ("80", "4125", "high-barred-stone-window.png", 128),
 )
 
 

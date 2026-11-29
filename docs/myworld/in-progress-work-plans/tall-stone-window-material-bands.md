@@ -1,5 +1,10 @@
 # Tall stone windows — two material bands
 
+This records the original banded-window implementation. Boundaries 216–219
+now use [full-height stone materials](../../../dev/myworld/assets/authoring/world/floor-and-window-textures/README.md)
+with their original 275-unit height. The generic band and doorway-header
+rendering documented here still applies to boundaries that use it.
+
 ## Owner-approved scope
 
 The owner requested taller stone window variants for the tower's2.15-height
