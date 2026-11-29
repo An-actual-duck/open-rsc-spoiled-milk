@@ -1,6 +1,7 @@
 package com.openrsc.server;
 
 import com.openrsc.server.constants.AppearanceId;
+import com.openrsc.server.external.WhiteEquipmentAppearances;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.content.Summoning;
@@ -4829,7 +4830,8 @@ public final class GameStateUpdater {
 
 						int[] wornItems = playerNeedingAppearanceUpdate.getWornItemsForAppearanceUpdate();
 
-						int bootColour = wornItems[AppearanceId.SLOT_BOOTS]; // if player is already wearing boots, we can let them choose their colour. :-)
+						int bootColour = WhiteEquipmentAppearances.forClient(wornItems[AppearanceId.SLOT_BOOTS],
+							player.getClientVersion(), false, false);
 						if (wornItems[AppearanceId.SLOT_BOOTS] == 0) {
 							if (isRetroClient) {
 								bootColour = AppearanceId.LEATHER_BOOTS.id();
@@ -4855,7 +4857,8 @@ public final class GameStateUpdater {
 							}
 						}
 
-						int gloveColour = wornItems[AppearanceId.SLOT_GLOVES]; // let player keep their gloves, even if they have none
+						int gloveColour = WhiteEquipmentAppearances.forClient(wornItems[AppearanceId.SLOT_GLOVES],
+							player.getClientVersion(), false, false);
 						if (wornItems[AppearanceId.SLOT_GLOVES] == 0 && wornItems[AppearanceId.SLOT_WEAPON] != 0) {
 							// give player gloves if they are wielding a weapon
 							gloveColour = AppearanceId.LEATHER_GLOVES.id();
@@ -4875,7 +4878,8 @@ public final class GameStateUpdater {
 								hatSprite = AppearanceId.LARGE_BLACK_HELMET.id();
 								headSprite = AppearanceId.NOTHING.id();
 							} else {
-								hatSprite = wornItems[AppearanceId.SLOT_HAT];
+								hatSprite = WhiteEquipmentAppearances.forClient(wornItems[AppearanceId.SLOT_HAT],
+									player.getClientVersion(), false, false);
 							}
 
 							// dark robes
@@ -4897,6 +4901,8 @@ public final class GameStateUpdater {
 							}
 						}
 
+						int weaponSprite = WhiteEquipmentAppearances.forClient(wornItems[AppearanceId.SLOT_WEAPON],
+							player.getClientVersion(), false, false);
 						// as char to indicate to the generator to use appearancebyte
 						if (isRetroClient) {
 							updatesAlt.add((byte) 11); // Equipment count
@@ -4904,7 +4910,7 @@ public final class GameStateUpdater {
 							updatesAlt.add((char) (AppearanceRetroConverter.convert(shirtSprite) & 0xFF));
 							updatesAlt.add((char) (AppearanceRetroConverter.convert(pantsSprite) & 0xFF));
 							updatesAlt.add((char) (AppearanceRetroConverter.convert(shieldSprite) & 0xFF));
-							updatesAlt.add((char) (AppearanceRetroConverter.convert(wornItems[AppearanceId.SLOT_WEAPON]) & 0xFF));
+							updatesAlt.add((char) (AppearanceRetroConverter.convert(weaponSprite) & 0xFF));
 							updatesAlt.add((char) (AppearanceRetroConverter.convert(hatSprite) & 0xFF));
 							updatesAlt.add((char) (AppearanceRetroConverter.convert(bodySprite) & 0xFF));
 							updatesAlt.add((char) (AppearanceRetroConverter.convert(legSprite) & 0xFF));
@@ -4917,7 +4923,7 @@ public final class GameStateUpdater {
 							updatesMain.add((char) shirtSprite);
 							updatesMain.add((char) pantsSprite);
 							updatesMain.add((char) shieldSprite);
-							updatesMain.add((char) wornItems[AppearanceId.SLOT_WEAPON]);
+							updatesMain.add((char) weaponSprite);
 							updatesMain.add((char) hatSprite);
 							updatesMain.add((char) bodySprite);
 							updatesMain.add((char) legSprite);
@@ -4934,7 +4940,9 @@ public final class GameStateUpdater {
 						} else {
 							updatesMain.add((byte) wornItems.length);
 						}
-						for (int i : wornItems) {
+						for (int wornAppearance : wornItems) {
+							int i = WhiteEquipmentAppearances.forClient(wornAppearance, player.getClientVersion(),
+								isCustomClient, getServer().getConfig().WANT_CUSTOM_SPRITES);
 							if (isRetroClient) {
 								updatesAlt.add((char) (AppearanceRetroConverter.convert(i) & 0xFF));
 							} else if (isCustomClient) {

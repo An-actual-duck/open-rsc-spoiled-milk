@@ -2,6 +2,7 @@ package com.openrsc.server.avatargenerator;
 
 import com.openrsc.server.avatargenerator.AvatarFormat.*;
 import com.openrsc.server.constants.Constants;
+import com.openrsc.server.external.WhiteEquipmentAppearances;
 import com.openrsc.server.model.PlayerAppearance;
 import com.openrsc.server.model.world.World;
 import org.apache.logging.log4j.LogManager;
@@ -797,35 +798,39 @@ public final class AvatarGenerator {
 						colour = Constants.characterTopBottomColours[appearance.getTopColour()];
 					else if (colour == 3)
 						colour = Constants.characterTopBottomColours[appearance.getTrouserColour()];
-					spriteClip4(x + k4, y + i5, l5, scaleY, k5, colour, skinColour, unknown, false);
+					Sprite sprite = sprites[k5];
+					if (WhiteEquipmentAppearances.forAvatar(animationIndex + 1) != null) {
+						sprite = sprite.silverVariant();
+					}
+					spriteClip4(x + k4, y + i5, l5, scaleY, sprite, colour, skinColour, unknown, false);
 				}
 			}
 		}
 		/// A helper function for rendering
-		void spriteClip4(int i, int j, int k, int l, int i1, int overlay, int k1, int l1, boolean flag) {
+		void spriteClip4(int i, int j, int k, int l, Sprite sprite, int overlay, int k1, int l1, boolean flag) {
 			if (overlay == 0) {
 				overlay = 0xffffff;
 			}
 			if (k1 == 0) {
 				k1 = 0xffffff;
 			}
-			int i2 = sprites[i1].getWidth();
-			int j2 = sprites[i1].getHeight();
+			int i2 = sprite.getWidth();
+			int j2 = sprite.getHeight();
 			int k2 = 0;
 			int l2 = 0;
 			int i3 = l1 << 16;
 			int j3 = (i2 << 16) / k;
 			int k3 = (j2 << 16) / l;
 			int l3 = -(l1 << 16) / l;
-			if (sprites[i1].requiresShift()) {
-				int i4 = sprites[i1].getSomething1();
-				int k4 = sprites[i1].getSomething2();
+			if (sprite.requiresShift()) {
+				int i4 = sprite.getSomething1();
+				int k4 = sprite.getSomething2();
 				j3 = (i4 << 16) / k;
 				k3 = (k4 << 16) / l;
-				int j5 = sprites[i1].getXShift();
-				int k5 = sprites[i1].getYShift();
+				int j5 = sprite.getXShift();
+				int k5 = sprite.getYShift();
 				if (flag) {
-					j5 = i4 - sprites[i1].getWidth() - j5;
+					j5 = i4 - sprite.getWidth() - j5;
 				}
 				i += ((j5 * k + i4) - 1) / i4;
 				int l5 = ((k5 * l + k4) - 1) / k4;
@@ -837,8 +842,8 @@ public final class AvatarGenerator {
 				if ((k5 * l) % k4 != 0) {
 					l2 = (k4 - (k5 * l) % k4 << 16) / l;
 				}
-				k = ((((sprites[i1].getWidth() << 16) - k2) + j3) - 1) / j3;
-				l = ((((sprites[i1].getHeight() << 16) - l2) + k3) - 1) / k3;
+				k = ((((sprite.getWidth() << 16) - k2) + j3) - 1) / j3;
+				l = ((((sprite.getHeight() << 16) - l2) + k3) - 1) / k3;
 			}
 			int j4 = j * Constants.AVATAR_WIDTH;
 			i3 += i << 16;
@@ -856,17 +861,17 @@ public final class AvatarGenerator {
 			int i5 = 2;
 			if (k1 == 0xffffff) {
 				if (!flag) {
-					spritePlotTransparent(pixels, sprites[i1].getPixels(), 0, k2, l2, j4, k, l, j3, k3, i2, overlay, i3, l3, i5);
+					spritePlotTransparent(pixels, sprite.getPixels(), 0, k2, l2, j4, k, l, j3, k3, i2, overlay, i3, l3, i5);
 					return;
 				}
-				spritePlotTransparent(pixels, sprites[i1].getPixels(), 0, (sprites[i1].getWidth() << 16) - k2 - 1, l2, j4, k, l, -j3, k3, i2, overlay, i3, l3, i5);
+				spritePlotTransparent(pixels, sprite.getPixels(), 0, (sprite.getWidth() << 16) - k2 - 1, l2, j4, k, l, -j3, k3, i2, overlay, i3, l3, i5);
 				return;
 			}
 			if (!flag) {
-				spritePlotTransparent(pixels, sprites[i1].getPixels(), 0, k2, l2, j4, k, l, j3, k3, i2, overlay, k1, i3, l3, i5);
+				spritePlotTransparent(pixels, sprite.getPixels(), 0, k2, l2, j4, k, l, j3, k3, i2, overlay, k1, i3, l3, i5);
 				return;
 			}
-			spritePlotTransparent(pixels, sprites[i1].getPixels(), 0, (sprites[i1].getWidth() << 16) - k2 - 1, l2, j4, k, l, -j3, k3, i2, overlay, k1, i3, l3, i5);
+			spritePlotTransparent(pixels, sprite.getPixels(), 0, (sprite.getWidth() << 16) - k2 - 1, l2, j4, k, l, -j3, k3, i2, overlay, k1, i3, l3, i5);
 		}
 
 		/// A helper function for rendering
@@ -1267,7 +1272,16 @@ public final class AvatarGenerator {
 
 					if (animationIndex >= 0) {
 						AnimationDef animationDef = HeldEquipmentAvatarAnimations.resolve(animations, animationIndex);
-						Sprite sprite = spriteTree.get(animationDef.getCategory()).get(animationDef.getName()).getFrames()[1].getSprite();
+						Map<String, Entry> family = spriteTree.get(animationDef.getCategory());
+						Entry entry = family.get(animationDef.getName());
+						WhiteEquipmentAppearances white = WhiteEquipmentAppearances.forAvatar(animationIndex + 1);
+						if (white != null && entry == null) {
+							AnimationDef fallback = animations.get(white.classicAppearance - 1);
+							entry = spriteTree.get(fallback.getCategory()).get(fallback.getName());
+							if (entry == null) continue;
+						}
+						Sprite sprite = entry.getFrames()[1].getSprite();
+						if (white != null) sprite = sprite.silverVariant();
 
 						int something1 = sprite.getSomething1();
 						int something2 = sprite.getSomething2();

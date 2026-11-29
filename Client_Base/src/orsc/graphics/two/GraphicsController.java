@@ -1,6 +1,7 @@
 package orsc.graphics.two;
 
 import com.openrsc.client.entityhandling.EntityHandler;
+import com.openrsc.client.entityhandling.WhiteEquipmentAppearances;
 import com.openrsc.client.entityhandling.defs.ItemDef;
 import com.openrsc.client.entityhandling.defs.SpriteDef;
 import com.openrsc.client.entityhandling.defs.extras.AnimationDef;
@@ -184,6 +185,7 @@ public class GraphicsController {
 	private int[] m_Xb;
 	private ZipFile spriteArchive;
 	private final RemasteredSpriteResolver remasteredSpriteResolver = new RemasteredSpriteResolver();
+	private final WhiteMetalSprites whiteMetalSprites = new WhiteMetalSprites();
 	// Private A/B switch; only the installed browser's explicitly opted-in main
 	// software-overlay surface can suppress command streams its sink never reads.
 	private static final boolean BROWSER_FRAME_PREPARATION = !"false".equalsIgnoreCase(
@@ -1727,7 +1729,7 @@ public class GraphicsController {
 				return Sprite.getUnknownSprite(18, 18);
 			}
 			canonical = sprites[animation.getNumber() + offset];
-			return remasteredSpriteResolver.resolve(animation, offset, canonical);
+			return resolveAnimationSprite(animation, offset, canonical);
 		}
 
 		try {
@@ -1738,7 +1740,12 @@ public class GraphicsController {
 		} catch (NullPointerException ignored) {
 			canonical = Sprite.getUnknownSprite(18, 18);
 		}
-		return remasteredSpriteResolver.resolve(animation, offset, canonical);
+		return resolveAnimationSprite(animation, offset, canonical);
+	}
+
+	private Sprite resolveAnimationSprite(AnimationDef animation, int offset, Sprite canonical) {
+		Sprite sprite = remasteredSpriteResolver.resolve(animation, offset, canonical);
+		return animation != null && animation.usesWhiteMetalPalette() ? whiteMetalSprites.resolve(sprite, false) : sprite;
 	}
 
 	public Sprite spriteSelect(SpriteDef sprite) {
@@ -1754,7 +1761,9 @@ public class GraphicsController {
 	}
 
 	public Sprite resolveRemastered(ItemDef item, Sprite canonical) {
-		return remasteredSpriteResolver.resolve(RemasteredSpriteKey.forItem(item), canonical);
+		Sprite sprite = remasteredSpriteResolver.resolve(RemasteredSpriteKey.forItem(item), canonical);
+		return WhiteEquipmentAppearances.isWhiteMetalItem(item.id)
+			? whiteMetalSprites.resolve(sprite, item.id == WhiteEquipmentAppearances.COATED_WHITE_SCIMITAR_ITEM) : sprite;
 	}
 
 	public String getRemasteredSpriteDiagnostics() {
@@ -4814,6 +4823,7 @@ public class GraphicsController {
 	}
 
 	public boolean fillSpriteTree() {
+		whiteMetalSprites.clear();
 		File workspaceFile = new File(Config.F_CACHE_DIR, "video" + File.separator + "Custom_Sprites.osar");
 		if (!workspaceFile.exists())
 			return false;

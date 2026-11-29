@@ -281,6 +281,7 @@ public final class EntityHandler {
             loadItems(getServer().getConfig().CONFIG_DIR + "/defs/BattleaxeCoatingItemDefs.json");
 		}
 		applyRecoveredEquipmentAppearances();
+		applyWhiteEquipmentAppearances();
 		LOGGER.info("Loaded " + items.size() + " item definitions");
 
 		doors = (DoorDef[]) getPersistenceManager().load("defs/DoorDef.xml");
@@ -1064,6 +1065,15 @@ public final class EntityHandler {
             for(int id:com.openrsc.server.content.coatings.ScimitarCoatingCatalog.coatedIds())
                 setItemAppearance(id,com.openrsc.server.content.coatings.ScimitarCoatingCatalog.appearance(id));
         }
+	}
+
+	private void applyWhiteEquipmentAppearances() {
+		for (WhiteEquipmentAppearances alias : WhiteEquipmentAppearances.values()) {
+			if (alias.item != null) {
+				setItemAppearance(alias.item.id(), alias.appearance.id());
+			}
+		}
+		setItemAppearance(ItemId.WHITE_PLATE_MAIL_TOP.id(), AppearanceId.SILVER_WHITE_PLATE_BODY.id());
 	}
 
 	private void applyHeldEquipmentAppearanceOverrides() {
