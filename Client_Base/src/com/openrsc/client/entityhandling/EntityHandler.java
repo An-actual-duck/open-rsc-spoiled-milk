@@ -417,8 +417,9 @@ public class EntityHandler {
 		textures.add(new TextureDef("divine-water-dirt-seep", "", 4117));
 		// CLERIC WELL TEXTURES END
 		textures.add(new TextureDef("floor-cobblestone", "", 4118)); // 73
-		textures.add(new TextureDef("floor-wide-planks", "", 4119)); // 74
+		textures.add(new TextureDef("floor-brick", "", 4119)); // 74
 		textures.add(new TextureDef("planks-window-centered", "", 4120)); // 75
+		textures.add(new TextureDef("cathedral-window-centered", "", 4121)); // 76
 
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {
@@ -8607,7 +8608,7 @@ public class EntityHandler {
 		doors.add(new DoorDef("railings", "", "WalkTo", "Examine", 1, 0, 192,
 			12, 12, i++));
 		doors.add(new DoorDef("Stained glass window", "", "WalkTo", "Examine",
-			1, 0, 192, 18, 18, i++));
+			1, 0, 192, 76, 76, i++));
 		doors.add(new DoorDef("Highwall", "", "WalkTo", "Examine", 1, 0, 275,
 			2, 2, i++));
 		doors.add(new DoorDef("Door", "The door is shut", "Open", "Examine", 1,
@@ -9046,7 +9047,7 @@ public class EntityHandler {
 		doors.add(new DoorDef("High stone window", "A stone window with masonry above", "WalkTo", "Examine",
 			1, 0, 275, 5, 5, i++, 0, 0, 192, 2, 2)); //216
 		doors.add(new DoorDef("High stained glass window", "Stained glass with stone masonry above", "WalkTo", "Examine",
-			1, 0, 275, 18, 18, i++, 0, 0, 192, 2, 2)); //217
+			1, 0, 275, 76, 76, i++, 0, 0, 192, 2, 2)); //217
 		doors.add(new DoorDef("High stone arrowslit", "An arrowslit with stone masonry above", "WalkTo", "Examine",
 			1, 0, 275, 7, 7, i++, 0, 0, 192, 2, 2)); //218
 		doors.add(new DoorDef("High barred stone window", "A barred window with stone masonry above", "WalkTo", "Examine",

@@ -61,7 +61,7 @@ public final class WorldEditorDefinitionCatalog {
 		"Ichor",
 		"Divine Water",
 		"Cobblestone",
-		"Wide Wood Planks"
+		"Brick Floor"
 	};
 
 	public static final class Entry {

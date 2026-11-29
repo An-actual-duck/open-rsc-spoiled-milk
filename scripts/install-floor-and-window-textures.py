@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack the three authored floor and window textures into both native caches."""
+"""Pack the authored floor and window textures into both native caches."""
 
 import argparse
 import gzip
@@ -17,11 +17,11 @@ OSAR = "Client_Base/Cache/video/Custom_Sprites.osar"
 CLASSIC = "Client_Base/Cache/video/Authentic_Sprites.orsc"
 TEXTURE_DIR = ROOT / "dev/myworld/assets/runtime/world/textures"
 TEXTURES = (
-    ("73", "4118", "floor-cobblestone.png"),
-    ("74", "4119", "floor-wide-planks.png"),
-    ("75", "4120", "planks-window-centered.png"),
+    ("73", "4118", "floor-cobblestone.png", 64),
+    ("74", "4119", "floor-brick.png", 64),
+    ("75", "4120", "planks-window-centered.png", 64),
+    ("76", "4121", "cathedral-window-centered.png", 128),
 )
-SIZE = 64
 
 
 def read_osar(data):
@@ -39,10 +39,10 @@ def write_osar(groups):
     return gzip.compress(bytes([len(groups)]) + b"".join(records), mtime=0)
 
 
-def texture_pixels(name):
+def texture_pixels(name, size):
     with Image.open(TEXTURE_DIR / name) as image:
-        if image.size != (SIZE, SIZE) or image.convert("RGBA").getchannel("A").getextrema() != (255, 255):
-            raise ValueError(f"Expected a fully opaque {SIZE}×{SIZE} texture: {name}")
+        if image.size != (size, size) or image.convert("RGBA").getchannel("A").getextrema() != (255, 255):
+            raise ValueError(f"Expected a fully opaque {size}×{size} texture: {name}")
         rgb = image.convert("RGB").tobytes()
     pixels = list(struct.iter_unpack("BBB", rgb))
     palette = sorted(set(pixels))
@@ -51,16 +51,16 @@ def texture_pixels(name):
     return pixels, palette
 
 
-def custom_record(texture, pixels, palette):
+def custom_record(texture, pixels, palette, size):
     indices = {color: i for i, color in enumerate(palette)}
     return (texture.encode("ascii") + b"\0" + bytes([0, 1, len(palette) - 1])
             + b"".join(bytes(color) for color in palette)
-            + struct.pack(">HHBhhHH", SIZE, SIZE, 0, 0, 0, SIZE, SIZE)
+            + struct.pack(">HHBhhHH", size, size, 0, 0, 0, size, size)
             + bytes(indices[color] for color in pixels))
 
 
-def classic_record(pixels):
-    return (struct.pack(">iiBiiii", SIZE, SIZE, 0, 0, 0, SIZE, SIZE)
+def classic_record(pixels, size):
+    return (struct.pack(">iiBiiii", size, size, 0, 0, 0, size, size)
             + b"".join(bytes((0, *color)) for color in pixels))
 
 
@@ -146,10 +146,10 @@ def main():
     parser.add_argument("--baseline", help="Also prove exact preservation against this pre-installation Git revision")
     args = parser.parse_args()
     custom, classic = {}, {}
-    for texture, sprite, name in TEXTURES:
-        pixels, palette = texture_pixels(name)
-        custom[texture] = custom_record(texture, pixels, palette)
-        classic[sprite] = classic_record(pixels)
+    for texture, sprite, name, size in TEXTURES:
+        pixels, palette = texture_pixels(name, size)
+        custom[texture] = custom_record(texture, pixels, palette, size)
+        classic[sprite] = classic_record(pixels, size)
 
     custom_path, classic_path = ROOT / OSAR, ROOT / CLASSIC
     old_custom, old_classic = custom_path.read_bytes(), classic_path.read_bytes()
@@ -166,7 +166,7 @@ def main():
             custom_path.write_bytes(new_custom)
         if old_classic != new_classic:
             classic_path.write_bytes(new_classic)
-    print("PASS three matching native textures and exact preservation of prior cache records")
+    print("PASS matching native textures and exact preservation of prior cache records")
 
 
 if __name__ == "__main__":

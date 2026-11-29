@@ -51,8 +51,9 @@ public final class TallStoneWindowTest {
             Scene scene=new Scene(graphics,16,4096,4);scene.setMidpoints(256,true,960,480,256,9,480);
             scene.fogLandscapeDistance=4000;scene.fogEntityDistance=4000;scene.setFrustum(0,11,7,EntityHandler.textureCount());
             field(orsc.mudclient.class,"scene").set(client,scene);
-            for(int texture:new int[]{2,5,7,18,27}){
-                Path p=textures.resolve(String.format("id-%05d.png",3225+texture));
+            for(int texture:new int[]{2,5,7,27,76}){
+                Path p=texture == 76 ? Paths.get("dev/myworld/assets/runtime/world/textures/cathedral-window-centered.png")
+                    : textures.resolve(String.format("id-%05d.png",3225+texture));
                 BufferedImage image=ImageIO.read(p.toFile());int w=image.getWidth(),h=image.getHeight();
                 int[] pixels=image.getRGB(0,0,w,h,null,0,w);for(int i=0;i<pixels.length;i++)pixels[i]&=0xffffff;
                 // Exercise the maintained client's exact histogram/palette conversion.

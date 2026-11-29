@@ -71,8 +71,8 @@
     <command1>WalkTo</command1>
     <command2>Examine</command2>
     <modelVar1>192</modelVar1>
-    <modelVar2>18</modelVar2>
-    <modelVar3>18</modelVar3>
+    <modelVar2>76</modelVar2>
+    <modelVar3>76</modelVar3>
     <doorType>1</doorType>
     <unknown>0</unknown>
   </DoorDef>
@@ -2389,7 +2389,7 @@
   <DoorDef>
     <name>High stained glass window</name><description>Stained glass with stone masonry above</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <modelVar1>275</modelVar1><modelVar2>18</modelVar2><modelVar3>18</modelVar3>
+    <modelVar1>275</modelVar1><modelVar2>76</modelVar2><modelVar3>76</modelVar3>
     <doorType>1</doorType><unknown>0</unknown>
     <wallLowerHeight>192</wallLowerHeight><wallUpperFront>2</wallUpperFront><wallUpperBack>2</wallUpperBack>
   </DoorDef>
