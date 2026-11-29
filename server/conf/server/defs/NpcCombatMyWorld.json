@@ -16258,6 +16258,27 @@
           "damageKind": "dot"
         }
       ]
+    },
+    {
+      "id": 883,
+      "name": "Sickly Half Dead Rat",
+      "policy": "canonical",
+      "power": {"melee": 1, "ranged": 0, "magic": 0},
+      "defense": {"melee": 0, "ranged": 0, "magic": 0},
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": ["melee"],
+      "dispatch": "generic",
+      "weights": {"melee": 100},
+      "projectileRange": 1,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": ["family.rats"],
+      "creatureAffinities": [],
+      "attackTags": {"melee": ["delivery.contact", "physical", "style.melee"]},
+      "specialAttacks": []
     }
   ]
 }

@@ -7127,6 +7127,10 @@ public class EntityHandler {
 				new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
 				0, 0, 0, 0, preview.cameraWidth(), preview.cameraHeight(), 10, 7, 5, preview.npcId));
 		}
+		setCustomNpcDefinition(883, new NPCDef(
+			"Sickly Half Dead Rat", "An overgrown rat too weak to hurt anyone.", "",
+			1, 1, 5, 1, true, new int[]{123, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 346, 136, 7, 7, 45, 883));
 	}
 
 	/** Applies a presentation-only My World NPC rename without changing its combat definition. */
@@ -10475,6 +10479,8 @@ public class EntityHandler {
             addScimitarCoatingDefinitions();
             addBatWingDefinitions();
             addAgilityUtilityDefinitions();
+			setCustomItemDefinition(3475, new ItemDef("Rat's tail", "A tail from a sickly rat on Tutorial Island.",
+				"", 0, 117, "items:117", false, false, 0, 0, false, true, false, 3475));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

@@ -443,7 +443,7 @@ public class Npc extends Mob {
 	}
 
 	public void recordPendingSummoningExperience(final Player player, final int experience, final long expiresTick) {
-		if (player == null || experience <= 0 || expiresTick <= getWorld().getServer().getCurrentTick()) {
+		if (isSicklyTutorialRat() || player == null || experience <= 0 || expiresTick <= getWorld().getServer().getCurrentTick()) {
 			return;
 		}
 		pendingSummoningExperience.put(player.getUsernameHash(), new PendingSummoningExperience(experience, expiresTick));
@@ -912,7 +912,12 @@ public class Npc extends Mob {
 		ActionSender.sendNpcKills(owner);
 
 		/** Item Drops **/
-		dropPersonalItems(personalLootRecipients, owner);
+		if (isSicklyTutorialRat()) {
+			awardSicklyRatExperience(owner);
+			dropItems(owner);
+		} else {
+			dropPersonalItems(personalLootRecipients, owner);
+		}
 
 		for (NpcLootEvent e : deathListeners) {
 			if (mob instanceof Player) {
@@ -1011,6 +1016,13 @@ public class Npc extends Mob {
 	}
 
 	private void dropItems(Player owner, double contributionScale, boolean personalDrop) {
+		if (isSicklyTutorialRat()) {
+			int tail = ItemId.TUTORIAL_RATS_TAIL.id();
+			if (worldAllowsDrop(new Item(tail))) {
+				getWorld().registerItem(createNpcGroundItem(owner, tail, 1, false, false));
+			}
+			return;
+		}
 		/* 1. Custom Rare Drops */
 		if (getConfig().WANT_CUSTOM_SPRITES && !getConfig().WANT_OPENPK_POINTS) {
 			if (this.getID() == NpcId.KING_BLACK_DRAGON.id()) {
@@ -1369,17 +1381,46 @@ public class Npc extends Mob {
 				continue;
 			}
 
-			awardDamageShareXp(
-				player,
-				getCombatDamageInfoBy(id).getLeft(),
-				getRangeDamageInfoBy(id).getLeft(),
-				getMageDamageInfoBy(id).getLeft(),
-				totalCombatXP
-			);
+			if (!isSicklyTutorialRat()) {
+				awardDamageShareXp(
+					player,
+					getCombatDamageInfoBy(id).getLeft(),
+					getRangeDamageInfoBy(id).getLeft(),
+					getMageDamageInfoBy(id).getLeft(),
+					totalCombatXP
+				);
+			}
 			player.resetTrackedDamageAndBlockedDamage(this);
 		}
 
 		return topDamageDealer;
+	}
+
+	private boolean isSicklyTutorialRat() {
+		return getID() == NpcId.SICKLY_HALF_DEAD_RAT.id();
+	}
+
+	private void awardSicklyRatExperience(final Player owner) {
+		if (owner.isExperienceFrozen()) {
+			return;
+		}
+		UUID id = owner.getUUID();
+		int melee = getCombatDamageInfoBy(id).getLeft();
+		int ranged = getRangeDamageInfoBy(id).getLeft();
+		int magic = getMageDamageInfoBy(id).getLeft();
+		int summon = getSummonDamageInfoBy(id).getLeft();
+		Skill skill;
+		if (summon > Math.max(melee, Math.max(ranged, magic))) {
+			skill = Skill.SUMMONING;
+		} else if (magic > melee && magic > ranged) {
+			skill = Skill.MAGIC;
+		} else if (ranged > melee) {
+			skill = Skill.RANGED;
+		} else {
+			skill = Skill.MELEE;
+		}
+		// The tutorial reward is one displayed XP, stored in quarter-XP units.
+		owner.getSkills().addExperience(skill.id(), 4);
 	}
 
 	private int getGroupCombatExperience(final ArrayList<UUID> damageDealerIds) {
