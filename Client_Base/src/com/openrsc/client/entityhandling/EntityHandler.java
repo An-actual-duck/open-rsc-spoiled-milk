@@ -949,7 +949,8 @@ public class EntityHandler {
 		npcs.add(new NPCDef("Guard", "He's here to guard this fortress", "pickpocket", 31, 30, 22, 31, true, sprites, 1, 2, 3, 15523536, 145, 220, 6, 6, 5, i++));
 		sprites = new int[]{3, 4, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 		npcs.add(new NPCDef("Cassie", "She sells shields", shopOption, 35, 25, 10, 30, false, sprites, 16753488, 2, 3, 15523536, 145, 220, 6, 6, 5, i++));
-		sprites = new int[]{19, 34, 43, -1, 49, -1, -1, -1, -1, -1, -1, -1};
+		sprites = new int[]{WhiteEquipmentAppearances.FULL_HELM_ANIMATION, WhiteEquipmentAppearances.PLATE_BODY_ANIMATION,
+			WhiteEquipmentAppearances.PLATE_LEGS_ANIMATION, -1, 49, -1, -1, -1, -1, -1, -1, -1};
 		npcs.add(new NPCDef("White Knight", "A chivalrous knight", "", 55, 60, 52, 58, true, sprites, 1, 0xE7E2D6, 0xE7E2D6, 15523536, 145, 220, 6, 6, 5, i++));
 		sprites = new int[]{3, 4, 2, -1, -1, -1, -1, 93, -1, -1, -1, -1};
 		npcs.add(new NPCDef("Ranael", "A shopkeeper of some sort", shopOption, 35, 25, 10, 30, false, sprites, 16753488, 14518442, 3, 13415270, 145, 235, 6, 6, 5, i++));
@@ -965,7 +966,8 @@ public class EntityHandler {
 		npcs.add(new NPCDef("Black Knight", "A sinister looking knight", "", 45, 50, 42, 48, true, sprites, 1, 2, 3, 15523536, 145, 220, 6, 6, 5, i++));
 		sprites = new int[]{139, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 		npcs.add(new NPCDef("Greldo", "A small green warty creature", "", 8, 9, 5, 9, true, sprites, 0, 0, 0, 0, 219, 206, 9, 8, 5, i++));
-		sprites = new int[]{19, 34, 43, -1, 49, -1, -1, -1, -1, -1, -1, -1};
+		sprites = new int[]{WhiteEquipmentAppearances.FULL_HELM_ANIMATION, WhiteEquipmentAppearances.PLATE_BODY_ANIMATION,
+			WhiteEquipmentAppearances.PLATE_LEGS_ANIMATION, -1, 49, -1, -1, -1, -1, -1, -1, -1};
 		npcs.add(new NPCDef("Sir Amik Varze", "The leader of the white knights", "", 55, 60, 52, 58, false, sprites, 1, 2, 3, 15523536, 145, 220, 6, 6, 5, i++));
 		sprites = new int[]{3, 29, 38, 48, -1, -1, -1, -1, -1, -1, -1, -1};
 		npcs.add(new NPCDef("Guildmaster", "He's in charge of this place", "", 40, 40, 40, 40, false, sprites, 1, 13385932, 3, 13415270, 145, 220, 6, 6, 5, i++));
@@ -1029,11 +1031,9 @@ public class EntityHandler {
 		npcs.add(new NPCDef("King Scorpion", "Wow scorpions shouldn't grow that big", "", 40, 38, 30, 39, true, sprites, 0, 0, 0, 0, 543, 312, 7, 7, 45, i++));
 		sprites = new int[]{6, 1, 2, -1, 48, -1, -1, -1, -1, -1, -1, -1};
 		npcs.add(new NPCDef("Pirate", "A vicious pirate", "", 35, 25, 20, 30, true, sprites, 1, 15658615, 14483456, 15523536, 145, 220, 6, 6, 5, i++));
-		if (Config.S_WANT_CUSTOM_SPRITES) {
-			sprites = new int[]{19, 34, 43, -1, 49, -1, -1, -1, -1, -1, -1, 512};
-		} else {
-			sprites = new int[]{19, 34, 43, -1, 49, -1, -1, -1, -1, -1, -1, -1};
-		}
+		sprites = new int[]{WhiteEquipmentAppearances.FULL_HELM_ANIMATION, WhiteEquipmentAppearances.PLATE_BODY_ANIMATION,
+			WhiteEquipmentAppearances.PLATE_LEGS_ANIMATION, -1, 49, -1, -1, -1, -1, -1, -1,
+			Config.S_WANT_CUSTOM_SPRITES ? 512 : -1};
 		npcs.add(new NPCDef("Sir Vyvin", "One of the white knights of Falador", "", 55, 60, 52, 58, false, sprites, 1, 2, 3, 15523536, 145, 220, 6, 6, 5, i++));
 		sprites = new int[]{7, 1, 2, -1, 116, -1, 84, 90, -1, -1, -1, -1};
 		npcs.add(new NPCDef("Monk of Zamorak", "An evil cleric", "", 28, 32, 30, 28, true, sprites, 16761440, 65535, 255, 15392466, 145, 220, 6, 6, 5, i++));
@@ -4640,8 +4640,8 @@ public class EntityHandler {
 		addItemDefinition(new ItemDef("White Plate Mail Legs", "These look pretty heavy", "", 1920, 9, "items:9", false, true, 644, 0xE7E2D6, false, false, true, 2164));
 		addItemDefinition(new ItemDef("White Plate Mail Body", "Provides excellent protection", "", 3840, 8, "items:8", false, true, 322, 0xE7E2D6, false, false, true, 2165));
 		addItemDefinition(new ItemDef("White Plate Mail Legs", "These look pretty heavy", "", 1920, 9, "items:9", false, true, 644, 0xE7E2D6, false, false, true, 2166));
-		addItemDefinition(new ItemDef("White Chain Mail Legs", "A series of connected metal rings", "", 720, 590, "items:590", false, true, 128, 0xE7E2D6, false, false, true, 2167));
-		addItemDefinition(new ItemDef("White Chain Mail Top", "A series of connected metal rings", "", 1440, 595, "items:595", false, true, 64, 0xE7E2D6, false, false, true, 2168));
+		addItemDefinition(new ItemDef("White Chain Mail Legs", "A series of connected metal rings", "", 720, Config.S_WANT_CUSTOM_SPRITES ? 590 : 9, "items:590", false, true, 128, 0xE7E2D6, false, false, true, 2167));
+		addItemDefinition(new ItemDef("White Chain Mail Top", "A series of connected metal rings", "", 1440, Config.S_WANT_CUSTOM_SPRITES ? 595 : 7, "items:595", false, true, 64, 0xE7E2D6, false, false, true, 2168));
 
 		// Custom certificate names
 		if (Config.S_WANT_BANK_NOTES && !Config.S_WANT_CERT_AS_NOTES) {
@@ -8308,6 +8308,7 @@ public class EntityHandler {
         animations.add(new AnimationDef("woolboots","equipment",0x65B8AC,0,true,false,0));
         animations.add(new AnimationDef("woolgloves","equipment",0x65B8AC,0,true,false,0));
         animations.add(new AnimationDef("cape","equipment",0x65B8AC,0,true,false,0));
+        WhiteEquipmentAppearances.appendAnimations(animations, Config.S_WANT_CUSTOM_SPRITES);
 	}
 
 	private static void verifyAnimationDefinition(int appearanceId, String expectedName, int expectedColour) {

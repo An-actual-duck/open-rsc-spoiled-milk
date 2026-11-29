@@ -1,6 +1,7 @@
 package com.openrsc.server.avatargenerator;
 
 import com.openrsc.server.external.HeldEquipmentFamilies;
+import com.openrsc.server.external.WhiteEquipmentAppearances;
 import com.openrsc.server.external.SlayerArtAppearances;
 import com.openrsc.server.avatargenerator.AvatarFormat.AnimationDef;
 import java.util.List;
@@ -9,6 +10,11 @@ import java.util.List;
 public final class HeldEquipmentAvatarAnimations {
  private HeldEquipmentAvatarAnimations() { }
  public static AnimationDef resolve(List<AnimationDef> animations, int animationIndex) {
+  WhiteEquipmentAppearances white = WhiteEquipmentAppearances.forAvatar(animationIndex + 1);
+  if (white != null) {
+   AnimationDef classic = animations.get(white.classicAppearance - 1);
+   return new AnimationDef(white.customFamily, "equipment", 0xFFFFFF, 0, true, false, classic.getNumber());
+  }
   for (SlayerArtAppearances.Mapping mapping : SlayerArtAppearances.MAPPINGS) {
    if (mapping.appearanceId - 1 != animationIndex) continue;
    for (AnimationDef base : animations) {

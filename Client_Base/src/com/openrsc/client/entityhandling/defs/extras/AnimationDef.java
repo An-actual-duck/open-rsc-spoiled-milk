@@ -6,6 +6,7 @@ public class AnimationDef {
 	private int charColour;
 	private int blueMask;
 	private int genderModel;
+	private boolean whiteMetalPalette;
 	private boolean hasA; // Has fighting animation
 	private boolean hasF; // Has special fighting animation for the weapon; used authentically on zombweapon, skelweapon, gobweapon
 	public int number;
@@ -30,6 +31,14 @@ public class AnimationDef {
 		this.hasA = hasA;
 		this.hasF = hasF;
 		this.number = number;
+	}
+
+	public boolean usesWhiteMetalPalette() {
+		return whiteMetalPalette;
+	}
+
+	public void useWhiteMetalPalette() {
+		whiteMetalPalette = true;
 	}
 
 	public String getName() {

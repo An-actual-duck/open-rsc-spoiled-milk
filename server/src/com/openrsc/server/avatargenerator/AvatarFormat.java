@@ -18,6 +18,7 @@ public class AvatarFormat {
 		private int yShift;
 		private int something1;
 		private int something2;
+		private Sprite silverVariant;
 
 		Sprite(int[] pixels, int width, int height) {
 			this.pixels = pixels;
@@ -73,6 +74,28 @@ public class AvatarFormat {
 		int getYShift() {
 			return yShift;
 		}
+		synchronized Sprite silverVariant() {
+			if (silverVariant != null) return silverVariant;
+			int[] recolored = pixels.clone();
+			for (int i = 0; i < recolored.length; i++) {
+				int rgb = recolored[i];
+				int value = rgb & 0xFF;
+				if (value == 0 || (rgb >>> 8 & 0xFF) != value || (rgb >>> 16 & 0xFF) != value) continue;
+				double tone = value / 255.0;
+				int silver = (int) Math.round(value + 0.96 * value * (1.0 - tone));
+				int red = silver - (int) Math.round(10 * tone);
+				int green = silver - (int) Math.round(4 * tone);
+				recolored[i] = (rgb & 0xFF000000) | red << 16 | green << 8 | silver;
+			}
+			silverVariant = new Sprite(recolored, width, height);
+			silverVariant.requiresShift = requiresShift;
+			silverVariant.xShift = xShift;
+			silverVariant.yShift = yShift;
+			silverVariant.something1 = something1;
+			silverVariant.something2 = something2;
+			return silverVariant;
+		}
+
 		static Sprite unpack(ByteBuffer in)
 			throws
 			IOException {

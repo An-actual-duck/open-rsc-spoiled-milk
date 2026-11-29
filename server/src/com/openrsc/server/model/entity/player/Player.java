@@ -5604,6 +5604,8 @@ public final class Player extends Mob {
 				return AppearanceId.FEMALE_RUNE_PLATE_MAIL_TOP.id();
 			case WHITE_PLATE_MAIL_BODY:
 				return AppearanceId.FEMALE_WHITE_PLATE_MAIL_TOP.id();
+			case SILVER_WHITE_PLATE_BODY:
+				return AppearanceId.SILVER_WHITE_FEMALE_PLATE_BODY.id();
 			case DRAGON_PLATE_MAIL_BODY:
 				return AppearanceId.FEMALE_DRAGON_PLATE_MAIL_TOP.id();
 			case IRONMAN_PLATEBODY:

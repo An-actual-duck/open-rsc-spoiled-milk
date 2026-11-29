@@ -12704,7 +12704,7 @@ public final class mudclient implements Runnable {
 						if (colorVariant == 1) {
 							baseColor = def.getSkinColour();// CacheValues.npcColourSkin[npc.npcId];
 							colorVariant = def.getHairColour();// CacheValues.npcColourHair[npc.npcId];
-						} else if (animID >= 230 && Config.S_WANT_CUSTOM_SPRITES) {
+						} else if (animID >= 230 && Config.S_WANT_CUSTOM_SPRITES && !animationDef.usesWhiteMetalPalette()) {
 							baseColor = def.getSkinColour();// CacheValues.npcColourSkin[npc.npcId];
 						} else if (colorVariant != 2) {
 							if (colorVariant == 3) {
@@ -13086,7 +13086,7 @@ public final class mudclient implements Runnable {
         int colour = animation.getCharColour(), skin = 0;
         if (colour == 1) {
             skin = def.getSkinColour(); colour = def.getHairColour();
-        } else if (animID >= 230 && Config.S_WANT_CUSTOM_SPRITES) {
+        } else if (animID >= 230 && Config.S_WANT_CUSTOM_SPRITES && !animation.usesWhiteMetalPalette()) {
             skin = def.getSkinColour();
         } else if (colour == 3) {
             skin = def.getSkinColour(); colour = def.getBottomColour();
