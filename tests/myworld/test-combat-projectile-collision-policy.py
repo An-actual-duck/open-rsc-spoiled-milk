@@ -168,6 +168,9 @@ classification_fixtures = "".join(
         fixture(1000, "NONE"),  # open chest is ordinary scenery
         fixture(1339, "NONE"),  # collapsed masonry is low projectile-transparent rubble
         fixture(1353, "NONE"),  # new stone rubble blocks walking, not ranged/magic
+        fixture(21, "NONE"),  # stock dock support
+        fixture(1356, "NONE"),  # short dock support
+        fixture(1357, "NONE"),  # tall dock support
         fixture(1340, "NONE"),  # broken table
         fixture(1341, "NONE"),  # destroyed barrel
         fixture(1342, "NONE"),  # fallen pillar

@@ -14806,4 +14806,16 @@
     <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>interaction_spot</objectModel><interactionOnly>true</interactionOnly>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Support short</name><description>A short wooden pole</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_support_short</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Support tall</name><description>A tall wooden pole</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_support_tall</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

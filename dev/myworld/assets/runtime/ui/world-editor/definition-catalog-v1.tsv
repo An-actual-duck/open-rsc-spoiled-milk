@@ -1356,6 +1356,8 @@ scenery	1352	Stone arrowslit	Stone arrowslit	canonical	scenery;canonical	Stone a
 scenery	1353	Stone rubble	Stone rubble	canonical	scenery;canonical	Stone rubble | A low heap of broken stone | WalkTo | Examine | sm_stone_rubble | scenery | canonical
 scenery	1354	Ichor well	Ichor well	canonical	scenery;canonical	Ichor well | A dark pool of ichor seeps through the earth. | Dip sigils | Examine | interaction_spot | scenery | canonical
 scenery	1355	Divine wellspring	Divine wellspring	canonical	scenery;canonical	Divine wellspring | Divine water gathers here, pale blue and still. | Dip sigils | Examine | interaction_spot | scenery | canonical
+scenery	1356	Support short	Support short	canonical	scenery;canonical	Support short | A short wooden pole | WalkTo | Examine | sm_support_short | scenery | canonical
+scenery	1357	Support tall	Support tall	canonical	scenery;canonical	Support tall | A tall wooden pole | WalkTo | Examine | sm_support_tall | scenery | canonical
 boundary	0	Wall	Wall (model: 192 2 2 1)	model	boundary;model;wall	Wall (model: 192 2 2 1) | Wall | WalkTo | Examine | 192 2 2 1 | boundary | model
 boundary	1	Doorframe	Doorframe (model: 192 4 4 0)	model	boundary;model;doorframe	Doorframe (model: 192 4 4 0) | Doorframe | WalkTo | Close | 192 4 4 0 | boundary | model
 boundary	2	Door	Door (model: 192 0 0 1)	model	boundary;model;door	Door (model: 192 0 0 1) | Door | The door is shut | Open | Examine | 192 0 0 1 | boundary | model

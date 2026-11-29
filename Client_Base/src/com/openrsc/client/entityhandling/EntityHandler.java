@@ -10452,6 +10452,8 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Stone rubble", "A low heap of broken stone", "WalkTo", "Examine", 1, 1, 1, 0, "sm_stone_rubble", ++i)); //1353
 		objects.add(new GameObjectDef("Ichor well", "A dark pool of ichor seeps through the earth.", "Dip sigils", "Examine", 0, 1, 1, 0, "interaction_spot", ++i, true)); //1354
 		objects.add(new GameObjectDef("Divine wellspring", "Divine water gathers here, pale blue and still.", "Dip sigils", "Examine", 0, 1, 1, 0, "interaction_spot", ++i, true)); //1355
+		objects.add(new GameObjectDef("Support short", "A short wooden pole", "WalkTo", "Examine", 1, 1, 1, 0, "sm_support_short", ++i)); //1356
+		objects.add(new GameObjectDef("Support tall", "A tall wooden pole", "WalkTo", "Examine", 1, 1, 1, 0, "sm_support_tall", ++i)); //1357
 	}
 
 	public static void load(boolean loadMembers) {

@@ -359,5 +359,44 @@ class NativeImportTest(unittest.TestCase):
                           ("name","objectModel","type","width","height","groundItemVar","command1","command2")],
                          ["Stone rubble","sm_stone_rubble","1","1","1","0","WalkTo","Examine"])
 
+    def test_dock_support_variants_preserve_existing_records_and_stock_model(self):
+        import hashlib
+        import json
+        archive = (ROOT / "Client_Base/Cache/video/models.orsc").read_bytes()
+        entries = native.archive_entries(archive)
+        self.assertGreaterEqual(len(entries), 519)
+        historical = b"".join(header + payload for header, payload in entries[:517])
+        self.assertEqual(hashlib.sha256(historical).hexdigest(),
+                         "6cc5fe0cd4082c30fd50ac9744b528dcbe5c330a9851f2c19470f68c20eccd17")
+        authoring = ROOT / "dev/myworld/assets/authoring/world/dock-support-variants"
+        spec = importlib.util.spec_from_file_location("support_native", authoring / "reproduce-support-native.py")
+        recipe = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(recipe)
+        reproduced = recipe.support_models(archive)
+        receipt = json.loads((authoring / "native-proof.json").read_text())
+        stock = recipe.stock_model(archive)
+        definitions = list(ET.parse(ROOT / "server/conf/server/defs/GameObjectDef.xml").getroot())
+        historical_defs = [[(field.tag, field.text) for field in row] for row in definitions[:1356]]
+        self.assertEqual(hashlib.sha256(json.dumps(historical_defs, separators=(",", ":")).encode()).hexdigest(),
+                         "fddae2381abe4a0e6be624b99959e334eb103f23463340f101aff7e357945cbf")
+        for index, model in enumerate(receipt["models"]):
+            name = model["model"]
+            with self.subTest(model=name):
+                header, payload = entries[517 + index]
+                self.assertEqual(int.from_bytes(header[:4], "big"), native.name_hash(name + ".ob3"))
+                self.assertEqual(payload, reproduced[name])
+                self.assertEqual(hashlib.sha256(payload).hexdigest(), model["sha256"])
+                vertex_count, face_count = struct.unpack_from(">HH", payload)
+                self.assertEqual((vertex_count, face_count), (54, 35))
+                y_start, z_start = 4 + 2 * vertex_count, 4 + 4 * vertex_count
+                self.assertEqual(payload[:y_start], stock[:y_start], "Native X and topology counts")
+                self.assertEqual(payload[z_start:], stock[z_start:], "Native Z, materials, face flags and indices")
+                y = struct.unpack_from(f">{vertex_count}h", payload, y_start)
+                self.assertEqual((min(y), max(y)), (model["nativeTopY"], model["nativeBottomY"]))
+                row = definitions[1356 + index]
+                self.assertEqual([row.findtext(field) for field in
+                                  ("name", "objectModel", "type", "width", "height", "groundItemVar", "command1", "command2")],
+                                 [model["name"], name, "1", "1", "1", "0", "WalkTo", "Examine"])
+
 if __name__ == "__main__":
     unittest.main()
