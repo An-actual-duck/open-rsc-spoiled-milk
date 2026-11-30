@@ -7153,6 +7153,22 @@ public class EntityHandler {
 			"Knight of Zamorak", "A black knight who teaches the ways of Zamorak.", "",
 			1, 1, 10, 1, false, new int[]{18, 32, 42, -1, -1, -1, -1, -1, -1, -1, -1, -1},
 			1, 2, 3, 15523536, 145, 220, 6, 6, 5, 888));
+		setCustomNpcDefinition(889, new NPCDef(
+			"Hide Trader", "Teaches adventurers to turn hides into armour.", "",
+			1, 1, 10, 1, false, new int[]{7, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0x654321, 0x8B7048, 0x554238, 15523536, 145, 200, 6, 6, 5, 889));
+		setCustomNpcDefinition(890, new NPCDef(
+			"Melee Tutor", "Teaches melee combat and smithing on Semi-Tutorial Island.", "",
+			1, 1, 10, 1, false, new int[]{0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0x704327, 0x8B402E, 0x513D37, 15523536, 145, 200, 6, 6, 5, 890));
+		setCustomNpcDefinition(891, new NPCDef(
+			"Ranged Tutor", "Teaches ranged combat and casting shuriken on Semi-Tutorial Island.", "",
+			1, 1, 10, 1, false, new int[]{7, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0x573B27, 0x437051, 0x534C37, 15523536, 145, 200, 6, 6, 5, 891));
+		setCustomNpcDefinition(892, new NPCDef(
+			"Enchanting Tutor", "Teaches rune creation and Summoning on Semi-Tutorial Island.", "",
+			1, 1, 10, 1, false, new int[]{0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0xBDB5A0, 0x586293, 0x454764, 15523536, 145, 200, 6, 6, 5, 892));
 	}
 
 	/** Applies a presentation-only My World NPC rename without changing its combat definition. */

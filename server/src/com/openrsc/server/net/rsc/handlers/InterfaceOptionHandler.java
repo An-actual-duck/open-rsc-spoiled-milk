@@ -150,7 +150,7 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				}
 				break;
 			case TUTORIAL_REWARD_CLOSED:
-				SemiTutorialIsland.acknowledgeReward(player);
+				// Tutorial reward windows are informational.
 				break;
 			case QUEST_COMPLETION_PRESENTATION:
 				if (QuestCompletionPresentation.enabled() && player.isUsingCustomClient()) {

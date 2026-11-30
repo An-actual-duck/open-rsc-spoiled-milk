@@ -122,18 +122,17 @@ public final class QuestCompletionPresentation {
 		player.write(packet.toPacket());
 	}
 
-	public static boolean showTutorialReward(Player player, String title, int itemId, int amount) {
-		String reward = amount + " x " + player.getWorld().getServer().getEntityHandler().getItemDef(itemId).getName();
+	public static void showTutorialReward(Player player, String title, List<String> rewards) {
 		if (!player.getAttribute(CLIENT_ATTRIBUTE, false)) {
-			player.message("Lesson complete: " + title + ". Reward: " + reward);
-			return false;
+			player.message(title + ": " + String.join(", ", rewards));
+			return;
 		}
 		PacketBuilder packet = new PacketBuilder(OPCODE).writeByte(2);
 		writeText(packet, title);
-		packet.writeByte(1);
-		writeText(packet, reward);
+		int count = Math.min(MAX_ROWS, rewards.size());
+		packet.writeByte(count);
+		for (int i = 0; i < count; i++) writeText(packet, rewards.get(i));
 		player.write(packet.toPacket());
-		return true;
 	}
 
 	private static String formatExperience(long quarters) {
