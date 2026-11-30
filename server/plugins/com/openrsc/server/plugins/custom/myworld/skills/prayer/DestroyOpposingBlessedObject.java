@@ -65,8 +65,8 @@ public final class DestroyOpposingBlessedObject implements UseLocTrigger {
 
 		player.incExp(Skill.PRAYER.id(), productionXp * PRAYER_XP_MULTIPLIER, true);
 		player.message("The altar destroys the opposing blessed object.");
-		player.message("You gain " + formatDevotionOfferingChange(actualGain) + " devotion to " + formatGodLine(worshippedGod) + ".");
-		player.message("You lose " + formatDevotionOfferingChange(actualLoss) + " devotion to " + formatGodLine(itemGod) + ".");
+		player.message((actualGain > 0 ? "@gre@" : "") + "You gain " + formatDevotionOfferingChange(actualGain) + " devotion to " + formatGodLine(worshippedGod) + ".");
+		player.message((actualLoss > 0 ? "@red@" : "") + "You lose " + formatDevotionOfferingChange(actualLoss) + " devotion to " + formatGodLine(itemGod) + ".");
 	}
 
 	private PrayerCatalog.GodLine getBlessedObjectGodLine(final int itemId) {

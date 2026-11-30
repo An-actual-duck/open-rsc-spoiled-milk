@@ -364,20 +364,20 @@ public final class Devotion {
 		if (newDevotion > 0) {
 			player.playerServerMessage(
 				MessageType.QUEST,
-				"Your devotion to " + formatGodLine(godLine) + " grows. Future offerings grant +" + newDevotion + " Worship XP."
+				"@gre@Your devotion to " + formatGodLine(godLine) + " grows. Future offerings grant +" + newDevotion + " Worship XP."
 			);
 			return;
 		}
 		if (newDevotion == 0) {
 			player.playerServerMessage(
 				MessageType.QUEST,
-				"Your devotion to " + formatGodLine(godLine) + " recovers to neutral."
+				"@gre@Your devotion to " + formatGodLine(godLine) + " recovers to neutral."
 			);
 			return;
 		}
 		player.playerServerMessage(
 			MessageType.QUEST,
-			"Your devotion to " + formatGodLine(godLine) + " recovers. Current devotion: " + newDevotion + "."
+			"@gre@Your devotion to " + formatGodLine(godLine) + " recovers. Current devotion: " + newDevotion + "."
 		);
 	}
 

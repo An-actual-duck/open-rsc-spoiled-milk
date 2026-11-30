@@ -1,5 +1,6 @@
 package com.openrsc.server.plugins.custom.myworld.tutorial;
 
+import com.openrsc.server.constants.BoundaryId;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.content.Devotion;
@@ -74,7 +75,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
     @Override
     public void onOpBound(Player player, GameObject boundary, Integer click) {
         if (SemiTutorialIsland.introduced(player)) {
-            doWallMovePlayer(boundary, player, boundary.getID(), 0, false);
+            doDoor(boundary, player, BoundaryId.DOORFRAME_UNUSED.id());
             return;
         }
         Npc curator = player.getWorld().getNpc(NpcId.ISLAND_CURATOR.id(), 107, 109, 935, 937);
@@ -94,7 +95,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                 "On that note, you're free to head through the door and get started");
             SemiTutorialIsland.introduce(player);
             reply = multi(player, npc, "Got it, tutorials, free stuff, I'm on it",
-                "I've had enough of this, send me to Lumbridge");
+                "I'm not a fan of tutorials, send me to Lumbridge");
         } else {
             npcsay(player, npc, "You're back! Does that mean you're ready to go?");
             reply = multi(player, npc, "No, not yet", "I'm ready to head to Lumbridge");
@@ -239,7 +240,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
             grant(player, BONES, missing, DEVOTION_BONES);
             return;
         }
-        npcsay(player, npc, "Did you see that? You gained a devotion point",
+        npcsay(player, npc, "Did you see the green message? You gained a devotion point",
             "You'll gain a devotion point every 10 bones you bury",
             "But what does that do? Well, here is another pile of bones",
             "Bury them and pay attention to your XP, then talk to me again");
