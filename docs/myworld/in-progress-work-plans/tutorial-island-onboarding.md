@@ -26,8 +26,8 @@ dialogue and their lesson progression. This plan supersedes the
   the player try it. Keep dialogue short enough for the game's dialogue pages
   and use the skill guides for deeper explanations.
 - Players can return to the Island Curator at any time to leave for Lumbridge.
-  The [departure confirmation](#departure-confirmation) warns that leaving
-  forfeits tutorial rewards they have yet to receive.
+  The [departure confirmation](#departure-confirmation) warns players with
+  outstanding rewards that leaving forfeits those rewards.
 
 ## NPC roles
 
@@ -53,9 +53,11 @@ hands it out and when is still open.
 
 ### First conversation and the door
 
-Speaking with the Island Curator for the first time makes the door passable
-for that player. If the player tries to go through the door first, the door
-starts the same introduction.
+The door becomes passable for that character when the first conversation
+reaches its choice menu. Talking to the curator or trying the locked door
+starts the same introduction. Closing the dialogue before the menu lets the
+player restart it. After reaching the menu, the character can use the door
+even if they close the dialogue without choosing an option.
 
 The curator speaks one line per dialogue page.
 
@@ -87,9 +89,19 @@ The curator speaks one line per dialogue page.
 | Option | Player dialogue | Result |
 | --- | --- | --- |
 | 1 | “No, not yet” | End the conversation. |
-| 2 | “I've had enough of this, send me to Lumbridge” | Open the same [departure confirmation](#departure-confirmation). |
+| 2 | “I'm ready to head to Lumbridge” | Open the same [departure confirmation](#departure-confirmation). |
 
 ### Departure confirmation
+
+Track whether each character has received every tutorial reward. Set the
+all-rewards flag after the final reward is delivered. Use the shorter prompt
+when that flag is set. Use the forfeiture warning when rewards are outstanding
+or when their delivery status cannot be established.
+
+The departure lands at **`120, 648, 0`**, the landing tile of the
+[Lumbridge Teleport spell](../../../server/src/com/openrsc/server/net/rsc/handlers/SpellHandler.java#L2734).
+
+#### Outstanding rewards
 
 > If you haven't finished everything there is to do here
 >
@@ -103,14 +115,18 @@ The curator speaks one line per dialogue page.
 | 2 | “Are those rewards super important?” | Play the reward explanation below, then show these same three options again. |
 | 3 | “I have a few more things to do” | The curator says “Come back when you're ready” and ends the conversation. |
 
-The departure lands at **`120, 648, 0`**, the landing tile of the
-[Lumbridge Teleport spell](../../../server/src/com/openrsc/server/net/rsc/handlers/SpellHandler.java#L2734).
-
 **Reward explanation**
 
 > Not at all, but they'll help you get started
 >
 > So what do you say?
+
+#### All rewards received
+
+> Ready to head to Lumbridge?
+
+Offer “Yes, I'm ready for the real adventure!” and “I have a few more things
+to do” with the same replies and actions as above.
 
 ## Lessons
 
@@ -164,8 +180,8 @@ combat objectives and other supplied tools are open.
 
 The proposed delivery method is to move the automatic starter-bank supplies
 into official tutorial lesson completion rewards. Players who finish lessons
-would earn those rewards through play. Skipping requires the warning about
-the rewards they are giving up.
+would earn those rewards through play. On departure, the curator warns about
+any outstanding rewards that the player would give up.
 
 The reward bundle for each lesson and how already-earned rewards are handled
 on exit still need decisions. The current welcome and starter-bank logic is
