@@ -103,6 +103,9 @@ The curator speaks one line per dialogue page.
 | 2 | “Are those rewards super important?” | Play the reward explanation below, then show these same three options again. |
 | 3 | “I have a few more things to do” | The curator says “Come back when you're ready” and ends the conversation. |
 
+The departure lands at **`120, 648, 0`**, the landing tile of the
+[Lumbridge Teleport spell](../../../server/src/com/openrsc/server/net/rsc/handlers/SpellHandler.java#L2734).
+
 **Reward explanation**
 
 > Not at all, but they'll help you get started
@@ -164,9 +167,9 @@ into official tutorial lesson completion rewards. Players who finish lessons
 would earn those rewards through play. Skipping requires the warning about
 the rewards they are giving up.
 
-The reward bundle for each lesson, how already-earned rewards are handled on
-exit, and the exact Lumbridge arrival tile still need decisions. The current welcome and starter-bank logic is tracked
-in [ActionSender](../../../server/src/com/openrsc/server/net/rsc/ActionSender.java)
+The reward bundle for each lesson and how already-earned rewards are handled
+on exit still need decisions. The current welcome and starter-bank logic is
+tracked in [ActionSender](../../../server/src/com/openrsc/server/net/rsc/ActionSender.java)
 and described in the [server R2 plan](server-r2-plan.md#L198).
 
 ## Existing game content and wiring to check
@@ -200,7 +203,6 @@ and described in the [server R2 plan](server-r2-plan.md#L198).
   for each mini-quest. Decide how to detect actions such as burying the bones,
   making the requested gear and trying the combat mechanic.
 - Identify the Island Curator's door on the saved map and confirm the dungeon
-  entrance and workstation interactions. Choose the exact Lumbridge arrival
-  tile.
+  entrance and workstation interactions.
 - Confirm what replaces the starter-bank grant, when rewards are delivered,
   and which items players can take with them on exit.
