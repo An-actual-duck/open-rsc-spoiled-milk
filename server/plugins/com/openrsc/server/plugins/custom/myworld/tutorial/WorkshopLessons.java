@@ -120,9 +120,9 @@ final class WorkshopLessons {
             if (!player.getCache().hasKey(BODY_PRACTICE_RUNES)) {
                 givePracticeRunes(player, npc, INITIAL_BODY_RUNES);
                 if (player.getCache().hasKey(BODY_PRACTICE_RUNES)) {
-                    npcsay(player, npc, "Those life runes can summon a Broodling Spider.",
-                        "I've given you body runes for the cast. Pick the spider in Summoning.",
-                        "Come back once you've summoned it.");
+                    npcsay(player, npc, "Life runes are used for summoning",
+                        "With a body rune you can summon a Broodling spider",
+                        "Here's a couple, try summoning one then talk to me again");
                 }
                 return;
             }
@@ -131,15 +131,17 @@ final class WorkshopLessons {
         }
 
         if (inventory.hasCatalogID(ItemId.RUNE_STONE.id(), false)) {
-            npcsay(player, npc, "Use the Life Altar to turn all your stone into life runes.",
-                "Come back when you've made some.");
+            npcsay(player, npc, "Next simply interact with the life altar",
+                "All your stones will become life runes",
+                "Come back to me once you have some");
             player.getCache().store(ENCHANT_INTRO, true);
             return;
         }
 
         if (!player.getCache().hasKey(ENCHANT_INTRO)) {
-            npcsay(player, npc, "Enchanting turns stone into runes.",
-                "Grab the pickaxe in the southeast mine and bring me some stone.");
+            npcsay(player, npc, "Enchanting is like runecrafting, it turns stone into runes",
+                "To get stone, head to the mine to the southeast",
+                "Grab the pickaxe there and mine the rocks and bring me some stone");
             player.getCache().store(ENCHANT_INTRO, true);
         } else {
             npcsay(player, npc, "The pickaxe and stone rocks are in the southeast mine.");
