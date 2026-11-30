@@ -48,7 +48,7 @@ and the training rat's appearance is approved.
 | Ranged tutor | Requests tin shuriken and uses the same dungeon to introduce the ranged weapon and combat. |
 | Sickly Half Dead Rat | Training enemy already placed on level `-1` in the saved map. |
 
-The cave north of the Worship building contains stone rocks and a pickaxe.
+The cave south of the Worship building contains stone rocks and a pickaxe.
 The chisel for the sigil lesson is on the table behind the Worship Tutor.
 
 ## Island Curator
@@ -253,7 +253,7 @@ devotion state from before that offering.
 #### Cleric and Blessing tutorial
 
 The Worship Tutor introduces Cleric spells and sends the player to mine stone
-in the cave north of the building. The player can pick up a pickaxe there.
+in the cave south of the building. The player can pick up a pickaxe there.
 
 > So you're interested in cleric spells
 >
@@ -269,7 +269,7 @@ in the cave north of the building. The player can pick up a pickaxe there.
 >
 > Let's learn how to make a god sigil
 >
-> North of here is a cave with some rocks and a pickaxe
+> South of here is a cave with some rocks and a pickaxe
 >
 > Mine the rocks that produce stone, when you have some, return to me
 

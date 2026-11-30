@@ -147,7 +147,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                     "Cleric spells use sigils to cast",
                     "They're like runes, but you make them differently",
                     "Let's learn how to make a god sigil",
-                    "North of here is a cave with some rocks and a pickaxe",
+                    "South of here is a cave with some rocks and a pickaxe",
                     "Mine a piece of stone, then come back and see me");
                 setStage(player, MINING);
                 break;
