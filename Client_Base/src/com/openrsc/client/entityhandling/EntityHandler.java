@@ -10480,7 +10480,7 @@ public class EntityHandler {
             addBatWingDefinitions();
             addAgilityUtilityDefinitions();
 			setCustomItemDefinition(3475, new ItemDef("Rat's tail", "A tail from a sickly rat on Tutorial Island.",
-				"", 0, 117, "items:117", false, false, 0, 0, false, true, false, 3475));
+				"", 0, 117, "external-png:tutorial-rat-tail@35x22", false, false, 0, 0, false, true, false, 3475));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();
