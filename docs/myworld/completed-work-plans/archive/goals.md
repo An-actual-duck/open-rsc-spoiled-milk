@@ -903,6 +903,9 @@ It likely affects at least:
 
 ### G-016: Repurpose Tutorial Island as late-game content
 
+The [active Tutorial Island onboarding plan](../../in-progress-work-plans/tutorial-island-onboarding.md)
+supersedes this historical proposal.
+
 - Status: `Idea`
 - Priority: `Medium`
 
