@@ -1,6 +1,7 @@
 package com.openrsc.server;
 
 import com.openrsc.server.constants.AppearanceId;
+import com.openrsc.server.external.ShurikenAppearances;
 import com.openrsc.server.external.WhiteEquipmentAppearances;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.SceneryId;
@@ -4903,6 +4904,7 @@ public final class GameStateUpdater {
 
 						int weaponSprite = WhiteEquipmentAppearances.forClient(wornItems[AppearanceId.SLOT_WEAPON],
 							player.getClientVersion(), false, false);
+						weaponSprite = ShurikenAppearances.forClient(weaponSprite, player.getClientVersion(), false);
 						// as char to indicate to the generator to use appearancebyte
 						if (isRetroClient) {
 							updatesAlt.add((byte) 11); // Equipment count
@@ -4943,6 +4945,7 @@ public final class GameStateUpdater {
 						for (int wornAppearance : wornItems) {
 							int i = WhiteEquipmentAppearances.forClient(wornAppearance, player.getClientVersion(),
 								isCustomClient, getServer().getConfig().WANT_CUSTOM_SPRITES);
+							i = ShurikenAppearances.forClient(i, player.getClientVersion(), isCustomClient);
 							if (isRetroClient) {
 								updatesAlt.add((char) (AppearanceRetroConverter.convert(i) & 0xFF));
 							} else if (isCustomClient) {
