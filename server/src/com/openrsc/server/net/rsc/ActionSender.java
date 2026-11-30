@@ -1,5 +1,6 @@
 package com.openrsc.server.net.rsc;
 
+import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.content.OnlinePlayerList;
 import com.openrsc.server.Server;
 import com.openrsc.server.constants.ItemId;
@@ -590,7 +591,7 @@ public class ActionSender {
 		struct.weaponAimPoints = player.getMagicDefense();
 		struct.weaponPowerPoints = player.getMeleeDefense();
 		struct.magicPoints = player.getCarriedItems().getEquipment().getDisplayedMeleeOffense();
-		struct.prayerPoints = player.getPrayerPoints();
+		struct.prayerPoints = player.getPrayerPoints() + SemiTutorialIsland.prayerBonus(player);
 		struct.hidingPoints = player.getHidingPoints();
 		struct.rangedPoints = player.getCarriedItems().getEquipment().getDisplayedRangedOffense();
 		struct.magicPowerPoints = player.getCarriedItems().getEquipment().getDisplayedMagicOffense();
@@ -1467,7 +1468,7 @@ public class ActionSender {
 
 	public static void sendPrayerBook(Player player, PrayerCatalog.GodLine prayerBook) {
 		PrayerBookStruct struct = new PrayerBookStruct();
-		struct.prayerBook = PrayerCatalog.getBookId(prayerBook);
+		struct.prayerBook = SemiTutorialIsland.awaitingAlignment(player) ? 255 : PrayerCatalog.getBookId(prayerBook);
 		tryFinalizeAndSendPacket(OpcodeOut.SEND_PRAYER_BOOK, struct, player);
 		sendDevotion(player);
 	}
@@ -2454,7 +2455,7 @@ public class ActionSender {
 	private static boolean shouldUseMyWorldStarterLoadout(Player player, boolean playerInTutorialLanding) {
 		return player.getConfig().WANT_MYWORLD
 			&& player.getConfig().ARRIVE_LUMBRIDGE
-			&& !playerInTutorialLanding;
+			&& !playerInTutorialLanding && !SemiTutorialIsland.hasStarted(player);
 	}
 
 	private static boolean addMissingMyWorldStarterBankItem(Player player, int itemId, int targetAmount) {
@@ -2554,7 +2555,7 @@ public class ActionSender {
 				if (firstLogin) {
 					if (shouldUseMyWorldStarterLoadout(player, playerInTutorialLanding)) {
 						addMyWorldStarterLoadout(player, true);
-					} else if (!player.getConfig().USES_CLASSES) {
+					} else if (!player.getConfig().USES_CLASSES && !SemiTutorialIsland.hasStarted(player)) {
 						if (player.getConfig().WANT_OPENPK_POINTS) {
 							for (Item item : player.getWorld().getServer().getConstants().OPENPK_STARTER_ITEMS) {
 								player.getCarriedItems().getInventory().add(item, false);
@@ -2598,7 +2599,9 @@ public class ActionSender {
 
 				sendWakeUp(player, false, true);
 
-				if (playerInTutorialLanding) {
+				if (firstLogin && SemiTutorialIsland.active(player)) {
+					sendBox(player, "@gre@Welcome to Spoiled Milk.% %Follow the dock to meet the Island Curator.", true);
+				} else if (playerInTutorialLanding) {
 					sendBox(player, "@gre@Welcome to the " + player.getConfig().SERVER_NAME + " tutorial.% %Most actions are performed with the mouse. To walk around left click on the ground where you want to walk. To interact with something, first move your mouse pointer over it. Then left click or right click to perform different actions% %Try left clicking on one of the guides to talk to her. She will tell you more about how to play", true);
 				}
 				if (player.getLastLogin() == 0L

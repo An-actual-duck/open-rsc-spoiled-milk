@@ -1019,6 +1019,7 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 						os.slot = packet.readUnsignedByte();
 						os.name = packet.readString();
 						break;
+					case TUTORIAL_REWARD_CLOSED:
 					case QUEST_COMPLETION_PRESENTATION:
 					case BANK_FILTER_TABS:
 					case SHOP_TABS:

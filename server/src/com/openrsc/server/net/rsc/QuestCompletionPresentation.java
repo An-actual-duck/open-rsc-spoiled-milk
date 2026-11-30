@@ -122,6 +122,20 @@ public final class QuestCompletionPresentation {
 		player.write(packet.toPacket());
 	}
 
+	public static boolean showTutorialReward(Player player, String title, int itemId, int amount) {
+		String reward = amount + " x " + player.getWorld().getServer().getEntityHandler().getItemDef(itemId).getName();
+		if (!player.getAttribute(CLIENT_ATTRIBUTE, false)) {
+			player.message("Lesson complete: " + title + ". Reward: " + reward);
+			return false;
+		}
+		PacketBuilder packet = new PacketBuilder(OPCODE).writeByte(2);
+		writeText(packet, title);
+		packet.writeByte(1);
+		writeText(packet, reward);
+		player.write(packet.toPacket());
+		return true;
+	}
+
 	private static String formatExperience(long quarters) {
 		String[] fractions = {"", ".25", ".5", ".75"};
 		return String.format(java.util.Locale.ROOT, "%,d", quarters / 4) + fractions[(int) (quarters % 4)];

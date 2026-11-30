@@ -5048,7 +5048,9 @@ public class PacketHandler {
 
 	private void showQuestReward(int length) {
 		if (!RenderSurfaceSettings.isInterfacePreviewEnabled() || Config.isAndroid() || length > packetsIncoming.dataBuffer.length
-			|| length - packetsIncoming.packetEnd < 3 || packetsIncoming.getUnsignedByte() != 1) return;
+			|| length - packetsIncoming.packetEnd < 3) return;
+		int kind = packetsIncoming.getUnsignedByte();
+		if (kind != 1 && kind != 2) return;
 		String quest = readQuestRewardText(length);
 		if (quest == null || quest.isEmpty() || packetsIncoming.packetEnd >= length) return;
 		int count = packetsIncoming.getUnsignedByte();
@@ -5059,7 +5061,7 @@ public class PacketHandler {
 			if (reward == null) return;
 			rewards.add(reward);
 		}
-		if (packetsIncoming.packetEnd == length) mc.showQuestReward(quest, rewards);
+		if (packetsIncoming.packetEnd == length) mc.showQuestReward(quest, rewards, kind == 2);
 	}
 
 	private String readQuestRewardText(int length) {

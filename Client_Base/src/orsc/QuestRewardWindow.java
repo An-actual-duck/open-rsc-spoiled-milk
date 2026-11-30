@@ -8,12 +8,14 @@ import orsc.graphics.two.MudClientGraphics;
 /** An informational window for rewards already granted by the server. */
 final class QuestRewardWindow {
 	private final String name;
+	final boolean tutorial;
 	private final List<String> rewards;
 	private int firstRow;
 	private int wrapWidth, wrapFont = -1;
 	private List<String> rows;
 
-	QuestRewardWindow(String name, List<String> rewards) {
+	QuestRewardWindow(String name, List<String> rewards, boolean tutorial) {
+		this.tutorial = tutorial;
 		this.name = name;
 		this.rewards = new ArrayList<>(rewards);
 	}
@@ -58,7 +60,7 @@ final class QuestRewardWindow {
 		surface.drawBoxAlpha(x, y, width, height, InterfacePalette.PANEL, 248);
 		surface.drawVerticalGradient(x, y, width, heading, InterfacePalette.HEADER_LIGHT, InterfacePalette.HEADER_DARK);
 		surface.drawBoxBorder(x, width, y, height, InterfacePalette.BORDER);
-		center(surface, "Quest complete", x + width / 2, y, heading, text.bodyFont, 0xFFDC82);
+		center(surface, tutorial ? "Lesson complete" : "Quest complete", x + width / 2, y, heading, text.bodyFont, 0xFFDC82);
 		String title = ContextMenuLayout.fitLabel(name, textWidth, value -> surface.stringWidth(text.bodyFont, value));
 		center(surface, title, x + width / 2, rowTop - lineHeight, lineHeight, text.bodyFont, 0xFFFFFF);
 		for (int index = 0; index < visibleRows; index++) {

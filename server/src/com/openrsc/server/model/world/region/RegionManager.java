@@ -852,6 +852,10 @@ public class RegionManager {
 		return WorldRegionKey.from(location);
 	}
 
+	public List<GroundItem> snapshotGroundItems(WorldRegionWindow window) {
+		return layeredSpatialEntityIndex.snapshotGroundItems(window);
+	}
+
 	public int getLayeredSpatialMembershipCount() {
 		return layeredSpatialEntityIndex.getMembershipCount();
 	}

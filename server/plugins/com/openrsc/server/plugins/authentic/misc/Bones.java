@@ -1,5 +1,6 @@
 package com.openrsc.server.plugins.authentic.misc;
 
+import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.BlackUnicornOfferingHealing;
@@ -100,6 +101,7 @@ public class Bones implements OpInvTrigger, UseInvTrigger {
 		final int offeringXp = OfferingExperience.getInternalExperience(item.getCatalogId());
 		if (offeringXp > 0) {
 			final int devotionBonusXp = Devotion.recordOfferingAndGetPrayerXpBonus(player, item.getCatalogId());
+			if (!bonecrusher) SemiTutorialIsland.onBurial(player, item.getCatalogId(), devotionBonusXp);
 			for (int praySkillId : prayerSkillIds) {
 				int xpToGive = offeringXp;
 				if (bonecrusher) xpToGive /= 2;

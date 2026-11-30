@@ -141,6 +141,9 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 			case PRODUCTION_TABS:
 				if (player.isUsingCustomClient()) player.setAttribute(ProductionSession.TABS_CLIENT_ATTRIBUTE, true);
 				break;
+			case TUTORIAL_REWARD_CLOSED:
+				com.openrsc.server.content.SemiTutorialIsland.acknowledgeReward(player);
+				break;
 			case QUEST_COMPLETION_PRESENTATION:
 				if (QuestCompletionPresentation.enabled() && player.isUsingCustomClient()) {
 					player.setAttribute(QuestCompletionPresentation.CLIENT_ATTRIBUTE, true);
