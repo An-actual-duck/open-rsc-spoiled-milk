@@ -7129,8 +7129,8 @@ public class EntityHandler {
 		}
 		setCustomNpcDefinition(883, new NPCDef(
 			"Sickly Half Dead Rat", "An overgrown rat too weak to hurt anyone.", "",
-			1, 1, 5, 1, true, new int[]{123, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-			0, 0, 0, 0, 346, 136, 7, 7, 45, 883));
+			1, 1, 5, 1, true, new int[]{172, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 260, 102, 7, 7, 45, 883));
 	}
 
 	/** Applies a presentation-only My World NPC rename without changing its combat definition. */
