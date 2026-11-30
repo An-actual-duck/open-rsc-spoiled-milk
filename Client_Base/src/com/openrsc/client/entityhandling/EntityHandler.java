@@ -7163,7 +7163,9 @@ public class EntityHandler {
 			0xAD5425, 0x8B402E, 0x513D37, 0xD6A378, 145, 200, 6, 6, 5, 890));
 		setCustomNpcDefinition(891, new NPCDef(
 			"Ranged Tutor", "Teaches ranged combat and casting shuriken on Semi-Tutorial Island.", "",
-			1, 1, 10, 1, false, new int[]{3, 4, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			1, 1, 10, 1, false, new int[]{3, 4, 2, -1,
+				Config.S_WANT_CUSTOM_SPRITES ? ShurikenAppearances.TUTOR_ANIMATION : -1,
+				-1, -1, -1, -1, -1, -1, -1},
 			0x30241A, 0x437051, 0x534C37, 0xDFB986, 145, 200, 6, 6, 5, 891));
 		setCustomNpcDefinition(892, new NPCDef(
 			"Enchanting Tutor", "Teaches rune creation and Summoning on Semi-Tutorial Island.", "",
@@ -8361,6 +8363,9 @@ public class EntityHandler {
         animations.add(new AnimationDef("woolgloves","equipment",0x65B8AC,0,true,false,0));
         animations.add(new AnimationDef("cape","equipment",0x65B8AC,0,true,false,0));
         WhiteEquipmentAppearances.appendAnimations(animations, Config.S_WANT_CUSTOM_SPRITES);
+		if (Config.S_WANT_CUSTOM_SPRITES) {
+			ShurikenAppearances.appendAnimations(animations);
+		}
 	}
 
 	private static void verifyAnimationDefinition(int appearanceId, String expectedName, int expectedColour) {

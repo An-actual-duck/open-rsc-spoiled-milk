@@ -3,6 +3,7 @@ package orsc;
 import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.entityhandling.EntityHandler.GUIPARTS;
 import com.openrsc.client.entityhandling.EntityHandler.PROJECTILE_TYPES;
+import com.openrsc.client.entityhandling.ShurikenAppearances;
 import com.openrsc.client.entityhandling.defs.ClericCostDef;
 import com.openrsc.client.entityhandling.defs.ClericSpellDef;
 import com.openrsc.client.entityhandling.defs.ItemDef;
@@ -26730,6 +26731,9 @@ public final class mudclient implements Runnable {
 		loadExternalMainHandEquipmentSprite("fishingpole", getExternalEquipmentNumberedFolder("fishing-pole"));
 		// Shears candidate is already registered on full 64x102 native canvases.
 		loadExternalMainHandEquipmentSprite("shears", getExternalEquipmentNumberedFolder("shears"), new int[15], new int[15]);
+		int[] shurikenOffsets = new int[ShurikenAppearances.FRAME_COUNT];
+		loadExternalMainHandEquipmentSprite(ShurikenAppearances.FAMILY,
+			getExternalEquipmentNumberedFolder("held-shuriken"), shurikenOffsets, shurikenOffsets);
 		loadExternalCombatMainHandEquipmentSprite("firesword", getExternalEquipmentNumberedFolder("fire-sword"),
 			SWORD_EQUIPMENT_OFFSET_X, SWORD_EQUIPMENT_OFFSET_Y);
 		loadExternalCombatMainHandEquipmentSprite("icesword", getExternalEquipmentNumberedFolder("ice-sword"),
@@ -26764,9 +26768,9 @@ public final class mudclient implements Runnable {
 		if (equipmentSprites == null || !this.externalAssetLoader.assetDirectoryExists(numberedFolder)) {
 			return;
 		}
-		final int frameCount = 15;
-		if (offsetX.length != frameCount || offsetY.length != frameCount) {
-			throw new IllegalArgumentException("Noncombat equipment requires 15 frame offsets");
+		final int frameCount = offsetX.length;
+		if ((frameCount != 15 && frameCount != 27) || offsetY.length != frameCount) {
+			throw new IllegalArgumentException("Noncombat equipment requires 15 or 27 frame offsets");
 		}
 		orsc.graphics.two.SpriteArchive.Entry spriteEntry = new orsc.graphics.two.SpriteArchive.Entry(
 			spriteName,
