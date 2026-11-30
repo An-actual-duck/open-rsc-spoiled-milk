@@ -59,14 +59,14 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 			return;
 		}
 
-		List<MaterialProcess> available = getAvailableProcesses(player);
-		if (available.isEmpty()) {
-			player.playerServerMessage(MessageType.QUEST, "You have no hides or carapaces ready to tan.");
+		if (player.getAttribute(ProductionTabs.STATION_CLIENT_ATTRIBUTE, false)) {
+			openCatalog(player, obj);
 			return;
 		}
 
-		if (player.getAttribute(ProductionTabs.STATION_CLIENT_ATTRIBUTE, false)) {
-			openCatalog(player, obj, available);
+		List<MaterialProcess> available = getAvailableProcesses(player);
+		if (available.isEmpty()) {
+			player.playerServerMessage(MessageType.QUEST, "You have no hides or carapaces ready to tan.");
 			return;
 		}
 
@@ -101,12 +101,13 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 		return isTanningRack(obj) && getProcess(item.getCatalogId()) != null;
 	}
 
-	private void openCatalog(Player player, GameObject rack, List<MaterialProcess> available) {
+	private void openCatalog(Player player, GameObject rack) {
 		int level = getCurrentLevel(player, Skill.CRAFTING.id());
 		List<ProductionRecipe> recipes = new ArrayList<>();
-		for (MaterialProcess process : available) {
+		for (MaterialProcess process : PROCESSES) {
 			recipes.add(new ProductionRecipe(process.outputId, process.levelRequired, 1, 1,
-				level >= process.levelRequired, true, new int[]{process.inputId}, new int[]{-1}, new int[]{1}));
+				level >= process.levelRequired, available(player, process) > 0,
+				new int[]{process.inputId}, new int[]{-1}, new int[]{1}));
 		}
 		ProductionSession session = new ProductionSession(ProductionSession.TYPE_CRAFTING, "Tanning rack", -1, recipes);
 		ProductionStarter starter = (p, active, itemId, quantity) -> {
@@ -114,7 +115,7 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 				p.message("Move back to the tanning rack to use it");
 				return false;
 			}
-			for (MaterialProcess process : available) {
+			for (MaterialProcess process : PROCESSES) {
 				if (process.outputId == itemId) return beginTanning(p, process, quantity);
 			}
 			return false;
@@ -135,8 +136,7 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 			return false;
 		}
 
-		int available = player.getCarriedItems().getInventory().countId(process.inputId, Optional.of(false));
-		int repeat = Math.min(available, player.getConfig().BATCH_PROGRESSION ? quantity : 1);
+		int repeat = Math.min(available(player, process), player.getConfig().BATCH_PROGRESSION ? quantity : 1);
 		if (repeat < 1) return false;
 
 		player.playerServerMessage(MessageType.QUEST, "You stretch the material across the tanning rack.");
@@ -158,10 +158,14 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 		return completed > 0;
 	}
 
+	private int available(Player player, MaterialProcess process) {
+		return player.getCarriedItems().getInventory().countId(process.inputId, Optional.of(false));
+	}
+
 	private List<MaterialProcess> getAvailableProcesses(Player player) {
 		List<MaterialProcess> available = new ArrayList<>();
 		for (MaterialProcess process : PROCESSES) {
-			if (player.getCarriedItems().getInventory().countId(process.inputId, Optional.of(false)) > 0) {
+			if (available(player, process) > 0) {
 				available.add(process);
 			}
 		}
