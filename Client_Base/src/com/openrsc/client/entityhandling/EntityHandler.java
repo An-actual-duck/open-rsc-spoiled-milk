@@ -7131,6 +7131,26 @@ public class EntityHandler {
 			"Sickly Half Dead Rat", "An overgrown rat too weak to hurt anyone.", "",
 			1, 1, 5, 1, true, new int[]{172, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
 			0, 0, 0, 0, 260, 102, 7, 7, 45, 883));
+		setCustomNpcDefinition(884, new NPCDef(
+			"Island Curator", "Welcomes new adventurers to Semi-Tutorial Island.", "",
+			1, 1, 10, 1, false, new int[]{0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			16777215, 2, 8409120, 15523536, 145, 200, 6, 6, 5, 884));
+		setCustomNpcDefinition(885, new NPCDef(
+			"Worship Tutor", "Teaches Worship and Blessing on Semi-Tutorial Island.", "",
+			1, 1, 10, 1, false, new int[]{7, 1, 2, -1, -1, -1, 83, 87, -1, -1, -1, -1},
+			16761440, 65535, 255, 15523536, 145, 220, 6, 6, 5, 885));
+		setCustomNpcDefinition(886, new NPCDef(
+			"Knight of Saradomin", "A white knight who teaches the ways of Saradomin.", "",
+			1, 1, 10, 1, false, new int[]{19, 34, 43, -1, 49, -1, -1, -1, -1, -1, -1, -1},
+			1, 0xE7E2D6, 0xE7E2D6, 15523536, 145, 220, 6, 6, 5, 886));
+		setCustomNpcDefinition(887, new NPCDef(
+			"Knight of Guthix", "A grey knight who teaches the ways of Guthix.", "",
+			1, 1, 10, 1, false, new int[]{19, 34, 43, -1, 49, -1, -1, -1, -1, -1, -1, -1},
+			1, 8421504, 8421504, 15523536, 145, 220, 6, 6, 5, 887));
+		setCustomNpcDefinition(888, new NPCDef(
+			"Knight of Zamorak", "A black knight who teaches the ways of Zamorak.", "",
+			1, 1, 10, 1, false, new int[]{18, 32, 42, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			1, 2, 3, 15523536, 145, 220, 6, 6, 5, 888));
 	}
 
 	/** Applies a presentation-only My World NPC rename without changing its combat definition. */
