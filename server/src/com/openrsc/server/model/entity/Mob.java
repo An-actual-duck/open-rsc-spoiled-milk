@@ -397,6 +397,9 @@ public abstract class Mob extends Entity {
 
 	// canReach EVER, not canReach this tick
 	public final boolean canReach(Entity e) {
+		if (!sharesSpatialDomain(e)) {
+			return false;
+		}
 		int[] currentCoords = {getX(), getY()};
 		while (currentCoords[0] != e.getX() || currentCoords[1] != e.getY()) {
 			currentCoords = nextStep(currentCoords[0], currentCoords[1], e);
@@ -466,7 +469,11 @@ public abstract class Mob extends Entity {
 	}
 
 	private boolean isBlocking(Entity e, int x, int y, int bit) {
-		int val = getWorld().getTile(x, y).traversalMask;
+		TileValue tile = getTileAtCurrentLevel(x, y);
+		if (tile == null) {
+			return true;
+		}
+		int val = tile.traversalMask;
 		if ((val & bit) != 0) {
 			return true;
 		}
