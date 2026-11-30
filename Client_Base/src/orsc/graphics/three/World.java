@@ -1,6 +1,7 @@
 package orsc.graphics.three;
 
 import com.openrsc.client.entityhandling.EntityHandler;
+import com.openrsc.client.entityhandling.defs.DoorDef;
 import com.openrsc.client.model.Sector;
 import com.openrsc.client.model.Tile;
 import com.openrsc.data.DataConversions;
@@ -93,6 +94,7 @@ public final class World {
 	private static final int MODEL_GRID_WORLD_SIZE = MODEL_GRID_TILE_SIZE * 128;
 	private static final int MODEL_BUFFER_CAPACITY = LOCAL_TILE_COUNT * LOCAL_TILE_COUNT * 4;
 	private static final int MODEL_SPLIT_VERTEX_LIMIT = 512;
+	private static final int ALL_TERRAIN_BLEND_QUADRANTS = 0b1111;
 	private static final int MINIMAP_PIXEL_SIZE = LEGACY_MINIMAP_FACE_TILE_COUNT * 3;
 	private static final int NATIVE_MINIMAP_PIXEL_SIZE = NATIVE_MINIMAP_FACE_TILE_COUNT * 3;
 	private static final int LEGACY_MINIMAP_LOCAL_CENTER_PIXEL = 6040;
@@ -4228,68 +4230,48 @@ public final class World {
 		TerrainTileFaceInput face,
 		int drawOriginX,
 		int drawOriginZ) {
-			if (face.colorResource == face.res01 && face.slope == 0) {
-				if (face.colorResource != Scene.TRANSPARENT || face.pickableInvisibleOverlay) {
-					addTerrainQuadByVertexIndex(builder, input, Scene.TRANSPARENT, face.colorResource, drawOriginX, drawOriginZ,
-						face.materialFamily,
-						face.terrainVariationEligible ? 1 : 0,
-						face.z - (-(face.x * LOCAL_TILE_COUNT) - LOCAL_TILE_COUNT),
-						face.z + face.x * LOCAL_TILE_COUNT,
-						1 + face.x * LOCAL_TILE_COUNT + face.z,
-					face.z - (-(face.x * LOCAL_TILE_COUNT) - LOCAL_TILE_COUNT) + 1);
+		int x0z0 = face.x * LOCAL_TILE_COUNT + face.z;
+		int x1z0 = x0z0 + LOCAL_TILE_COUNT;
+		int x0z1 = x0z0 + 1;
+		int x1z1 = x1z0 + 1;
+		if (face.colorResource == face.res01 && face.slope == 0) {
+			if (face.colorResource != Scene.TRANSPARENT || face.pickableInvisibleOverlay) {
+				addTerrainQuadByVertexIndex(builder, input, face, drawOriginX, drawOriginZ,
+					x1z0, x0z0, x0z1, x1z1);
 			}
 			return;
 		}
 
 		if (face.bridge00_11 == 0) {
 			if (face.colorResource != Scene.TRANSPARENT || face.pickableInvisibleOverlay) {
-				addTerrainTriangleByVertexIndex(builder, input, Scene.TRANSPARENT, face.colorResource, drawOriginX, drawOriginZ,
-					face.materialFamily,
-					face.terrainVariationEligible ? 1 : 0,
-					LOCAL_TILE_COUNT + face.z + face.x * LOCAL_TILE_COUNT,
-					face.x * LOCAL_TILE_COUNT + face.z,
-					1 + face.z + face.x * LOCAL_TILE_COUNT);
+				addTerrainTriangleByVertexIndex(builder, input, face, face.colorResource, drawOriginX, drawOriginZ,
+					x1z0, x0z0, x0z1);
 			}
 
 			if (face.res01 != Scene.TRANSPARENT || face.pickableInvisibleOverlay) {
-				addTerrainTriangleByVertexIndex(builder, input, Scene.TRANSPARENT, face.res01, drawOriginX, drawOriginZ,
-					face.materialFamily,
-					face.terrainVariationEligible ? 1 : 0,
-					1 + face.x * LOCAL_TILE_COUNT + face.z,
-					LOCAL_TILE_COUNT + 1 + face.x * LOCAL_TILE_COUNT + face.z,
-					face.z + face.x * LOCAL_TILE_COUNT + LOCAL_TILE_COUNT);
+				addTerrainTriangleByVertexIndex(builder, input, face, face.res01, drawOriginX, drawOriginZ,
+					x0z1, x1z1, x1z0);
 			}
 			return;
 		}
 
 		if (face.colorResource != Scene.TRANSPARENT || face.pickableInvisibleOverlay) {
-			addTerrainTriangleByVertexIndex(builder, input, Scene.TRANSPARENT, face.colorResource, drawOriginX, drawOriginZ,
-				face.materialFamily,
-				face.terrainVariationEligible ? 1 : 0,
-				1 + face.x * LOCAL_TILE_COUNT + face.z,
-				LOCAL_TILE_COUNT + face.x * LOCAL_TILE_COUNT + face.z + 1,
-				face.z + face.x * LOCAL_TILE_COUNT);
+			addTerrainTriangleByVertexIndex(builder, input, face, face.colorResource, drawOriginX, drawOriginZ,
+				x0z1, x1z1, x0z0);
 		}
 
 		if (face.res01 != Scene.TRANSPARENT || face.pickableInvisibleOverlay) {
-			addTerrainTriangleByVertexIndex(builder, input, Scene.TRANSPARENT, face.res01, drawOriginX, drawOriginZ,
-				face.materialFamily,
-				face.terrainVariationEligible ? 1 : 0,
-				face.x * LOCAL_TILE_COUNT + face.z + LOCAL_TILE_COUNT,
-				face.z + face.x * LOCAL_TILE_COUNT,
-				face.z - (-(face.x * LOCAL_TILE_COUNT) - (LOCAL_TILE_COUNT + 1)));
+			addTerrainTriangleByVertexIndex(builder, input, face, face.res01, drawOriginX, drawOriginZ,
+				x1z0, x0z0, x1z1);
 		}
 	}
 
 	private static void addTerrainQuadByVertexIndex(
 		WorldGpuChunkMeshBuilder builder,
 		TerrainModelInput input,
-		int texture,
-		int fallbackColor,
+		TerrainTileFaceInput face,
 		int drawOriginX,
 		int drawOriginZ,
-		Renderer3DMaterialFamily materialFamily,
-		int terrainVariationMask,
 		int a,
 		int b,
 		int c,
@@ -4300,9 +4282,9 @@ public final class World {
 		TerrainVertexInput vd = input.vertices[d];
 		builder.addFace(
 			Renderer3DModelKind.TERRAIN,
-			materialFamily,
-			texture,
-			fallbackColor,
+			face.materialFamily,
+			Scene.TRANSPARENT,
+			face.colorResource,
 			new int[] {
 				drawOriginX + va.x, va.y, drawOriginZ + va.z,
 				drawOriginX + vb.x, vb.y, drawOriginZ + vb.z,
@@ -4310,30 +4292,31 @@ public final class World {
 				drawOriginX + vd.x, vd.y, drawOriginZ + vd.z
 			},
 			new int[] {va.light, vb.light, vc.light, vd.light},
-			new int[] {va.terrainBlendColor, vb.terrainBlendColor, vc.terrainBlendColor, vd.terrainBlendColor},
-			new int[] {va.terrainBlendStrength, vb.terrainBlendStrength, vc.terrainBlendStrength, vd.terrainBlendStrength},
-			terrainVariationMask);
+			new int[] {va.blendColor(3), vb.blendColor(2), vc.blendColor(1), vd.blendColor(0)},
+			new int[] {va.blendStrength(3), vb.blendStrength(2), vc.blendStrength(1), vd.blendStrength(0)},
+			face.terrainVariationEligible ? 1 : 0);
 	}
 
 	private static void addTerrainTriangleByVertexIndex(
 		WorldGpuChunkMeshBuilder builder,
 		TerrainModelInput input,
-		int texture,
+		TerrainTileFaceInput face,
 		int fallbackColor,
 		int drawOriginX,
 		int drawOriginZ,
-		Renderer3DMaterialFamily materialFamily,
-		int terrainVariationMask,
 		int a,
 		int b,
 		int c) {
 		TerrainVertexInput va = input.vertices[a];
 		TerrainVertexInput vb = input.vertices[b];
 		TerrainVertexInput vc = input.vertices[c];
+		int qa = va.quadrantForTile(face.x, face.z);
+		int qb = vb.quadrantForTile(face.x, face.z);
+		int qc = vc.quadrantForTile(face.x, face.z);
 		builder.addFace(
 			Renderer3DModelKind.TERRAIN,
-			materialFamily,
-			texture,
+			face.materialFamily,
+			Scene.TRANSPARENT,
 			fallbackColor,
 			new int[] {
 				drawOriginX + va.x, va.y, drawOriginZ + va.z,
@@ -4341,9 +4324,9 @@ public final class World {
 				drawOriginX + vc.x, vc.y, drawOriginZ + vc.z
 			},
 			new int[] {va.light, vb.light, vc.light},
-			new int[] {va.terrainBlendColor, vb.terrainBlendColor, vc.terrainBlendColor},
-			new int[] {va.terrainBlendStrength, vb.terrainBlendStrength, vc.terrainBlendStrength},
-			terrainVariationMask);
+			new int[] {va.blendColor(qa), vb.blendColor(qb), vc.blendColor(qc)},
+			new int[] {va.blendStrength(qa), vb.blendStrength(qb), vc.blendStrength(qc)},
+			face.terrainVariationEligible ? 1 : 0);
 	}
 
 	private static void addWallGpuChunkMesh(
@@ -4421,7 +4404,8 @@ public final class World {
 			vertex.z,
 			light,
 			vertex.terrainBlendColor,
-			vertex.terrainBlendStrength);
+			vertex.terrainBlendStrength,
+			vertex.wallSideBlends);
 		return true;
 	}
 
@@ -4503,6 +4487,8 @@ public final class World {
 		int sectionY,
 		TerrainModelInputSource source, TerrainPredictionSlice slice) {
 		TerrainVertexInput[] vertices = new TerrainVertexInput[LOCAL_TILE_COUNT * LOCAL_TILE_COUNT];
+		// Native upper floors have no base ground to blend.
+		byte[] wallEdges = plane == 1 || plane == 2 ? null : collectTerrainBlendWallEdges(source, slice);
 		int originTileX =
 			(sectionX - ACTIVE_SECTION_ORIGIN_OFFSET) * SECTION_SIZE;
 		int originTileZ =
@@ -4534,52 +4520,115 @@ public final class World {
 					plane,
 					Math.addExact(originTileX, x),
 					Math.addExact(originTileZ, z));
-				TerrainVertexBlendInput blend = terrainVertexBlendInput(plane, source, x, z);
-				vertices[z + x * LOCAL_TILE_COUNT] =
-					new TerrainVertexInput(x * 128, y, z * 128, light, blend.color, blend.strength);
+				TerrainVertexBlendInput blend = TerrainVertexBlendInput.NONE;
+				TerrainVertexBlendInput[] wallSideBlends = null;
+				int vertex = x * LOCAL_TILE_COUNT + z;
+				if (wallEdges != null) {
+					int edges = wallEdges[vertex];
+					if (edges == 0) {
+						blend = terrainVertexBlendInput(source, x, z, ALL_TERRAIN_BLEND_QUADRANTS);
+					} else if (edges != ALL_TERRAIN_BLEND_QUADRANTS) {
+						wallSideBlends = terrainWallSideBlends(source, x, z, edges);
+					}
+				}
+				vertices[vertex] =
+					new TerrainVertexInput(x * 128, y, z * 128, light, blend.color, blend.strength, wallSideBlends);
 			}
 		}
 		return vertices;
 	}
 
+	private static boolean isTerrainBlendWall(int packedWall) {
+		if (packedWall <= 0) return false;
+		DoorDef wall = EntityHandler.getDoorDef(packedWall - 1);
+		return wall != null && wall.getUnknown() == 0 && wall.getWallObjectHeight() > 0;
+	}
+
+	// Bits mark the edges between consecutive quadrants around this vertex:
+	// (-X,-Z), (+X,-Z), (+X,+Z), (-X,+Z).
+	private static byte[] collectTerrainBlendWallEdges(TerrainModelInputSource source, TerrainPredictionSlice slice) {
+		byte[] edges = new byte[LOCAL_TILE_COUNT * LOCAL_TILE_COUNT];
+		for (int x = 0; x < LOCAL_FACE_TILE_COUNT; x++) {
+			if (slice != null) slice.checkpoint();
+			for (int z = 0; z < LOCAL_FACE_TILE_COUNT; z++) {
+				Tile tile = source.tile(x, z);
+				if (tile == null) continue;
+				int vertex = x * LOCAL_TILE_COUNT + z;
+				if (isTerrainBlendWall(tile.horizontalWall & 0xff)) {
+					edges[vertex] |= 4;
+					edges[vertex + 1] |= 1;
+				}
+				if (isTerrainBlendWall(tile.verticalWall & 0xff)) {
+					edges[vertex] |= 2;
+					edges[vertex + LOCAL_TILE_COUNT] |= 8;
+				}
+				// A diagonal crosses a tile corner's quadrant. Use the authored tile
+				// colors at that endpoint so neither triangle samples across the wall.
+				int diagonal = tile.diagonalWalls;
+				if (diagonal > 0 && diagonal < 12000 && isTerrainBlendWall(diagonal)) {
+					edges[vertex + LOCAL_TILE_COUNT] = ALL_TERRAIN_BLEND_QUADRANTS;
+					edges[vertex + 1] = ALL_TERRAIN_BLEND_QUADRANTS;
+				} else if (diagonal > 12000 && diagonal < 24000 && isTerrainBlendWall(diagonal - 12000)) {
+					edges[vertex] = ALL_TERRAIN_BLEND_QUADRANTS;
+					edges[vertex + LOCAL_TILE_COUNT + 1] = ALL_TERRAIN_BLEND_QUADRANTS;
+				}
+			}
+		}
+		return edges;
+	}
+
+	private TerrainVertexBlendInput[] terrainWallSideBlends(
+		TerrainModelInputSource source, int x, int z, int wallEdges) {
+		// At the end of a single wall, keep the two sides separate at this
+		// vertex. Blending can resume at neighboring, unobstructed vertices.
+		if (Integer.bitCount(wallEdges) == 1) {
+			wallEdges |= (wallEdges << 2 | wallEdges >>> 2) & ALL_TERRAIN_BLEND_QUADRANTS;
+		}
+		TerrainVertexBlendInput[] blends = new TerrainVertexBlendInput[4];
+		int quadrant = (Integer.numberOfTrailingZeros(wallEdges) + 1) & 3;
+		int sampleMask = 0;
+		for (int i = 0; i < 4; i++, quadrant = (quadrant + 1) & 3) {
+			sampleMask |= 1 << quadrant;
+			if ((wallEdges & 1 << quadrant) != 0) {
+				TerrainVertexBlendInput blend = terrainVertexBlendInput(source, x, z, sampleMask);
+				for (int samples = sampleMask; samples != 0; samples &= samples - 1) {
+					blends[Integer.numberOfTrailingZeros(samples)] = blend;
+				}
+				sampleMask = 0;
+			}
+		}
+		return blends;
+	}
+
 	private TerrainVertexBlendInput terrainVertexBlendInput(
-		int plane,
 		TerrainModelInputSource source,
 		int vertexX,
-		int vertexZ) {
-		// Native upper floors have no base ground; all other presentation planes do.
-		if (plane == 1 || plane == 2) {
-			return TerrainVertexBlendInput.NONE;
-		}
-
+		int vertexZ,
+		int sampleMask) {
 		int red = 0;
 		int green = 0;
 		int blue = 0;
 		int count = 0;
 		int firstColor = -1;
 		boolean varied = false;
-		for (int dx = -1; dx <= 0; dx++) {
-			for (int dz = -1; dz <= 0; dz++) {
-				int tileX = vertexX + dx;
-				int tileZ = vertexZ + dz;
-				if (tileX < 0 || tileZ < 0 || tileX >= LOCAL_FACE_TILE_COUNT || tileZ >= LOCAL_FACE_TILE_COUNT) {
-					continue;
-				}
-				if (!WorldBuilderTerrainOverlay.usesBaseColor(
-					source.tileDecorationID(tileX, tileZ))) {
-					continue;
-				}
-				int color = terrainRgbForTile(source, tileX, tileZ);
-				if (firstColor < 0) {
-					firstColor = color;
-				} else if (firstColor != color) {
-					varied = true;
-				}
-				red += (color >> 16) & 0xff;
-				green += (color >> 8) & 0xff;
-				blue += color & 0xff;
-				count++;
+		for (int samples = sampleMask; samples != 0; samples &= samples - 1) {
+			int quadrant = Integer.numberOfTrailingZeros(samples);
+			int tileX = vertexX - 1 + ((quadrant + 1) & 2) / 2;
+			int tileZ = vertexZ - 1 + quadrant / 2;
+			if (!isLocalFaceTile(tileX, tileZ)
+				|| !WorldBuilderTerrainOverlay.usesBaseColor(source.tileDecorationID(tileX, tileZ))) {
+				continue;
 			}
+			int color = terrainRgbForTile(source, tileX, tileZ);
+			if (firstColor < 0) {
+				firstColor = color;
+			} else if (firstColor != color) {
+				varied = true;
+			}
+			red += (color >> 16) & 0xff;
+			green += (color >> 8) & 0xff;
+			blue += color & 0xff;
+			count++;
 		}
 		if (count <= 0 || firstColor < 0) {
 			return TerrainVertexBlendInput.NONE;
@@ -8837,6 +8886,11 @@ public final class World {
 			this.sectors = sectors;
 		}
 
+		private Tile tile(int tileX, int tileZ) {
+			Sector sector = sectorForLocalTile(sectors, tileX, tileZ);
+			return sector == null ? null : sector.getTile(tileInSector(tileX), tileInSector(tileZ));
+		}
+
 		private int terrainColour(int tileX, int tileZ) {
 			Sector sector = sectorForLocalTile(sectors, tileX, tileZ);
 			return sector == null ? 0 : sector.getTile(tileInSector(tileX), tileInSector(tileZ)).groundTexture & 0xff;
@@ -9068,6 +9122,7 @@ public final class World {
 		private final int light;
 		private final int terrainBlendColor;
 		private final int terrainBlendStrength;
+		private final TerrainVertexBlendInput[] wallSideBlends;
 
 		private TerrainVertexInput(
 			int x,
@@ -9075,13 +9130,28 @@ public final class World {
 			int z,
 			int light,
 			int terrainBlendColor,
-			int terrainBlendStrength) {
+			int terrainBlendStrength,
+			TerrainVertexBlendInput[] wallSideBlends) {
 			this.x = x;
 			this.y = y;
 			this.z = z;
 			this.light = light;
 			this.terrainBlendColor = terrainBlendColor;
 			this.terrainBlendStrength = terrainBlendStrength;
+			this.wallSideBlends = wallSideBlends;
+		}
+
+		private int quadrantForTile(int tileX, int tileZ) {
+			if (tileZ * 128 == z) return tileX * 128 == x ? 2 : 3;
+			return tileX * 128 == x ? 1 : 0;
+		}
+
+		private int blendColor(int quadrant) {
+			return wallSideBlends == null ? terrainBlendColor : wallSideBlends[quadrant].color;
+		}
+
+		private int blendStrength(int quadrant) {
+			return wallSideBlends == null ? terrainBlendStrength : wallSideBlends[quadrant].strength;
 		}
 	}
 
