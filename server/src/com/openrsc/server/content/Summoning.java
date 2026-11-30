@@ -350,6 +350,9 @@ public final class Summoning {
 				consumeSummonCosts(owner, profile);
 				awardSummoningExperience(owner, profile);
 				spawnManualSummon(owner, profile);
+				if (profile == GIANT_SPIDER_PROFILE) {
+					SemiTutorialIsland.onBroodlingSpiderSummoned(owner);
+				}
 				owner.message("@gre@A summoned " + profile.name.toLowerCase() + " appears.");
 				stop();
 			}

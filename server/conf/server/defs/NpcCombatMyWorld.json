@@ -16309,6 +16309,30 @@
       "name": "Knight of Zamorak",
       "policy": "noncombat_compatibility",
       "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 889,
+      "name": "Hide Trader",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 890,
+      "name": "Melee Tutor",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 891,
+      "name": "Ranged Tutor",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 892,
+      "name": "Enchanting Tutor",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
     }
   ]
 }

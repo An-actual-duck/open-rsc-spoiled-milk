@@ -13,8 +13,6 @@ import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.GameObject;
 import com.openrsc.server.model.entity.npc.Npc;
 import com.openrsc.server.model.entity.player.Player;
-import com.openrsc.server.net.rsc.ActionSender;
-import com.openrsc.server.net.rsc.QuestCompletionPresentation;
 import com.openrsc.server.plugins.triggers.OpBoundTrigger;
 import com.openrsc.server.plugins.triggers.TalkNpcTrigger;
 
@@ -32,7 +30,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
     public boolean blockTalkNpc(Player player, Npc npc) {
         int id = npc.getID();
         return SemiTutorialIsland.isOnIsland(player)
-            && id >= NpcId.ISLAND_CURATOR.id() && id <= NpcId.KNIGHT_OF_ZAMORAK.id();
+            && id >= NpcId.ISLAND_CURATOR.id() && id <= NpcId.ENCHANTING_TUTOR.id();
     }
 
     @Override
@@ -61,6 +59,18 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                     "If you're going to kill something, get up close and personal with it",
                     "If you aren't getting your hands dirty, then you're a coward",
                     "Zamorak makes your melee hits harder and protects you from cowardly ranged attacks");
+                break;
+            case HIDE_TRADER:
+                WorkshopLessons.hideTrader(player, npc);
+                break;
+            case MELEE_TUTOR:
+                WorkshopLessons.meleeTutor(player, npc);
+                break;
+            case RANGED_TUTOR:
+                WorkshopLessons.rangedTutor(player, npc);
+                break;
+            case ENCHANTING_TUTOR:
+                WorkshopLessons.enchantingTutor(player, npc);
                 break;
             default:
                 break;
@@ -102,7 +112,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
         }
         if (reply != 1) return;
 
-        if (stage(player) >= PRAYER_PRACTICE) {
+        if (IslandRewards.allClaimed(player)) {
             npcsay(player, npc, "Ready to head to Lumbridge?");
             reply = multi(player, npc, DEPART, STAY);
             if (reply == 1) npcsay(player, npc, "Come back when you're ready");
@@ -184,7 +194,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                 prayerPractice(player, npc);
                 break;
             case DONE:
-                tradeRatTails(player, npc, inventory);
+                IslandRewards.BONES.offer(player, npc);
                 break;
             default:
                 break;
@@ -255,9 +265,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
             "There are other ways to gain and lose devotion",
             "Check the skill guide for more info on devotion",
             "Talk to me again if you want to learn about cleric spells");
-        if (grant(player, BONES, 9, DEVOTION_REWARDED)) {
-            QuestCompletionPresentation.showTutorialReward(player, "Learning Devotion", BONES, 9);
-        }
+        setStage(player, DEVOTION_REWARDED);
     }
 
     private void finishBlessing(Player player, Npc npc) {
@@ -268,13 +276,6 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
             "Pair one with a god sigil you just made to cast that god's first buff",
             "Buffs only affect nearby party members. They never target you");
         if (!grant(player, GRACE, 50, PRAYER_PRACTICE)) return;
-        if (QuestCompletionPresentation.showTutorialReward(player, "Cleric and Blessing", GRACE, 50)) {
-            int remaining = Math.max(1, 120000 / player.getConfig().GAME_TICK);
-            while (remaining-- > 0 && !SemiTutorialIsland.takeRewardAcknowledgement(player)) {
-                delay();
-            }
-            if (remaining < 0) return;
-        }
         prayerPractice(player, npc);
     }
 
@@ -289,25 +290,6 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
             "Here, I'll give you 100 extra prayer points for five minutes.",
             "Try stacking prayers to see how their benefits work together.");
         SemiTutorialIsland.startPrayerPractice(player);
-    }
-
-    private void tradeRatTails(Player player, Npc npc, Inventory inventory) {
-        npcsay(player, npc, "I don't have any more to teach you", "But I'll trade you rat tails for bones");
-        if (multi(player, npc, "Take em all", "Not my precious rat tails!") != 0) return;
-        int id = ItemId.TUTORIAL_RATS_TAIL.id();
-        int count = inventory.countId(id);
-        if (count == 0) {
-            npcsay(player, npc, "You don't have any rat tails to trade.");
-            return;
-        }
-        Inventory staged = inventory.copyForTransaction();
-        if (staged.remove(new Item(id, count), false) == -1 || !staged.canHold(BONES, count)
-            || !staged.add(new Item(BONES, count), false)) {
-            player.message("Make room in your inventory for " + count + " bones.");
-            return;
-        }
-        inventory.publishTransaction(staged);
-        ActionSender.sendInventory(player);
     }
 
     private boolean grant(Player player, int itemId, int amount, int nextStage) {

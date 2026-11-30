@@ -30,7 +30,7 @@ public final class SemiTutorialIsland {
     private static final String INTRODUCED = "semi_tutorial_introduced";
     private static final String LESSON = "semi_tutorial_worship";
     private static final String BOOST_UNTIL = "semi_tutorial_prayer_until";
-    private static final String REWARD_CLOSED = "semi_tutorial_reward_closed";
+    private static final String SUMMONED_SPIDER = "semi_tut_summoned_spider";
     private static final int PRACTICE_POINTS = 100;
     private static final long PRACTICE_MILLIS = 5 * 60 * 1000L;
     private static final WorldLocation GATE = location(106, 937, 0);
@@ -159,16 +159,12 @@ public final class SemiTutorialIsland {
         }
     }
 
-    public static void acknowledgeReward(Player player) {
-        if (active(player) && stage(player) == PRAYER_PRACTICE) {
-            player.setAttribute(REWARD_CLOSED, true);
-        }
+    public static void onBroodlingSpiderSummoned(Player player) {
+        if (active(player) && !summonedSpider(player)) player.getCache().store(SUMMONED_SPIDER, true);
     }
 
-    public static boolean takeRewardAcknowledgement(Player player) {
-        if (!player.getAttribute(REWARD_CLOSED, false)) return false;
-        player.removeAttribute(REWARD_CLOSED);
-        return true;
+    public static boolean summonedSpider(Player player) {
+        return player.getCache().hasKey(SUMMONED_SPIDER);
     }
 
     public static void startPrayerPractice(Player player) {
