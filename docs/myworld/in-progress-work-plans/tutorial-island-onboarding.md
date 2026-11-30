@@ -8,7 +8,7 @@ dialogue and their lesson progression. This plan supersedes the
 ## Arrival, layout, and flow
 
 - New characters arrive on the dock at **`108, 923, 0`**, using logical
-  `(x, y, level)` coordinates. The introductory NPC is in the small building
+  `(x, y, level)` coordinates. The Island Curator is in the small building
   directly ahead.
 - The town and its training buildings are on level **`0`**. The training
   dungeon is on level **`-1`** and contains the easy enemies and stone and tin
@@ -19,26 +19,25 @@ dialogue and their lesson progression. This plan supersedes the
   rats on level `-1`, and a Life Altar at `129, 934, 0`. The four Life
   obelisks are at `127, 932, 0`, `132, 932, 0`, `127, 937, 0`, and
   `132, 937, 0`.
-- The intro explains that the tutorial teaches mechanics added or changed by
-  Spoiled Milk. The door behind the NPC opens the way into the town after the
-  introduction. From there, players can roam, start a lesson, leave it in
+- The [Island Curator](#island-curator) introduces the island and opens the
+  way into town. From there, players can roam, start a lesson, leave it in
   progress, and return later.
 - Each tutor runs a short quest-style lesson. Introduce the mechanic by having
   the player try it. Keep dialogue short enough for the game's dialogue pages
   and use the skill guides for deeper explanations.
-- Players can return to the introductory NPC at any time to opt out. Before
-  confirming, tell them that skipping forfeits the tutorial rewards they have
-  yet to earn.
+- Players can return to the Island Curator at any time to leave for Lumbridge.
+  The [departure confirmation](#departure-confirmation) warns that leaving
+  forfeits tutorial rewards they have yet to receive.
 
 ## NPC roles
 
-These are role names for scripting and placement. Player-facing names,
-appearances and exact NPC tiles are open, apart from the approved rat art
-and the introductory NPC's building.
+The table uses role names for NPCs whose player-facing names are open.
+The Island Curator's name and building are set, and the rat's appearance
+is approved. The new NPC appearances and exact spawn tiles are open.
 
 | Role | Location and responsibilities |
 | --- | --- |
-| Introductory NPC | Small building ahead of the dock. Explains the purpose of the island, opens the way into town, and handles the opt-out conversation. |
+| [Island Curator](#island-curator) | Small building ahead of the dock. Introduces the island, makes the door passable, and handles departure to Lumbridge. |
 | Worship curator | Worship room with all three altars. Introduces alignment, leads the bone exercise, and explains prayer point reserves. Owns or introduces the Blessing portion. |
 | Saradomin, Guthix, and Zamorak followers | One near each god's altar. Explain what their prayer set is good at, so players can choose the set they want to try. |
 | Enchanting tutor | Introduces mining stone and making Life runes with the island altar. |
@@ -49,6 +48,66 @@ and the introductory NPC's building.
 
 One appropriate tutor supplies the pickaxe for the dungeon. Which tutor
 hands it out and when is still open.
+
+## Island Curator
+
+### First conversation and the door
+
+Speaking with the Island Curator for the first time makes the door passable
+for that player. If the player tries to go through the door first, the door
+starts the same introduction.
+
+The curator speaks one line per dialogue page.
+
+> Welcome to Semi-Tutorial Island
+>
+> Here you will learn about several mechanics unique to Runescape SMED
+>
+> The tutorial is open for you to tackle any way you'd like
+>
+> Just talk to the NPCs around the island, complete quests, and earn rewards
+>
+> Once you're satisfied you've learned all you can
+>
+> Or you just want to skip the tutorial
+>
+> Just return to me and I'll send you on your way to Lumbridge
+>
+> On that note, you're free to head through the door and get started
+
+| Option | Player dialogue | Result |
+| --- | --- | --- |
+| 1 | “Got it, tutorials, free stuff, I'm on it” | End the conversation. |
+| 2 | “I've had enough of this, send me to Lumbridge” | Open the [departure confirmation](#departure-confirmation). |
+
+### Return visits
+
+> You're back! Does that mean you're ready to go?
+
+| Option | Player dialogue | Result |
+| --- | --- | --- |
+| 1 | “No, not yet” | End the conversation. |
+| 2 | “I've had enough of this, send me to Lumbridge” | Open the same [departure confirmation](#departure-confirmation). |
+
+### Departure confirmation
+
+> If you haven't finished everything there is to do here
+>
+> You will forfeit all the rewards you haven't received yet
+>
+> Are you absolutely sure you're ready?
+
+| Option | Player dialogue | Result |
+| --- | --- | --- |
+| 1 | “Yes, I'm ready for the real adventure!” | The curator says “Good luck adventurer”, then teleports the player to Lumbridge. |
+| 2 | “Are those rewards super important?” | Play the reward explanation below, then show these same three options again. |
+| 3 | “I have a few more things to do” | The curator says “Come back when you're ready” and ends the conversation. |
+
+**Reward explanation**
+
+> Not at all, but they'll help you get started
+>
+> So what do you say?
 
 ## Lessons
 
@@ -106,8 +165,7 @@ would earn those rewards through play. Skipping requires the warning about
 the rewards they are giving up.
 
 The reward bundle for each lesson, how already-earned rewards are handled on
-exit, and the mainland arrival point after completing or skipping the tutorial
-still need decisions. The current welcome and starter-bank logic is tracked
+exit, and the exact Lumbridge arrival tile still need decisions. The current welcome and starter-bank logic is tracked
 in [ActionSender](../../../server/src/com/openrsc/server/net/rsc/ActionSender.java)
 and described in the [server R2 plan](server-r2-plan.md#L198).
 
@@ -135,12 +193,14 @@ and described in the [server R2 plan](server-r2-plan.md#L198).
 
 ## Decisions for the NPC pass
 
-- Pick names, appearances and spawn tiles for the intro NPC, curator,
-  followers and tutors, including how Blessing is assigned.
-- Write the short dialogue pages and choose the progress checks and rewards
+- Pick appearances and spawn tiles for the Island Curator, Worship curator,
+  followers and tutors. Choose names for the remaining roles and assign
+  the Blessing lesson.
+- Write the other NPCs' dialogue and choose the progress checks and rewards
   for each mini-quest. Decide how to detect actions such as burying the bones,
   making the requested gear and trying the combat mechanic.
-- Confirm the door, dungeon entrance and workstation interactions on the
-  saved map. Choose how completion and voluntary exit work for the player.
+- Identify the Island Curator's door on the saved map and confirm the dungeon
+  entrance and workstation interactions. Choose the exact Lumbridge arrival
+  tile.
 - Confirm what replaces the starter-bank grant, when rewards are delivered,
   and which items players can take with them on exit.
