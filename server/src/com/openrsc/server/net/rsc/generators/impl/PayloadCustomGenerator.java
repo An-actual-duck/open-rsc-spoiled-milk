@@ -355,6 +355,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 				case SEND_ON_TUTORIAL:
 					PlayerOnTutorialStruct playOnTut = (PlayerOnTutorialStruct) payload;
 					builder.writeByte((byte) playOnTut.onTutorial);
+					if (playOnTut.faceNorthOnArrival) builder.writeByte((byte) 1);
 					break;
 
 				case SEND_ON_BLACK_HOLE:

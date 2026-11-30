@@ -2437,7 +2437,12 @@ public class PacketHandler {
 			else if (opcode == 234) drawNearbyPlayers();
 
 				// Inside Tutorial
-			else if (opcode == 111) mc.setInsideTutorial(packetsIncoming.getUnsignedByte() != 0);
+			else if (opcode == 111) {
+				mc.setInsideTutorial(packetsIncoming.getUnsignedByte() != 0);
+				if (packetsIncoming.packetEnd < length && packetsIncoming.getUnsignedByte() == 1) {
+					mc.faceTutorialArrivalCameraNorth();
+				}
+			}
 
 				// Inside Black Hole
 			else if (opcode == 115) mc.setInsideBlackHole(packetsIncoming.getUnsignedByte() != 0);
