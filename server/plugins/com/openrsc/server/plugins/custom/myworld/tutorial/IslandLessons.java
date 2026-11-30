@@ -2,6 +2,7 @@ package com.openrsc.server.plugins.custom.myworld.tutorial;
 
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
+import com.openrsc.server.content.Devotion;
 import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.content.cleric.ClericSigilProductionCatalog;
 import com.openrsc.server.content.cleric.ClericSigilMaterial;
@@ -197,8 +198,10 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                 "Worship is now three different prayer sets, one for each god",
                 "An entire set of cleric spells",
                 "And an all new devotion mechanic, that governs how each god feels towards you",
-                "Speak with the knights next to the altars to learn about each god",
+                "We'll get into how all that works, but first, you need to select a god to worship",
+                "Speak with each of the godly knights over next to the altars to learn about each god",
                 "Choose a god that fits best with your play style",
+                "Don't worry about making the wrong choice",
                 "You can switch at any point by worshipping at another god's altar");
             player.getCache().store(WORSHIP_EXPLAINED, true);
             if (SemiTutorialIsland.awaitingAlignment(player)) return;
@@ -225,7 +228,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
             npcsay(player, npc, "You still have bones in your bank. Bury those before asking for more.");
             return;
         }
-        if (com.openrsc.server.content.Devotion.getCurrentDevotionLevel(player) < 1) {
+        if (Devotion.getCurrentDevotionLevel(player) < 1) {
             int missing = SemiTutorialIsland.bonesUntilDevotion(player);
             if (missing == 0) {
                 npcsay(player, npc, "You've already received bones for this god.",

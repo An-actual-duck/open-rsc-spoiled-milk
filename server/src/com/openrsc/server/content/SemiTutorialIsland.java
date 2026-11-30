@@ -53,7 +53,8 @@ public final class SemiTutorialIsland {
     }
 
     public static boolean isOnIsland(Player player) {
-        return player != null && player.getConfig().WANT_MYWORLD && contains(player.getWorldLocation());
+        return player != null && player.getConfig().WANT_MYWORLD && contains(player.getWorldLocation())
+            && (hasStarted(player) || mapReady(player.getWorld()));
     }
 
     public static boolean isGate(GameObject boundary) {

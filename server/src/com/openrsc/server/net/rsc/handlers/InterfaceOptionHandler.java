@@ -1,5 +1,6 @@
 package com.openrsc.server.net.rsc.handlers;
 
+import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.net.rsc.QuestCompletionPresentation;
 import com.openrsc.server.constants.*;
 import com.openrsc.server.constants.custom.*;
@@ -105,6 +106,10 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 					break;
 			case AUCTION:
 				if (!player.getConfig().SPAWN_AUCTION_NPCS) return;
+				if (SemiTutorialIsland.isOnIsland(player)) {
+					player.message("The auction house is unavailable on Semi-Tutorial Island.");
+					return;
+				}
 				handleAuction(player, payload);
 				break;
 			case CLAN:
@@ -142,7 +147,7 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				if (player.isUsingCustomClient()) player.setAttribute(ProductionSession.TABS_CLIENT_ATTRIBUTE, true);
 				break;
 			case TUTORIAL_REWARD_CLOSED:
-				com.openrsc.server.content.SemiTutorialIsland.acknowledgeReward(player);
+				SemiTutorialIsland.acknowledgeReward(player);
 				break;
 			case QUEST_COMPLETION_PRESENTATION:
 				if (QuestCompletionPresentation.enabled() && player.isUsingCustomClient()) {

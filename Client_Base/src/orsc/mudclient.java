@@ -307,6 +307,7 @@ public final class mudclient implements Runnable {
 	private static final int INTERFACE_OPTION_AUTO_CAST_SPELL = 21;
 	private static final int INTERFACE_OPTION_CAST_SUMMON = 22;
 	private static final int INTERFACE_OPTION_CAST_CLERIC_SPELL = 26;
+	private static final int INTERFACE_OPTION_TUTORIAL_REWARD_CLOSED = 34;
 	private static final int SPELLS_SUBTAB_MAGE = 0;
 	private static final int SPELLS_SUBTAB_CLERIC = 1;
 	private static final int SPELLS_SUBTAB_HEIGHT = 18;
@@ -8788,7 +8789,7 @@ public final class mudclient implements Runnable {
 			questRewardWindow = pendingQuestRewards.pollFirst();
 			if (window.tutorial) {
 				packetHandler.getClientStream().newPacket(Opcodes.Out.INTERFACE_OPTIONS.getOpcode());
-				packetHandler.getClientStream().bufferBits.putByte(34);
+				packetHandler.getClientStream().bufferBits.putByte(INTERFACE_OPTION_TUTORIAL_REWARD_CLOSED);
 				packetHandler.getClientStream().finishPacket();
 			}
 		}
