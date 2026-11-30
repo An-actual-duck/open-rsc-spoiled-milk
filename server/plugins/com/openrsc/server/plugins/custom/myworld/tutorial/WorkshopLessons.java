@@ -164,7 +164,8 @@ final class WorkshopLessons {
         while (true) {
             if (cast) {
                 int choice = multi(player, npc, "What do the three types of summons do?",
-                    "What happens if my summon dies?", "Tell me about the rat-tail trade", "That's all for now");
+                    "What happens if my summon dies?", "Can I enchant anything else?",
+                    "Tell me about the rat-tail trade", "That's all for now");
                 if (choice == 0) {
                     npcsay(player, npc, "Combat summons fight alongside you",
                         "Support summons help you or your party",
@@ -173,6 +174,8 @@ final class WorkshopLessons {
                     npcsay(player, npc, "You can summon another if you have the runes",
                         "Mine more stone and use the Life Altar whenever you're short on life runes");
                 } else if (choice == 2) {
+                    enchantingEquipment(player, npc);
+                } else if (choice == 3) {
                     IslandRewards.RUNES.offer(player, npc);
                     return;
                 } else {
@@ -180,7 +183,8 @@ final class WorkshopLessons {
                 }
             } else {
                 int choice = multi(player, npc, "Where do I summon the spider?",
-                    "How do I make more life runes?", "I ran out of body runes", "I'll give it a try");
+                    "How do I make more life runes?", "I ran out of body runes",
+                    "Can I enchant anything else?", "I'll give it a try");
                 if (choice == 0) {
                     npcsay(player, npc, "Open Summoning from the toolbar and select Broodling Spider",
                         "You need one life rune and one body rune",
@@ -190,11 +194,21 @@ final class WorkshopLessons {
                         "Then interact with the Life Altar to turn it into life runes");
                 } else if (choice == 2) {
                     givePracticeRunes(player, npc, 1);
+                } else if (choice == 3) {
+                    enchantingEquipment(player, npc);
                 } else {
                     return;
                 }
             }
         }
+    }
+
+    private static void enchantingEquipment(Player player, Npc npc) {
+        npcsay(player, npc, "Yes. You can enchant jewelry, robes, and staves at rune altars",
+            "Rings, bangles, and necklaces get different effects from each altar",
+            "Enchanted robes can gain new effects as you upgrade them",
+            "Enchant a staff to attune it to a type of magic",
+            "Check the Enchanting skill guide for the effects and rune costs");
     }
 
     private static void givePracticeRunes(Player player, Npc npc, int amount) {

@@ -7133,8 +7133,8 @@ public class EntityHandler {
 			0, 0, 0, 0, 260, 102, 7, 7, 45, 883));
 		setCustomNpcDefinition(884, new NPCDef(
 			"Island Curator", "Welcomes new adventurers to Semi-Tutorial Island.", "",
-			1, 1, 10, 1, false, new int[]{0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-			16777215, 2, 8409120, 15523536, 145, 200, 6, 6, 5, 884));
+			1, 1, 10, 1, false, new int[]{6, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0xBCC5CA, 0x000002, 0x805020, 0xEDC8A4, 145, 200, 6, 6, 5, 884));
 		setCustomNpcDefinition(885, new NPCDef(
 			"Worship Tutor", "Teaches Worship and Blessing on Semi-Tutorial Island.", "",
 			1, 1, 10, 1, false, new int[]{7, 1, 2, -1, -1, -1, 83, 87, -1, -1, -1, -1},
@@ -7155,20 +7155,20 @@ public class EntityHandler {
 			1, 2, 3, 15523536, 145, 220, 6, 6, 5, 888));
 		setCustomNpcDefinition(889, new NPCDef(
 			"Hide Trader", "Teaches adventurers to turn hides into armour.", "",
-			1, 1, 10, 1, false, new int[]{7, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-			0x654321, 0x8B7048, 0x554238, 15523536, 145, 200, 6, 6, 5, 889));
+			1, 1, 10, 1, false, new int[]{5, 1, 2, -1, -1, 559, 565, 571, 577, 583, -1, -1},
+			0x654321, 0x8B7048, 0x554238, 0xB88561, 145, 200, 6, 6, 5, 889));
 		setCustomNpcDefinition(890, new NPCDef(
 			"Melee Tutor", "Teaches melee combat and smithing on Semi-Tutorial Island.", "",
-			1, 1, 10, 1, false, new int[]{0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-			0x704327, 0x8B402E, 0x513D37, 15523536, 145, 200, 6, 6, 5, 890));
+			1, 1, 10, 1, false, new int[]{5, 1, 2, -1, 1033, -1, -1, -1, -1, -1, -1, -1},
+			0xAD5425, 0x8B402E, 0x513D37, 0xD6A378, 145, 200, 6, 6, 5, 890));
 		setCustomNpcDefinition(891, new NPCDef(
 			"Ranged Tutor", "Teaches ranged combat and casting shuriken on Semi-Tutorial Island.", "",
-			1, 1, 10, 1, false, new int[]{7, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-			0x573B27, 0x437051, 0x534C37, 15523536, 145, 200, 6, 6, 5, 891));
+			1, 1, 10, 1, false, new int[]{3, 4, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0x30241A, 0x437051, 0x534C37, 0xDFB986, 145, 200, 6, 6, 5, 891));
 		setCustomNpcDefinition(892, new NPCDef(
 			"Enchanting Tutor", "Teaches rune creation and Summoning on Semi-Tutorial Island.", "",
-			1, 1, 10, 1, false, new int[]{0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-			0xBDB5A0, 0x586293, 0x454764, 15523536, 145, 200, 6, 6, 5, 892));
+			1, 1, 10, 1, false, new int[]{3, 4, 2, -1, 122, 735, 736, 737, -1, -1, -1, -1},
+			0x654121, 0xFF8800, 0xD56B09, 0xEACBA7, 145, 200, 6, 6, 5, 892));
 	}
 
 	/** Applies a presentation-only My World NPC rename without changing its combat definition. */
