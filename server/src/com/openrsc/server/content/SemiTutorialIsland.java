@@ -79,9 +79,14 @@ public final class SemiTutorialIsland {
         if (player.getConfig().WANT_MYWORLD && player.isUsingCustomClient() && mapReady(player.getWorld())) {
             player.getCache().store(STARTED, true);
             player.setInitialLayeredLocation(DOCK);
+            player.face(player.getX(), player.getY() - 1);
         } else {
             player.setInitialLocation(fallback);
         }
+    }
+
+    public static boolean isFirstDockArrival(Player player) {
+        return player.getLastLogin() == 0L && DOCK.equals(player.getWorldLocation()) && active(player);
     }
 
     public static boolean awaitingAlignment(Player player) {

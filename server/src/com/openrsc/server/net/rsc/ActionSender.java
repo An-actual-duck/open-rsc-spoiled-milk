@@ -332,6 +332,7 @@ public class ActionSender {
 		PlayerOnTutorialStruct struct = new PlayerOnTutorialStruct();
 		struct.onTutorial = player.getLocation().onTutorialIsland() &&
 			player.getWorld().getServer().getConfig().SHOW_TUTORIAL_SKIP_OPTION ? 1 : 0;
+		struct.faceNorthOnArrival = SemiTutorialIsland.isFirstDockArrival(player);
 		tryFinalizeAndSendPacket(OpcodeOut.SEND_ON_TUTORIAL, struct, player);
 	}
 

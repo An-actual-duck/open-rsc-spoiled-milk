@@ -6,4 +6,5 @@ import com.openrsc.server.net.rsc.struct.AbstractStruct;
 public class PlayerOnTutorialStruct extends AbstractStruct<OpcodeOut> {
 
 	public int onTutorial;
+	public boolean faceNorthOnArrival;
 }

@@ -765,6 +765,7 @@ public final class mudclient implements Runnable {
 	private static final int EXPERIMENTAL_CAMERA_PITCH_MAX = 1023;
 	private static final int NORTH_CAMERA_ROTATION = ORSCharacterDirection.NORTH.rotation;
 	private static final int NORTH_CAMERA_ANGLE = NORTH_CAMERA_ROTATION / 32;
+	private boolean tutorialArrivalCamera;
 	public int resizeWidth;
 	public int resizeHeight;
 	public Clan clan;
@@ -2659,6 +2660,10 @@ public final class mudclient implements Runnable {
 
 	private void autoRotateCamera(byte var1) {
 		try {
+			if (tutorialArrivalCamera) {
+				if (this.localPlayer.stepFrame == 0) return;
+				tutorialArrivalCamera = false;
+			}
 
 			if ((this.cameraAngle & 1) != 1 || !this.cameraColliding(this.cameraAngle)) {
 				if ((1 & this.cameraAngle) == 0 && this.cameraColliding(this.cameraAngle)) {
@@ -28872,6 +28877,7 @@ public final class mudclient implements Runnable {
 			this.loginScreenNumber = 0;
 			this.logoutTimeout = 0;
 			this.hasCompletedInitialRegionLoad = false;
+			this.tutorialArrivalCamera = false;
 			this.resetPredictiveTerrainPreload();
 
 			this.currentViewMode = preparingBrowser ? GameMode.LOGIN : GameMode.GAME;
@@ -34954,6 +34960,11 @@ public final class mudclient implements Runnable {
 		this.keyRight = false;
 		this.pageDown = false;
 		this.pageUp = false;
+	}
+
+	void faceTutorialArrivalCameraNorth() {
+		resetCameraNorth();
+		tutorialArrivalCamera = true;
 	}
 
 	public int getCameraPitch() {
