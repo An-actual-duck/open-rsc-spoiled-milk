@@ -90,7 +90,9 @@ public final class CanonicalNpcCombatFixture {
         check(rat.getDef().isAttackable() && !rat.getDef().isAggressive()
             && rat.getLevel(Skill.HITS.id()) == 5, "passive, attackable tutorial rat has 5 HP");
         check(java.util.Arrays.equals(rat.getDef().sprites,
-            h.server().getEntityHandler().getNpcDef(NpcId.RAT_LVL13.id()).sprites), "reuses Large Rat sprites");
+            h.server().getEntityHandler().getNpcDef(NpcId.DUNGEON_RAT.id()).sprites), "uses the grey rat animation");
+        check(rat.getDef().getCamera1() == 260 && rat.getDef().getCamera2() == 102,
+            "tutorial rat sprite is three quarters of the giant rat size");
         int tailId = ItemId.TUTORIAL_RATS_TAIL.id();
         check(h.server().getEntityHandler().getItemDef(tailId).isUntradable()
             && h.server().getEntityHandler().getItemDef(tailId).getName().equals("Rat's tail")
