@@ -252,7 +252,7 @@ public final class SigilProduction implements UseInvTrigger, UseLocTrigger {
 			player.incExp(Skill.BLESSING.id(), blessingExperience, true);
 			player.message("The altar blesses " + inputCount + " "
 				+ (inputCount == 1 ? "sigil" : "sigils") + " into " + outputCount + ".");
-			player.message("Your devotion to " + formatGodLine(chargedGod) + " is now "
+			player.message("@red@Your devotion to " + formatGodLine(chargedGod) + " is now "
 				+ Devotion.formatExactDevotion(player, chargedGod) + ".");
 		}
 	}

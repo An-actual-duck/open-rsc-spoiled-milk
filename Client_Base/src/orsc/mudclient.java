@@ -459,6 +459,14 @@ public final class mudclient implements Runnable {
 		{altarAnchor(281, 697), altarAnchor(286, 697), altarAnchor(286, 692), altarAnchor(281, 692)}
 	};
 
+	private static final int LIFE_ALTAR_INDEX = ALTAR_VISUAL_COUNT - 1;
+	private static final int TUTORIAL_LIFE_SITE = ALTAR_VISUAL_COUNT;
+	private static final int ALTAR_SITE_COUNT = ALTAR_VISUAL_COUNT + 1;
+	private static final AltarVisualAnchor TUTORIAL_LIFE_ALTAR = altarAnchor(129, 934);
+	private static final AltarVisualAnchor[] TUTORIAL_LIFE_OBELISKS = {
+		altarAnchor(127, 932), altarAnchor(132, 932), altarAnchor(127, 937), altarAnchor(132, 937)
+	};
+
 	private static AltarVisualAnchor altarAnchor(int legacyX, int legacyY) {
 		return AltarVisualAnchor.globalFromLegacy(legacyX, legacyY);
 	}
@@ -1360,8 +1368,8 @@ public final class mudclient implements Runnable {
 	private int spriteCount = 0;
 	private final Sprite[] worldGlyphSprites = new Sprite[ALTAR_VISUAL_COUNT];
 	private final Sprite[] worldOrbSprites = new Sprite[ALTAR_VISUAL_COUNT];
-	private final boolean[] altarGlyphOwnerPresent = new boolean[ALTAR_VISUAL_COUNT];
-	private final boolean[][] altarOrbOwnerPresent = new boolean[ALTAR_VISUAL_COUNT][4];
+	private final boolean[] altarGlyphOwnerPresent = new boolean[ALTAR_SITE_COUNT];
+	private final boolean[][] altarOrbOwnerPresent = new boolean[ALTAR_SITE_COUNT][4];
 	private long altarVisualOwnerRevision = Long.MIN_VALUE;
 	private int altarVisualOwnerBaseX = Integer.MIN_VALUE;
 	private int altarVisualOwnerBaseZ = Integer.MIN_VALUE;
@@ -10928,35 +10936,37 @@ public final class mudclient implements Runnable {
 
 					refreshAltarVisualOwnerPresence();
 					boolean nativeAltarProjection = usesNativeAltarVisualProjection();
-					for (int altarIndex = 0; altarIndex < ALTAR_ELEMENTS.length; altarIndex++) {
-						if (this.worldGlyphSprites[altarIndex] != null
-							&& this.altarGlyphOwnerPresent[altarIndex]) {
-							AltarVisualAnchor glyphAnchor = ALTAR_ANCHORS[altarIndex];
+					for (int site = 0; site < ALTAR_SITE_COUNT; site++) {
+						boolean tutorialLife = site == TUTORIAL_LIFE_SITE;
+						int altarIndex = tutorialLife ? LIFE_ALTAR_INDEX : site;
+						if (this.worldGlyphSprites[altarIndex] != null && this.altarGlyphOwnerPresent[site]) {
+							AltarVisualAnchor glyphAnchor = tutorialLife ? TUTORIAL_LIFE_ALTAR : ALTAR_ANCHORS[site];
 							int glyphTileX = glyphAnchor.projectedX(nativeAltarProjection) - this.midRegionBaseX;
 							int glyphTileZ = glyphAnchor.projectedY(nativeAltarProjection) - this.midRegionBaseZ;
 							if (canDrawWorldSpriteAtLocalTile(glyphTileX, glyphTileZ)) {
 								int glyphWorldX = this.tileSize * glyphTileX + 128;
 								int glyphWorldZ = this.tileSize * glyphTileZ + 128;
 								int glyphWorldY = -this.world.getElevation(glyphWorldX, glyphWorldZ) - 120;
-								this.scene.drawSprite(spriteWorldGlyphBase + altarIndex, glyphWorldZ, 70001 + altarIndex,
+								this.scene.drawSprite(spriteWorldGlyphBase + altarIndex, glyphWorldZ, 70001 + site,
 									glyphWorldX, glyphWorldY, 114, 114, (byte) 109);
 								++this.spriteCount;
 							}
 						}
 
-						if (this.worldOrbSprites[altarIndex] != null && ALTAR_OBELISK_ANCHORS[altarIndex] != null) {
-							for (int orbIndex = 0; orbIndex < ALTAR_OBELISK_ANCHORS[altarIndex].length; orbIndex++) {
-								if (!this.altarOrbOwnerPresent[altarIndex][orbIndex]) {
+						AltarVisualAnchor[] obelisks = tutorialLife ? TUTORIAL_LIFE_OBELISKS : ALTAR_OBELISK_ANCHORS[site];
+						if (this.worldOrbSprites[altarIndex] != null) {
+							for (int orbIndex = 0; orbIndex < obelisks.length; orbIndex++) {
+								if (!this.altarOrbOwnerPresent[site][orbIndex]) {
 									continue;
 								}
-								AltarVisualAnchor orbAnchor = ALTAR_OBELISK_ANCHORS[altarIndex][orbIndex];
+								AltarVisualAnchor orbAnchor = obelisks[orbIndex];
 								int orbTileX = orbAnchor.projectedX(nativeAltarProjection) - this.midRegionBaseX;
 								int orbTileZ = orbAnchor.projectedY(nativeAltarProjection) - this.midRegionBaseZ;
 								if (canDrawWorldSpriteAtLocalTile(orbTileX, orbTileZ)) {
 									int orbWorldX = this.tileSize * orbTileX + 64;
 									int orbWorldZ = this.tileSize * orbTileZ + 64;
 									int orbWorldY = -this.world.getElevation(orbWorldX, orbWorldZ) - 280;
-									this.scene.drawSprite(spriteWorldOrbBase + altarIndex, orbWorldZ, 70020 + altarIndex * 10 + orbIndex,
+									this.scene.drawSprite(spriteWorldOrbBase + altarIndex, orbWorldZ, 70020 + site * 10 + orbIndex,
 										orbWorldX, orbWorldY, 72, 72, (byte) 109);
 									++this.spriteCount;
 								}
@@ -30037,17 +30047,19 @@ public final class mudclient implements Runnable {
 				this.altarGlyphOwnerPresent[altarIndex] = true;
 			}
 
-			int obeliskIndex = indexOfAltarOwner(ALTAR_OBELISK_OBJECT_IDS, objectId);
-			if (obeliskIndex < 0) {
-				continue;
+			if (altarIndex == LIFE_ALTAR_INDEX && TUTORIAL_LIFE_ALTAR.matchesOwner(
+				activeWorldSpace, activeLevel, worldX, worldZ, nativeProjection)) {
+				this.altarGlyphOwnerPresent[TUTORIAL_LIFE_SITE] = true;
 			}
-			for (int orbIndex = 0; orbIndex < ALTAR_OBELISK_ANCHORS[obeliskIndex].length; orbIndex++) {
-				AltarVisualAnchor orbAnchor = ALTAR_OBELISK_ANCHORS[obeliskIndex][orbIndex];
-				if (orbAnchor.matchesOwner(
-					activeWorldSpace, activeLevel, worldX, worldZ, nativeProjection)) {
-					this.altarOrbOwnerPresent[obeliskIndex][orbIndex] = true;
-					break;
-				}
+
+			int obeliskIndex = indexOfAltarOwner(ALTAR_OBELISK_OBJECT_IDS, objectId);
+			if (obeliskIndex >= 0) {
+				markAltarOrbs(obeliskIndex, ALTAR_OBELISK_ANCHORS[obeliskIndex], activeWorldSpace,
+					activeLevel, worldX, worldZ, nativeProjection);
+			}
+			if (obeliskIndex == LIFE_ALTAR_INDEX) {
+				markAltarOrbs(TUTORIAL_LIFE_SITE, TUTORIAL_LIFE_OBELISKS, activeWorldSpace,
+					activeLevel, worldX, worldZ, nativeProjection);
 			}
 		}
 
@@ -30057,6 +30069,16 @@ public final class mudclient implements Runnable {
 		this.altarVisualOwnerWorldSpace = activeWorldSpace;
 		this.altarVisualOwnerLevel = activeLevel;
 		this.altarVisualOwnerNativeProjection = nativeProjection;
+	}
+
+	private void markAltarOrbs(int site, AltarVisualAnchor[] obelisks, String worldSpace,
+			int level, int x, int z, boolean nativeProjection) {
+		for (int i = 0; i < obelisks.length; i++) {
+			if (obelisks[i].matchesOwner(worldSpace, level, x, z, nativeProjection)) {
+				this.altarOrbOwnerPresent[site][i] = true;
+				return;
+			}
+		}
 	}
 
 	private boolean usesNativeAltarVisualProjection() {

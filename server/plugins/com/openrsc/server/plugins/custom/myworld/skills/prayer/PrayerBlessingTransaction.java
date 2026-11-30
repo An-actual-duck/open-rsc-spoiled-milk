@@ -76,7 +76,7 @@ public final class PrayerBlessingTransaction {
 			}
 			if (devotionOfferingCost > 0) {
 				player.message(
-					"The blessing consumes "
+					"@red@The blessing consumes "
 						+ formatDevotionOfferingAmount(devotionOfferingCost)
 						+ " devotion to "
 						+ formatGodLine(godLine)

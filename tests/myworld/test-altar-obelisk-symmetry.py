@@ -287,8 +287,22 @@ def main() -> None:
             )
 
     text = CLIENT.read_text(encoding="utf-8")
-    require("&& this.altarGlyphOwnerPresent[altarIndex]" in text, "Glyph owner gate missing")
-    require("if (!this.altarOrbOwnerPresent[altarIndex][orbIndex])" in text, "Orb owner gate missing")
+    tutorial_altar = re.search(r"TUTORIAL_LIFE_ALTAR = ([^;]+);", text)
+    tutorial_obelisks = re.search(r"TUTORIAL_LIFE_OBELISKS = \{([^}]+)\};", text)
+    require(tutorial_altar is not None and tutorial_obelisks is not None, "Tutorial Life altar anchors missing")
+    require(parse_anchor_calls(tutorial_altar.group(1)) == [(129, 934)], "Tutorial Life altar is at the wrong tile")
+    require(
+        {decode_legacy(point) for point in parse_anchor_calls(tutorial_obelisks.group(1))}
+        == expected_corners((129, 934, 0)),
+        "Tutorial Life obelisks do not surround the altar",
+    )
+    require("&& this.altarGlyphOwnerPresent[site]" in text, "Glyph owner gate missing")
+    require("if (!this.altarOrbOwnerPresent[site][orbIndex])" in text, "Orb owner gate missing")
+    require("TUTORIAL_LIFE_ALTAR.matchesOwner(" in text, "Tutorial Life glyph owner gate missing")
+    require(
+        "markAltarOrbs(TUTORIAL_LIFE_SITE, TUTORIAL_LIFE_OBELISKS," in text,
+        "Tutorial Life orb owner gate missing",
+    )
     require("this.sceneInstanceStore.getGameObjectRevision()" in text, "Scene revision cache missing")
     require("altarVisualOwnerWorldSpace.equals(activeWorldSpace)" in text, "World-space cache key missing")
     require("altarVisualOwnerLevel == activeLevel" in text, "Signed-level cache key missing")

@@ -7141,7 +7141,9 @@ public class EntityHandler {
 			16761440, 65535, 255, 15523536, 145, 220, 6, 6, 5, 885));
 		setCustomNpcDefinition(886, new NPCDef(
 			"Knight of Saradomin", "A white knight who teaches the ways of Saradomin.", "",
-			1, 1, 10, 1, false, new int[]{19, 34, 43, -1, 49, -1, -1, -1, -1, -1, -1, -1},
+			1, 1, 10, 1, false, new int[]{WhiteEquipmentAppearances.FULL_HELM_ANIMATION,
+				WhiteEquipmentAppearances.PLATE_BODY_ANIMATION, WhiteEquipmentAppearances.PLATE_LEGS_ANIMATION,
+				-1, 49, -1, -1, -1, -1, -1, -1, -1},
 			1, 0xE7E2D6, 0xE7E2D6, 15523536, 145, 220, 6, 6, 5, 886));
 		setCustomNpcDefinition(887, new NPCDef(
 			"Knight of Guthix", "A grey knight who teaches the ways of Guthix.", "",
