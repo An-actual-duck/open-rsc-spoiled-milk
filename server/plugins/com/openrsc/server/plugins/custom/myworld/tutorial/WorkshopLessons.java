@@ -13,7 +13,6 @@ import static com.openrsc.server.plugins.Functions.npcsay;
 final class WorkshopLessons {
     private static final String HIDE_INTRO = "semi_tut_hide_intro";
     private static final String ENCHANT_INTRO = "semi_tut_enchant_intro";
-    private static final String ALTAR_EXPLAINED = "semi_tut_altar_explained";
     private static final String SPIDER_EXPLAINED = "semi_tut_spider_explained";
     private static final String BODY_PRACTICE_RUNES = "semi_tut_spider_runes";
     private static final int INITIAL_BODY_RUNES = 2;
@@ -106,11 +105,8 @@ final class WorkshopLessons {
         if (!SemiTutorialIsland.active(player)) return;
         if (SemiTutorialIsland.summonedSpider(player)) {
             if (!player.getCache().hasKey(SPIDER_EXPLAINED)) {
-                npcsay(player, npc, "Good, that spider will help fight enemies with you",
-                    "It will also take some damage for you",
-                    "Once it dies, if you have the runes, you can summon another",
-                    "Summons come in three types. Combat, support, and utility",
-                    "Check the skill guide to learn more about each type");
+                npcsay(player, npc, "Your spider fights beside you and can take some hits for you.",
+                    "The Summoning guide covers combat, support, and utility summons.");
                 player.getCache().store(SPIDER_EXPLAINED, true);
                 IslandRewards.RUNES.offer(player, npc);
                 return;
@@ -122,42 +118,32 @@ final class WorkshopLessons {
         Inventory inventory = player.getCarriedItems().getInventory();
         if (inventory.hasCatalogID(ItemId.LIFE_RUNE.id(), false)) {
             if (!player.getCache().hasKey(BODY_PRACTICE_RUNES)) {
-                if (player.getCache().hasKey(ALTAR_EXPLAINED)) {
-                    npcsay(player, npc, "Good, you've made your first life runes.");
-                } else {
-                    npcsay(player, npc, "Looks like you got ahead of me and made life runes already",
-                        "Good, I'm glad you know what you're doing.");
-                }
-                npcsay(player, npc, "Here are some body runes. Try summoning a Broodling Spider",
-                    "Open Summoning and select Broodling Spider, then talk to me again");
                 givePracticeRunes(player, npc, INITIAL_BODY_RUNES);
-            } else {
-                npcsay(player, npc, "Try summoning a Broodling Spider with one life rune and one body rune.");
+                if (player.getCache().hasKey(BODY_PRACTICE_RUNES)) {
+                    npcsay(player, npc, "Those life runes can summon a Broodling Spider.",
+                        "I've given you body runes for the cast. Pick the spider in Summoning.",
+                        "Come back once you've summoned it.");
+                }
+                return;
             }
             summoningQuestions(player, npc, false);
             return;
         }
 
-        if (!player.getCache().hasKey(ENCHANT_INTRO)) {
-            npcsay(player, npc, "Allow me to guide you through the basics of enchanting",
-                "If you're familiar with Runecrafting, you'll understand a lot of it already",
-                "Creating all the runes of Runescape is done through the enchanting skill",
-                "Rune altars are spread throughout the world, and here we have a Life Altar",
-                "Life runes are used for summoning magic, so we'll go over that too",
-                "First you'll need some stone. Head to the southeast side of the island",
-                "Go down into the mine, grab a pickaxe, and mine some stone",
-                "Return here and speak with me when you have some");
+        if (inventory.hasCatalogID(ItemId.RUNE_STONE.id(), false)) {
+            npcsay(player, npc, "Use the Life Altar to turn all your stone into life runes.",
+                "Come back when you've made some.");
             player.getCache().store(ENCHANT_INTRO, true);
-            if (!inventory.hasCatalogID(ItemId.RUNE_STONE.id(), false)) return;
-        }
-        if (!inventory.hasCatalogID(ItemId.RUNE_STONE.id(), false)) {
-            npcsay(player, npc, "Mine some stone in the cave to the southeast and bring it back here.");
             return;
         }
-        npcsay(player, npc, "Simply interact with the Life Altar now",
-            "It'll use all the stone in your inventory to make life runes",
-            "Once you've done that, talk to me again");
-        player.getCache().store(ALTAR_EXPLAINED, true);
+
+        if (!player.getCache().hasKey(ENCHANT_INTRO)) {
+            npcsay(player, npc, "Enchanting turns stone into runes.",
+                "Grab the pickaxe in the southeast mine and bring me some stone.");
+            player.getCache().store(ENCHANT_INTRO, true);
+        } else {
+            npcsay(player, npc, "The pickaxe and stone rocks are in the southeast mine.");
+        }
     }
 
     private static void summoningQuestions(Player player, Npc npc, boolean cast) {
@@ -167,12 +153,10 @@ final class WorkshopLessons {
                     "What happens if my summon dies?", "Can I enchant anything else?",
                     "Tell me about the rat-tail trade", "That's all for now");
                 if (choice == 0) {
-                    npcsay(player, npc, "Combat summons fight alongside you",
-                        "Support summons help you or your party",
-                        "Utility summons do jobs outside combat. Check the skill guide for examples");
+                    npcsay(player, npc, "Combat summons fight. Support summons help you or your party.",
+                        "Utility summons do jobs outside combat.");
                 } else if (choice == 1) {
-                    npcsay(player, npc, "You can summon another if you have the runes",
-                        "Mine more stone and use the Life Altar whenever you're short on life runes");
+                    npcsay(player, npc, "You can summon another if you have the runes.");
                 } else if (choice == 2) {
                     enchantingEquipment(player, npc);
                 } else if (choice == 3) {
@@ -186,12 +170,10 @@ final class WorkshopLessons {
                     "How do I make more life runes?", "I ran out of body runes",
                     "Can I enchant anything else?", "I'll give it a try");
                 if (choice == 0) {
-                    npcsay(player, npc, "Open Summoning from the toolbar and select Broodling Spider",
-                        "You need one life rune and one body rune",
-                        "Give the summon a moment to appear, then come back to me");
+                    npcsay(player, npc, "Pick Broodling Spider in the Summoning toolbar.",
+                        "It costs one life rune and one body rune.");
                 } else if (choice == 1) {
-                    npcsay(player, npc, "Mine more stone in the cave",
-                        "Then interact with the Life Altar to turn it into life runes");
+                    npcsay(player, npc, "Take more stone from the mine to the Life Altar.");
                 } else if (choice == 2) {
                     givePracticeRunes(player, npc, 1);
                 } else if (choice == 3) {
@@ -204,11 +186,8 @@ final class WorkshopLessons {
     }
 
     private static void enchantingEquipment(Player player, Npc npc) {
-        npcsay(player, npc, "Yes. You can enchant jewelry, robes, and staves at rune altars",
-            "Rings, bangles, and necklaces get different effects from each altar",
-            "Enchanted robes can gain new effects as you upgrade them",
-            "Enchant a staff to attune it to a type of magic",
-            "Check the Enchanting skill guide for the effects and rune costs");
+        npcsay(player, npc, "Rune altars can enchant jewelry, robes, and staves.",
+            "The Enchanting guide lists the effects and rune costs.");
     }
 
     private static void givePracticeRunes(Player player, Npc npc, int amount) {

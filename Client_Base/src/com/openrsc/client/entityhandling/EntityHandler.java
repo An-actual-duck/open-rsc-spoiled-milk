@@ -7169,8 +7169,8 @@ public class EntityHandler {
 			0x30241A, 0x437051, 0x534C37, 0xDFB986, 145, 200, 6, 6, 5, 891));
 		setCustomNpcDefinition(892, new NPCDef(
 			"Enchanting Tutor", "Teaches rune creation and Summoning on Semi-Tutorial Island.", "",
-			1, 1, 10, 1, false, new int[]{3, 4, 2, -1, 122, 735, 736, 737, -1, -1, -1, -1},
-			0x654121, 0xFF8800, 0xD56B09, 0xEACBA7, 145, 200, 6, 6, 5, 892));
+			1, 1, 10, 1, false, new int[]{3, 4, 2, -1, 122, 729, 730, 731, -1, -1, -1, -1},
+			0x654121, 0xFFDD40, 0xD5B22C, 0xEACBA7, 145, 200, 6, 6, 5, 892));
 	}
 
 	/** Applies a presentation-only My World NPC rename without changing its combat definition. */
