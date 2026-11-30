@@ -1,5 +1,6 @@
 package com.openrsc.server.net.rsc;
 
+import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.Server;
 import com.openrsc.server.database.struct.PlayerLoginData;
 import com.openrsc.server.database.struct.PlayerRecoveryQuestions;
@@ -217,7 +218,7 @@ public class LoginPacketHandler {
 								attachment.authenticClient.set((short) clientVersion.get());
 
 								if (loadedPlayer.getLastLogin() == 0L) {
-									loadedPlayer.setInitialLocation(firstTimeLocation);
+									SemiTutorialIsland.placeFirstLogin(loadedPlayer, firstTimeLocation);
 									loadedPlayer.setChangingAppearance(true);
 								}
 
@@ -299,7 +300,7 @@ public class LoginPacketHandler {
 								attachment.authenticClient.set((short) clientVersion.get());
 
 								if (loadedPlayer.getLastLogin() == 0L) {
-									loadedPlayer.setInitialLocation(firstTimeLocation);
+									SemiTutorialIsland.placeFirstLogin(loadedPlayer, firstTimeLocation);
 									loadedPlayer.setChangingAppearance(true);
 								}
 
@@ -380,7 +381,7 @@ public class LoginPacketHandler {
 									attachment.authenticClient.set((short) clientVersion.get());
 
 									if (loadedPlayer.getLastLogin() == 0L) {
-										loadedPlayer.setInitialLocation(firstTimeLocation);
+										SemiTutorialIsland.placeFirstLogin(loadedPlayer, firstTimeLocation);
 										loadedPlayer.setChangingAppearance(true);
 									}
 
@@ -448,7 +449,7 @@ public class LoginPacketHandler {
 								attachment.authenticClient.set((short) clientVersion.get());
 
 								if (loadedPlayer.getLastLogin() == 0L) {
-									loadedPlayer.setInitialLocation(firstTimeLocation);
+									SemiTutorialIsland.placeFirstLogin(loadedPlayer, firstTimeLocation);
 									loadedPlayer.setChangingAppearance(true);
 								}
 
@@ -557,8 +558,12 @@ public class LoginPacketHandler {
 					final LoginRequest request = new LoginRequest(server, channel, username, password, false, clientVersion, opcode == OpcodeIn.RELOGIN, null) {
                         @Override protected boolean stagedLoginRequested(){return stagedBrowser;}
                         @Override public void configureStagedPlayer(Player player){
-                            if(player.getLastLogin()==0L){player.setInitialLocation(firstTimeLocation);player.setChangingAppearance(true);}
-                            player.setClientVersion(clientVersion);player.setClientLimitations(cl);
+                            player.setClientVersion(clientVersion);
+                            player.setClientLimitations(cl);
+                            if (player.getLastLogin() == 0L) {
+                                SemiTutorialIsland.placeFirstLogin(player, firstTimeLocation);
+                                player.setChangingAppearance(true);
+                            }
                         }
 
 						@Override
@@ -579,13 +584,12 @@ public class LoginPacketHandler {
 							/* Server Configs */
 							ActionSender.sendServerConfigs(loadedPlayer);
 
-							if (loadedPlayer.getLastLogin() == 0L) {
-								loadedPlayer.setInitialLocation(firstTimeLocation);
-								loadedPlayer.setChangingAppearance(true);
-							}
-
 							loadedPlayer.setClientVersion(clientVersion);
 							loadedPlayer.setClientLimitations(cl);
+							if (loadedPlayer.getLastLogin() == 0L) {
+								SemiTutorialIsland.placeFirstLogin(loadedPlayer, firstTimeLocation);
+								loadedPlayer.setChangingAppearance(true);
+							}
 
 							initializePcapLogger(loadedPlayer, attachment);
 

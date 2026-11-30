@@ -1,5 +1,6 @@
 package com.openrsc.server.plugins.custom.myworld.skills.blessing;
 
+import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.Devotion;
@@ -245,6 +246,7 @@ public final class SigilProduction implements UseInvTrigger, UseLocTrigger {
 				return;
 			}
 
+			SemiTutorialIsland.onBlessing(player, material == ClericSigilMaterial.STONE);
 			final int blessingExperience = ClericSigilProductionCatalog.getDiminishingInternalExperience(
 				material.getBaseBlessingExperience(), inputCount, multiplier);
 			player.incExp(Skill.BLESSING.id(), blessingExperience, true);

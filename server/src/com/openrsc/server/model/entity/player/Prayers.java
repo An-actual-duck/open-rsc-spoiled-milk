@@ -1,5 +1,6 @@
 package com.openrsc.server.model.entity.player;
 
+import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.net.rsc.ActionSender;
 
@@ -51,6 +52,7 @@ public class Prayers {
 	}
 
 	public boolean canActivate(final int prayerID) {
+		if (SemiTutorialIsland.awaitingAlignment(player)) return false;
 		final PrayerCatalog.PrayerDefinition definition = PrayerCatalog.getDefinition(player.getPrayerBook(), prayerID);
 		if (definition == null) {
 			return false;
@@ -62,6 +64,7 @@ public class Prayers {
 	}
 
 	public String getActivationBlockMessage(final int prayerID) {
+		if (SemiTutorialIsland.awaitingAlignment(player)) return "Pray at the altar of the god you want to worship.";
 		final PrayerCatalog.PrayerDefinition definition = PrayerCatalog.getDefinition(player.getPrayerBook(), prayerID);
 		if (definition == null) {
 			return null;

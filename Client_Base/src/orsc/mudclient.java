@@ -307,6 +307,7 @@ public final class mudclient implements Runnable {
 	private static final int INTERFACE_OPTION_AUTO_CAST_SPELL = 21;
 	private static final int INTERFACE_OPTION_CAST_SUMMON = 22;
 	private static final int INTERFACE_OPTION_CAST_CLERIC_SPELL = 26;
+	private static final int INTERFACE_OPTION_TUTORIAL_REWARD_CLOSED = 34;
 	private static final int SPELLS_SUBTAB_MAGE = 0;
 	private static final int SPELLS_SUBTAB_CLERIC = 1;
 	private static final int SPELLS_SUBTAB_HEIGHT = 18;
@@ -1099,6 +1100,7 @@ public final class mudclient implements Runnable {
 	private String m_ig = "";
 	private int questPoints = 0;
 	private int magicOrPrayerList = 0;
+	private boolean prayerAlignmentChosen = true;
 	private int tabEquipmentIndex = 0;
 	private int settingTab = 0;
 	private int loginButtonExistingUser;
@@ -8767,8 +8769,8 @@ public final class mudclient implements Runnable {
 		mouseButtonClick = 0;
 	}
 
-	void showQuestReward(String quest, java.util.List<String> rewards) {
-		QuestRewardWindow window = new QuestRewardWindow(quest, rewards);
+	void showQuestReward(String quest, java.util.List<String> rewards, boolean tutorial) {
+		QuestRewardWindow window = new QuestRewardWindow(quest, rewards, tutorial);
 		if (questRewardWindow == null) questRewardWindow = window;
 		else pendingQuestRewards.addLast(window);
 	}
@@ -8785,6 +8787,11 @@ public final class mudclient implements Runnable {
 			questRewardDismiss = false;
 			questRewardWheel.set(0);
 			questRewardWindow = pendingQuestRewards.pollFirst();
+			if (window.tutorial) {
+				packetHandler.getClientStream().newPacket(Opcodes.Out.INTERFACE_OPTIONS.getOpcode());
+				packetHandler.getClientStream().bufferBits.putByte(INTERFACE_OPTION_TUTORIAL_REWARD_CLOSED);
+				packetHandler.getClientStream().finishPacket();
+			}
 		}
 		mouseButtonClick = 0;
 	}
@@ -16359,9 +16366,31 @@ public final class mudclient implements Runnable {
 		return book.ordinal() * 2 + mode.ordinal();
 	}
 
+	private void drawUnchosenPrayer(int x, int y, int width, int height) {
+		MudClientGraphics surface = getSurface();
+		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
+		int center = x + width / 2;
+		int lineHeight = surface.fontHeight(text.bodyFont) + 4;
+		int lineY = y + height / 2 + lineHeight;
+		surface.drawColoredStringCentered(center, "?", 0xFFDC82, 0, text.bodyFont, lineY - 2 * lineHeight);
+		for (String line : ClericTextLayout.wrap("Pray at the altar of the god you want to worship",
+			width - 20, value -> surface.stringWidth(text.bodyFont, value))) {
+			surface.drawColoredStringCentered(center, line, InterfacePalette.TEXT, 0, text.bodyFont, lineY);
+			lineY += lineHeight;
+		}
+	}
+
 	private void drawAbilityBook(AbilityBook book, boolean acceptsInput) {
 		AbilityPanelLayout layout = abilityPanelLayout();
 		MudClientGraphics surface = getSurface();
+		if (book == AbilityBook.PRAYER && !prayerAlignmentChosen) {
+			int width = layout.right - layout.left;
+			surface.drawBoxAlpha(layout.left, layout.top, width, layout.bottom - layout.top, InterfacePalette.PANEL, 228);
+			surface.drawBoxBorder(layout.left, width, layout.top, layout.bottom - layout.top, InterfacePalette.BORDER);
+			drawSidebarTitle(book.title, layout.left, layout.top, width, layout.headerHeight);
+			drawUnchosenPrayer(layout.left, layout.top, width, layout.bottom - layout.top);
+			return;
+		}
 		boolean toggleHovered = acceptsInput && layout.onToggle(mouseX, mouseY);
 		if (toggleHovered && mouseButtonClick == 1) {
 			abilityWheel.set(abilityWheelIndex(book, SpellbookLayoutSettings.mode(book)), 0);
@@ -16914,7 +16943,10 @@ public final class mudclient implements Runnable {
 				}
 
 				// 1 is prayer list
-				if (this.magicOrPrayerList == 1) {
+				if (this.magicOrPrayerList == 1 && !prayerAlignmentChosen) {
+					drawUnchosenPrayer(magicPanelX, magicPanelYStart, magicPanelWidth, magicPanelHeight);
+				}
+				if (this.magicOrPrayerList == 1 && prayerAlignmentChosen) {
 					int prayerAllocatedPoints = this.getAllocatedPrayerPoints();
 					int prayerMaxPoints = this.getPrayerAllocationPoints();
 					int prayerAvailablePoints = Math.max(0, prayerMaxPoints - prayerAllocatedPoints);
@@ -17587,6 +17619,7 @@ public final class mudclient implements Runnable {
 	}
 
 	private void togglePrayerMenuPrayer(int prayerIndex) {
+		if (!prayerAlignmentChosen) return;
 		if (prayerIndex < 0 || prayerIndex >= EntityHandler.prayerCount()) {
 			return;
 		}
@@ -31154,6 +31187,7 @@ public final class mudclient implements Runnable {
 	}
 
 	private boolean canActivatePrayer(int prayerIndex) {
+		if (!prayerAlignmentChosen) return false;
 		if (prayerIndex < 0 || prayerIndex >= EntityHandler.prayerCount()) {
 			return false;
 		}
@@ -31875,6 +31909,7 @@ public final class mudclient implements Runnable {
 	}
 
 	public void setPrayerBook(int prayerBook) {
+		prayerAlignmentChosen = prayerBook != 255;
 		if (prayerBook == 1) {
 			EntityHandler.setPrayerBook("ZAMORAK");
 		} else if (prayerBook == 2) {

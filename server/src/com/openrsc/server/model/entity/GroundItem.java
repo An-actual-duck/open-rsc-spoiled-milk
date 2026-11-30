@@ -1,5 +1,6 @@
 package com.openrsc.server.model.entity;
 
+import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.constants.IronmanMode;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.event.DelayedEvent;
@@ -68,6 +69,9 @@ public class GroundItem extends Entity {
 		spawnedTime = spawnTime;
 		trySetLocation(Point.location(x, y), owner);
 		if (owner != null) {
+			if (SemiTutorialIsland.isOnIsland(owner) && SemiTutorialIsland.contains(getWorldLocation())) {
+				setAttribute("tutorialPrivateDrop", true);
+			}
 			if (owner.getIronMan() == IronmanMode.Transfer.id()) {
 				// disallow everyone from picking up transfer ironman items
 				this.setAttribute("isTransferIronmanItem", true);
@@ -217,7 +221,7 @@ public class GroundItem extends Entity {
 	}
 
 	public boolean isInvisibleTo(final Player player) {
-		if (getAttribute("personalNpcDrop", false) && !belongsTo(player)) {
+		if ((getAttribute("personalNpcDrop", false) || getAttribute("tutorialPrivateDrop", false)) && !belongsTo(player)) {
 			return true;
 		}
 		if (belongsTo(player))

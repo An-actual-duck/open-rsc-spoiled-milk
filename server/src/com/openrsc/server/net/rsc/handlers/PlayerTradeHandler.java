@@ -1,5 +1,6 @@
 package com.openrsc.server.net.rsc.handlers;
 
+import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.constants.IronmanMode;
 import com.openrsc.server.database.impl.mysql.queries.logging.TradeLog;
 import com.openrsc.server.event.DelayedEvent;
@@ -57,7 +58,7 @@ public class PlayerTradeHandler implements PayloadProcessor<PlayerTradeStruct, O
 					affectedPlayer = player.getWorld().getPlayer(payload.targetPlayerID);
 				}
 
-				if (affectedPlayer == null) {
+				if (affectedPlayer == null || blockIslandTrade(player, affectedPlayer)) {
 					return;
 				}
 				if (player.isIronMan(IronmanMode.Ironman.id()) || player.isIronMan(IronmanMode.Ultimate.id())
@@ -341,7 +342,16 @@ public class PlayerTradeHandler implements PayloadProcessor<PlayerTradeStruct, O
 		}
 	}
 
+	private boolean blockIslandTrade(Player player, Player recipient) {
+		if (!SemiTutorialIsland.isOnIsland(player) && !SemiTutorialIsland.isOnIsland(recipient)) return false;
+		player.message("Trading is unavailable on Semi-Tutorial Island.");
+		player.getTrade().resetAll();
+		recipient.getTrade().resetAll();
+		return true;
+	}
+
 	private void performTrade(Player player, Player affectedPlayer) {
+		if (blockIslandTrade(player, affectedPlayer)) return;
 		List<Item> myOffer = player.getTrade().getTradeOffer().getItems();
 		List<Item> theirOffer = affectedPlayer.getTrade().getTradeOffer().getItems();
 		boolean updateOwnAppearance = false, updateOtherAppearance = false;

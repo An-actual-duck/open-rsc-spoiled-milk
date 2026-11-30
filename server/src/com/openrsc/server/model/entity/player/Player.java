@@ -1,5 +1,6 @@
 package com.openrsc.server.model.entity.player;
 
+import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.net.rsc.QuestCompletionPresentation;
 import com.openrsc.server.GameStateUpdater;
 import com.openrsc.server.constants.Skills;
@@ -3074,7 +3075,8 @@ public final class Player extends Mob {
 			? getSkills().getLevel(Skill.PRAYER.id())
 			: getSkills().getMaxStat(Skill.PRAYER.id());
 		return Math.max(prayerLevelPoints, 0)
-			+ Math.max(getCarriedItems().getEquipment().getPrayer() + Summoning.getPrayerBonus(this) - 1, 0);
+			+ Math.max(getCarriedItems().getEquipment().getPrayer() + Summoning.getPrayerBonus(this) - 1, 0)
+			+ SemiTutorialIsland.prayerBonus(this);
 	}
 
 	public PrayerCatalog.GodLine getPrayerBook() {
@@ -4641,6 +4643,7 @@ public final class Player extends Mob {
 	}
 
 	public void processTick() {
+		SemiTutorialIsland.updatePrayerPractice(this);
 		getWorld().getServer().incrementLastIncomingPacketsDuration(processIncomingPackets());
 		getWorld().getServer().incrementLastExecuteWalkToActionsDuration(
 			getWorld().getServer().getGameUpdater().executeWalkToActions(this));
@@ -5333,6 +5336,7 @@ public final class Player extends Mob {
 	 * the current native package level to reinterpret that destination.
 	 */
 	public void teleportToConfiguredRespawn(final boolean bubble) {
+		if (SemiTutorialIsland.respawn(this, bubble)) return;
 		if (!getConfig().WANT_LAYERED_PLAYER_LOCATION_AUTHORITY) {
 			teleport(
 				getConfig().RESPAWN_LOCATION_X,

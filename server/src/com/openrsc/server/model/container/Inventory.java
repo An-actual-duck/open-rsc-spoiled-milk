@@ -1,5 +1,6 @@
 package com.openrsc.server.model.container;
 
+import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.net.rsc.QuestCompletionPresentation;
 import com.openrsc.server.constants.IronmanMode;
 import com.openrsc.server.constants.Quests;
@@ -815,8 +816,8 @@ public class Inventory {
 			// Log the item removed
 			deathLog.addDroppedItem(item);
 
-			// Drop to the player if item is untradeable
-			if (item.getDef(player.getWorld()).isUntradable()) {
+			// Island death drops remain with the player.
+			if (SemiTutorialIsland.isOnIsland(player) || item.getDef(player.getWorld()).isUntradable()) {
 				final GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(), player.getX(),
 					player.getY(), item.getAmount(), player, item.getNoted());
 				player.getWorld().registerItem(groundItem, player.getConfig().GAME_TICK * 1000);

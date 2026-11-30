@@ -16279,6 +16279,36 @@
       "creatureAffinities": [],
       "attackTags": {"melee": ["delivery.contact", "physical", "style.melee"]},
       "specialAttacks": []
+    },
+    {
+      "id": 884,
+      "name": "Island Curator",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 885,
+      "name": "Worship Tutor",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 886,
+      "name": "Knight of Saradomin",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 887,
+      "name": "Knight of Guthix",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 888,
+      "name": "Knight of Zamorak",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
     }
   ]
 }
