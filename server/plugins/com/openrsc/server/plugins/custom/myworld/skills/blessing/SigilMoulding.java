@@ -37,7 +37,7 @@ public final class SigilMoulding {
             recipes.add(new ProductionRecipe(material.getSourceItemId(), material.getCraftingLevel(), 1,
                 ClericMetalSigils.BLANKS_PER_BAR, player.getSkills().getLevel(Skill.CRAFTING.id()) >= material.getCraftingLevel(),
                 hasMould(player) && player.getCarriedItems().getInventory().countId(bar, Optional.of(false)) > 0,
-                new int[]{bar}, new int[]{-1}, new int[]{1}));
+                new int[]{bar, ClericMetalSigils.SIGIL_MOULD}, new int[]{-1, -1}, new int[]{1, 1}));
         }
         ProductionSession session = new ProductionSession(ProductionSession.TYPE_CRAFTING,
             "Choose blank sigils to mould", ClericMetalSigils.SIGIL_MOULD, recipes);

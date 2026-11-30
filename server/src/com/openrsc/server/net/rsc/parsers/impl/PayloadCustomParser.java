@@ -1023,9 +1023,11 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 					case QUEST_COMPLETION_PRESENTATION:
 					case BANK_FILTER_TABS:
 					case SHOP_TABS:
-					case PRODUCTION_TABS:
 					case PRODUCTION_BACK:
 						//nothing
+						break;
+					case PRODUCTION_TABS:
+						os.value = packet.getReadableBytes() > 0 ? packet.readByte() : 0;
 						break;
 					case PRODUCTION_REMEMBER_TOGGLE:
 					case PRODUCTION_KEEP_OPEN_TOGGLE:

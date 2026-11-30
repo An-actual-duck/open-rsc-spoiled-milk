@@ -25,10 +25,10 @@ public class ProductionSession {
 	private final List<ProductionRecipe> recipes;
 	private final String memoryKey;
 	private final PointShopDetails pointShopDetails;
-	private PointShopTabs pointShopTabs;
+	private ProductionTabs productionTabs;
 
-	public void setPointShopTabs(PointShopTabs tabs) { pointShopTabs = tabs; }
-	public PointShopTabs getPointShopTabs() { return pointShopTabs; }
+	public void setProductionTabs(ProductionTabs tabs) { productionTabs = tabs; }
+	public ProductionTabs getProductionTabs() { return productionTabs; }
 
 	public ProductionSession(int type, String title, int inputItemId, List<ProductionRecipe> recipes) {
 		this(type, title, inputItemId, 0, recipes);

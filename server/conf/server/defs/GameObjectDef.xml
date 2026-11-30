@@ -1332,8 +1332,8 @@
   </GameObjectDef>
   <GameObjectDef>
     <name>Spinning wheel</name>
-    <description>I can spin wool on this</description>
-    <command1>WalkTo</command1>
+    <description>I can spin wool or flax on this</description>
+    <command1>Spin</command1>
     <command2>Examine</command2>
     <type>1</type>
     <width>1</width>

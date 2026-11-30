@@ -9,9 +9,11 @@ import com.openrsc.server.content.FoundryDragonSmeltingCost;
 import com.openrsc.server.content.cleric.ClericMetalSigils;
 import com.openrsc.server.plugins.custom.myworld.skills.blessing.SigilMoulding;
 import com.openrsc.server.content.Summoning;
+import com.openrsc.server.content.production.ProductionMemory;
 import com.openrsc.server.content.production.ProductionRecipe;
 import com.openrsc.server.content.production.ProductionSession;
 import com.openrsc.server.content.production.ProductionStarter;
+import com.openrsc.server.content.production.ProductionTabs;
 import com.openrsc.server.external.Gauntlets;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.GameObject;
@@ -250,14 +252,11 @@ public class Smelting implements OpLocTrigger, UseLocTrigger {
 			player.message("Use ore on the furnace to smelt with this client");
 			return;
 		}
-		ProductionSession session = createFurnaceCategorySession(player);
-		if (session == null) {
-			player.message("Nothing interesting happens");
-			return;
-		}
+		ProductionSession session = createFurnaceCategorySession(player, obj);
 		player.setAttribute("production_session", session);
 		player.setAttribute("production_starter", (ProductionStarter) Smelting::beginFurnaceCategoryFromInterface);
-		ActionSender.showProductionInterface(player, session);
+		ActionSender.showProductionInterface(player, session,
+			session.getProductionTabs() == null ? -1 : FURNACE_CATEGORY_BARS);
 	}
 
 	private boolean shouldOpenSmeltingChoice(int itemId) {
@@ -265,31 +264,53 @@ public class Smelting implements OpLocTrigger, UseLocTrigger {
 			|| itemId == ItemId.COPPER_ORE.id();
 	}
 
-	private ProductionSession createFurnaceCategorySession(Player player) {
+	private ProductionSession createFurnaceCategorySession(Player player, GameObject furnace) {
+		boolean tabs = player.getAttribute(ProductionTabs.STATION_CLIENT_ATTRIBUTE, false);
 		List<ProductionRecipe> recipes = new ArrayList<>();
-		recipes.add(categoryRecipe(FURNACE_CATEGORY_BARS, true, -1));
-		if (player.getConfig().WANT_MYWORLD) recipes.add(categoryRecipe(FURNACE_CATEGORY_SIGIL_BLANKS,
-			has(player, ClericMetalSigils.SIGIL_MOULD), ClericMetalSigils.SIGIL_MOULD));
-		boolean hasRingMould = has(player, ItemId.RING_MOULD.id());
-		boolean hasNecklaceMould = has(player, ItemId.NECKLACE_MOULD.id());
-		boolean hasBangleMould = has(player, MyWorldItemId.BANGLE_MOULD);
-		if (player.getAttribute(ProductionSession.TABS_CLIENT_ATTRIBUTE, false)) {
-			recipes.add(categoryRecipe(FURNACE_CATEGORY_JEWELRY, hasRingMould || hasNecklaceMould || hasBangleMould, -1));
-		} else {
-			recipes.add(categoryRecipe(FURNACE_CATEGORY_RINGS, hasRingMould, ItemId.RING_MOULD.id()));
-			recipes.add(categoryRecipe(FURNACE_CATEGORY_NECKLACES, hasNecklaceMould, ItemId.NECKLACE_MOULD.id()));
-			recipes.add(categoryRecipe(FURNACE_CATEGORY_BANGLES, hasBangleMould, MyWorldItemId.BANGLE_MOULD));
+		List<String> labels = new ArrayList<>();
+		addFurnaceCategory(player, recipes, labels, "Bars", FURNACE_CATEGORY_BARS, -1);
+		if (player.getConfig().WANT_MYWORLD) {
+			addFurnaceCategory(player, recipes, labels, "Sigil blanks", FURNACE_CATEGORY_SIGIL_BLANKS, ClericMetalSigils.SIGIL_MOULD);
 		}
-		recipes.add(categoryRecipe(FURNACE_CATEGORY_HOLY_SYMBOLS, has(player, ItemId.HOLY_SYMBOL_MOULD.id()), ItemId.HOLY_SYMBOL_MOULD.id()));
-		recipes.add(categoryRecipe(FURNACE_CATEGORY_UNHOLY_SYMBOLS, has(player, ItemId.UNHOLY_SYMBOL_MOULD.id()), ItemId.UNHOLY_SYMBOL_MOULD.id()));
-		recipes.add(categoryRecipe(FURNACE_CATEGORY_GUTHIX_SYMBOLS, has(player, ItemId.GUTHIX_SYMBOL_MOULD.id()), ItemId.GUTHIX_SYMBOL_MOULD.id()));
-		recipes.add(categoryRecipe(FURNACE_CATEGORY_BOLTS, has(player, ItemId.BOLT_MOULD.id()), ItemId.BOLT_MOULD.id()));
-		recipes.add(categoryRecipe(FURNACE_CATEGORY_ARROWHEADS, has(player, ItemId.ARROWHEAD_MOULD.id()), ItemId.ARROWHEAD_MOULD.id()));
-		recipes.add(categoryRecipe(FURNACE_CATEGORY_DARTS, has(player, ItemId.DART_MOULD.id()), ItemId.DART_MOULD.id()));
-		recipes.add(categoryRecipe(FURNACE_CATEGORY_THROWING_KNIVES, has(player, ItemId.THROWING_KNIFE_MOULD.id()), ItemId.THROWING_KNIFE_MOULD.id()));
-		recipes.add(categoryRecipe(FURNACE_CATEGORY_SHURIKEN, has(player, ItemId.SHURIKEN_MOULD.id()), ItemId.SHURIKEN_MOULD.id()));
-		recipes.add(categoryRecipe(FURNACE_CATEGORY_CANNONBALLS, has(player, ItemId.CANNON_AMMO_MOULD.id()), ItemId.CANNON_AMMO_MOULD.id()));
-		return new ProductionSession(ProductionSession.TYPE_FURNACE_CATEGORY, "What would you like to do?", -1, recipes);
+		if (player.getAttribute(ProductionSession.TABS_CLIENT_ATTRIBUTE, false)) {
+			recipes.add(categoryRecipe(FURNACE_CATEGORY_JEWELRY,
+				has(player, ItemId.RING_MOULD.id()) || has(player, ItemId.NECKLACE_MOULD.id())
+					|| has(player, MyWorldItemId.BANGLE_MOULD), -1));
+			labels.add("Jewelry");
+		} else {
+			addFurnaceCategory(player, recipes, labels, "Rings", FURNACE_CATEGORY_RINGS, ItemId.RING_MOULD.id());
+			addFurnaceCategory(player, recipes, labels, "Necklaces", FURNACE_CATEGORY_NECKLACES, ItemId.NECKLACE_MOULD.id());
+			addFurnaceCategory(player, recipes, labels, "Bangles", FURNACE_CATEGORY_BANGLES, MyWorldItemId.BANGLE_MOULD);
+		}
+		addFurnaceCategory(player, recipes, labels, "Holy symbols", FURNACE_CATEGORY_HOLY_SYMBOLS, ItemId.HOLY_SYMBOL_MOULD.id());
+		addFurnaceCategory(player, recipes, labels, "Unholy symbols", FURNACE_CATEGORY_UNHOLY_SYMBOLS, ItemId.UNHOLY_SYMBOL_MOULD.id());
+		addFurnaceCategory(player, recipes, labels, "Guthix symbols", FURNACE_CATEGORY_GUTHIX_SYMBOLS, ItemId.GUTHIX_SYMBOL_MOULD.id());
+		addFurnaceCategory(player, recipes, labels, "Bolts", FURNACE_CATEGORY_BOLTS, ItemId.BOLT_MOULD.id());
+		addFurnaceCategory(player, recipes, labels, "Arrowheads", FURNACE_CATEGORY_ARROWHEADS, ItemId.ARROWHEAD_MOULD.id());
+		addFurnaceCategory(player, recipes, labels, "Dart tips", FURNACE_CATEGORY_DARTS, ItemId.DART_MOULD.id());
+		addFurnaceCategory(player, recipes, labels, "Throwing knives", FURNACE_CATEGORY_THROWING_KNIVES, ItemId.THROWING_KNIFE_MOULD.id());
+		addFurnaceCategory(player, recipes, labels, "Shuriken", FURNACE_CATEGORY_SHURIKEN, ItemId.SHURIKEN_MOULD.id());
+		if (!tabs || canCastCannonballs(player)) {
+			addFurnaceCategory(player, recipes, labels, "Cannonballs", FURNACE_CATEGORY_CANNONBALLS, ItemId.CANNON_AMMO_MOULD.id());
+		}
+		ProductionSession session = new ProductionSession(ProductionSession.TYPE_FURNACE_CATEGORY, "What would you like to do?", -1, recipes);
+		if (tabs) {
+			session.setProductionTabs(new ProductionTabs(labels.toArray(new String[0]), 0, (p, tab) -> {
+				if (furnace.isRemoved() || furnace.getWorld() != p.getWorld() || !isInFurnaceRange(p, furnace)
+					|| (ShiloFurnaceAccess.isShiloFurnace(furnace) && !ShiloFurnaceAccess.isUnlocked(p))) {
+					p.message("Move back to the furnace to use it");
+					return;
+				}
+				ProductionMemory.openFurnaceTab(p, session, recipes.get(tab).getItemId());
+			}));
+		}
+		return session;
+	}
+
+	private void addFurnaceCategory(Player player, List<ProductionRecipe> recipes, List<String> labels,
+		String label, int itemId, int mouldId) {
+		recipes.add(categoryRecipe(itemId, mouldId < 0 || has(player, mouldId), mouldId));
+		labels.add(label);
 	}
 
 	private ProductionRecipe categoryRecipe(int itemId, boolean materialsMet, int mouldId) {
@@ -393,12 +414,15 @@ public class Smelting implements OpLocTrigger, UseLocTrigger {
 		if (itemId == FURNACE_CATEGORY_CANNONBALLS) {
 			return smelting.openCannonballProduction(player);
 		}
-		return new Crafting().openFurnaceCategory(player, itemId);
+		return new Crafting().openFurnaceCategory(player, itemId, session.getProductionTabs() != null);
+	}
+
+	private boolean canCastCannonballs(Player player) {
+		return player.getConfig().MEMBER_WORLD && player.getWorld().canYield(new Item(ItemId.MULTI_CANNON_BALL.id()));
 	}
 
 	private boolean openCannonballProduction(Player player) {
-		if (!player.getWorld().canYield(new Item(ItemId.MULTI_CANNON_BALL.id()))
-			|| !player.getConfig().MEMBER_WORLD) {
+		if (!canCastCannonballs(player)) {
 			player.message("Nothing interesting happens");
 			return false;
 		}

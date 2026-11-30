@@ -57,6 +57,12 @@ public final class ProductionMemory {
 			Frame parent = navigation.current();
 			if (parent != null) {
 				parent.selectedRecipeId = navigation.transitionRecipeId;
+				ProductionTabs tabs = parent.session.getProductionTabs();
+				if (parent.session.isType(ProductionSession.TYPE_FURNACE_CATEGORY) && tabs != null) {
+					List<ProductionRecipe> categories = parent.session.getRecipes();
+					int tab = categories.indexOf(parent.session.getRecipeByItemId(parent.selectedRecipeId));
+					session.setProductionTabs(tabs.withSelection(tab));
+				}
 			}
 			navigation.frames.add(new Frame(session, starter, session.getDefaultRecipeId()));
 			navigation.transitionRecipeId = -1;
@@ -76,6 +82,40 @@ public final class ProductionMemory {
 				loadRoute(context.getCache(), navigation.activityKey));
 		}
 		return display(navigation, isEnabled(context.getCache()), isKeepOpenEnabled(context.getCache()), false);
+	}
+
+	/** Opens a choice from the furnace root, preserving the current catalog if it cannot be opened. */
+	public static boolean openFurnaceTab(Player player, ProductionSession root, int itemId) {
+		return openFurnaceTab(new PlayerContext(player), player, root, itemId);
+	}
+
+	static boolean openFurnaceTab(Context context, Player player, ProductionSession root, int itemId) {
+		Navigation navigation = attribute(context, NAVIGATION_ATTRIBUTE);
+		if (navigation == null || navigation.frames.isEmpty() || navigation.frames.size() > 2
+			|| !root.isType(ProductionSession.TYPE_FURNACE_CATEGORY) || root.getProductionTabs() == null
+			|| root.getRecipeByItemId(itemId) == null) {
+			return false;
+		}
+		Frame parent = navigation.frames.get(0);
+		Frame previous = navigation.current();
+		if (parent.session != root || parent.starter == null
+			|| previous.session != attribute(context, "production_session")) return false;
+
+		int previousChoice = parent.selectedRecipeId;
+		if (previous != parent) navigation.frames.remove(1);
+		navigation.transitionRecipeId = itemId;
+		boolean opened = false;
+		try {
+			opened = parent.starter.start(player, root, itemId, 1) && navigation.frames.size() == 2;
+			return opened;
+		} finally {
+			navigation.transitionRecipeId = -1;
+			if (!opened) {
+				rollbackRestoreStep(context, navigation, previous, 1);
+				parent.selectedRecipeId = previousChoice;
+				if (previous != parent) navigation.frames.add(previous);
+			}
+		}
 	}
 
 	public static void beginStart(Player player, ProductionSession session, int itemId) {
@@ -303,7 +343,8 @@ public final class ProductionMemory {
 				if (depth == route.size() - 1 || !isPicker(current.session)) {
 					break;
 				}
-				if (!recipe.isLevelMet() || !recipe.isMaterialsMet() || current.starter == null) {
+				if (!recipe.isLevelMet() || current.starter == null
+					|| (!recipe.isMaterialsMet() && current.session.getProductionTabs() == null)) {
 					break;
 				}
 				int previousDepth = navigation.frames.size();

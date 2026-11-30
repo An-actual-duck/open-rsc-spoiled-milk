@@ -15,7 +15,7 @@ import com.openrsc.server.content.Devotion;
 import com.openrsc.server.content.party.Party;
 import com.openrsc.server.content.party.PartyManager;
 import com.openrsc.server.content.party.PartyPlayer;
-import com.openrsc.server.content.production.PointShopTabs;
+import com.openrsc.server.content.production.ProductionTabs;
 import com.openrsc.server.content.production.ProductionSession;
 import com.openrsc.server.content.production.ProductionMemory;
 import com.openrsc.server.content.status.ActiveStatusEntry;
@@ -236,8 +236,13 @@ public class ActionSender {
 	}
 
 	public static void showProductionInterface(Player player, ProductionSession session) {
+		showProductionInterface(player, session, -1);
+	}
+
+	public static void showProductionInterface(Player player, ProductionSession session, int defaultFurnaceTab) {
 		ProductionMemory.Display display = ProductionMemory.prepareDisplay(player, session);
-		if (display.isSuppressed()) {
+		if (display.isSuppressed() || (defaultFurnaceTab >= 0 && display.getSession() == session
+			&& ProductionMemory.openFurnaceTab(player, session, defaultFurnaceTab))) {
 			return;
 		}
 		ProductionInterfaceStruct struct = ProductionInterfaceStruct.open(
@@ -2226,7 +2231,7 @@ public class ActionSender {
 		struct.amount = new int[shopSize];
 		struct.baseAmount = new int[shopSize];
 		struct.price = new int[shopSize];
-		if (player.getAttribute(PointShopTabs.CLIENT_ATTRIBUTE, false)) {
+		if (player.getAttribute(ProductionTabs.SHOP_CLIENT_ATTRIBUTE, false)) {
 			struct.displayCategories = new String[shopSize];
 		}
 

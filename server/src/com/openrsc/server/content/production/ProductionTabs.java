@@ -4,14 +4,15 @@ import com.openrsc.server.model.entity.player.Player;
 
 import java.util.function.ObjIntConsumer;
 
-/** The tab callback changes the authoritative reward catalog for the current vendor. */
-public final class PointShopTabs {
-	public static final String CLIENT_ATTRIBUTE = "point_shop_tabs_client";
+/** Selects an authoritative catalog within the current production interaction. */
+public final class ProductionTabs {
+	public static final String SHOP_CLIENT_ATTRIBUTE = "point_shop_tabs_client";
+	public static final String STATION_CLIENT_ATTRIBUTE = "station_catalog_client";
 	private final String[] labels;
 	private final int selected;
 	private final ObjIntConsumer<Player> openCatalog;
 
-	public PointShopTabs(String[] labels, int selected, ObjIntConsumer<Player> openCatalog) {
+	public ProductionTabs(String[] labels, int selected, ObjIntConsumer<Player> openCatalog) {
 		this.labels = labels.clone();
 		this.selected = selected;
 		this.openCatalog = openCatalog;
@@ -19,6 +20,10 @@ public final class PointShopTabs {
 
 	public String[] getLabels() { return labels.clone(); }
 	public int getSelected() { return selected; }
+
+	public ProductionTabs withSelection(int tab) {
+		return new ProductionTabs(labels, tab, openCatalog);
+	}
 
 	public void open(Player player, int tab) {
 		if (tab >= 0 && tab < labels.length && tab != selected) {

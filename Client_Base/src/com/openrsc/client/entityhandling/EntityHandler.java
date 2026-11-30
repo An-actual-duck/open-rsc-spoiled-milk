@@ -9220,7 +9220,7 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("furnace", "A red hot furnace", "Smelt", "Examine", 1, 2, 2, 0, "furnace", i++));
 		objects.add(new GameObjectDef("Cook's Range", "A hot well stoked range", "WalkTo", "Examine", 1, 1, 2, 0, "range", i++));
 		objects.add(new GameObjectDef("Machine", "I wonder what it's supposed to do", "WalkTo", "Examine", 1, 2, 2, 0, "madmachine", i++));
-		objects.add(new GameObjectDef("Spinning wheel", "I can spin wool on this", "WalkTo", "Examine", 1, 1, 1, 0, "spinningwheel", i++));
+		objects.add(new GameObjectDef("Spinning wheel", "I can spin wool or flax on this", "Spin", "Examine", 1, 1, 1, 0, "spinningwheel", i++));
 		objects.add(new GameObjectDef("Lever", "The lever is up", "WalkTo", "Examine", 0, 1, 1, 0, "leverup", i++));
 		objects.add(new GameObjectDef("Lever", "The lever is down", "WalkTo", "Examine", 0, 1, 1, 0, "leverdown", i++));
 		objects.add(new GameObjectDef("LeverA", "It's a lever", "Pull", "Inspect", 0, 1, 1, 0, "leverup", i++));

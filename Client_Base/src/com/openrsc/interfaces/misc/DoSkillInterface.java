@@ -47,6 +47,7 @@ public final class DoSkillInterface {
 	private static final int PRODUCTION_UI_KEEP_OPEN_SUPPORTED = 8;
 	private static final int PRODUCTION_UI_KEEP_OPEN_ENABLED = 16;
 	private static final int PRODUCTION_SMITHING = 1;
+	private static final int PRODUCTION_CRAFTING = 2;
 	private static final int PRODUCTION_SMELTING = 3;
 	private static final int PRODUCTION_SMITHING_MATERIAL = 4;
 	private static final int PRODUCTION_FURNACE_CATEGORY = 5;
@@ -622,7 +623,7 @@ public final class DoSkillInterface {
 		return isSmithingMaterialPicker() || isFurnaceMaterialPicker();
 	}
 
-	private String altarDestinationName(int itemId) {
+	String altarDestinationName(int itemId) {
 		ItemDef def = EntityHandler.getItemDef(itemId);
 		String runeName = def == null ? "Unknown" : def.getName();
 		return runeName.replace("-rune", "").replace(" rune", "") + " Altar";
@@ -917,7 +918,7 @@ public final class DoSkillInterface {
 		mc.packetHandler.getClientStream().finishPacket();
 	}
 
-	void sendPointShopTab(int tab) {
+	void sendProductionTab(int tab) {
 		mc.packetHandler.getClientStream().newPacket(199);
 		mc.packetHandler.getClientStream().bufferBits.putByte(30);
 		mc.packetHandler.getClientStream().bufferBits.putByte(tab);
@@ -961,7 +962,10 @@ public final class DoSkillInterface {
 		int[] itemIds, int[] requiredLevels, int[] inputAmounts, int[] outputAmounts, int[] flags,
 		int[][] ingredientItemIds, int[][] ingredientFallbackItemIds, int[][] ingredientAmounts, int uiFlags,
 		int[] pointCodes, int[] pointBalances, int[][] pointCostCodes, int[][] pointCostAmounts, int[] stockAmounts, String[] shopTabs, int selectedShopTab) {
-		boolean shopPreview = mc.usesCraftingInterfacePreview() && shopTabs.length > 0;
+		boolean recipes = interfaceId >= PRODUCTION_SMITHING && interfaceId <= PRODUCTION_SMELTING;
+		boolean teleportPicker = interfaceId == PRODUCTION_TELEPORT_DESTINATION;
+		boolean shopPreview = mc.usesCraftingInterfacePreview() && shopTabs.length > 0
+			&& (interfaceId == PRODUCTION_RANGERS_REDEMPTION || interfaceId == PRODUCTION_MONSTER_SLAYER_REDEMPTION);
 		boolean sameTab = shopPreview && pointShopWindow != null && productionInterfaceId == interfaceId
 			&& pointShopWindow.currentTab() == selectedShopTab;
 		ProductionRecipeView previous = getSelectedRecipe();
@@ -1006,8 +1010,10 @@ public final class DoSkillInterface {
 		} else {
 			pointShopWindow = null;
 		}
-		craftingWindow = mc.usesCraftingInterfacePreview() && interfaceId >= PRODUCTION_SMITHING && interfaceId <= PRODUCTION_SMELTING
-			? new CraftingWindow(mc, this, new CraftingRecipeTabs(productionRecipes, inputItemId)) : null;
+		boolean directCatalog = interfaceId == PRODUCTION_CRAFTING && inputItemId == -1 && shopTabs.length == 0;
+		craftingWindow = mc.usesCraftingInterfacePreview() && (recipes || teleportPicker)
+			? new CraftingWindow(mc, this, recipes ? shopTabs : new String[0], selectedShopTab, teleportPicker, directCatalog)
+			: null;
 		setVisible(true);
 	}
 
@@ -1058,7 +1064,8 @@ public final class DoSkillInterface {
 
 	boolean hasCraftingMaterials(ProductionRecipeView recipe) {
 		if (!recipe.isMaterialsMet()) return false;
-		if (inputItemId == CraftingRecipeTabs.GOLD_BAR) {
+		if (inputItemId == CraftingRecipeTabs.GOLD_BAR || productionInterfaceId == PRODUCTION_CRAFTING && inputItemId == -1
+			|| craftingWindow != null && craftingWindow.isFurnace()) {
 			for (int i = 0; i < recipe.getIngredientCount(); i++) {
 				if (getOwnedIngredientCount(recipe.getIngredientItemId(i), recipe.getIngredientFallbackItemId(i))
 						< recipe.getIngredientAmount(i)) return false;

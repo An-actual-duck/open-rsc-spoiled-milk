@@ -26,6 +26,11 @@ final class CraftingWindow {
 	private final mudclient client;
 	private final DoSkillInterface session;
 	private final CraftingRecipeTabs tabs;
+	private final String[] catalogTabs;
+	private final int catalogTab;
+	private final boolean teleportPicker;
+	private final boolean showLocalTabs;
+	private long tabRequestAt;
 	private final AtomicInteger materialWheel = new AtomicInteger();
 	private final AtomicInteger recipeWheel = new AtomicInteger();
 	private int familyIndex;
@@ -36,10 +41,16 @@ final class CraftingWindow {
 	private volatile Rectangle materialArea = new Rectangle();
 	private volatile Rectangle recipeArea = new Rectangle();
 
-	CraftingWindow(mudclient client, DoSkillInterface session, CraftingRecipeTabs tabs) {
+	CraftingWindow(mudclient client, DoSkillInterface session, String[] catalogTabs, int catalogTab,
+		boolean teleportPicker, boolean directCatalog) {
 		this.client = client;
 		this.session = session;
-		this.tabs = tabs;
+		this.catalogTabs = catalogTabs;
+		this.catalogTab = catalogTab;
+		this.teleportPicker = teleportPicker;
+		showLocalTabs = !isFurnace() && !teleportPicker && !directCatalog;
+		tabs = new CraftingRecipeTabs(session.productionRecipes, session.inputItemId,
+			!showLocalTabs, showLocalTabs || isFurnace() && catalogTab != 0);
 		for (int i = 0; i < tabs.families.size(); i++) {
 			for (Map.Entry<Integer, List<Integer>> entry : tabs.families.get(i).materials.entrySet()) {
 				if (entry.getValue().contains(session.selectedRecipeIndex)) {
@@ -49,6 +60,14 @@ final class CraftingWindow {
 				}
 			}
 		}
+	}
+
+	boolean isFurnace() {
+		return catalogTabs.length > 0;
+	}
+
+	private boolean waitingForTab() {
+		return tabRequestAt != 0L && System.nanoTime() - tabRequestAt < 1_500_000_000L;
 	}
 
 	void scroll(int amount) {
@@ -64,49 +83,76 @@ final class CraftingWindow {
 		int gap = size(8);
 		int available = Math.max(1, client.getGameWidth() - 2 * gap);
 		int dockWidth = Math.min(Math.max(size(218), measure(font, "Keep window open") + 5 * gap), available / 3);
-		int width = Math.min(size(600), available - dockWidth - gap);
-		int x = (client.getGameWidth() - width - dockWidth - gap) / 2;
+		int dockSpace = teleportPicker ? 0 : dockWidth + gap;
+		int width = Math.min(size(teleportPicker ? 440 : 600), available - dockSpace);
+		int x = (client.getGameWidth() - width - dockSpace) / 2;
 		int panelBottom = client.getCraftingPanelBottom();
-		int height = Math.min(size(428), panelBottom - 2 * gap);
+		int height = Math.min(size(teleportPicker ? 270 : 428), panelBottom - 2 * gap);
 		int y = Math.min((client.getGameHeight() - height) / 2, panelBottom - height - gap);
 		boolean compactHeight = height < size(370);
 		int verticalGap = compactHeight ? Math.max(4, gap / 2) : gap;
 		int header = Math.max(size(compactHeight ? 28 : 37), surface.fontHeight(titleFont) + 2 * verticalGap);
 		int tabHeight = Math.max(size(compactHeight ? 22 : 26), line + verticalGap);
 		int tabWidth = size(88);
-		for (CraftingRecipeTabs.Family family : tabs.families) {
-			tabWidth = Math.max(tabWidth, measure(font, family.name) + 2 * gap);
+		int tabCount = isFurnace() ? catalogTabs.length : showLocalTabs ? tabs.families.size() : 0;
+		if (isFurnace()) {
+			for (String label : catalogTabs) {
+				tabWidth = Math.max(tabWidth, measure(font, label) + gap);
+			}
+		} else if (showLocalTabs) {
+			for (CraftingRecipeTabs.Family family : tabs.families) {
+				tabWidth = Math.max(tabWidth, measure(font, family.name) + 2 * gap);
+			}
 		}
-		int tabColumns = Math.max(1, (width - gap) / tabWidth);
-		int tabRows = Math.max(1, (tabs.families.size() + tabColumns - 1) / tabColumns);
+		int tabColumns = Math.max(Math.max(1, (width - gap) / tabWidth), isFurnace() ? (tabCount + 2) / 3 : 1);
+		int tabRows = (tabCount + tabColumns - 1) / tabColumns;
 		int tabsHeight = tabRows * (tabHeight + gap / 2);
 		int tooltipHeight = 2 * line + verticalGap;
-		int costHeight = Math.max(size(compactHeight ? 69 : 82), 2 * line + size(40));
+		int costHeight = teleportPicker ? tabHeight + 2 * verticalGap
+			: Math.max(size(compactHeight ? 69 : 82), 2 * line + size(40));
 		int tabsY = y + header + verticalGap;
-		int tooltipY = tabsY + tabsHeight + verticalGap;
+		int tooltipY = tabsY + tabsHeight + (tabRows > 0 ? verticalGap : 0);
 		int contentY = tooltipY + tooltipHeight + verticalGap;
 		int costY = y + height - costHeight;
 		int contentHeight = costY - contentY - verticalGap;
+		boolean showMaterials = showLocalTabs || isFurnace() && !tabs.families.isEmpty()
+			&& tabs.families.get(familyIndex).materials.size() > 1;
 		int materialWidth = Math.min(Math.max(size(148), measure(font, "Materials") + 3 * gap), (width - 4 * gap) / 2);
-		int gridX = x + materialWidth + 2 * gap;
+		int gridX = x + (showMaterials ? materialWidth + 2 * gap : gap);
 		int gridWidth = x + width - gap - gridX;
 
 		frame(x, y, width, height);
 		drawHeader(x, y, width, header, gap, titleFont, font);
 		if (!session.isVisible()) return;
-		drawFamilies(x + gap, tabsY, width - 2 * gap, tabColumns, tabHeight, gap / 2, font);
 		String hover = "";
+		if (isFurnace()) {
+			hover = drawCatalogTabs(x + gap, tabsY, width - 2 * gap, tabColumns, tabHeight, gap / 2, font);
+		} else if (showLocalTabs) {
+			drawFamilies(x + gap, tabsY, width - 2 * gap, tabColumns, tabHeight, gap / 2, font);
+		}
 		if (!tabs.families.isEmpty()) {
-			hover = drawMaterials(x + gap, contentY, materialWidth, contentHeight, tabHeight, gap, font);
+			if (showMaterials) {
+				String materialHover = drawMaterials(x + gap, contentY, materialWidth, contentHeight, tabHeight, gap, font);
+				if (!materialHover.isEmpty()) hover = materialHover;
+			}
 			String recipeHover = drawRecipes(gridX, contentY, gridWidth, contentHeight, gap, font);
 			if (!recipeHover.isEmpty()) hover = recipeHover;
 		}
-		String costHover = drawCosts(x + gap, costY, width - 2 * gap, costHeight - gap, gap, font);
-		if (!costHover.isEmpty()) hover = costHover;
+		if (teleportPicker) {
+			int actionWidth = Math.max(size(95), measure(font, "Teleport") + 2 * gap);
+			if (button(x + width - gap - actionWidth, costY, actionWidth, tabHeight, "Teleport", font, false,
+					session.getSelectedRecipe() != null)) {
+				session.sendProductionStart(1);
+			}
+			draw("Uses one bangle charge", x + gap, baseline(costY, tabHeight, font), font, MUTED);
+		} else {
+			String costHover = drawCosts(x + gap, costY, width - 2 * gap, costHeight - gap, gap, font);
+			if (!costHover.isEmpty()) hover = costHover;
+			drawControls(x + width + gap, y, dockWidth, height, header, gap, titleFont, font);
+		}
 		ProductionRecipeView selected = session.getSelectedRecipe();
 		if (hover.isEmpty() && selected != null) hover = recipeTooltip(selected);
 		drawTooltip(hover, x + gap, tooltipY, width - 2 * gap, tooltipHeight, gap, font);
-		drawControls(x + width + gap, y, dockWidth, height, header, gap, titleFont, font);
 	}
 
 	private void drawHeader(int x, int y, int width, int height, int gap, int titleFont, int font) {
@@ -120,15 +166,31 @@ final class CraftingWindow {
 			session.closeProductionInterface();
 			return;
 		}
-		if (session.productionCanGoBack) {
+		if (session.productionCanGoBack && !isFurnace()) {
 			int backWidth = Math.max(size(50), measure(font, "Back") + gap);
 			if (button(start, y + gap / 2, backWidth, buttonHeight, "Back", font, false, !session.hasCraftingProgress())) {
 				session.sendProductionBack();
 			}
 			start += backWidth + gap;
 		}
-		draw(fit(session.title, titleFont, end - closeWidth - gap - start),
+		draw(fit(isFurnace() ? "Furnace" : session.title, titleFont, end - closeWidth - gap - start),
 			start, baseline(y, height, titleFont), titleFont, TEXT);
+	}
+
+	private String drawCatalogTabs(int x, int y, int width, int columns, int height, int gap, int font) {
+		int step = (width + gap) / columns;
+		String hover = "";
+		for (int i = 0; i < catalogTabs.length; i++) {
+			int left = x + i % columns * step;
+			int top = y + i / columns * (height + gap);
+			if (button(left, top, step - gap, height, catalogTabs[i], font, catalogTab == i,
+					!session.hasCraftingProgress() && !waitingForTab()) && catalogTab != i) {
+				tabRequestAt = System.nanoTime();
+				session.sendProductionTab(i);
+			}
+			if (over(left, top, step - gap, height)) hover = catalogTabs[i];
+		}
+		return hover;
 	}
 
 	private void drawFamilies(int x, int y, int width, int columns, int height, int gap, int font) {
@@ -258,7 +320,8 @@ final class CraftingWindow {
 			int start = x + gap + i * step;
 			drawItem(session.getDisplayIngredientItemId(item, fallback, required),
 				start + (step - iconWidth) / 2, top, iconWidth, iconHeight);
-			boolean reusable = session.inputItemId == CraftingRecipeTabs.GOLD_BAR && CraftingRecipeTabs.isMould(item);
+			boolean reusable = (isFurnace() || session.inputItemId == CraftingRecipeTabs.GOLD_BAR)
+				&& CraftingRecipeTabs.isMould(item);
 			String costLabel = reusable ? (owned >= required ? "Tool" : "Need tool") : owned + "/" + required;
 			center(fit(costLabel, font, step - 2), start, y + height - gap, step, font, owned >= required ? GOOD : WARN);
 			if (over(start, top, step, y + height - top)) {
@@ -307,7 +370,7 @@ final class CraftingWindow {
 		}
 		row += buttonHeight + gap;
 		ProductionRecipeView recipe = session.getSelectedRecipe();
-		boolean canStart = !active && recipe != null && isCraftable(recipe);
+		boolean canStart = !active && !waitingForTab() && recipe != null && isCraftable(recipe);
 		int half = (inner - gap) / 2;
 		if (button(left, row, half, buttonHeight, "Start", font, canStart, canStart)) {
 			session.sendProductionStart(session.productionQuantity);
@@ -360,6 +423,7 @@ final class CraftingWindow {
 	}
 
 	private String recipeTooltip(ProductionRecipeView recipe) {
+		if (teleportPicker) return session.altarDestinationName(recipe.getItemId());
 		String name = CraftingRecipeTabs.itemName(recipe.getItemId());
 		String hint = name + "  |  Level " + recipe.getRequiredLevel() + "  |  Makes " + recipe.getOutputAmount();
 		if (!recipe.isLevelMet()) return hint + "  |  Level too low";

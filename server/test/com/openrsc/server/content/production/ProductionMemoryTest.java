@@ -257,6 +257,43 @@ class ProductionMemoryTest {
 		assertEquals(Arrays.asList(50, 60), ProductionMemory.loadRoute(context.getCache(), "furnace"));
 	}
 
+	@Test
+	void furnaceTabSwitchesCarryCatalogDataAndKeepThePreviousRecipeOnFailure() {
+		FakeContext context = new FakeContext();
+		ProductionSession root = new ProductionSession(ProductionSession.TYPE_FURNACE_CATEGORY, "Furnace", -1,
+			Arrays.asList(new ProductionRecipe(10, 1, 1, 1, true, true),
+				new ProductionRecipe(20, 1, 1, 1, true, false),
+				new ProductionRecipe(30, 1, 1, 1, true, false)));
+		root.setProductionTabs(new ProductionTabs(new String[]{"Bars", "Jewelry", "Sigils"}, 0, (p, tab) -> {}));
+		ProductionSession bars = singleRecipeSession(ProductionSession.TYPE_SMELTING, "Smelt", -1, 101, true, true);
+		ProductionSession jewelry = singleRecipeSession(ProductionSession.TYPE_CRAFTING, "Cast", 172, 201, true, false);
+
+		context.setAttribute("production_session", root);
+		context.setAttribute("production_starter", (ProductionStarter) (player, session, id, quantity) -> {
+			ProductionSession catalog = id == 10 ? bars : jewelry;
+			if (id == 30) return false;
+			context.setAttribute("production_session", catalog);
+			context.setAttribute("production_starter", (ProductionStarter) (p, current, itemId, count) -> true);
+			ProductionMemory.Display display = ProductionMemory.prepareDisplay(context, null, catalog);
+			assertEquals(id == 10 ? 0 : 1, display.getSession().getProductionTabs().getSelected());
+			return true;
+		});
+		ProductionMemory.prepareDisplay(context, null, root);
+
+		assertTrue(ProductionMemory.openFurnaceTab(context, null, root, 10));
+		assertEquals(bars, context.getAttribute("production_session"));
+		assertTrue(ProductionMemory.openFurnaceTab(context, null, root, 20));
+		assertEquals(jewelry, context.getAttribute("production_session"));
+		assertFalse(ProductionMemory.openFurnaceTab(context, null, root, 30));
+		assertEquals(jewelry, context.getAttribute("production_session"));
+		assertEquals(1, ProductionInterfaceStruct.open(jewelry).selectedShopTab);
+
+		context.getCache().store(ProductionMemory.PREFERENCE_CACHE_KEY, true);
+		ProductionMemory.beginStart(context, jewelry, 201);
+		ProductionMemory.finishStart(context, jewelry, 201, true);
+		assertEquals(Arrays.asList(20, 201), ProductionMemory.loadRoute(context.getCache(), "furnace"));
+	}
+
 	private ProductionSession session(int type, String title, int inputItemId) {
 		return new ProductionSession(type, title, inputItemId, Arrays.asList(
 			new ProductionRecipe(100, 1, 1, 1, true, true),
