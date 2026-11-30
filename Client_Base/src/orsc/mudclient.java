@@ -1334,13 +1334,14 @@ public final class mudclient implements Runnable {
 	private boolean showDialogTrade = false;
 	private boolean showDialogTradeConfirm = false;
 	private volatile boolean optionsMenuShow = false;
-	private DialogueChoicesPanel dialogueChoicesPanel;
+	private volatile DialogueChoicesPanel dialogueChoicesPanel;
 	private final DialogueChoicesPanel.PortraitPainter dialoguePortraits = this::drawDialoguePortrait;
 	private int dialogueId;
 	private int dialogueMenuId;
 	private NPCDef dialogueNpc;
 	private boolean dialoguePlayerSpeaking;
-	private String dialogueLine;
+	private final DialogueChoicesPanel.Transcript dialogueHistory = new DialogueChoicesPanel.Transcript();
+	private final java.util.concurrent.atomic.AtomicInteger dialogueHistoryScroll = new java.util.concurrent.atomic.AtomicInteger();
 	private final java.util.concurrent.atomic.AtomicInteger dialogueScroll = new java.util.concurrent.atomic.AtomicInteger();
 	private int showUiWildWarn = 0;
 	private final SessionNoticeWindow wildernessWarning = new SessionNoticeWindow("Wilderness warning",
@@ -8722,39 +8723,41 @@ public final class mudclient implements Runnable {
 	}
 
 	private DialogueChoicesPanel dialoguePanel() {
-		if (chatLayout == null || (!hasDialogueChoiceInput() && dialogueLine == null)) return null;
-		if (dialogueChoicesPanel == null) {
+		if (chatLayout == null) return null;
+		boolean hasChoices = hasDialogueChoiceInput();
+		boolean showHistory = !dialogueHistory.isEmpty()
+			&& (!hasChoices || (dialogueId != 0 && dialogueMenuId == dialogueId));
+		if (!hasChoices && !showHistory) return null;
+		DialogueChoicesPanel panel = dialogueChoicesPanel;
+		if (panel == null) {
 			GameInterfaceSettings.Size size = GameInterfaceSettings.size();
 			GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
 			MudClientGraphics surface = getSurface();
-			boolean hasChoices = hasDialogueChoiceInput();
-			boolean showLine = dialogueLine != null && (!hasChoices || dialogueMenuId == dialogueId);
-			String speaker = null;
-			if (showLine) {
-				speaker = dialoguePlayerSpeaking
-					? (localPlayer != null && localPlayer.displayName != null ? localPlayer.displayName : "You")
-					: (dialogueNpc != null ? dialogueNpc.getName() : "NPC");
-			}
-			dialogueChoicesPanel = new DialogueChoicesPanel(getGameWidth(), chatLayout.historyTop() - size.pixels(8),
+			panel = new DialogueChoicesPanel(getGameWidth(), getGameHeight(), chatLayout.historyTop() - size.pixels(8),
 				size, text, surface.fontHeight(text.bodyFont), surface.fontHeight(text.labelFont),
 				S_WANT_KEYBOARD_SHORTCUTS > 1, optionsMenuText, hasChoices ? optionsMenuCount : 0,
-				value -> surface.stringWidth(text.bodyFont, value), speaker, showLine ? dialogueLine : null);
+				value -> surface.stringWidth(text.bodyFont, value), showHistory ? dialogueHistory : null,
+				showHistory && dialogueId == 0);
+			dialogueChoicesPanel = panel;
 		}
-		return dialogueChoicesPanel;
+		return panel;
 	}
 
-	private void handleDialogueChoicesInput() {
-		DialogueChoicesPanel panel = dialoguePanel();
+	private boolean handleDialogueInput(DialogueChoicesPanel panel, boolean choices) {
+		boolean pointerInside = panel.contains(mouseX, mouseY);
 		panel.scrollRows(dialogueScroll.getAndSet(0));
-		if (mouseButtonClick != 0) {
-			int choice = panel.activate(mouseX, mouseY);
-			if (choice >= DialogueChoicesPanel.CANCEL) {
-				submitDialogueChoice(choice);
+		panel.scrollTranscript(dialogueHistoryScroll.getAndSet(0));
+		if (mouseButtonClick != 0 && (choices || pointerInside)) {
+			int action = panel.activate(mouseX, mouseY);
+			if (action == DialogueChoicesPanel.DISMISS_HISTORY) {
+				clearDialogueHistory();
+			} else if (choices && action >= DialogueChoicesPanel.CANCEL) {
+				submitDialogueChoice(action);
 			}
 			mouseButtonClick = 0;
 		}
+		return pointerInside;
 	}
-
 	private synchronized void submitDialogueChoice(int choice) {
 		if (!optionsMenuShow) {
 			return;
@@ -8762,9 +8765,6 @@ public final class mudclient implements Runnable {
 		packetHandler.getClientStream().newPacket(116);
 		packetHandler.getClientStream().bufferBits.putByte(choice);
 		packetHandler.getClientStream().finishPacket();
-		if (choice == DialogueChoicesPanel.CANCEL && dialogueId != 0 && dialogueMenuId == dialogueId) {
-			clearDialogueLine();
-		}
 		setOptionsMenuShow(false);
 		mouseButtonClick = 0;
 	}
@@ -14202,10 +14202,10 @@ public final class mudclient implements Runnable {
 						var3 += 20;
 						this.getSurface().drawColoredStringCentered(256, var11 + "*", 0xFFFFFF, 0, 4, var3);
 					}*/
-				boolean dialogueOwnsInput = optionsMenuShow && usesDialogueChoicesPanel();
-				if (dialogueOwnsInput) {
-					handleDialogueChoicesInput();
-				} else if (this.optionsMenuShow) {
+				boolean dialogueOwnsInput = hasDialogueChoiceInput();
+				DialogueChoicesPanel dialogue = dialoguePanel();
+				boolean pointerOverDialogue = dialogue != null && handleDialogueInput(dialogue, dialogueOwnsInput);
+				if (!dialogueOwnsInput && this.optionsMenuShow) {
 					this.drawDialogOptionsMenu(-312);
 				}
 
@@ -14258,7 +14258,7 @@ public final class mudclient implements Runnable {
 				}
 
 				if (interfaceOpen && hasContextMenuInput()) closeTopMouseMenu();
-				boolean mustDrawMenu = !dialogueOwnsInput && !this.optionsMenuShow && !this.topMouseMenuVisible;
+				boolean mustDrawMenu = !dialogueOwnsInput && !pointerOverDialogue && !this.optionsMenuShow && !this.topMouseMenuVisible;
 				if (mustDrawMenu) {
 					this.menuCommon.recalculateSize(0);
 				}
@@ -14324,14 +14324,14 @@ public final class mudclient implements Runnable {
 					}
 				}
 
-				if (!dialogueOwnsInput && !this.topMouseMenuVisible && !this.optionsMenuShow) {
+				if (!dialogueOwnsInput && !pointerOverDialogue && !this.topMouseMenuVisible && !this.optionsMenuShow) {
 					this.createTopMouseMenu(-128);
 				}
 
 				if (!dialogueOwnsInput && this.topMouseMenuVisible && !this.optionsMenuShow) {
 					this.drawMenu();
 				}
-				DialogueChoicesPanel dialogue = dialoguePanel();
+				dialogue = dialoguePanel();
 				if (dialogue != null) {
 					dialogue.draw(getSurface(), mouseX, mouseY, dialoguePortraits);
 				}
@@ -23022,9 +23022,15 @@ public final class mudclient implements Runnable {
 						return;
 					}
 
-					if (hasDialogueChoiceInput() && (key == 27 || desktopKeyCode == 27)) {
-						submitDialogueChoice(DialogueChoicesPanel.CANCEL);
-						return;
+					if (key == 27 || desktopKeyCode == 27) {
+						if (hasDialogueChoiceInput()) {
+							submitDialogueChoice(DialogueChoicesPanel.CANCEL);
+							return;
+						}
+						if (dialogueId == 0 && !dialogueHistory.isEmpty()) {
+							clearDialogueHistory();
+							return;
+						}
 					}
 					if (optionsMenuShow && S_WANT_KEYBOARD_SHORTCUTS > 0 && key >= '1' && key <= '9') {
 						int option = key - '1';
@@ -30820,37 +30826,40 @@ public final class mudclient implements Runnable {
 		if (id != dialogueId) clearDialoguePresentation();
 		dialogueId = id;
 		dialogueNpc = npcId < EntityHandler.npcCount() ? EntityHandler.getNpcDef(npcId) : null;
-		clearDialogueLine();
 	}
 
 	void updateDialogueLine(int id, boolean playerSpeaking, String line) {
-		if (dialogueId != id) return;
+		if (dialogueId != id || line.trim().isEmpty()) return;
 		dialoguePlayerSpeaking = playerSpeaking;
-		dialogueLine = line;
+		String speaker = playerSpeaking
+			? (localPlayer != null && localPlayer.displayName != null ? localPlayer.displayName : "You")
+			: (dialogueNpc != null ? dialogueNpc.getName() : "NPC");
+		dialogueHistory.add(speaker, playerSpeaking, line);
 		dialogueChoicesPanel = null;
 	}
 
 	void closeDialoguePresentation(int id) {
-		if (dialogueId == id) {
-			if (dialogueMenuId == id) setOptionsMenuShow(false);
-			clearDialoguePresentation();
-		}
+		if (dialogueId != id) return;
+		if (dialogueMenuId == id) setOptionsMenuShow(false);
+		dialogueId = 0;
+		dialogueMenuId = 0;
+		dialogueChoicesPanel = null;
 	}
 
 	private void clearDialoguePresentation() {
 		dialogueId = 0;
 		dialogueMenuId = 0;
 		dialogueNpc = null;
-		clearDialogueLine();
+		clearDialogueHistory();
 	}
 
-	private void clearDialogueLine() {
-		dialogueLine = null;
+	private void clearDialogueHistory() {
+		dialogueHistory.clear();
+		dialogueHistoryScroll.set(0);
 		dialogueChoicesPanel = null;
 	}
 
 	void showOptionsMenu(int id) {
-		if (id == 0 || id != dialogueId) clearDialogueLine();
 		dialogueMenuId = id;
 		setOptionsMenuShow(true);
 	}
@@ -30882,7 +30891,7 @@ public final class mudclient implements Runnable {
 	}
 
 	public void beginAreaLoad() {
-		clearDialogueLine();
+		clearDialogueHistory();
 		clearClericCursePlaybacks();
 		this.loadingArea = true;
 		this.groundItemCount = this.groundItemAreaEpoch.begin();
@@ -34433,6 +34442,11 @@ public final class mudclient implements Runnable {
 		}
 		if (usesTradePreview()) {
 			if (tradePreviewMenu != null || showDialogTradeConfirm) tradePreviewWheel.addAndGet(x);
+			return;
+		}
+		DialogueChoicesPanel dialogue = dialogueChoicesPanel;
+		if (dialogue != null && dialogue.inTranscript(mouseX, mouseY)) {
+			dialogueHistoryScroll.addAndGet(3 * Integer.signum(x));
 			return;
 		}
 		if (hasDialogueChoiceInput()) {
