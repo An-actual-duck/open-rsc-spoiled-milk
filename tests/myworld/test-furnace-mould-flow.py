@@ -45,7 +45,7 @@ def main() -> None:
     smelting = SMELTING.read_text(encoding="utf-8")
 
     open_category = extract_method(crafting, "openFurnaceCategory")
-    require(open_category, "session = createRangedMouldCategoryProductionSession(player, categoryId);",
+    require(open_category, "session = createRangedMouldCategoryProductionSession(player, categoryId, tabbed);",
             "furnace mold category handoff")
     forbid(open_category, "createFurnaceMetalSelectionSession", "furnace mold category handoff")
     forbid(open_category, "beginFurnaceMetalSelectionFromInterface", "furnace mold category handoff")
@@ -57,10 +57,8 @@ def main() -> None:
             "tiered mold recipe lookup")
     require(category_session, "new ProductionRecipe(recipe.resultId, recipe.reqLvl, 1, recipe.amount",
             "tiered mold output recipe")
-    require(category_session, "new int[]{barId}, new int[]{-1}, new int[]{1}",
-            "tiered mold consumable ingredient details")
-    forbid(category_session, "new int[]{barId, recipe.mouldId}",
-           "reusable mould listed as a consumable ingredient")
+    require(category_session, "new int[]{barId, mouldId}, new int[]{-1, -1}, new int[]{1, 1}",
+            "tiered mould bar and reusable tool display")
     require(category_session,
             "new ProductionSession(ProductionSession.TYPE_CRAFTING, getFurnaceCategoryProductionTitle(categoryId), categoryId, recipes)",
             "tiered mold final production session")
@@ -86,7 +84,7 @@ def main() -> None:
         require(smelting, category, f"furnace top-level category {category}")
         require(crafting, f"Smelting.{category}", f"crafting category support {category}")
 
-    print("PASS: furnace mold flow uses two production screens")
+    print("PASS: furnace mould tabs hand off to the existing casting recipes")
 
 
 if __name__ == "__main__":

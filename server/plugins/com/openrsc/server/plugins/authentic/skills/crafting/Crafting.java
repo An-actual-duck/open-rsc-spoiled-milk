@@ -2011,10 +2011,10 @@ public class Crafting implements UseInvTrigger,
 		return true;
 	}
 
-	public boolean openFurnaceCategory(Player player, int categoryId) {
+	public boolean openFurnaceCategory(Player player, int categoryId, boolean tabbed) {
 		ProductionSession session;
 		if (categoryId == Smelting.FURNACE_CATEGORY_JEWELRY) {
-			if (!player.getCarriedItems().hasCatalogID(ItemId.RING_MOULD.id())
+			if (!tabbed && !player.getCarriedItems().hasCatalogID(ItemId.RING_MOULD.id())
 				&& !player.getCarriedItems().hasCatalogID(ItemId.NECKLACE_MOULD.id())
 				&& !player.getCarriedItems().hasCatalogID(MyWorldItemId.BANGLE_MOULD)) {
 				player.message("You need a mould to craft jewelry");
@@ -2034,7 +2034,7 @@ public class Crafting implements UseInvTrigger,
 		} else if (categoryId == Smelting.FURNACE_CATEGORY_GUTHIX_SYMBOLS) {
 			session = createSilverJewelryProductionSession(player, 2);
 		} else if (isFurnaceMetalCategory(categoryId)) {
-			session = createRangedMouldCategoryProductionSession(player, categoryId);
+			session = createRangedMouldCategoryProductionSession(player, categoryId, tabbed);
 			if (session == null) {
 				return false;
 			}
@@ -2047,7 +2047,7 @@ public class Crafting implements UseInvTrigger,
 			player.message("Nothing interesting happens");
 			return false;
 		}
-		if (!session.hasAnyCraftableRecipe()) {
+		if (!tabbed && !session.hasAnyCraftableRecipe()) {
 			player.message("You are not skilled enough or lack the needed materials");
 			return false;
 		}
@@ -2324,9 +2324,10 @@ public class Crafting implements UseInvTrigger,
 		return new ProductionSession(ProductionSession.TYPE_CRAFTING, "Choose ranged weapon parts to cast", barId, recipes);
 	}
 
-	private ProductionSession createRangedMouldCategoryProductionSession(Player player, int categoryId) {
+	private ProductionSession createRangedMouldCategoryProductionSession(Player player, int categoryId, boolean tabbed) {
 		int mouldId = getFurnaceCategoryMouldId(categoryId);
-		if (mouldId < 0 || !hasRangedMould(player, mouldId)) {
+		boolean hasMould = mouldId >= 0 && hasRangedMould(player, mouldId);
+		if (mouldId < 0 || (!tabbed && !hasMould)) {
 			player.message("You need the correct mould to make this");
 			return null;
 		}
@@ -2340,8 +2341,8 @@ public class Crafting implements UseInvTrigger,
 			}
 			int barCount = player.getCarriedItems().getInventory().countId(barId, Optional.of(false));
 			recipes.add(new ProductionRecipe(recipe.resultId, recipe.reqLvl, 1, recipe.amount,
-				level >= recipe.reqLvl, barCount >= 1 && hasRangedMould(player, recipe.mouldId),
-				new int[]{barId}, new int[]{-1}, new int[]{1}));
+				level >= recipe.reqLvl, barCount >= 1 && hasMould,
+				new int[]{barId, mouldId}, new int[]{-1, -1}, new int[]{1, 1}));
 		}
 		return recipes.isEmpty() ? null
 			: new ProductionSession(ProductionSession.TYPE_CRAFTING, getFurnaceCategoryProductionTitle(categoryId), categoryId, recipes);

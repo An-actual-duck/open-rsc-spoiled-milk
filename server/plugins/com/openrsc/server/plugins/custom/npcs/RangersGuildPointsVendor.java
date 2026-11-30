@@ -3,7 +3,7 @@ package com.openrsc.server.plugins.custom.npcs;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.content.RangersGuildPoints;
-import com.openrsc.server.content.production.PointShopTabs;
+import com.openrsc.server.content.production.ProductionTabs;
 import com.openrsc.server.content.production.ProductionRecipe;
 import com.openrsc.server.content.production.ProductionSession;
 import com.openrsc.server.content.production.ProductionStarter;
@@ -171,7 +171,7 @@ public class RangersGuildPointsVendor implements TalkNpcTrigger, OpNpcTrigger {
 	}
 
 	private static void openCategoryInterface(Player player) {
-		if (player.getAttribute(PointShopTabs.CLIENT_ATTRIBUTE, false)) {
+		if (player.getAttribute(ProductionTabs.SHOP_CLIENT_ATTRIBUTE, false)) {
 			openRewardInterface(player, CATEGORIES[0]);
 			return;
 		}
@@ -208,14 +208,14 @@ public class RangersGuildPointsVendor implements TalkNpcTrigger, OpNpcTrigger {
 			-1,
 			points,
 			recipes, "rangers-guild-points", null);
-		if (player.getAttribute(PointShopTabs.CLIENT_ATTRIBUTE, false)) {
+		if (player.getAttribute(ProductionTabs.SHOP_CLIENT_ATTRIBUTE, false)) {
 			String[] labels = new String[CATEGORIES.length];
 			int selected = 0;
 			for (int i = 0; i < CATEGORIES.length; i++) {
 				labels[i] = CATEGORIES[i].label;
 				if (CATEGORIES[i] == category) selected = i;
 			}
-			session.setPointShopTabs(new PointShopTabs(labels, selected,
+			session.setProductionTabs(new ProductionTabs(labels, selected,
 				(buyer, tab) -> openRewardInterface(buyer, CATEGORIES[tab])));
 		}
 		player.setAttribute("production_session", session);

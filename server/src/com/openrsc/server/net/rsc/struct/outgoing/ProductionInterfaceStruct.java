@@ -78,9 +78,9 @@ public class ProductionInterfaceStruct extends AbstractStruct<OpcodeOut> {
 			struct.pointCostAmounts = session.getPointShopDetails().getRecipeCostAmounts();
 			struct.stockAmounts = session.getPointShopDetails().getRecipeStock();
 		}
-		if (session.getPointShopTabs() != null) {
-			struct.shopTabLabels = session.getPointShopTabs().getLabels();
-			struct.selectedShopTab = session.getPointShopTabs().getSelected();
+		if (session.getProductionTabs() != null) {
+			struct.shopTabLabels = session.getProductionTabs().getLabels();
+			struct.selectedShopTab = session.getProductionTabs().getSelected();
 		}
 		return struct;
 	}

@@ -34,7 +34,7 @@ final class PointShopWindow extends ShopWindow {
 	@Override void selectTab(int tab) {
 		if (awaitingTab()) return;
 		tabRequestAt = System.nanoTime();
-		session.sendPointShopTab(tab);
+		session.sendProductionTab(tab);
 	}
 	@Override int itemCount() { return session.productionRecipes.size(); }
 	@Override boolean includes(int index) { return true; }

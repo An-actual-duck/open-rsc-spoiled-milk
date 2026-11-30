@@ -331,7 +331,7 @@ def main() -> None:
         ("new int[]{ItemId.SOFT_CLAY.id()}", "pottery crafting"),
         ("new int[]{ItemId.MOLTEN_GLASS.id()}", "glassblowing crafting"),
         ("new int[]{barId, recipe.mouldId}", "ranged mould casting"),
-        ("new int[]{barId}, new int[]{-1}, new int[]{1}", "furnace metal selection"),
+        ("new int[]{barId, mouldId}, new int[]{-1, -1}, new int[]{1, 1}", "furnace casting"),
     ):
         require(
             crafting_text,

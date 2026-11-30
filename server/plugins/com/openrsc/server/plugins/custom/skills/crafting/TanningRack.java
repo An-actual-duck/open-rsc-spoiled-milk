@@ -4,9 +4,14 @@ import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.constants.custom.MyWorldItemId;
+import com.openrsc.server.content.production.ProductionRecipe;
+import com.openrsc.server.content.production.ProductionSession;
+import com.openrsc.server.content.production.ProductionStarter;
+import com.openrsc.server.content.production.ProductionTabs;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.GameObject;
 import com.openrsc.server.model.entity.player.Player;
+import com.openrsc.server.net.rsc.ActionSender;
 import com.openrsc.server.plugins.triggers.OpLocTrigger;
 import com.openrsc.server.plugins.triggers.UseLocTrigger;
 import com.openrsc.server.util.rsc.MessageType;
@@ -60,6 +65,11 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 			return;
 		}
 
+		if (player.getAttribute(ProductionTabs.STATION_CLIENT_ATTRIBUTE, false)) {
+			openCatalog(player, obj, available);
+			return;
+		}
+
 		player.playerServerMessage(MessageType.QUEST, "What would you like to tan?");
 		String[] options = available.stream()
 			.map(process -> player.getWorld().getServer().getEntityHandler().getItemDef(process.inputId).getName())
@@ -69,7 +79,7 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 			return;
 		}
 
-		beginTanning(player, available.get(choice));
+		beginTanning(player, available.get(choice), Integer.MAX_VALUE);
 	}
 
 	@Override
@@ -83,7 +93,7 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 		if (process == null || !isTanningRack(obj)) {
 			return;
 		}
-		beginTanning(player, process);
+		beginTanning(player, process, Integer.MAX_VALUE);
 	}
 
 	@Override
@@ -91,23 +101,43 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 		return isTanningRack(obj) && getProcess(item.getCatalogId()) != null;
 	}
 
-	private void beginTanning(Player player, MaterialProcess process) {
+	private void openCatalog(Player player, GameObject rack, List<MaterialProcess> available) {
+		int level = getCurrentLevel(player, Skill.CRAFTING.id());
+		List<ProductionRecipe> recipes = new ArrayList<>();
+		for (MaterialProcess process : available) {
+			recipes.add(new ProductionRecipe(process.outputId, process.levelRequired, 1, 1,
+				level >= process.levelRequired, true, new int[]{process.inputId}, new int[]{-1}, new int[]{1}));
+		}
+		ProductionSession session = new ProductionSession(ProductionSession.TYPE_CRAFTING, "Tanning rack", -1, recipes);
+		ProductionStarter starter = (p, active, itemId, quantity) -> {
+			if (rack.isRemoved() || rack.getWorld() != p.getWorld() || !p.withinRange(rack, 1)) {
+				p.message("Move back to the tanning rack to use it");
+				return false;
+			}
+			for (MaterialProcess process : available) {
+				if (process.outputId == itemId) return beginTanning(p, process, quantity);
+			}
+			return false;
+		};
+		player.setAttribute("production_session", session);
+		player.setAttribute("production_starter", starter);
+		ActionSender.showProductionInterface(player, session);
+	}
+
+	private boolean beginTanning(Player player, MaterialProcess process, int quantity) {
 		if (checkFatigue(player)) {
-			return;
+			return false;
 		}
 
 		if (getCurrentLevel(player, Skill.CRAFTING.id()) < process.levelRequired) {
 			player.playerServerMessage(MessageType.QUEST,
 				"You need level " + process.levelRequired + " Crafting to tan that material.");
-			return;
+			return false;
 		}
 
-		int repeat = player.getConfig().BATCH_PROGRESSION
-			? player.getCarriedItems().getInventory().countId(process.inputId, Optional.of(false))
-			: 1;
-		if (repeat < 1) {
-			return;
-		}
+		int available = player.getCarriedItems().getInventory().countId(process.inputId, Optional.of(false));
+		int repeat = Math.min(available, player.getConfig().BATCH_PROGRESSION ? quantity : 1);
+		if (repeat < 1) return false;
 
 		player.playerServerMessage(MessageType.QUEST, "You stretch the material across the tanning rack.");
 		Item source = new Item(process.inputId);
@@ -125,6 +155,7 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 			player.playerServerMessage(MessageType.QUEST, "You finish preparing " + completed + " piece" + (completed == 1 ? "" : "s") + " into usable material.");
 			player.incExp(Skill.CRAFTING.id(), process.experience * completed, true);
 		}
+		return completed > 0;
 	}
 
 	private List<MaterialProcess> getAvailableProcesses(Player player) {

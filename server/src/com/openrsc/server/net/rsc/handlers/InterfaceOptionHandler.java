@@ -13,7 +13,7 @@ import com.openrsc.server.content.party.Party;
 import com.openrsc.server.content.party.PartyInvite;
 import com.openrsc.server.content.party.PartyPlayer;
 import com.openrsc.server.content.party.PartyRank;
-import com.openrsc.server.content.production.PointShopTabs;
+import com.openrsc.server.content.production.ProductionTabs;
 import com.openrsc.server.content.production.ProductionSession;
 import com.openrsc.server.content.production.ProductionStarter;
 import com.openrsc.server.content.production.ProductionMemory;
@@ -144,7 +144,10 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				handleProductionKeepOpenToggle(player, payload);
 				break;
 			case PRODUCTION_TABS:
-				if (player.isUsingCustomClient()) player.setAttribute(ProductionSession.TABS_CLIENT_ATTRIBUTE, true);
+				if (player.isUsingCustomClient()) {
+					player.setAttribute(ProductionSession.TABS_CLIENT_ATTRIBUTE, true);
+					player.setAttribute(ProductionTabs.STATION_CLIENT_ATTRIBUTE, payload.value == 1);
+				}
 				break;
 			case TUTORIAL_REWARD_CLOSED:
 				SemiTutorialIsland.acknowledgeReward(player);
@@ -165,12 +168,12 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				}
 				break;
 			case SHOP_TABS:
-				if (player.isUsingCustomClient()) player.setAttribute(PointShopTabs.CLIENT_ATTRIBUTE, true);
+				if (player.isUsingCustomClient()) player.setAttribute(ProductionTabs.SHOP_CLIENT_ATTRIBUTE, true);
 				break;
 			case SHOP_SELECT_TAB:
-				ProductionSession shopSession = player.getAttribute("production_session", null);
-				if (shopSession != null && shopSession.getPointShopTabs() != null && !player.isBusy() && !player.inCombat()) {
-					shopSession.getPointShopTabs().open(player, payload.value);
+				ProductionSession tabSession = player.getAttribute("production_session", null);
+				if (tabSession != null && tabSession.getProductionTabs() != null && !player.isBusy() && !player.inCombat()) {
+					tabSession.getProductionTabs().open(player, payload.value);
 				}
 				break;
 			case PRODUCTION_BACK:
@@ -340,7 +343,7 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				}
 
 				if (started && isPointShop(session)
-					&& (session.getPointShopTabs() != null || ProductionMemory.isKeepOpenEnabled(player))) {
+					&& (session.getProductionTabs() != null || ProductionMemory.isKeepOpenEnabled(player))) {
 					ActionSender.showProductionInterface(player, session);
 				} else if (started && !ProductionMemory.isKeepOpenEnabled(player)) {
 					clearProductionState(player, session);

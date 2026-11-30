@@ -14087,6 +14087,7 @@ public final class mudclient implements Runnable {
 			if (!craftingTabsRegistered && usesCraftingInterfacePreview()) {
 				packetHandler.getClientStream().newPacket(199);
 				packetHandler.getClientStream().bufferBits.putByte(28);
+				packetHandler.getClientStream().bufferBits.putByte(1); // Station catalogs.
 				packetHandler.getClientStream().finishPacket();
 				packetHandler.getClientStream().newPacket(199);
 				packetHandler.getClientStream().bufferBits.putByte(29);

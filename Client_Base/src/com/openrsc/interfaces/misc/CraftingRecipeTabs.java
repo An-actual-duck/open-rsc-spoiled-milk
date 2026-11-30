@@ -14,13 +14,14 @@ final class CraftingRecipeTabs {
 	static final int GOLD_BAR = 172;
 	final List<Family> families = new ArrayList<>();
 
-	CraftingRecipeTabs(List<ProductionRecipeView> recipes, int inputItemId) {
+	CraftingRecipeTabs(List<ProductionRecipeView> recipes, int inputItemId,
+		boolean singleFamily, boolean useMaterials) {
 		Map<String, Family> byName = new LinkedHashMap<>();
 		for (int i = 0; i < recipes.size(); i++) {
 			ProductionRecipeView recipe = recipes.get(i);
 			String familyName = familyName(itemName(recipe.getItemId()));
-			Family family = byName.computeIfAbsent(familyName, Family::new);
-			int material = materialId(recipe, inputItemId, familyName);
+			Family family = byName.computeIfAbsent(singleFamily ? "" : familyName, Family::new);
+			int material = useMaterials ? materialId(recipe, inputItemId, familyName) : -1;
 			family.materials.computeIfAbsent(material, ignored -> new ArrayList<>()).add(i);
 		}
 		families.addAll(byName.values());
