@@ -44,6 +44,21 @@ public final class DialogueChoicesPanelFixture {
 		check(overflowing.activate(480, 350) == 19, "The final response remains reachable below speech");
 
 		transcript.clear();
+		transcript.add("Banker", false, "First line");
+		transcript.add("Banker", false, "Second line");
+		transcript.add("Banker", false, "Third line");
+		DialogueChoicesPanel spaced = historyPanel(transcript, false);
+		check(spaced.contains(960, 742) && !spaced.contains(960, 741),
+			"Same speaker entries have two four-pixel gaps");
+
+		transcript.clear();
+		transcript.add("Banker", false, "This sentence needs to wrap at the default history width");
+		transcript.add("Banker", false, "Next line");
+		DialogueChoicesPanel wrapped = historyPanel(transcript, false);
+		check(wrapped.contains(960, 746) && !wrapped.contains(960, 745),
+			"A wrapped sentence adds only one gap before the next entry");
+
+		transcript.clear();
 		for (int i = 0; i < 24; i++) transcript.add("Banker", false, "Earlier line " + i);
 		DialogueChoicesPanel history = historyPanel(transcript, false);
 		check(history.contains(960, 540) && !history.contains(960, 539), "Transcript grows up to the midpoint");
@@ -59,7 +74,7 @@ public final class DialogueChoicesPanelFixture {
 		check(newer.historyScroll() > history.historyScroll(), "Scrolling back to the end follows new lines");
 		check(newer.activate(1296, 551) == DialogueChoicesPanel.DISMISS_HISTORY, "A finished transcript can be dismissed");
 		check(newer.activate(960, 600) == DialogueChoicesPanel.NO_SELECTION, "Clicks in the transcript stay in the panel");
-		System.out.println("PASS dialogue wrapping, scrolling, and original response IDs");
+		System.out.println("PASS dialogue spacing, wrapping, scrolling, and original response IDs");
 	}
 
 	private static DialogueChoicesPanel historyPanel(DialogueChoicesPanel.Transcript transcript, boolean finished) {

@@ -59,7 +59,7 @@ final class DialogueChoicesPanel {
 			historyLeft = left + padding * 3 + portraitSize;
 			historyRight = left + width - padding * 3 - portraitSize - scrollWidth;
 			int textWidth = Math.max(1, (historyRight - historyLeft) * 4 / 5);
-			int historyHeight = layoutSpeech(textWidth, measure);
+			int historyHeight = layoutSpeech(textWidth, size.pixels(4), measure);
 			int speechMinimum = Math.min(Math.max(portraitSize, lineHeight * 2) + padding * 2,
 				Math.max(0, hardLimit - responseOverhead - responseMinimum));
 			int halfScreenLimit = anchorBottom - viewportHeight / 2;
@@ -89,10 +89,11 @@ final class DialogueChoicesPanel {
 		return offset;
 	}
 
-	private int layoutSpeech(int textWidth, ToIntFunction<String> measure) {
+	private int layoutSpeech(int textWidth, int entryGap, ToIntFunction<String> measure) {
 		Transcript.Entry previous = null;
 		int offset = 0;
 		for (Transcript.Entry entry : transcript.entries) {
+			if (previous != null) offset += entryGap;
 			if (previous == null || previous.player != entry.player || !previous.speaker.equals(entry.speaker)) {
 				speech.add(new SpeechLine(entry.speaker, entry.player, true, offset));
 				offset += lineHeight;
