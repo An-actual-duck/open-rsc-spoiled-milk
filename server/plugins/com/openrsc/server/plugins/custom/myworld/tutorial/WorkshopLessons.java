@@ -50,7 +50,7 @@ final class WorkshopLessons {
     private static void teachWeapon(Player player, Npc npc, WeaponLesson lesson) {
         if (!SemiTutorialIsland.active(player)) return;
         if (player.getCache().hasKey(lesson.finishedKey)) {
-            lesson.reward.offer(player, npc);
+            weaponFollowUp(player, npc, lesson);
             return;
         }
         if (player.getCarriedItems().hasCatalogID(lesson.item.id())) {
@@ -70,7 +70,7 @@ final class WorkshopLessons {
 
         while (true) {
             int choice = multi(player, npc, "Tin? I thought copper was the starting metal",
-                "What do I need to do to make " + lesson.shortName + "?", "Nope, I'll be back");
+                "What do I need to do to make " + lesson.shortName + "?", lesson.combatQuestion, "Nope, I'll be back");
             if (choice == 0) {
                 npcsay(player, npc, "Tin is the first tier here, and copper comes next",
                     "There are 12 tiers of metal you can work with",
@@ -82,11 +82,24 @@ final class WorkshopLessons {
                     "Select Bars across the top, then choose the tin bar",
                     "Enter a quantity or choose All to smelt all your tin ore");
                 npcsay(player, npc, lesson.instructions);
+            } else if (choice == 2) {
+                npcsay(player, npc, lesson.combatAnswer);
             } else {
                 return;
             }
             npcsay(player, npc, "Anything else?");
         }
+    }
+
+    private static void weaponFollowUp(Player player, Npc npc, WeaponLesson lesson) {
+        npcsay(player, npc, "What would you like to know?");
+        int choice;
+        while ((choice = multi(player, npc, lesson.combatQuestion, "Tell me about the rat-tail trade",
+            "That's all for now")) == 0) {
+            npcsay(player, npc, lesson.combatAnswer);
+            npcsay(player, npc, "Anything else?");
+        }
+        if (choice == 1) lesson.reward.offer(player, npc);
     }
 
     static void enchantingTutor(Player player, Npc npc) {
@@ -217,7 +230,11 @@ final class WorkshopLessons {
             new String[]{"You'll need three tin bars for the scythe",
                 "Grab the hammer off the table near the anvil",
                 "Interact with the anvil and select Weapons across the top",
-                "Select Tin bar on the left, choose the scythe, and start"}),
+                "Select Tin bar on the left, choose the scythe, and start"},
+            "How do I perform a sweeping attack?",
+            new String[]{"Equip your scythe and stand next to a group of rats",
+                "Attack one rat and your swing can catch the others beside you",
+                "Each extra target makes you wait a bit longer for the next swing"}),
         RANGED("ranged", ItemId.TIN_SHURIKEN, "some tin shuriken", "the shuriken", "them", IslandRewards.RANGED,
             new String[]{"Ranged combat has changed too",
                 "Shuriken are thrown weapons. A throw can hit several enemies near you",
@@ -227,7 +244,14 @@ final class WorkshopLessons {
             new String[]{"Grab the shuriken mould off the table",
                 "Interact with the furnace again and select Shuriken across the top",
                 "Select Tin bar on the left, choose the shuriken, and start",
-                "One tin bar makes nine shuriken. Equip them to try a throw"});
+                "One tin bar makes nine shuriken. Equip them to try a throw"},
+            "How do I target multiple enemies with shuriken?",
+            new String[]{"Equip your shuriken, then click an enemy to start attacking",
+                "The enemy you click is your primary target",
+                "Up to two more enemies within range are picked automatically",
+                "If three or more enemies are already after you",
+                "Your throws focus on that group",
+                "You throw one shuriken per target, up to three at a time"});
 
         final String introKey;
         final String finishedKey;
@@ -238,9 +262,11 @@ final class WorkshopLessons {
         final IslandRewards reward;
         final String[] intro;
         final String[] instructions;
+        final String combatQuestion;
+        final String[] combatAnswer;
 
         WeaponLesson(String key, ItemId item, String weapon, String shortName, String pronoun,
-            IslandRewards reward, String[] intro, String[] instructions) {
+            IslandRewards reward, String[] intro, String[] instructions, String combatQuestion, String[] combatAnswer) {
             introKey = "semi_tut_" + key + "_intro";
             finishedKey = "semi_tut_" + key + "_done";
             this.item = item;
@@ -250,6 +276,8 @@ final class WorkshopLessons {
             this.reward = reward;
             this.intro = intro;
             this.instructions = instructions;
+            this.combatQuestion = combatQuestion;
+            this.combatAnswer = combatAnswer;
         }
     }
 }
