@@ -23,7 +23,7 @@ import static com.openrsc.server.plugins.Functions.*;
 public class SpinningWheel implements OpLocTrigger, UseLocTrigger {
 	private static final SpinRecipe[] RECIPES = {
 		new SpinRecipe(ItemId.WOOL.id(), ItemId.BALL_OF_WOOL.id(), 1, 10, "You spin the sheeps wool into a nice ball of wool"),
-		new SpinRecipe(ItemId.FLAX.id(), ItemId.BOW_STRING.id(), 10, 60, "You make the flax into a bow string")
+		new SpinRecipe(ItemId.FLAX.id(), ItemId.BOW_STRING.id(), 1, 60, "You make the flax into a bow string")
 	};
 
 	@Override

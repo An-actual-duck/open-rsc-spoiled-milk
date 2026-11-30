@@ -1879,7 +1879,7 @@ public final class SkillGuideInterface {
 			skillMenuEntries.add(new SkillMenuItem(2794, "1", "Wool gloves - 2 balls of wool"));
 			skillMenuEntries.add(new SkillMenuItem(2795, "1", "Wool boots - 2 balls of wool"));
 			skillMenuEntries.add(new SkillMenuItem(207, "1", "Ball of Wool"));
-			skillMenuEntries.add(new SkillMenuItem(676, "10", "Bow String"));
+			skillMenuEntries.add(new SkillMenuItem(676, "1", "Bow String"));
 		} else if (curTab == 2) {
 			skillMenuEntries.add(new SkillMenuItem(135, "1", "Pot"));
 			skillMenuEntries.add(new SkillMenuItem(251, "4", "Pie Dish"));
