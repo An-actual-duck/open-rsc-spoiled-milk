@@ -78,6 +78,9 @@ into one of the category folders, not directly into `docs/myworld/`.
 
 ## In Progress Work Plans
 
+- [Tutorial Island onboarding](in-progress-work-plans/tutorial-island-onboarding.md)
+  records the saved island layout, short lessons, NPC roles and starter rewards.
+
 - [NPC offense owner decisions](in-progress-work-plans/npc-offense-owner-decisions.md):
   accepted styles, Ice Queen power exception, quest/minigame exclusions and hidden matching-god magic reduction.
 
