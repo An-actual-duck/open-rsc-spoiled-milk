@@ -42,6 +42,7 @@ public final class DiscordAccountEntryFixture {
             require(state.claimReset(verified, challenge, now) == first, "confirmation from linked account");
             require(state.claimReset(verified, challenge, now) == 0, "confirmation can only be used once");
             PlayerLoginData before = server.getDatabase().getPlayerLoginData("pairfirst");
+            require("pairfirst".equals(before.username), "reset DMs use the character name from the login record");
             require(!state.replacePassword(other, before, "replacement", now + 60_000), "unlinked Discord cannot rotate password");
             require(state.replacePassword(verified, before, "temporary123", now + 60_000), "linked Discord rotates password");
             require(!state.replacePassword(verified, before, "replacement", now + 60_000), "old hash cannot overwrite password");

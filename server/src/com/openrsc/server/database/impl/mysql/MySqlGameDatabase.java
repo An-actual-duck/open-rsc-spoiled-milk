@@ -385,6 +385,7 @@ public class MySqlGameDatabase extends JDBCDatabase {
 				if (!playerSet.next()) {
 					hasData = false;
 				} else {
+					loginData.username = playerSet.getString("username");
 					loginData.id = playerSet.getInt("id");
 					loginData.groupId = playerSet.getInt("group_id");
 					loginData.password = playerSet.getString("pass");
