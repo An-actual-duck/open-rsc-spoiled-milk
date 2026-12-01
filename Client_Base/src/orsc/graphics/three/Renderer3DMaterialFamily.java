@@ -10,7 +10,8 @@ public enum Renderer3DMaterialFamily {
 	FOLIAGE(6, "foliage"),
 	ORE(7, "ore"),
 	EMISSIVE(8, "emissive"),
-	EFFECT(9, "effect");
+	EFFECT(9, "effect"),
+	BUSH(10, "bush");
 
 	private final int shaderId;
 	private final String telemetryName;

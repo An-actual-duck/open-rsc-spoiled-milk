@@ -1,5 +1,6 @@
 package orsc;
 
+import orsc.graphics.three.Renderer3DMaterialFamily;
 import orsc.graphics.three.Renderer3DFrame;
 
 import java.nio.FloatBuffer;
@@ -180,6 +181,7 @@ final class OpenGLShaderProgram implements AutoCloseable {
 	private static final String RESIDENT_CHUNK_PARITY_FRAGMENT_SHADER =
 		"#version 120\n"
 			+ "uniform sampler2D uTexture;\n"
+			+ "uniform float uBushTexelSize;\n"
 			+ "uniform sampler2D uShadowMask;\n"
 			+ "uniform sampler2D uGlowMask;\n"
 			+ "uniform int uTextureEnabled;\n"
@@ -412,15 +414,32 @@ final class OpenGLShaderProgram implements AutoCloseable {
 			+ "\t}\n"
 			+ "\treturn texture2D(uGlowMask, uv).rgb;\n"
 			+ "}\n"
+			+ "vec4 worldTextureSample() {\n"
+			+ "  vec4 center = texture2D(uTexture, vTexCoord);\n"
+			+ "  if (abs(vMaterialFamily - " + Renderer3DMaterialFamily.BUSH.getShaderId() + ".0) > 0.5 || uBushTexelSize <= 0.0) return center;\n"
+			+ "  vec2 footprint = fwidth(vTexCoord) / uBushTexelSize;\n"
+			+ "  float strength = smoothstep(1.15, 2.90, max(footprint.x, footprint.y));\n"
+			+ "  if (strength <= 0.0 || center.a <= 0.0) return center;\n"
+			+ "  // One texel stays within the desktop atlas padding. Preserve the original alpha test.\n"
+			+ "  vec2 extent = min(footprint * 0.32, vec2(1.0)) * uBushTexelSize;\n"
+			+ "  vec4 a = texture2D(uTexture, vTexCoord + extent);\n"
+			+ "  vec4 b = texture2D(uTexture, vTexCoord - extent);\n"
+			+ "  vec4 c = texture2D(uTexture, vTexCoord + vec2(extent.x, -extent.y));\n"
+			+ "  vec4 d = texture2D(uTexture, vTexCoord + vec2(-extent.x, extent.y));\n"
+			+ "  float weight = center.a + a.a + b.a + c.a + d.a;\n"
+			+ "  vec3 mean = (center.rgb * center.a + a.rgb * a.a + b.rgb * b.a + c.rgb * c.a + d.rgb * d.a) / weight;\n"
+			+ "  center.rgb = mix(center.rgb, mean, strength);\n"
+			+ "  return center;\n"
+			+ "}\n"
 			+ "void main() {\n"
 			+ "\tvec4 color;\n"
 			+ "\tif (uRawMaterialMode != 0) {\n"
 			+ "\t\tcolor = uTextureEnabled != 0\n"
-			+ "\t\t\t? texture2D(uTexture, vTexCoord)\n"
+			+ "\t\t\t? worldTextureSample()\n"
 			+ "\t\t\t: vec4(vRawMaterialColor, vMaterialColor.a);\n"
 			+ "\t} else {\n"
 			+ "\t\tcolor = uTextureEnabled != 0\n"
-			+ "\t\t\t? texture2D(uTexture, vTexCoord) * vMaterialColor\n"
+			+ "\t\t\t? worldTextureSample() * vMaterialColor\n"
 			+ "\t\t\t: vMaterialColor;\n"
 			+ "\t}\n"
 			+ "\tif (uRemasterLightingEnabled != 0) {\n"
@@ -458,6 +477,7 @@ final class OpenGLShaderProgram implements AutoCloseable {
 	private final int terrainWorldOffsetXUniformLocation;
 	private final int terrainWorldOffsetZUniformLocation;
 	private final int textureUniformLocation;
+	private final int bushTexelSizeUniform;
 	private final int shadowMaskUniformLocation;
 	private final int glowMaskUniformLocation;
 	private final int textureEnabledUniformLocation;
@@ -573,6 +593,7 @@ final class OpenGLShaderProgram implements AutoCloseable {
 		this.terrainWorldOffsetZUniformLocation =
 			gl.glGetUniformLocation(programId, "uTerrainWorldOffsetZ");
 		this.textureUniformLocation = textureUniformLocation;
+		bushTexelSizeUniform = gl.glGetUniformLocation(programId, "uBushTexelSize");
 		this.shadowMaskUniformLocation = shadowMaskUniformLocation;
 		this.glowMaskUniformLocation = glowMaskUniformLocation;
 		this.textureEnabledUniformLocation = textureEnabledUniformLocation;
@@ -820,6 +841,9 @@ final class OpenGLShaderProgram implements AutoCloseable {
 			throw new IllegalArgumentException("world shader requires an explicit projection matrix");
 		}
 		gl.glUseProgram(programId);
+		if (bushTexelSizeUniform >= 0) {
+			gl.glUniform1f(bushTexelSizeUniform, 1.0f / OpenGLWorldTextureCache.DEFAULT_ATLAS_SIZE);
+		}
 		gl.glUniform1i(geometryShadowEnabledUniform, 0);
 		gl.glUniform1i(nearGeometrySamplerUniform, 3);
 		gl.glUniform1i(farGeometrySamplerUniform, 4);

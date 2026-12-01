@@ -49,6 +49,9 @@ public final class Renderer3DMaterialClassifier {
 		if (isMineableOre(name, model, command1, command2)) {
 			return Renderer3DMaterialFamily.ORE;
 		}
+		if (model.equals("bush1") || model.endsWith("bush")) {
+			return Renderer3DMaterialFamily.BUSH;
+		}
 		if (isFoliage(name, model)) {
 			return Renderer3DMaterialFamily.FOLIAGE;
 		}

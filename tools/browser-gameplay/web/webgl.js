@@ -370,7 +370,7 @@ export function createBrowserWebGL(canvas, report=()=>{}, options={}) {
         // The color pass owns these bindings until the sprite pass. Cache only
         // within this invocation: lighting/upload/context work may change GL state
         // between frames, so no prior-frame state is trusted.
-        let residentVAO,residentTexture,textureEnabled,chunkX,chunkZ,terrainX,terrainZ,receiverPlane;
+        let residentVAO,residentTexture,textureEnabled,bushTexelSize,chunkX,chunkZ,terrainX,terrainZ,receiverPlane;
         gl.activeTexture(gl.TEXTURE0);
         for(const transparent of [false,true]) {
           if(transparent){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}else gl.disable(gl.BLEND);
@@ -388,7 +388,11 @@ export function createBrowserWebGL(canvas, report=()=>{}, options={}) {
           if(receiverPlane!==draws[at+6]){receiverPlane=draws[at+6];lighting.bindReceiverPlane(receiverPlane);}
           const b=chunk.batches;for(let n=0;n<b.length;n+=5){if(b[n+3]!==kind||(b[n+4]===1)!==transparent)continue;const tex=textures.get(b[n]),enabled=tex?1:0,texture=tex?tex.texture:baseTextures[0];
             if(textureEnabled!==enabled){i('uTextureEnabled',enabled);textureEnabled=enabled;}
-            if(residentTexture!==texture){gl.bindTexture(gl.TEXTURE_2D,texture);residentTexture=texture;}
+            if(residentTexture!==texture){
+              gl.bindTexture(gl.TEXTURE_2D,texture);residentTexture=texture;
+              const texelSize=tex&&tex.width===tex.height?1/tex.width:0;
+              if(texelSize!==bushTexelSize){f('uBushTexelSize',texelSize);bushTexelSize=texelSize;}
+            }
             gl.drawElements(gl.TRIANGLES,b[n+2],gl.UNSIGNED_INT,b[n+1]*4);calls++;triangles+=b[n+2]/3;}
           stats.reusedChunkDraws++;
         }
