@@ -69,7 +69,10 @@ final class WorkshopLessons {
             int choice = multi(player, npc, "Tin? I thought copper was the starting metal",
                 "What do I need to do to make " + lesson.shortName + "?", lesson.combatQuestion, "Nope, I'll be back");
             if (choice == 0) {
-                npcsay(player, npc, lesson.metalAnswer);
+                npcsay(player, npc, "Tin is where things start now",
+                    "There are 12 metal tiers",
+                    "Tin to exalted rune",
+                    "Check out the skill guide to see them all");
             } else if (choice == 1) {
                 npcsay(player, npc, lesson.instructions);
             } else if (choice == 2) {
@@ -212,10 +215,6 @@ final class WorkshopLessons {
                 "Go to the mine to the southeast",
                 "Bring back some tin ore and make one",
                 "Show it to me when you're done"},
-            new String[]{"Tin is where things start now",
-                "There are 12 metal tiers",
-                "Tin to exalted rune",
-                "Check out the skill guide to see them all"},
             new String[]{"Interact with the furnace",
                 "Choose the Bars tab to smelt",
                 "Choose tin and a quantity",
@@ -230,30 +229,22 @@ final class WorkshopLessons {
                 "Attack one rat and your swing can catch the others beside you",
                 "Each extra target makes you wait a bit longer for the next swing"}),
         RANGED("ranged", ItemId.TIN_SHURIKEN, "some tin shuriken", "the shuriken", "them", IslandRewards.RANGED,
-            new String[]{"Ranged combat has changed too",
-                "Shuriken are thrown weapons. A throw can hit several enemies near you",
-                "They're a good way to practice fighting at range",
-                "There is a pickaxe and tin rocks in the cave to the southeast",
-                "Use the workshop to cast some tin shuriken and show me when you're done"},
-            new String[]{"Tin is the first tier here, and copper comes next",
-                "There are 12 tiers of metal you can work with",
-                "There are more tiers of just about everything",
-                "Different kinds of wood are used for crossbows, staves, bows, ammo, and much more",
-                "Your favorites are all here, so have fun!"},
-            new String[]{"First interact with the furnace to bring up the crafting window",
-                "Select Bars across the top, then choose the tin bar",
-                "Enter a quantity or choose All to smelt all your tin ore",
+            new String[]{"Ranged has a few new tricks, too",
+                "Shuriken can hit up to three enemies in one throw",
+                "Grab a pickaxe in the mine to the southeast",
+                "Bring back some tin and cast shuriken at the furnace",
+                "Show me when you're done"},
+            new String[]{"Open the furnace and choose Bars",
+                "Smelt a tin bar",
                 "Grab the shuriken mould off the table",
-                "Interact with the furnace again and select Shuriken across the top",
-                "Select Tin bar on the left, choose the shuriken, and start",
-                "One tin bar makes nine shuriken. Equip them to try a throw"},
+                "Open the furnace again and choose Shuriken",
+                "Select Tin bar on the left, then choose the shuriken and start",
+                "One bar makes nine. Give them a try"},
             "How do I target multiple enemies with shuriken?",
-            new String[]{"Equip your shuriken, then click an enemy to start attacking",
-                "The enemy you click is your primary target",
-                "Up to two more enemies within range are picked automatically",
-                "If three or more enemies are already after you",
-                "Your throws focus on that group",
-                "You throw one shuriken per target, up to three at a time"});
+            new String[]{"Equip your shuriken and click an enemy",
+                "You can hit that enemy and up to two others in range",
+                "If three or more are already after you, your throws focus on them",
+                "Each target costs one shuriken"});
 
         final String introKey;
         final String finishedKey;
@@ -263,13 +254,12 @@ final class WorkshopLessons {
         final String pronoun;
         final IslandRewards reward;
         final String[] intro;
-        final String[] metalAnswer;
         final String[] instructions;
         final String combatQuestion;
         final String[] combatAnswer;
 
         WeaponLesson(String key, ItemId item, String weapon, String shortName, String pronoun,
-            IslandRewards reward, String[] intro, String[] metalAnswer, String[] instructions,
+            IslandRewards reward, String[] intro, String[] instructions,
             String combatQuestion, String[] combatAnswer) {
             introKey = "semi_tut_" + key + "_intro";
             finishedKey = "semi_tut_" + key + "_done";
@@ -279,7 +269,6 @@ final class WorkshopLessons {
             this.pronoun = pronoun;
             this.reward = reward;
             this.intro = intro;
-            this.metalAnswer = metalAnswer;
             this.instructions = instructions;
             this.combatQuestion = combatQuestion;
             this.combatAnswer = combatAnswer;
