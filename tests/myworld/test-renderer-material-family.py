@@ -88,6 +88,20 @@ public final class RendererMaterialFamilyFixture {
 		expect(
 			Renderer3DMaterialClassifier.classifyObject(
 				Renderer3DModelKind.GAME_OBJECT,
+				object("Bush", "Search", "Examine", "bush1"),
+				false),
+			Renderer3DMaterialFamily.BUSH,
+			"ordinary bush");
+		expect(
+			Renderer3DMaterialClassifier.classifyObject(
+				Renderer3DModelKind.GAME_OBJECT,
+				object("Redberry Bush", "Harvest", "Examine", "redberrybush"),
+				false),
+			Renderer3DMaterialFamily.BUSH,
+			"harvestable bush");
+		expect(
+			Renderer3DMaterialClassifier.classifyObject(
+				Renderer3DModelKind.GAME_OBJECT,
 				object("Tin rock", "Mine", "Prospect", "tinrock1"),
 				false),
 			Renderer3DMaterialFamily.ORE,

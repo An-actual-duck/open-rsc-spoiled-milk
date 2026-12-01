@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Set;
 
 final class OpenGLWorldTextureCache implements AutoCloseable {
-	private static final int DEFAULT_ATLAS_SIZE = 2048;
+	static final int DEFAULT_ATLAS_SIZE = 2048;
 
 	private final LwjglBindings gl;
 	private final Map<Integer, OpenGLTextureRegion> textureRegionsById = new HashMap<>();
