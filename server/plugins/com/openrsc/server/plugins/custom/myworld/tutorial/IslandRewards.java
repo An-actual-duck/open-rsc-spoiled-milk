@@ -77,6 +77,12 @@ enum IslandRewards {
         Redemption result = redeem(player, rows);
         if (result == Redemption.NOT_ENOUGH_TAILS) {
             npcsay(player, npc, "You don't seem to have enough");
+        } else if (result == Redemption.NO_INVENTORY_SPACE) {
+            if (this == HIDES) {
+                npcsay(player, npc, "Looks like you don't quite have enough room in your inventory to make this trade");
+            } else {
+                player.message("Make room in your inventory for the reward, then try again.");
+            }
         } else if (result == Redemption.AWARDED) {
             QuestCompletionPresentation.showTutorialReward(player, title, rows);
         }
@@ -103,8 +109,7 @@ enum IslandRewards {
                 int thread = this == HIDES ? threadReels(player) : 0;
                 if ((amount > 0 && !stageReward(staged, item, amount))
                     || (thread > 0 && !stageReward(staged, ItemId.THREAD, thread))) {
-                    player.message("Make room in your inventory for the reward, then try again.");
-                    return Redemption.SKIPPED;
+                    return Redemption.NO_INVENTORY_SPACE;
                 }
 
                 inventory.publishTransaction(staged);
@@ -122,7 +127,7 @@ enum IslandRewards {
     }
 
     private enum Redemption {
-        NOT_ENOUGH_TAILS, SKIPPED, AWARDED
+        NOT_ENOUGH_TAILS, NO_INVENTORY_SPACE, SKIPPED, AWARDED
     }
 
     private static int threadReels(Player player) {
