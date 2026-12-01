@@ -41,12 +41,12 @@ email field with optional **Discord Username**. Show the reason beside it.
 
 When the Discord field is blank, ask **“Are you sure you don't want to link a
 Discord account?”** **Yes** continues registration without a link. **No**
-returns to the form with the entered information intact. After the server
-confirms registration, return automatically to the main screen and show
-**Account created** there.
+returns to the form with the entered information intact. After registration
+without pairing, the main screen shows **Account created**.
 
 A supplied Discord username starts a pending link. After creating the account,
-the client displays a ten-minute code to DM to Spoiled Bot with `!pair CODE`.
+the client keeps the `!pair CODE` instructions on screen until the player clicks
+**OK**. The code can be sent to Spoiled Bot in a Discord DM within ten minutes.
 The bot checks the sender's username and saves the sender's Discord user ID
 only when the code is redeemed. Players can also request a code with `::pair`
 after signing in.
@@ -69,8 +69,9 @@ migration. Restoring the rotating views for native clients needs a separate
 pass with approved views from the current map.
 
 Both Spoiled Milk profiles support registration without an email. Account
-creation completes even if Discord is temporarily unavailable. The form
-returns to the main screen when the server accepts the account.
+creation completes even if Discord is temporarily unavailable. On supported
+servers, signup, login and password changes preserve printable ASCII symbols.
+Existing passwords retain their legacy underscore compatibility.
 
 ## Retired from the player interface
 
