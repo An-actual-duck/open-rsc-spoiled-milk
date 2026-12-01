@@ -1668,7 +1668,7 @@ public final class mudclient implements Runnable {
 		saveClientSettings(props);
 	}
 
-	private void applyGameInterfaceSizing() {
+	private void applyGameInterfaceSettings() {
 		Properties props = loadClientSettings();
 		GameInterfaceSettings.saveToClientSettings(props);
 		saveClientSettings(props);
@@ -7791,6 +7791,9 @@ public final class mudclient implements Runnable {
 	}
 
 	private void drawScaledChatBackdrop() {
+		if (!GameInterfaceSettings.chatBackground()) {
+			return;
+		}
 		boolean historyOpen = isScaledChatHistoryVisible();
 		int top = historyOpen ? chatLayout.historyTop() : chatLayout.entryTop();
 		int height = chatLayout.tabsTop() - top;
@@ -14456,7 +14459,8 @@ public final class mudclient implements Runnable {
 	}
 	private boolean isMouseOverMessageUi(int x,int y){
 		if (chatLayout != null) {
-			return chatLayout.contains(x, y, isScaledChatHistoryVisible());
+			return chatLayout.tabAt(x, y) >= 0 || GameInterfaceSettings.chatBackground()
+				&& chatLayout.containsBackdrop(x, y, isScaledChatHistoryVisible());
 		}
 		int panelTop=this.messageTabSelected==MessageTab.ALL
 			?getGameHeight()-10:getGameHeight()-65;
@@ -18984,6 +18988,7 @@ public final class mudclient implements Runnable {
 
 	// wrench settings menu
 	private static final String[] SETTINGS_TAB_LABELS = {"Social", "General", "Graphics"};
+	private static final int CHAT_BACKGROUND_ACTION = 79;
 
 	private SettingsPanelLayout settingsPanelLayout() {
 		if (chatLayout == null) return null;
@@ -19553,6 +19558,10 @@ public final class mudclient implements Runnable {
 		}
 
 		add.accept("@yel@" + "Interface", RendererSettingsPanel.SECTION_ROW);
+		if (chatLayout != null) {
+			add.accept("@whi@Chat background - " + (GameInterfaceSettings.chatBackground() ? "@gre@On" : "@red@Off"),
+				CHAT_BACKGROUND_ACTION);
+		}
 		// Keep the Android row subject to the same temporary availability gate
 		// as desktop Graphics.
 		if (RemasteredSpriteSettings.isAvailable()
@@ -19874,11 +19883,11 @@ public final class mudclient implements Runnable {
 				break;
 			case INTERFACE_SIZE:
 				GameInterfaceSettings.cycleSize();
-				this.applyGameInterfaceSizing();
+				this.applyGameInterfaceSettings();
 				break;
 			case INTERFACE_TEXT_SIZE:
 				GameInterfaceSettings.cycleTextSize();
-				this.applyGameInterfaceSizing();
+				this.applyGameInterfaceSettings();
 				break;
 			case HIDE_ROOFS:
 				this.toggleRoofVisibilitySetting();
@@ -20084,6 +20093,11 @@ public final class mudclient implements Runnable {
 	}
 
 	private void applyGeneralSettingsRow(int settingIndex) {
+		if (settingIndex == CHAT_BACKGROUND_ACTION) {
+			GameInterfaceSettings.toggleChatBackground();
+			applyGameInterfaceSettings();
+			return;
+		}
 		// camera mode - byte index 0
 		if (settingIndex == 0) {
 			this.optionCameraModeAuto = !this.optionCameraModeAuto;
@@ -21798,7 +21812,8 @@ public final class mudclient implements Runnable {
 			: chatLayout.width - 2 * chatLayout.textInset + 2;
 		int listHeight = chatLayout == null ? 56 : chatLayout.historyHeight;
 		int font = chatLayout == null ? 1 : chatLayout.bodyFont;
-		panelMessageTabs.setChatScrollbarWidth(chatLayout == null ? 12 : chatLayout.scrollbarWidth);
+		panelMessageTabs.configureChatScrollbar(chatLayout == null ? 12 : chatLayout.scrollbarWidth,
+			chatLayout == null || GameInterfaceSettings.chatBackground());
 		for (int control : new int[] {panelMessageChat, panelMessageQuest, panelMessagePrivate, panelMessageClan}) {
 			panelMessageTabs.reposition(control, listX, listY, listWidth, listHeight);
 			panelMessageTabs.setTextFont(control, font);

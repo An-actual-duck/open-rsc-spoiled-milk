@@ -122,6 +122,8 @@ public final class NativeHdInterfaceFixture {
 		GameInterfaceSettings.loadFromClientSettings(settings);
 		check(GameInterfaceSettings.sizePreference() == GameInterfaceSettings.Size.STANDARD, "Legacy UI size fallback");
 		check(GameInterfaceSettings.textSize() == GameInterfaceSettings.TextSize.STANDARD, "Legacy font fallback");
+		check(!GameInterfaceSettings.chatBackground(), "Existing settings default to transparent chat");
+		GameInterfaceSettings.toggleChatBackground();
 		RenderSurfaceSettings.Mode renderMode = RenderSurfaceSettings.getMode();
 		GameInterfaceSettings.cycleSize();
 		check(GameInterfaceSettings.textSize() == GameInterfaceSettings.TextSize.STANDARD, "UI size preserves text size");
@@ -131,7 +133,10 @@ public final class NativeHdInterfaceFixture {
 		check(GameInterfaceSettings.sizePreference() == GameInterfaceSettings.Size.DOUBLE, "2x follows 1.5x");
 		GameInterfaceSettings.saveToClientSettings(settings);
 		GameInterfaceSettings.loadFromClientSettings(new Properties());
+		check(!GameInterfaceSettings.chatBackground(), "New settings default to transparent chat");
 		GameInterfaceSettings.loadFromClientSettings(settings);
+		check(GameInterfaceSettings.chatBackground(), "Shaded chat preference reloads");
+		GameInterfaceSettings.toggleChatBackground();
 		check(GameInterfaceSettings.sizePreference() == GameInterfaceSettings.Size.DOUBLE, "2x reloads from settings");
 		check(GameInterfaceSettings.Size.DOUBLE.fits(540) == GameInterfaceSettings.Size.LARGE
 			&& GameInterfaceSettings.Size.DOUBLE.fits(1080) == GameInterfaceSettings.Size.DOUBLE,
@@ -566,10 +571,11 @@ public final class NativeHdInterfaceFixture {
 		check(chat.tabAt(right, chat.tabsTop()) == -1, "Tabs exclude right margin");
 		check(chat.tabAt(chat.left, chat.tabsTop() - 1) == -1, "Entry and tabs don't overlap");
 		check(chat.tabAt(chat.left, chat.bottom) == -1, "Tabs stop at the viewport edge");
-		check(chat.contains(chat.left, chat.entryTop(), false), "Entry owns pointer");
-		check(!chat.contains(chat.left, chat.historyTop(), false), "Empty history leaves world input");
-		check(chat.contains(chat.left, chat.historyTop(), true), "Visible history owns pointer");
-		check(!chat.contains(right, chat.historyTop(), true), "Outside the panel leaves world input");
+		check(chat.containsBackdrop(chat.left, chat.entryTop(), false), "Compact backdrop covers entry");
+		check(!chat.containsBackdrop(chat.left, chat.historyTop(), false), "Compact backdrop excludes history");
+		check(chat.containsBackdrop(chat.left, chat.historyTop(), true), "Expanded backdrop covers history");
+		check(!chat.containsBackdrop(right, chat.historyTop(), true), "Backdrop excludes right margin");
+		check(!chat.containsBackdrop(chat.left, chat.tabsTop(), true), "Backdrop excludes tabs");
 		check(!chat.containsHistory(chat.left, chat.entryTop()), "History excludes entry");
 	}
 

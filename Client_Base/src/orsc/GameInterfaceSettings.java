@@ -2,13 +2,15 @@ package orsc;
 
 import java.util.Properties;
 
-/** Local preferences for component geometry and Classic bitmap typography. */
+/** Local preferences for the game interface. */
 public final class GameInterfaceSettings {
 	static final String UI_SIZE_KEY = "game_ui_size";
 	static final String TEXT_SIZE_KEY = "game_ui_text_size";
+	static final String CHAT_BACKGROUND_KEY = "game_ui_chat_background";
 
 	private static Size size = Size.STANDARD;
 	private static TextSize textSize = TextSize.STANDARD;
+	private static boolean chatBackground;
 
 	private GameInterfaceSettings() {
 	}
@@ -28,6 +30,14 @@ public final class GameInterfaceSettings {
 
 	public static TextSize textSize() {
 		return textSize;
+	}
+
+	static boolean chatBackground() {
+		return chatBackground;
+	}
+
+	static void toggleChatBackground() {
+		chatBackground = !chatBackground;
 	}
 
 	static void cycleSize() {
@@ -51,6 +61,7 @@ public final class GameInterfaceSettings {
 	}
 
 	static void loadFromClientSettings(Properties properties) {
+		chatBackground = Boolean.parseBoolean(properties.getProperty(CHAT_BACKGROUND_KEY));
 		size = Size.STANDARD;
 		for (Size choice : Size.values()) {
 			if (Integer.toString(choice.percent).equals(properties.getProperty(UI_SIZE_KEY))) {
@@ -66,6 +77,7 @@ public final class GameInterfaceSettings {
 	}
 
 	static void saveToClientSettings(Properties properties) {
+		properties.setProperty(CHAT_BACKGROUND_KEY, Boolean.toString(chatBackground));
 		properties.setProperty(UI_SIZE_KEY, Integer.toString(size.percent));
 		properties.setProperty(TEXT_SIZE_KEY, textSize.id);
 	}
