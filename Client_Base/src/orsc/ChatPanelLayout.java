@@ -68,9 +68,9 @@ final class ChatPanelLayout {
 		return -1;
 	}
 
-	boolean contains(int x, int y, boolean historyOpen) {
+	boolean containsBackdrop(int x, int y, boolean historyOpen) {
 		return x >= left && x < left + width
-			&& y >= (historyOpen ? historyTop() : entryTop()) && y < bottom;
+			&& y >= (historyOpen ? historyTop() : entryTop()) && y < tabsTop();
 	}
 
 	boolean containsHistory(int x, int y) {

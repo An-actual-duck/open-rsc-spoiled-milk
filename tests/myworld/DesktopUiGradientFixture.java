@@ -8,7 +8,10 @@ import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Properties;
+import orsc.enumerations.MessageTab;
 import orsc.graphics.Renderer2DFrame;
+import orsc.graphics.gui.Panel;
 import orsc.graphics.two.MudClientGraphics;
 
 /** Real toolbar/sidebar/chat writers and desktop world-composite readback, with no server or login. */
@@ -61,6 +64,47 @@ public final class DesktopUiGradientFixture {
 		}
 	}
 
+	private static void verifyChatBackground(mudclient client, MudClientGraphics surface, ChatPanelLayout chat) throws Exception {
+		GameInterfaceSettings.loadFromClientSettings(new Properties());
+		set(client, "messageTabSelected", MessageTab.QUEST);
+		Method drawBackdrop = method(mudclient.class, "drawScaledChatBackdrop");
+		Method blocksWorld = method(mudclient.class, "isMouseOverMessageUi", int.class, int.class);
+		int x = chat.left + chat.width / 2;
+		int historyY = chat.historyTop() + 10;
+		int entryY = chat.entryTop() + 10;
+		for (boolean background : new boolean[] {false, true}) {
+			drawBackdrop.invoke(client);
+			check((surface.pixelData[historyY * WIDTH + x] != WORLD_COLOR) == background,
+				"Chat background visibility follows its setting");
+			check((boolean) blocksWorld.invoke(client, x, historyY) == background,
+				"Blank history passes world clicks when transparent");
+			check((boolean) blocksWorld.invoke(client, x, entryY) == background,
+				"Chat entry area passes world clicks when transparent");
+			check((boolean) blocksWorld.invoke(client, x, chat.tabsTop()), "The chat tabs keep their hit targets");
+			GameInterfaceSettings.toggleChatBackground();
+		}
+		Arrays.fill(surface.pixelData, WORLD_COLOR);
+	}
+
+	private static void verifyTransparentChatScrolling(MudClientGraphics surface, ChatPanelLayout chat) {
+		Panel panel = new Panel(surface, 1);
+		int control = panel.addScrollingList2(chat.left, chat.historyTop(), chat.width, chat.historyHeight, 20,
+			chat.bodyFont, true);
+		for (int row = 0; row < 20; row++) {
+			panel.addToList("History line " + row, false, 0, "", "", control);
+		}
+		int scrollbarX = chat.left + chat.width - chat.scrollbarWidth / 2;
+		int scrollbarY = chat.entryTop() - 5;
+		panel.configureChatScrollbar(chat.scrollbarWidth, false);
+		panel.handleMouse(scrollbarX, scrollbarY, 1, 1);
+		panel.drawPanel();
+		check(panel.getScrollPosition(control) == 0, "Hidden scrollbar leaves no clickable arrow");
+		check(surface.pixelData[scrollbarY * WIDTH + scrollbarX] == WORLD_COLOR, "Hidden scrollbar leaves world visible");
+		panel.scrollMethodList(control, 1);
+		check(panel.getScrollPosition(control) == 1, "History still scrolls with the wheel");
+		Arrays.fill(surface.pixelData, WORLD_COLOR);
+	}
+
 	public static void main(String[] args) throws Exception {
 		System.setProperty("spoiledmilk.openglWorldUiReplay", "true");
 		Path root = Paths.get(args[0]);
@@ -75,6 +119,8 @@ public final class DesktopUiGradientFixture {
 		ChatPanelLayout chat = new ChatPanelLayout(WIDTH, HEIGHT, GameInterfaceSettings.Size.STANDARD,
 			GameInterfaceSettings.TextSize.STANDARD, 14, 14, 50);
 		mudclient client = createClient(surface, chat, root);
+		verifyChatBackground(client, surface, chat);
+		verifyTransparentChatScrolling(surface, chat);
 		surface.beginRenderer2DFrame();
 		surface.setRenderer2DPhase(Renderer2DFrame.Phase.UI_OVERLAY);
 		method(mudclient.class, "drawSideToolbar", SideToolbarLayout.class).invoke(client, toolbar);

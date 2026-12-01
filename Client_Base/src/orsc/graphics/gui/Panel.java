@@ -15,6 +15,7 @@ public final class Panel {
 	public int[] controlScrollAmount;
 	private int button1HeldTicks = 0;
 	private int chatScrollbarWidth = 12;
+	private boolean chatScrollbarVisible = true;
 	private int colorA;
 	private int colorB;
 	private int colorC;
@@ -1103,7 +1104,7 @@ public final class Panel {
 			int var13;
 			int var14;
 			int var15;
-			if (entryCount > var12) {
+			if (chatScrollbarVisible && entryCount > var12) {
 				var13 = width - scrollbarWidth + x;
 				var14 = var12 * trackHeight / entryCount;
 				if (var14 < 6) {
@@ -1151,6 +1152,8 @@ public final class Panel {
 				} else {
 					renderScaledChatScrollbar(var13, y, scrollbarWidth, height, var14, var15);
 				}
+			} else {
+				this.isScrolling[controlIndex] = false;
 			}
 
 			var13 = height - this.graphics.fontHeight(font) * var12;
@@ -1410,8 +1413,9 @@ public final class Panel {
 		controlArgInt[control] = font;
 	}
 
-	public void setChatScrollbarWidth(int width) {
+	public void configureChatScrollbar(int width, boolean visible) {
 		chatScrollbarWidth = width;
+		chatScrollbarVisible = visible;
 	}
 
 	public void resetScrollIndex(int auctionScrollHandle) {
