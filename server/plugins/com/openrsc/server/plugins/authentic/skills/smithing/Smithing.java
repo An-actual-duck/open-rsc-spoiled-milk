@@ -603,7 +603,6 @@ public class Smithing implements UseLocTrigger, OpLocTrigger {
 	private ProductionSession createAnvilCatalog(Player player) {
 		List<ProductionRecipe> recipes = new ArrayList<>();
 		for (int barId : MODERN_ANVIL_BARS) {
-			if (player.getCarriedItems().getInventory().countId(barId, Optional.of(false)) < 1) continue;
 			ProductionSession metal = createSmithingProductionSession(player, new Item(barId));
 			if (metal != null) recipes.addAll(metal.getRecipes());
 		}

@@ -23,14 +23,12 @@ final class WorkshopLessons {
     static void hideTrader(Player player, Npc npc) {
         if (!SemiTutorialIsland.active(player)) return;
         if (!player.getCache().hasKey(HIDE_INTRO)) {
-            npcsay(player, npc, "Did you know lots of different animals drop hides?",
-                "You can tan them into leather at tanning racks",
-                "You can find one right over there at the workshop",
-                "If you bring me 10 rat tails, I'll give you enough cow hides and thread for a full set",
-                "Cow leather armor is a good starter set",
-                "Use a needle on the leather to see what you can stitch",
-                "Leather armor borrows the defensive traits of the animal it comes from",
-                "Wear a full leather set for a bonus effect as well");
+            npcsay(player, npc, "Animals and monsters drop unique hides",
+                "Tan those hides into leather at tanning racks",
+                "Then sew leather armor with it",
+                "A matching set will give unique effects",
+                "I'll trade you 10 rat tails for enough cow hide to sew a full set",
+                "And I'll throw in some thread, too");
             player.getCache().store(HIDE_INTRO, true);
             IslandRewards.HIDES.offerChoice(player, npc);
             return;
@@ -71,15 +69,8 @@ final class WorkshopLessons {
             int choice = multi(player, npc, "Tin? I thought copper was the starting metal",
                 "What do I need to do to make " + lesson.shortName + "?", lesson.combatQuestion, "Nope, I'll be back");
             if (choice == 0) {
-                npcsay(player, npc, "Tin is the first tier here, and copper comes next",
-                    "There are 12 tiers of metal you can work with",
-                    "There are more tiers of just about everything",
-                    "Different kinds of wood are used for crossbows, staves, bows, ammo, and much more",
-                    "Your favorites are all here, so have fun!");
+                npcsay(player, npc, lesson.metalAnswer);
             } else if (choice == 1) {
-                npcsay(player, npc, "First interact with the furnace to bring up the crafting window",
-                    "Select Bars across the top, then choose the tin bar",
-                    "Enter a quantity or choose All to smelt all your tin ore");
                 npcsay(player, npc, lesson.instructions);
             } else if (choice == 2) {
                 npcsay(player, npc, lesson.combatAnswer);
@@ -215,17 +206,25 @@ final class WorkshopLessons {
 
     private enum WeaponLesson {
         MELEE("melee", ItemId.TIN_SCYTHE, "a tin scythe", "the scythe", "it", IslandRewards.MELEE,
-            new String[]{"The rules of combat have changed in the world",
-                "You can attack multiple enemies, and multiple enemies can attack you",
-                "A scythe is the perfect weapon for handling several enemies at once",
-                "It swings in the entire area around you",
-                "The more enemies it hits, the longer it'll take before your next attack",
-                "There is a pickaxe and tin rocks in the cave to the southeast",
-                "You can turn that ore into a tin scythe at this workshop. Show me when it's done"},
-            new String[]{"You'll need three tin bars for the scythe",
-                "Grab the hammer off the table near the anvil",
-                "Interact with the anvil and select Weapons across the top",
-                "Select Tin bar on the left, choose the scythe, and start"},
+            new String[]{"The rules of combat have changed",
+                "No more 1v1, it's a free for all",
+                "Try a scythe, it can hit multiple targets",
+                "Go to the mine to the southeast",
+                "Bring back some tin ore and make one",
+                "Show it to me when you're done"},
+            new String[]{"Tin is where things start now",
+                "There are 12 metal tiers",
+                "Tin to exalted rune",
+                "Check out the skill guide to see them all"},
+            new String[]{"Interact with the furnace",
+                "Choose the Bars tab to smelt",
+                "Choose tin and a quantity",
+                "You'll need at least 3 bars",
+                "Once smelted grab the hammer",
+                "Interact with the anvil",
+                "Choose tin and weapons from the menus",
+                "Then select scythe and start",
+                "A little patience and you'll be done"},
             "How do I perform a sweeping attack?",
             new String[]{"Equip your scythe and stand next to a group of rats",
                 "Attack one rat and your swing can catch the others beside you",
@@ -236,7 +235,15 @@ final class WorkshopLessons {
                 "They're a good way to practice fighting at range",
                 "There is a pickaxe and tin rocks in the cave to the southeast",
                 "Use the workshop to cast some tin shuriken and show me when you're done"},
-            new String[]{"Grab the shuriken mould off the table",
+            new String[]{"Tin is the first tier here, and copper comes next",
+                "There are 12 tiers of metal you can work with",
+                "There are more tiers of just about everything",
+                "Different kinds of wood are used for crossbows, staves, bows, ammo, and much more",
+                "Your favorites are all here, so have fun!"},
+            new String[]{"First interact with the furnace to bring up the crafting window",
+                "Select Bars across the top, then choose the tin bar",
+                "Enter a quantity or choose All to smelt all your tin ore",
+                "Grab the shuriken mould off the table",
                 "Interact with the furnace again and select Shuriken across the top",
                 "Select Tin bar on the left, choose the shuriken, and start",
                 "One tin bar makes nine shuriken. Equip them to try a throw"},
@@ -256,12 +263,14 @@ final class WorkshopLessons {
         final String pronoun;
         final IslandRewards reward;
         final String[] intro;
+        final String[] metalAnswer;
         final String[] instructions;
         final String combatQuestion;
         final String[] combatAnswer;
 
         WeaponLesson(String key, ItemId item, String weapon, String shortName, String pronoun,
-            IslandRewards reward, String[] intro, String[] instructions, String combatQuestion, String[] combatAnswer) {
+            IslandRewards reward, String[] intro, String[] metalAnswer, String[] instructions,
+            String combatQuestion, String[] combatAnswer) {
             introKey = "semi_tut_" + key + "_intro";
             finishedKey = "semi_tut_" + key + "_done";
             this.item = item;
@@ -270,6 +279,7 @@ final class WorkshopLessons {
             this.pronoun = pronoun;
             this.reward = reward;
             this.intro = intro;
+            this.metalAnswer = metalAnswer;
             this.instructions = instructions;
             this.combatQuestion = combatQuestion;
             this.combatAnswer = combatAnswer;
