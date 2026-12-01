@@ -1030,7 +1030,10 @@ public class ActionSender {
 		configs.add((byte) (server.getConfig().DISPLAY_LOGO_SPRITE ? 1 : 0)); // 44
 		configs.add(server.getConfig().LOGO_SPRITE_ID); // 45
 		configs.add((byte) server.getConfig().FPS); // 46
-		configs.add((byte) (server.getConfig().WANT_EMAIL ? 1 : 0)); // 47
+		int accountOptions = server.getConfig().WANT_EMAIL ? 1 : 0;
+		if (server.getConfig().WANT_MYWORLD && !server.getConfig().WANT_EMAIL
+			&& server.getDiscordService() != null && server.getDiscordService().accountBotAvailable()) accountOptions |= 2;
+		configs.add((byte) accountOptions); // 47: email required, Discord account entry available
 		configs.add((byte) (server.getConfig().WANT_REGISTRATION_LIMIT ? 1 : 0)); // 48
 		configs.add((byte) (server.getConfig().ALLOW_RESIZE ? 1 : 0)); // 49
 		configs.add((byte) (server.getConfig().LENIENT_CONTACT_DETAILS ? 1 : 0)); // 50

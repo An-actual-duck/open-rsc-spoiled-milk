@@ -48,5 +48,10 @@ public final class LoginAdmissionReservations {
         try{addTracker.run();}catch(RuntimeException|Error failure){accounts.remove(accountId);throw failure;}
         return lease;
     }
+    public synchronized void revoke(int accountId) {
+        Lease lease = accounts.get(accountId);
+        if (lease != null) lease.finish(false);
+    }
+
     public synchronized int size(){return accounts.size();}
 }

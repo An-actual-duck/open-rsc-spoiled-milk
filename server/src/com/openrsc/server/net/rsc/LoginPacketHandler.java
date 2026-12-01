@@ -42,6 +42,24 @@ public class LoginPacketHandler {
 		return bldr.toString();
 	}
 
+	public void processDiscordRecovery(Packet packet, Channel channel, Server server) {
+		if (!server.getConfig().WANT_MYWORLD || packet.getReadableBytes() > 17
+			|| !server.getPacketFilter().shouldAllowPacket(channel, false)) {
+			channel.close();
+			return;
+		}
+		packet.readInt();
+		String username = getString(packet.getBuffer()).trim();
+		com.openrsc.server.net.DiscordService bot = server.getDiscordService();
+		boolean available = bot != null && bot.accountBotAvailable();
+		if (available && username.matches("[A-Za-z0-9 ]{2,12}") && !packet.getBuffer().isReadable()) {
+			String ip = ((InetSocketAddress) channel.remoteAddress()).getAddress().getHostAddress();
+			bot.requestAccountRecovery(DataConversions.sanitizeUsername(username), ip);
+		}
+		channel.writeAndFlush(new PacketBuilder().writeByte((byte) (available ? 1 : 0)).toPacket())
+			.addListener(io.netty.channel.ChannelFutureListener.CLOSE);
+	}
+
 	public int bytesToInt(byte b1, byte b2, byte b3, byte b4) {
 		long val = Byte.toUnsignedInt(b1) << 24;
 		val += Byte.toUnsignedInt(b2) << 16;
@@ -762,15 +780,26 @@ public class LoginPacketHandler {
 					//pass = pass.replaceAll("[^=,\\da-zA-Z\\s]|(?<!,)\\s", "");
 
 					String email = getString(packet.getBuffer()).trim();
+					String discordName = server.getConfig().WANT_MYWORLD && !server.getConfig().WANT_EMAIL
+						&& packet.getBuffer().isReadable() ? getString(packet.getBuffer()).trim().toLowerCase(java.util.Locale.ROOT) : "";
 
 					if (server.getPacketFilter().shouldAllowLogin(IP, true)) {
 						CharacterCreateRequest characterCreateRequest = new CharacterCreateRequest(server, channel, user, pass, email, false, server.getConfig().CLIENT_VERSION);
+						characterCreateRequest.setRequestedDiscordName(discordName);
 						server.getLoginExecutor().add(characterCreateRequest);
+					} else {
+						channel.writeAndFlush(new PacketBuilder().writeByte((byte) 5).toPacket())
+							.addListener(io.netty.channel.ChannelFutureListener.CLOSE);
 					}
 					break;
 				}
 				/* Forgot password */
 			case FORGOT_PASSWORD:
+				if (server.getConfig().WANT_MYWORLD) {
+					channel.writeAndFlush(new PacketBuilder().writeByte((byte) 0).toPacket())
+						.addListener(io.netty.channel.ChannelFutureListener.CLOSE);
+					break;
+				}
 				LOGGER.info("Forgot password attempt from: " + IP);
 
 				if (authenticClient != 0) {
@@ -885,6 +914,11 @@ public class LoginPacketHandler {
 				}
 				/* Attempt recover */
 			case RECOVERY_ATTEMPT:
+				if (server.getConfig().WANT_MYWORLD) {
+					channel.writeAndFlush(new PacketBuilder().writeByte((byte) RecoverResponse.RECOVER_UNSUCCESSFUL).toPacket())
+						.addListener(io.netty.channel.ChannelFutureListener.CLOSE);
+					break;
+				}
 				LOGGER.info("Recovery attempt from: " + IP);
 
 				if (authenticClient != 0) {

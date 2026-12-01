@@ -371,7 +371,8 @@ public final class RSCProtocolDecoder extends ByteToMessageDecoder implements At
 		final boolean initialConfig = length == 1 && opcode == 19;
 		final boolean login = opcode == 0 || opcode == 19;
 		final boolean registration = opcode == 2;
-		if (!initialConfig && !login && !registration) {
+		final boolean recovery = opcode == RSCConnectionHandler.DISCORD_RECOVERY_OPCODE && length >= 8 && length <= 18;
+		if (!initialConfig && !login && !registration && !recovery) {
 			return false;
 		}
 		if (length > MAX_UNDECIDED_CUSTOM_FRAME_LENGTH) {
@@ -381,6 +382,10 @@ public final class RSCProtocolDecoder extends ByteToMessageDecoder implements At
 		}
 
 		final int available = buffer.readableBytes();
+		if (recovery && available >= 7
+			&& buffer.getInt(frameStart + 3) != RSCConnectionHandler.DISCORD_RECOVERY_MAGIC) {
+			return false;
+		}
 		if (!initialConfig && login && available >= 8
 			&& !hasCustomLoginPrefix(buffer, frameStart, opcode)) {
 			return false;
@@ -394,13 +399,17 @@ public final class RSCProtocolDecoder extends ByteToMessageDecoder implements At
 		}
 
 		if (!initialConfig) {
-			final boolean structurallyValid = login
-				? isStructurallyValidCustomLogin(buffer, frameStart, length, opcode)
-				: isStructurallyValidCustomRegistration(buffer, frameStart, length);
+			final int frameEnd = frameStart + length + 2;
+			boolean structurallyValid;
+			if (recovery) {
+				structurallyValid = findPrintableLineEnd(buffer, frameStart + 7, frameEnd, 12) == frameEnd;
+			} else {
+				structurallyValid = login
+					? isStructurallyValidCustomLogin(buffer, frameStart, length, opcode)
+					: isStructurallyValidCustomRegistration(buffer, frameStart, length);
+			}
 			if (!structurallyValid) {
-				throw new CorruptedFrameException(
-					"Malformed undecided custom-client "
-						+ (login ? "login" : "registration") + " frame");
+				throw new CorruptedFrameException("Malformed custom-client account frame");
 			}
 		}
 
@@ -491,7 +500,8 @@ public final class RSCProtocolDecoder extends ByteToMessageDecoder implements At
 			return true;
 		}
 		cursor = findPrintableLineEnd(buffer, cursor, frameEnd, MAX_CUSTOM_EMAIL_LENGTH);
-		return cursor == frameEnd;
+		return cursor == frameEnd || cursor >= 0
+			&& findPrintableLineEnd(buffer, cursor, frameEnd, 32) == frameEnd;
 	}
 
 	private int findPrintableLineEnd(ByteBuf buffer, int start, int end, int maximumLength) {
