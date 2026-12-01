@@ -73,33 +73,38 @@ enum IslandRewards {
 
     void offerChoice(Player player, Npc npc) {
         if (multi(player, npc, "I have rat tails for you", "I don't have any for you") != 0) return;
-        List<String> rows = redeem(player);
-        if (!rows.isEmpty()) QuestCompletionPresentation.showTutorialReward(player, title, rows);
+        List<String> rows = new ArrayList<>();
+        Redemption result = redeem(player, rows);
+        if (result == Redemption.NOT_ENOUGH_TAILS) {
+            npcsay(player, npc, "You don't seem to have enough");
+        } else if (result == Redemption.AWARDED) {
+            QuestCompletionPresentation.showTutorialReward(player, title, rows);
+        }
     }
 
-    private List<String> redeem(Player player) {
-        List<String> rows = new ArrayList<>();
+    private Redemption redeem(Player player, List<String> rows) {
         Inventory inventory = player.getCarriedItems().getInventory();
         synchronized (player.getEconomicStateLock()) {
             synchronized (inventory.getItems()) {
-                if (!SemiTutorialIsland.active(player) || claimed(player)) return rows;
+                if (!SemiTutorialIsland.active(player) || claimed(player)) return Redemption.SKIPPED;
                 if (inventory.countId(TAIL_ID, Optional.of(false)) < TAILS) {
-                    player.message("You need " + TAILS + " rat tails in your inventory to claim this reward.");
-                    return rows;
+                    return Redemption.NOT_ENOUGH_TAILS;
                 }
                 if (experience.length > 0 && player.isExperienceFrozen()) {
                     player.message("Enable experience gain before claiming this training reward.");
-                    return rows;
+                    return Redemption.SKIPPED;
                 }
                 Inventory staged = inventory.copyForTransaction();
                 Item lastTail = staged.get(staged.getLastIndexById(TAIL_ID, Optional.of(false)));
                 if (lastTail == null
-                    || staged.remove(new Item(TAIL_ID, TAILS, false, lastTail.getItemId()), false) == -1) return rows;
+                    || staged.remove(new Item(TAIL_ID, TAILS, false, lastTail.getItemId()), false) == -1) {
+                    return Redemption.SKIPPED;
+                }
                 int thread = this == HIDES ? threadReels(player) : 0;
                 if ((amount > 0 && !stageReward(staged, item, amount))
                     || (thread > 0 && !stageReward(staged, ItemId.THREAD, thread))) {
                     player.message("Make room in your inventory for the reward, then try again.");
-                    return rows;
+                    return Redemption.SKIPPED;
                 }
 
                 inventory.publishTransaction(staged);
@@ -113,7 +118,11 @@ enum IslandRewards {
                 ActionSender.sendInventory(player);
             }
         }
-        return rows;
+        return Redemption.AWARDED;
+    }
+
+    private enum Redemption {
+        NOT_ENOUGH_TAILS, SKIPPED, AWARDED
     }
 
     private static int threadReels(Player player) {
