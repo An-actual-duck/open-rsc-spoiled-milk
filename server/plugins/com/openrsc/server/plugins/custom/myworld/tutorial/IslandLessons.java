@@ -61,7 +61,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                     "Zamorak makes your melee hits harder and protects you from cowardly ranged attacks");
                 break;
             case HIDE_TRADER:
-                WorkshopLessons.hideTrader(player, npc);
+                WorkshopLessons.leatherArmorTutor(player, npc);
                 break;
             case MELEE_TUTOR:
                 WorkshopLessons.meleeTutor(player, npc);

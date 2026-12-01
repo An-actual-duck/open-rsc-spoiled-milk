@@ -20,20 +20,57 @@ final class WorkshopLessons {
 
     private WorkshopLessons() {}
 
-    static void hideTrader(Player player, Npc npc) {
+    static void leatherArmorTutor(Player player, Npc npc) {
         if (!SemiTutorialIsland.active(player)) return;
         if (!player.getCache().hasKey(HIDE_INTRO)) {
-            npcsay(player, npc, "Animals and monsters drop unique hides",
-                "Tan those hides into leather at tanning racks",
-                "Then sew leather armor with it",
-                "A matching set will give unique effects",
-                "I'll trade you 10 rat tails for enough cow hide to sew a full set",
-                "And I'll throw in some thread, too");
+            npcsay(player, npc, "Leather armor has taken on a broader role",
+                "Nearly every animal and monster drops a hide",
+                "I'll trade you 10 rat tails",
+                "For enough cow hide to make a set",
+                "Care to learn more?");
             player.getCache().store(HIDE_INTRO, true);
-            IslandRewards.HIDES.offerChoice(player, npc);
-            return;
+        } else {
+            npcsay(player, npc, "Any questions about leather armor?");
         }
-        IslandRewards.HIDES.offer(player, npc);
+
+        while (true) {
+            int choice = multi(player, npc,
+                "What unique bonuses are there for equipping full sets?",
+                "What sorts of defenses does leather armor have?",
+                "What happened to the ranged offense bonus?",
+                "I'd like to trade my rat tails",
+                "That's all for now");
+            switch (choice) {
+                case 0:
+                    npcsay(player, npc, "Far too many to tell you them all",
+                        "The cow set you can make here increases your maximum health",
+                        "You can learn them all in your skill guide");
+                    break;
+                case 1:
+                    npcsay(player, npc, "The stats are derived from the creatures the armor is made from",
+                        "If the creature had high magic defense, the armor will too",
+                        "High melee defense? Same thing",
+                        "A little of everything? You'll get a little of everything",
+                        "You get the idea");
+                    break;
+                case 2:
+                    npcsay(player, npc, "Armor stats are defensive",
+                        "Weapons are strong enough by themselves",
+                        "And do not need armor to assist them",
+                        "However, one small caveat",
+                        "For each armor type, one combat style suffers",
+                        "Leather armor weakens your magic power",
+                        "Wool armor weakens your melee power",
+                        "And metal armor weakens your ranged power");
+                    break;
+                case 3:
+                    IslandRewards.HIDES.offer(player, npc);
+                    return;
+                default:
+                    return;
+            }
+            npcsay(player, npc, "Anything else?");
+        }
     }
 
     static void meleeTutor(Player player, Npc npc) {
