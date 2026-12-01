@@ -7154,7 +7154,7 @@ public class EntityHandler {
 			1, 1, 10, 1, false, new int[]{18, 32, 42, -1, -1, -1, -1, -1, -1, -1, -1, -1},
 			1, 2, 3, 15523536, 145, 220, 6, 6, 5, 888));
 		setCustomNpcDefinition(889, new NPCDef(
-			"Hide Trader", "Teaches adventurers to turn hides into armour.", "",
+			"Leather Armor Tutor", "Teaches adventurers to turn hides into armour.", "",
 			1, 1, 10, 1, false, new int[]{5, 1, 2, -1, -1, 559, 565, 571, 577, 583, -1, -1},
 			0x654321, 0x8B7048, 0x554238, 0xB88561, 145, 200, 6, 6, 5, 889));
 		setCustomNpcDefinition(890, new NPCDef(
