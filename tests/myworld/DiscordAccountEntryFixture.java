@@ -29,6 +29,7 @@ public final class DiscordAccountEntryFixture {
             require(state.claimPairing(pending, verified, "real.name", now) == first, "correct sender consumes code");
             require(state.claimPairing(pending, other, "real.name", now) == 0, "no reuse");
             require(state.linkedPlayerId(verified) == first && state.linkedDiscordId(first) == verified, "stored real Discord ID");
+            require("pairfirst".equals(server.getDatabase().usernameFromId(first)), "Discord receipts and reset resolve the linked character name");
             require(state.claimPairing(state.issuePairing(first, "", now), other, "real.name", now) == 0, "cannot replace existing link");
             require(state.claimPairing(state.issuePairing(second, "", now), verified, "real.name", now) == 0, "cannot reuse a linked Discord ID");
             require(state.claimPairing(state.issuePairing(second, "", now), other, "any.name", now + 601000) == 0, "expired link");
