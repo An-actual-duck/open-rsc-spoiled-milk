@@ -74,10 +74,11 @@ public class PasswordChangeRequest extends LoginExecutorProcess {
 			String lastDBPass = playerData.password;
 			String DBsalt = playerData.salt;
 			String newDBPass;
+			boolean myWorld = getServer().getConfig().WANT_MYWORLD;
 			int playerID = getPlayer().getID();
 			// not known between mud76 and mud92 when current password started to be required
 			// per newspost of 14 Nov 2001 of better security, very likely was since the corresponding mudclient (93)
-			if (player.getClientVersion() >= 93 && !DataConversions.checkPassword(getOldPassword(), DBsalt, lastDBPass)) {
+			if (player.getClientVersion() >= 93 && !DataConversions.checkAccountPassword(getOldPassword(), DBsalt, lastDBPass, myWorld)) {
 				LOGGER.info(getPlayer().getCurrentIP() + " - Pass change failed: The current password did not match players record.");
 				ActionSender.sendMessage(getPlayer(), "No changes made, your current password did not match");
 				return;
@@ -89,7 +90,8 @@ public class PasswordChangeRequest extends LoginExecutorProcess {
 				return;
 			}
 
-			newDBPass = DataConversions.hashPassword(getNewPassword(), DBsalt);
+			newDBPass = myWorld ? DataConversions.hashExactPassword(getNewPassword(), DBsalt)
+				: DataConversions.hashPassword(getNewPassword(), DBsalt);
 			getPlayer().getWorld().getServer().getDatabase().saveNewPassword(playerID, newDBPass);
 
 			String lastPw, earlierPw;

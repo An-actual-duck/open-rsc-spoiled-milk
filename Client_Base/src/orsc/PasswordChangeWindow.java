@@ -1,6 +1,5 @@
 package orsc;
 
-import com.openrsc.data.DataOperations;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import orsc.graphics.two.MudClientGraphics;
@@ -8,7 +7,7 @@ import orsc.graphics.two.MudClientGraphics;
 /** The signed-in password form. Password fields render only their masks. */
 final class PasswordChangeWindow {
 	private static final String TITLE = "Change Password";
-	private static final String REQUIREMENTS = "Use 5-20 letters, numbers or underscores.";
+	private static final String LEGACY_REQUIREMENTS = "Use 5-20 letters, numbers or underscores.";
 	private static final String[] LABELS = {"Current password", "New password", "Confirm new password"};
 	private static final int CURRENT = 0;
 	private static final int NEW = 1;
@@ -18,7 +17,7 @@ final class PasswordChangeWindow {
 	enum Reply {
 		CHANGED("Your password was successfully changed!", "Password changed."),
 		INCORRECT("No changes made, your current password did not match", "The current password was incorrect."),
-		LENGTH("No changes made, your new password must be 4-20 characters.", REQUIREMENTS);
+		LENGTH("No changes made, your new password must be 4-20 characters.", LEGACY_REQUIREMENTS);
 
 		private final String serverMessage;
 		final String displayMessage;
@@ -48,6 +47,8 @@ final class PasswordChangeWindow {
 
 	private final ModalTextField[] fields = {passwordField(), passwordField(), passwordField()};
 	private final String username;
+	private final boolean passwordSymbols;
+	private final String requirements;
 	private int focus = CURRENT;
 	private String error;
 	private boolean submit;
@@ -55,9 +56,11 @@ final class PasswordChangeWindow {
 	private boolean changed;
 	private boolean closed;
 
-	PasswordChangeWindow(String username, boolean waiting) {
+	PasswordChangeWindow(String username, boolean waiting, boolean passwordSymbols) {
 		this.username = username.trim();
 		this.waiting = waiting;
+		this.passwordSymbols = passwordSymbols;
+		requirements = passwordSymbols ? "Use 5-20 letters, numbers or symbols." : LEGACY_REQUIREMENTS;
 	}
 
 	private static ModalTextField passwordField() {
@@ -91,7 +94,7 @@ final class PasswordChangeWindow {
 		if (!waiting) return;
 		waiting = false;
 		changed = reply == Reply.CHANGED;
-		if (!changed) error = reply.displayMessage;
+		if (!changed) error = reply == Reply.LENGTH ? requirements : reply.displayMessage;
 	}
 
 	synchronized void clearFields() {
@@ -108,7 +111,7 @@ final class PasswordChangeWindow {
 		int labelLine = surface.fontHeight(text.labelFont);
 		int pad = size.pixels(12);
 		int gap = size.pixels(6);
-		int enoughForHint = surface.stringWidth(text.labelFont, REQUIREMENTS) + 2 * pad;
+		int enoughForHint = surface.stringWidth(text.labelFont, requirements) + 2 * pad;
 		int width = Math.min(client.getGameWidth() - 2 * pad, Math.max(size.pixels(460), enoughForHint));
 		int header = Math.max(size.pixels(42), bodyLine + pad);
 		int buttonHeight = Math.max(size.pixels(34), labelLine + gap);
@@ -160,7 +163,7 @@ final class PasswordChangeWindow {
 			surface.drawString(LABELS[i], left, labelY, InterfacePalette.MUTED_TEXT, text.labelFont);
 			fields[i].drawMasked(client, field, text.bodyFont, gap, i == focus);
 		}
-		String hint = error == null ? REQUIREMENTS : error;
+		String hint = error == null ? requirements : error;
 		hint = ContextMenuLayout.fitLabel(hint, width - 2 * pad, part -> surface.stringWidth(text.labelFont, part));
 		surface.drawString(hint, left, top + fields.length * rowHeight + labelLine,
 			error == null ? InterfacePalette.MUTED_TEXT : 0xFFBC8D, text.labelFont);
@@ -175,9 +178,9 @@ final class PasswordChangeWindow {
 		if (current.isEmpty()) {
 			focus = CURRENT;
 			error = "Enter your current password.";
-		} else if (candidate.length() < 5 || !DataOperations.addCharacters(candidate, candidate.length()).equals(candidate)) {
+		} else if (!AccountPassword.valid(candidate, 5, passwordSymbols)) {
 			focus = NEW;
-			error = REQUIREMENTS;
+			error = requirements;
 		} else if (candidate.equalsIgnoreCase(username)) {
 			focus = NEW;
 			error = "Choose a password different from your username.";

@@ -8,12 +8,15 @@ import orsc.graphics.two.MudClientGraphics;
 final class AccountEntryPreview {
 	private static final String RECOVERY_RECEIPT = "If this account is linked to Discord, check your DMs for a recovery request.";
 
-	enum RegistrationAction { NONE, CANCEL, CREATE }
+	enum RegistrationAction { NONE, CANCEL, CREATE, ACKNOWLEDGE }
 	enum RecoveryAction { NONE, BACK, SEND }
 
 	private final Panel registration;
 	private final Panel confirmation;
+	private final Panel pairingReceipt;
 	private final Panel recovery;
+	private final boolean passwordSymbols;
+	private final String passwordRequirements;
 	private final int username;
 	private final int password;
 	private final int repeatPassword;
@@ -24,20 +27,26 @@ final class AccountEntryPreview {
 	private final int cancelRegistration;
 	private final int continueWithoutDiscord;
 	private final int returnToRegistration;
+	private final int pairingCommand;
+	private final int acknowledgePairing;
 	private final int recoveryUsername;
 	private final int recoveryStatus;
 	private final int sendRecovery;
 	private final int backToLogin;
 	private final AtomicBoolean escape = new AtomicBoolean();
 	private boolean confirming;
+	private String pendingPairingCode = "";
 
-	AccountEntryPreview(MudClientGraphics surface, int x, int y, int scale) {
+	AccountEntryPreview(MudClientGraphics surface, int x, int y, int scale, boolean passwordSymbols) {
+		this.passwordSymbols = passwordSymbols;
+		passwordRequirements = passwordSymbols ? "Use 4 to 20 letters, numbers, or symbols."
+			: "Use 4 to 20 letters, numbers, or underscores.";
 		AccountEntryLayout form = new AccountEntryLayout(surface, 32, x, y, scale);
 		registration = form.panel;
 		form.label(0, -139, "Create Account", 5, true);
 		form.label(0, -117, "Choose a username of 2 to 12 letters, numbers or spaces.", 1, true);
 		username = form.field(0, -89, 420, 12, "Username", false);
-		form.label(0, -58, "Use 4 to 20 letters or numbers for your password.", 1, true);
+		form.label(0, -58, passwordRequirements, 1, true);
 		password = form.field(-107, -29, 206, 20, "Password", true);
 		repeatPassword = form.field(107, -29, 206, 20, "Confirm password", true);
 		discord = form.field(0, 19, 420, 32, "Discord Username (optional)", false);
@@ -54,6 +63,15 @@ final class AccountEntryPreview {
 		continueWithoutDiscord = confirm.button(-61, 15, 110, 32, "Yes", 4);
 		returnToRegistration = confirm.button(61, 15, 110, 32, "No", 4);
 
+		AccountEntryLayout receipt = new AccountEntryLayout(surface, 12, x, y, scale);
+		pairingReceipt = receipt.panel;
+		receipt.background(0, 0, 420, 160);
+		receipt.label(0, -52, "Account created", 5, false);
+		receipt.label(0, -25, "Message Spoiled Bot on Discord with", 4, false);
+		pairingCommand = receipt.label(0, 0, "", 5, false);
+		receipt.label(0, 22, "to finalize your account pairing.", 4, false);
+		acknowledgePairing = receipt.button(0, 52, 110, 30, "OK", 4);
+
 		AccountEntryLayout reset = new AccountEntryLayout(surface, 16, x, y, scale);
 		recovery = reset.panel;
 		reset.label(0, -81, "I forgot my password", 5, true);
@@ -65,6 +83,8 @@ final class AccountEntryPreview {
 
 	void startRegistration() {
 		confirming = false;
+		pendingPairingCode = "";
+		pairingReceipt.setText(pairingCommand, "");
 		escape.set(false);
 		registration.setText(username, "");
 		registration.setText(password, "");
@@ -82,19 +102,30 @@ final class AccountEntryPreview {
 	}
 
 	void keyPressed(int screen, int key, int keyCode) {
+		if (screen == 1 && !pendingPairingCode.isEmpty()) return;
 		if (key == 27 || keyCode == 27) {
 			escape.set(true);
 		} else if (screen == 1 && !confirming) {
-			registration.keyPress(key);
+			registration.keyPress(key, passwordSymbols);
 		} else if (screen == 4) {
 			recovery.keyPress(key);
 		}
 	}
 
 	void drawRegistration() {
-		(confirming ? confirmation : registration).drawPanel();
+		if (!pendingPairingCode.isEmpty()) pairingReceipt.drawPanel();
+		else (confirming ? confirmation : registration).drawPanel();
 	}
 
+	void showPairingReceipt(String code) {
+		startRegistration();
+		pendingPairingCode = code;
+		pairingReceipt.setText(pairingCommand, "!pair " + code);
+	}
+
+	String pendingPairingCode() {
+		return pendingPairingCode;
+	}
 	void drawRecovery() {
 		recovery.drawPanel();
 	}
@@ -102,6 +133,10 @@ final class AccountEntryPreview {
 	RegistrationAction updateRegistration(int x, int y, int down, int click, boolean enter,
 										  boolean acceptsEmptyEmail, boolean discordAvailable) {
 		boolean cancelled = escape.getAndSet(false);
+		if (!pendingPairingCode.isEmpty()) {
+			pairingReceipt.handleMouse(x, y, down, click);
+			return pairingReceipt.isClicked(acknowledgePairing) ? RegistrationAction.ACKNOWLEDGE : RegistrationAction.NONE;
+		}
 		if (confirming) {
 			confirmation.handleMouse(x, y, down, click);
 			if (confirmation.isClicked(continueWithoutDiscord)) {
@@ -132,8 +167,8 @@ final class AccountEntryPreview {
 			if (!username().matches("[A-Za-z0-9 ]{2,12}")) {
 				showRegistrationStatus("Choose a username of 2 to 12 characters.", "");
 				registration.setFocus(username);
-			} else if (!password().matches("[A-Za-z0-9]{4,20}")) {
-				showRegistrationStatus("Use 4 to 20 letters or numbers for your password.", "");
+			} else if (!AccountPassword.valid(password(), 4, passwordSymbols)) {
+				showRegistrationStatus(passwordRequirements, "");
 				registration.setFocus(password);
 			} else if (!password().equals(repeatPassword())) {
 				showRegistrationStatus("The passwords do not match.", "");

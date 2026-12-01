@@ -139,6 +139,10 @@ public abstract class LoginRequest extends LoginExecutorProcess{
 		return password;
 	}
 
+	private boolean matchesAccountPassword(PlayerLoginData account) {
+		return DataConversions.checkAccountPassword(password, account.salt, account.password, server.getConfig().WANT_MYWORLD);
+	}
+
 	private void setPassword(final String password) {
 		this.password = password;
 	}
@@ -245,11 +249,11 @@ public abstract class LoginRequest extends LoginExecutorProcess{
 			} else {
 				// check for released name that has been reassigned
 				// (password will almost always mismatch, else they've logged into the new account)
-				if (!DataConversions.checkPassword(getPassword(), playerData.salt, playerData.password)) {
+				if (!matchesAccountPassword(playerData)) {
 					// TODO: could support searching more than just one formerPlayerData if more than one person has the same released name
 					// wouldn't be an issue until years from now.
 					PlayerLoginData formerPlayerData = getServer().getDatabase().getPlayerLoginDataByFormerName("$" + username);
-					if (null != formerPlayerData && DataConversions.checkPassword(getPassword(), formerPlayerData.salt, formerPlayerData.password)) {
+					if (null != formerPlayerData && matchesAccountPassword(formerPlayerData)) {
 						// password matches for a player who used to be named this, and had their account name freed without their knowledge.
 						usernameChangeType = UsernameChangeType.RELEASED;
 						username = formerPlayerData.username;
@@ -321,7 +325,7 @@ public abstract class LoginRequest extends LoginExecutorProcess{
 				return new ValidatedLogin(LoginResponse.ACCOUNT_TEMP_DISABLED);
 			}
 
-			if (!isSimLogin && !DataConversions.checkPassword(getPassword(), playerData.salt, playerData.password)) {
+			if (!isSimLogin && !matchesAccountPassword(playerData)) {
 				server.getPacketFilter().addPasswordAttempt(getIpAddress());
 				return new ValidatedLogin(LoginResponse.INVALID_CREDENTIALS);
 			}
