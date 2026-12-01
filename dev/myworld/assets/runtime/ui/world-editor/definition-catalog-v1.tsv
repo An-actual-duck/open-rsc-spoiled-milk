@@ -121,7 +121,7 @@ scenery	117	web	Web (Floor)	constant	scenery;constant;web;floor	Web (Floor) | we
 scenery	118	furnace	Furnace (variant #118)	fallback-id	scenery;fallback-id;furnace	Furnace (variant #118) | furnace | A red hot furnace | WalkTo | Examine | scenery | fallback-id
 scenery	119	Cook's Range	Cook's Range	canonical	scenery;canonical;cooks;range	Cook's Range | A hot well stoked range | WalkTo | Examine | range | COOKS RANGE | scenery | canonical | cooks
 scenery	120	Machine	Machine	canonical	scenery;canonical;machine	Machine | I wonder what it's supposed to do | WalkTo | Examine | madmachine | scenery | canonical
-scenery	121	Spinning wheel	Spinning wheel	canonical	scenery;canonical;spinning;wheel	Spinning wheel | I can spin wool on this | WalkTo | Examine | spinningwheel | scenery | canonical | spinning | wheel
+scenery	121	Spinning wheel	Spinning wheel	canonical	scenery;canonical;spinning;wheel	Spinning wheel | I can spin wool or flax on this | Spin | Examine | spinningwheel | scenery | canonical | spinning | wheel
 scenery	122	Lever	Lever (up, unused)	constant	scenery;constant;lever;up;unused	Lever (up, unused) | Lever | The lever is up | WalkTo | Examine | leverup | LEVER UP UNUSED | scenery | constant | up | unused
 scenery	123	Lever	Lever (down, unused)	constant	scenery;constant;lever;down;unused	Lever (down, unused) | Lever | The lever is down | WalkTo | Examine | leverdown | LEVER DOWN UNUSED | scenery | constant | down | unused
 scenery	124	LeverA	LeverA	canonical	scenery;canonical;lever;a	LeverA | It's a lever | Pull | Inspect | leverup | LEVER A | scenery | canonical | lever | a
