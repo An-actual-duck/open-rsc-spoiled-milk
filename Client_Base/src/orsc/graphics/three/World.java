@@ -65,7 +65,7 @@ public final class World {
 		&& Boolean.getBoolean("spoiledmilk.fixedSurfaceDraw");
 	private volatile SurfaceTerrainDrawField fixedSurfaceDraw;
 	private volatile SurfaceHaloMeshes retainedVisualSurfaceHalo;
-	private volatile SurfaceHaloMeshes retainedCompleteSurfaceHalo;
+	private volatile List<SurfaceHaloMeshes> retainedCompleteSurfaceHalos = Collections.emptyList();
 	private volatile SurfaceDrawPreparation preparedSurfaceDraw;
 	private SurfaceDrawPreparation activeSurfaceDrawPreparation;
 	private static final boolean LIVE_SURFACE_DRAW_PREPARATION = FIXED_SURFACE_DRAW
@@ -578,10 +578,14 @@ public final class World {
 		final boolean visualOnly = haloTerrain.getProtocolVersion()
 			== NativeLayeredTerrainSnapshot.SYMMETRIC_RESIDENCY_PROTOCOL_VERSION;
 		if (retainSurfaceHalo) {
-			SurfaceHaloMeshes retained = visualOnly ? retainedVisualSurfaceHalo : retainedCompleteSurfaceHalo;
-			if (retained != null && retained.matches(activeScopeIdentity, renderTerrain, worldOffsetX, worldOffsetZ,
-				includeRoofGeometry)) {
-				return CompletableFuture.completedFuture(retained.forStage(haloTerrain, sourceRevision));
+			List<SurfaceHaloMeshes> retainedHalos = visualOnly
+				? Collections.singletonList(retainedVisualSurfaceHalo) : retainedCompleteSurfaceHalos;
+			for (SurfaceHaloMeshes retained : retainedHalos) {
+				if (retained != null && retained.matches(activeScopeIdentity, renderTerrain, worldOffsetX, worldOffsetZ,
+					includeRoofGeometry)) {
+					if (!visualOnly) rememberCompleteSurfaceHalo(retained, sourceRevision);
+					return CompletableFuture.completedFuture(retained.forStage(haloTerrain, sourceRevision));
+				}
 			}
 		}
 		return queueTerrainPreload(
@@ -603,21 +607,49 @@ public final class World {
 					if (retainSurfaceHalo && sourceRevision == worldEditorTerrainRevision.get()) {
 						SurfaceHaloMeshes retained = new SurfaceHaloMeshes(renderTerrain.scopeIdentity(), result);
 						if (visualOnly) retainedVisualSurfaceHalo = retained;
-						else retainedCompleteSurfaceHalo = retained;
+						else rememberCompleteSurfaceHalo(retained, sourceRevision);
 					}
 					return result;
 				}
 			});
 	}
 
+	// Limit the extra landing retained beyond the newest complete halo.
+	private static final long EXTRA_SURFACE_HALO_BYTES = 64L * 1024 * 1024;
+
+	private void rememberCompleteSurfaceHalo(SurfaceHaloMeshes halo, long revision) {
+		synchronized (worldEditorTerrainPatchLock) {
+			if (revision != worldEditorTerrainRevision.get() || worldEditorTerrainWasEdited) return;
+			for (SurfaceHaloMeshes older : retainedCompleteSurfaceHalos) {
+				if (!older.sourceIdentity.equals(halo.sourceIdentity) && older.estimatedBytes <= EXTRA_SURFACE_HALO_BYTES) {
+					retainedCompleteSurfaceHalos = Arrays.asList(halo, older);
+					return;
+				}
+			}
+			retainedCompleteSurfaceHalos = Collections.singletonList(halo);
+		}
+	}
+
 	/** A bounded return cache. Each receipt still binds to the current scene and wire stage. */
 	private static final class SurfaceHaloMeshes {
 		private final String sourceIdentity;
 		private final NativeLayeredTerrainHaloPrebuildResult meshes;
+		private final long estimatedBytes;
 
 		private SurfaceHaloMeshes(String sourceIdentity, NativeLayeredTerrainHaloPrebuildResult meshes) {
 			this.sourceIdentity = sourceIdentity;
 			this.meshes = meshes;
+			long bytes = estimateMeshBytes(meshes.retentionChunks);
+			if (meshes.fixedDraw != null) bytes += estimateMeshBytes(meshes.fixedDraw.draws());
+			estimatedBytes = bytes;
+		}
+
+		private static long estimateMeshBytes(List<Renderer3DWorldChunkFrame.ChunkMesh> chunks) {
+			long bytes = 0L;
+			for (Renderer3DWorldChunkFrame.ChunkMesh chunk : chunks) {
+				bytes += 64L * chunk.getVertexCount() + 32L * chunk.getTriangleCount();
+			}
+			return bytes;
 		}
 
 		private boolean matches(String activeIdentity, NativeLayeredTerrainSnapshot source, int offsetX, int offsetZ,
@@ -802,6 +834,18 @@ public final class World {
 					== symmetricRenderer3DWorldCenterSectionY
 			? reusable
 			: Renderer3DWorldChunkFrame.EMPTY;
+	}
+
+	/** Records the validated visual input for a covered landing's combined build. */
+	public boolean stageNativeLayeredTerrainVisualSource(
+		NativeLayeredTerrainSnapshot terrain, int worldOffsetX, int worldOffsetZ) {
+		if (terrain.getProtocolVersion() != NativeLayeredTerrainSnapshot.SYMMETRIC_RESIDENCY_PROTOCOL_VERSION
+			|| !matchesActiveHalo(nativeLayeredTerrainSnapshot, terrain)
+			|| syntheticDeepFixtureOffsetX != worldOffsetX || syntheticDeepFixtureOffsetZ != worldOffsetZ) {
+			return false;
+		}
+		symmetricNativeLayeredTerrainVisualSnapshot = terrain;
+		return true;
 	}
 
 	public boolean publishNativeLayeredTerrainHalo(
@@ -1589,10 +1633,11 @@ public final class World {
 					if (!reused || fixedDraw != null && fixedCell == null) {
 						Renderer3DWorldChunkFrame.ChunkMesh[] detached = null;
 						SurfaceMeshWorker worker = browserSurfaceMeshWorker;
-						boolean compatibilityOnly = predicted && fixedCell != null && radius != 0 && !reused;
+						boolean compatibilityOnly = fixedCell != null && radius != 0 && !reused;
 						SurfaceDrawWordWorker drawWorker = compatibilityOnly
 							? browserSurfaceCompatibilityWordWorker : browserSurfaceDrawWordWorker;
-						if (worker != null && predicted && fixedDraw != null
+						// The structural halo uses the same immutable mesh inputs after a hard arrival.
+						if (worker != null && fixedDraw != null
 							&& (fixedCell == null || compatibilityOnly && drawWorker != null)) {
 							try {
 								boolean traceReply = SurfaceSceneryMeshPreparation.isTracing();
@@ -7234,7 +7279,7 @@ public final class World {
 		synchronized(worldEditorTerrainPatchLock){
 			worldEditorTerrainWasEdited = true;
 			retainedVisualSurfaceHalo = null;
-			retainedCompleteSurfaceHalo = null;
+			retainedCompleteSurfaceHalos = Collections.emptyList();
 			Map<Integer,TerrainPatch> patches=worldEditorTerrainPatches.get(sector);
 			if(patches==null){patches=new HashMap<Integer,TerrainPatch>();worldEditorTerrainPatches.put(sector,patches);}
 			int key=localX*SECTION_SIZE+localZ;TerrainPatch previous=patches.get(key);

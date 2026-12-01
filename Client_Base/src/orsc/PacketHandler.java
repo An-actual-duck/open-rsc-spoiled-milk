@@ -176,6 +176,8 @@ public class PacketHandler {
 	private int pendingLayeredTerrainLogicalLevel;
 	private long pendingLayeredTerrainDecodeNanos;
 	private long pendingLayeredTerrainQueuedNanos;
+	private int surfaceTravelContext;
+	private boolean awaitingCompleteSurfaceTravelHalo;
 	private World.NativeLayeredTerrainHaloPrebuildResult
 		readyPredictedLayeredTerrainHalo;
 	private NativeLayeredTerrainSnapshot readyPredictedLayeredTerrainStage;
@@ -390,6 +392,8 @@ public class PacketHandler {
 		pendingLayeredTerrainLogicalLevel = 0;
 		pendingLayeredTerrainDecodeNanos = 0L;
 		pendingLayeredTerrainQueuedNanos = 0L;
+		surfaceTravelContext = 0;
+		awaitingCompleteSurfaceTravelHalo = false;
 	}
 
 	private void cancelPendingLayeredTerrainPrebuild() {
@@ -1193,6 +1197,12 @@ public class PacketHandler {
 		boolean keepSurfaceScenery = false;
 		if (atomicActivation) {
 			cancelPendingLayeredTerrainPrebuild();
+			if (BrowserWorldStreaming.enabled() && hadLayeredSceneContext && !result.isScopeChanged()
+				&& !ordinaryWalking && mc.isAreaLoadPending() && nativeTerrain != null
+				&& logicalLevel == 0 && "global".equals(worldSpace)
+				&& !WorldEditorBuildSettings.isEnabled() && !mc.getWorld().hasWholeOverworldTerrainPatches()) {
+				surfaceTravelContext = sequence;
+			}
 			predictedPublished =
 				publishReadyPredictedLayeredTerrainHalo(nativeTerrain, ordinaryWalking);
 			long windowReadyStarted = BoundaryLoadingDiagnostics.now();
@@ -1550,6 +1560,14 @@ public class PacketHandler {
 			logTerrainStreaming("layer terrain stage seq " + stageSequence + " visual inputs ready for surface cells");
 			return;
 		}
+		if (protocolVersion == 2 && surfaceTravelContext != 0 && surfaceTravelContext == contextSequence
+			&& mc.getWorld().stageNativeLayeredTerrainVisualSource(stagedTerrain, mc.getWorldOffsetX(), mc.getWorldOffsetZ())) {
+			// The structure stage uses these exact terrain cells. While this landing is
+			// covered, build the combined field once and wait for its publication.
+			awaitingCompleteSurfaceTravelHalo = true;
+			sendLayeredTerrainStageReady(protocolVersion, stageSequence, contextSequence, worldSpace, logicalLevel, stagedTerrain);
+			return;
+		}
 		pendingLayeredTerrainStage = stagedTerrain;
 		pendingLayeredTerrainStageProtocol = protocolVersion;
 		pendingLayeredTerrainStageSequence = stageSequence;
@@ -1790,7 +1808,7 @@ public class PacketHandler {
 	}
 
 	boolean isLayeredTerrainPresentationStagePending() {
-		return pendingLayeredTerrainHaloPrebuild != null
+		return awaitingCompleteSurfaceTravelHalo || pendingLayeredTerrainHaloPrebuild != null
 			&& (pendingLayeredTerrainStageProtocol == 2
 				|| pendingLayeredTerrainStageProtocol == 3)
 			&& pendingLayeredTerrainContextSequence
@@ -1798,8 +1816,8 @@ public class PacketHandler {
 	}
 
 	int getPendingLayeredTerrainPresentationStageProtocol() {
-		return isLayeredTerrainPresentationStagePending()
-			? pendingLayeredTerrainStageProtocol : 0;
+		return awaitingCompleteSurfaceTravelHalo ? 3
+			: isLayeredTerrainPresentationStagePending() ? pendingLayeredTerrainStageProtocol : 0;
 	}
 
 	int getPendingLayeredTerrainPresentationStageSequence() {
