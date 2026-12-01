@@ -66,7 +66,9 @@ enum IslandRewards {
             npcsay(player, npc, "You've already received my reward. Enjoy the rest of the island!");
             return;
         }
-        npcsay(player, npc, "If you bring me " + TAILS + " rat tails, I'll give you " + offer + ".",
+        String offerLine = this == BONES ? "I can give you 10 more bones for 10 rat tails."
+            : "If you bring me " + TAILS + " rat tails, I'll give you " + offer + ".";
+        npcsay(player, npc, offerLine,
             "I can make that trade once.");
         offerChoice(player, npc);
     }

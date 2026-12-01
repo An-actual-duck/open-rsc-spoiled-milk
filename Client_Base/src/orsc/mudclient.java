@@ -8790,7 +8790,8 @@ public final class mudclient implements Runnable {
 	}
 
 	public boolean hasQuestRewardInput() {
-		return questRewardWindow != null && chatLayout != null && !optionsMenuShow
+		QuestRewardWindow window = questRewardWindow;
+		return window != null && chatLayout != null && (window.tutorial || !optionsMenuShow)
 			&& inputX_Action == InputXAction.ACT_0 && !showDialogMessage && !showDialogServerMessage && showUiWildWarn != 1;
 	}
 
@@ -18654,11 +18655,13 @@ public final class mudclient implements Runnable {
 			surface.drawBoxAlpha(x, y, width, height, 0x111111, 190);
 			surface.drawBoxBorder(x, width, y, height, hovered ? 0xFFFF00 : 0xB7B7B7);
 			ItemDef itemDef = EntityHandler.getItemDef(status.getIconItemId());
-			Sprite clericIcon = status.isCleric() ? getClericIconSprite(status.getStableIdentity()) : null;
+			Sprite effectIcon = status.isTutorialPrayerPractice()
+				? sideToolbarArtwork.icon(AbilityBook.PRAYER, externalAssetLoader)
+				: status.isCleric() ? getClericIconSprite(status.getStableIdentity()) : null;
 			int iconX = x + borderGap;
 			int iconY = y + (height - iconHeight) / 2;
-			if (clericIcon != null) {
-				surface.drawSprite(clericIcon, iconX, iconY, iconWidth, iconHeight, 5924);
+			if (effectIcon != null) {
+				surface.drawSprite(effectIcon, iconX, iconY, iconWidth, iconHeight, 5924);
 			} else if (itemDef != null) {
 				surface.drawSpriteClipping(spriteSelect(itemDef), iconX, iconY, iconWidth, iconHeight,
 					itemDef.getPictureMask(), 0, itemDef.getBlueMask(), false, 0, 1);
@@ -18703,7 +18706,9 @@ public final class mudclient implements Runnable {
 
 	private void drawActiveEffectTooltip(ActiveStatusHudModel.Row status, int x, int y, int font, int gap, int line) {
 		MudClientGraphics surface = getSurface();
-		List<String> details = status.getClericHoverLines();
+		List<String> details = status.isTutorialPrayerPractice()
+			? java.util.Arrays.asList("Prayer practice", "+100 prayer points")
+			: status.getClericHoverLines();
 		if (details == null) {
 			String tooltip = status.getSlayerHoverText();
 			if (tooltip == null) {

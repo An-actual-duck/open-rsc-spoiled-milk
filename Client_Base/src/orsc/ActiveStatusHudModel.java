@@ -195,6 +195,11 @@ public final class ActiveStatusHudModel {
       return identityKind == 1 && clericSpell != null;
     }
 
+    public boolean isTutorialPrayerPractice() {
+      // Reserved item identity for the tutorial practice status's fallback icon.
+      return identityKind == 0 && stableIdentity == 385;
+    }
+
     public String getSlayerHoverText() {
       if (identityKind == 2 && stableIdentity == 4) return "Slow 1";
       if (identityKind == 2 && stableIdentity == 5) return "Slow 2";

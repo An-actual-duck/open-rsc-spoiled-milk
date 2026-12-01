@@ -187,10 +187,8 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                 finishBlessing(player, npc);
                 break;
             case PRAYER_PRACTICE:
-                prayerPractice(player, npc);
-                break;
             case DONE:
-                IslandRewards.BONES.offer(player, npc);
+                worshipQuestions(player, npc);
                 break;
             default:
                 break;
@@ -207,10 +205,12 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
     private void startDevotion(Player player, Npc npc) {
         if (SemiTutorialIsland.awaitingAlignment(player)) {
             if (!player.getCache().hasKey(WORSHIP_EXPLAINED)) {
-                npcsay(player, npc, "Prayer's grown into Worship. Each god has their own prayers.",
-                    "Talk to the knights and see whose style suits you.",
-                    "You can always switch gods at another altar.",
-                    "Pray at the altar of your choice, then come back.");
+                npcsay(player, npc, "Prayer has expanded into Worship.",
+                    "Each god now has their own set of prayers.",
+                    "Talk to each knight here to learn more.",
+                    "Then pray at the altar of the god that sounds best to you.",
+                    "You can always switch later.",
+                    "Once you're satisfied, come back to me.");
                 player.getCache().store(WORSHIP_EXPLAINED, true);
             } else {
                 npcsay(player, npc, "Pray at an altar to choose a god, then come back.");
@@ -264,18 +264,67 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
 
     private void finishBlessing(Player player, Npc npc) {
         if (!grant(player, GRACE, 50, PRAYER_PRACTICE)) return;
-        npcsay(player, npc, "That's Blessing. It works on god-aligned gear, too.",
-            "Take these Grace sigils. Pair one with your god sigil to cast your first buff.",
-            "Come back and I'll show you how prayer points work.");
+        npcsay(player, npc, "That's the basics of Blessing.",
+            "Blessing costs devotion, so be careful.",
+            "There are consequences for negative devotion.",
+            "Cleric spells also require Grace or Blight sigils to cast.",
+            "I have some Grace sigils for you.",
+            "Try forming a party and using what you've learned.",
+            "Any questions?");
+        worshipQuestions(player, npc);
     }
 
-    private void prayerPractice(Player player, Npc npc) {
-        npcsay(player, npc, "One last thing. Prayers reserve points while they're on.",
-            "Turn one off and you get those points back right away.",
-            "There's no level requirement, though some prayers still need the right gear.",
-            "Here, have 100 extra points for five minutes.",
-            "Try keeping a few prayers on at once.");
-        SemiTutorialIsland.startPrayerPractice(player);
+    private void worshipQuestions(Player player, Npc npc) {
+        while (SemiTutorialIsland.active(player)) {
+            switch (multi(player, npc, "Any reward for these rat tails?",
+                    "My prayer points aren't draining, how come?",
+                    "Are there other ways to earn devotion?",
+                    "Will switching gods erase my devotion?",
+                    "Why didn't my Cleric buff affect me?",
+                    "Are there any other uses for devotion?",
+                    "That's all for now")) {
+                case 0:
+                    IslandRewards.BONES.offer(player, npc);
+                    break;
+                case 1:
+                    npcsay(player, npc, "Prayers reserve points while they're on.",
+                        "Turn one off and you get those points back right away.",
+                        "You can keep several prayers on if you have enough points.",
+                        "There's no level requirement, though some prayers still need the right gear.");
+                    if (stage(player) == PRAYER_PRACTICE) {
+                        int ready = multi(player, npc, "I'm ready to try prayers", "Maybe later");
+                        if (ready < 0) return;
+                        if (ready == 0) {
+                            npcsay(player, npc, "Here, have 100 extra prayer points for five minutes.",
+                                "Try keeping a few prayers on at once.");
+                            SemiTutorialIsland.startPrayerPractice(player);
+                            return;
+                        }
+                    }
+                    break;
+                case 2:
+                    npcsay(player, npc, "Yes, each god has their own equipment.",
+                        "Offer another god's equipment at your god's altar and it'll be destroyed.",
+                        "It's a much faster way to raise devotion with your god.",
+                        "But you'll lose a lot of devotion with the other god.");
+                    break;
+                case 3:
+                    npcsay(player, npc, "Each god remembers your devotion separately.",
+                        "Pray at another altar whenever you want to switch.");
+                    break;
+                case 4:
+                    npcsay(player, npc, "Your buffs and heals reach nearby party members.",
+                        "Try it with a teammate standing close.");
+                    break;
+                case 5:
+                    npcsay(player, npc, "There are plenty of items you can bless.",
+                        "Higher devotion also makes most blessed equipment stronger.",
+                        "I've heard tales that the truly devoted may be granted an artifact from the god's own armory.");
+                    break;
+                default:
+                    return;
+            }
+        }
     }
 
     private boolean grant(Player player, int itemId, int amount, int nextStage) {

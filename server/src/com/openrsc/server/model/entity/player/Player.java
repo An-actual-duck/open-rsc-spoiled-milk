@@ -5509,7 +5509,7 @@ public final class Player extends Mob {
 		if (reloadLocalObjects) {
 			resetLocalObjectState();
 		}
-
+		SemiTutorialIsland.updatePrayerPractice(this);
 	}
 
 	private void doSceneryMorphWalk(Point point) {
