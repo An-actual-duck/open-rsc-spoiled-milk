@@ -148,6 +148,11 @@ public final class DataConversions {
 	}
 
 	private static final String DISCORD_PASSWORD_PREFIX = "discord-reset:";
+	private static final String EXACT_PASSWORD_PREFIX = "exact:";
+
+	public static String hashExactPassword(String password, String salt) {
+		return EXACT_PASSWORD_PREFIX + hashPassword(password, salt);
+	}
 
 	public static String hashTemporaryPassword(String password, String salt, long expiresAt) {
 		return DISCORD_PASSWORD_PREFIX + expiresAt + ":" + hashPassword(password, salt);
@@ -168,6 +173,9 @@ public final class DataConversions {
 			}
 			hash = hash.substring(separator + 1);
 			if (passwordNeedsRehash(hash)) return false;
+		} else if (hash.startsWith(EXACT_PASSWORD_PREFIX)) {
+			hash = hash.substring(EXACT_PASSWORD_PREFIX.length());
+			if (passwordNeedsRehash(hash)) return false;
 		}
 		final String plainTextCompatHashed = hashPasswordCompatibility(passwordPlainText, salt);
 
@@ -177,6 +185,16 @@ public final class DataConversions {
 		}
 
 		return BCrypt.checkpw(plainTextCompatHashed, hash);
+	}
+
+	public static boolean checkAccountPassword(String password, String salt, String hash, boolean allowLegacyAliases) {
+		if (checkPassword(password, salt, hash)) return true;
+		// Earlier clients substituted underscores before sending passwords. Keep those
+		// spellings only for accounts whose stored credentials predate exact entry.
+		if (!allowLegacyAliases || password == null || hash == null || hash.startsWith(EXACT_PASSWORD_PREFIX)
+			|| hash.startsWith(DISCORD_PASSWORD_PREFIX)) return false;
+		String legacy = password.replaceAll("[^A-Za-z0-9_]", "_");
+		return !legacy.equals(password) && checkPassword(legacy, salt, hash);
 	}
 
 	public static final boolean passwordNeedsRehash(final String passwordHashed) {

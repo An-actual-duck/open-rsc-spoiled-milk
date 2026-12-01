@@ -3377,6 +3377,7 @@ public class PacketHandler {
 		props.setProperty("C_FPS", Integer.toString(getFPS)); // 46
 		props.setProperty("C_WANT_EMAIL", (wantEmail & 1) != 0 ? "true" : "false"); // 47
 		mc.discordAccountEntryAvailable = (wantEmail & 2) != 0;
+		mc.passwordSymbolsAvailable = (wantEmail & 4) != 0;
 		props.setProperty("S_WANT_REGISTRATION_LIMIT", wantRegistrationLimit == 1 ? "true" : "false"); // 48
 		props.setProperty("S_ALLOW_RESIZE", allowResize == 1 ? "true" : "false"); // 49
 		props.setProperty("S_LENIENT_CONTACT_DETAILS", lenientContactDetails == 1 ? "true" : "false"); // 50

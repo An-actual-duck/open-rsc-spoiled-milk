@@ -21,6 +21,8 @@ public final class DiscordAccountEntryFixture {
             long now = System.currentTimeMillis();
             int first = registerFixture(server, "pairfirst", now);
             int second = registerFixture(server, "pairsecond", now);
+            require(server.getDatabase().createPlayer("aliasuser", "", DataConversions.hashPassword("classic_pass", null),
+                now / 1000, "127.0.0.1") > 0, "pre-existing normalized password fixture");
             DiscordAccountRequests state = new DiscordAccountRequests(server);
             long verified = 854572312534562139L;
             long other = 854572312534562139L + 1;

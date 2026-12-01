@@ -18,11 +18,16 @@ FIXTURE = 'com.openrsc.server.net.DiscordAccountEntryFixture'
 def frame(opcode, payload):
     return struct.pack('!HB', len(payload) + 1, opcode) + payload
 
-def register(username, discord=''):
-    payload = username.ljust(20).encode() + b'\n' + b'sandboxpass123'.ljust(20) + b'\n\n'
+def register(username, discord='', password='sandboxpass123'):
+    payload = username.ljust(20).encode() + b'\n' + password.ljust(20).encode() + b'\n\n'
     if discord:
         payload += discord.encode() + b'\n'
     return frame(2, payload)
+
+def login(username, password, version):
+    # Plaintext is confined to this loopback test. The real client uses RSA.
+    fields = struct.pack('!BI', 0, version) + username.encode() + b'\n\x00'
+    return frame(0, fields + password.ljust(20).encode() + b'\n' + b'\x00' * 8)
 
 def exact(stream, size):
     result = bytearray()
@@ -108,7 +113,8 @@ def main():
         else:
             raise AssertionError('Simulated Discord service did not become ready')
         time.sleep(1.2)
-        response = websocket(ws, register('browserlink', 'example.name'))
+        symbol_password = 'Pass!,`\\_%9'
+        response = websocket(ws, register('browserlink', 'example.name', symbol_password))
         assert re.fullmatch(rb'\x00[a-z2-9]{16}\n', response)
         for name in ('zz', 'browserone', 'unknownone'):
             assert websocket(ws, frame(17, b'DRC1' + name.encode() + b'\n')) == b'\x01'
@@ -118,8 +124,17 @@ def main():
                 "SELECT username,email FROM players WHERE username IN ('nativeone','browserone','browsername') "
                 "ORDER BY username").fetchall()
         assert created == [('browsername', ''), ('browserone', ''), ('nativeone', '')], created
+        version = int(re.search(r'(?m)^\s*client_version:\s*(\d+)', (stage / 'server/myworld.conf').read_text())[1])
+        assert websocket(ws, login('browserlink', symbol_password.replace('_', '?'), version)) == b'\x03'
+        time.sleep(1.2)
+        login_reply = websocket(ws, login('browserlink', symbol_password, version))
+        assert login_reply[0] & 0x40, login_reply
+        time.sleep(1.2)
+        legacy_login_reply = native(tcp, login('aliasuser', 'classic!pass', version))
+        assert legacy_login_reply[0] & 0x40, legacy_login_reply
         print('PASS TCP and WebSocket signup accept blank email and the optional Discord field.')
         print('PASS optional signup codes, uniform recovery receipts, verified pairing, password replacement and expiry.')
+        print('PASS exact symbol password signs in, underscore aliases are rejected for new passwords, and legacy aliases still sign in.')
     finally:
         (stage / 'STOP').write_text('Finish disposable account fixture\n')
         if process.wait(timeout=30):

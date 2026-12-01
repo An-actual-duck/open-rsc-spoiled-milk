@@ -651,6 +651,10 @@ public final class Panel {
 	}
 
 	public final void keyPress(int key) {
+		keyPress(key, false);
+	}
+
+	public final void keyPress(int key, boolean passwordSymbols) {
 		try {
 			if (key != 0) {
 				if (this.focusControlIndex != -1 && null != this.controlText[this.focusControlIndex]
@@ -665,14 +669,10 @@ public final class Panel {
 						this.controlClicked[this.focusControlIndex] = true;
 					}
 
-					String var4 = Fonts.inputFilterChars;
-					if (currLen < this.controlMaxSize[this.focusControlIndex]) {
-						for (int var5 = 0; var5 < var4.length(); ++var5) {
-							if (key == var4.charAt(var5)) {
-								this.controlText[this.focusControlIndex] = this.controlText[this.focusControlIndex]
-									+ (char) key;
-							}
-						}
+					boolean allowed = Fonts.inputFilterChars.indexOf(key) >= 0
+						|| passwordSymbols && this.controlFlag[this.focusControlIndex] && key >= '!' && key <= '~';
+					if (allowed && currLen < this.controlMaxSize[this.focusControlIndex]) {
+						this.controlText[this.focusControlIndex] += (char) key;
 					}
 
 					if (key == '\t') {

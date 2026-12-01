@@ -1529,6 +1529,7 @@ public final class mudclient implements Runnable {
 	private AccountEntryPreview accountEntryPreview;
 	private int accountEntryWelcomeStatus;
 	private int accountEntryWelcomeDetail;
+	boolean passwordSymbolsAvailable;
 	boolean discordAccountEntryAvailable;
 	private int menuNewUserUsername;
 	private int menuNewUserPassword;
@@ -3433,7 +3434,7 @@ public final class mudclient implements Runnable {
 			if (Remember()) {
 				String cred = ClientPort.loadCredentials();
 				if (cred.length() > 0) {
-					String[] split = cred.split(",");
+					String[] split = cred.split(",", 2);
 					if (split.length == 2) {
 						panelLogin.setText(controlLoginUser, split[0]);
 						panelLogin.setText(controlLoginPass, split[1]);
@@ -3457,7 +3458,9 @@ public final class mudclient implements Runnable {
 			}
 
 			if (preview) {
-				accountEntryPreview = new AccountEntryPreview(getSurface(), centerX, centerY, scale);
+				String pairingCode = accountEntryPreview == null ? "" : accountEntryPreview.pendingPairingCode();
+				accountEntryPreview = new AccountEntryPreview(getSurface(), centerX, centerY, scale, passwordSymbolsAvailable);
+				if (!pairingCode.isEmpty()) accountEntryPreview.showPairingReceipt(pairingCode);
 				return;
 			}
 
@@ -10321,7 +10324,7 @@ public final class mudclient implements Runnable {
 		}
 		closeTopMouseMenu();
 		panelPasswordChange_Mode = PasswordChangeMode.NONE;
-		passwordChangeWindow = new PasswordChangeWindow(getUsername(), pendingPasswordChange != null);
+		passwordChangeWindow = new PasswordChangeWindow(getUsername(), pendingPasswordChange != null, passwordSymbolsAvailable);
 		mouseButtonClick = 0;
 	}
 
@@ -10491,8 +10494,8 @@ public final class mudclient implements Runnable {
 
 	private void sendPassChange(String oldPass, String newPass) {
 		this.packetHandler.getClientStream().newPacket(25);
-		oldPass = DataOperations.addCharacters(oldPass, 20);
-		newPass = DataOperations.addCharacters(newPass, 20);
+		oldPass = AccountPassword.padded(oldPass, passwordSymbolsAvailable);
+		newPass = AccountPassword.padded(newPass, passwordSymbolsAvailable);
 		this.packetHandler.getClientStream().bufferBits.putString(oldPass);
 		this.packetHandler.getClientStream().bufferBits.putString(newPass);
 		this.packetHandler.getClientStream().finishPacket();
@@ -22978,10 +22981,10 @@ public final class mudclient implements Runnable {
 					this.panelLoginWelcome.keyPress(key);
 				}
 				if (this.loginScreenNumber == 1 && this.menuNewUser != null) {
-					this.menuNewUser.keyPress(key);
+					this.menuNewUser.keyPress(key, passwordSymbolsAvailable);
 				}
 				if (this.loginScreenNumber == 2 && null != this.panelLogin) {
-					this.panelLogin.keyPress(key);
+					this.panelLogin.keyPress(key, passwordSymbolsAvailable);
 				}
 				if (this.loginScreenNumber == 4 && null != this.panelRecovery) {
 					this.panelRecovery.keyPress(key);
@@ -23465,10 +23468,21 @@ public final class mudclient implements Runnable {
 		if (action == AccountEntryPreview.RegistrationAction.CANCEL) {
 			accountEntryPreview.startRegistration();
 			loginScreenNumber = 0;
+		} else if (action == AccountEntryPreview.RegistrationAction.ACKNOWLEDGE) {
+			finishAccountRegistration(false);
 		} else if (action == AccountEntryPreview.RegistrationAction.CREATE) {
 			showLoginScreenStatus("Please wait...", "Creating new account");
 			sendRegister(accountEntryPreview.username(), accountEntryPreview.password(), accountEntryPreview.repeatPassword(), "");
 		}
+	}
+
+	private void finishAccountRegistration(boolean pairingUnavailable) {
+		accountEntryPreview.startRegistration();
+		loginScreenNumber = 0;
+		panelLoginWelcome.setText(accountEntryWelcomeStatus, "@gre@Account created");
+		panelLoginWelcome.setText(accountEntryWelcomeDetail,
+			pairingUnavailable ? "Discord linking is unavailable. Try ::pair later in game." : "");
+		drawLogin();
 	}
 
 	private boolean sendDiscordRecovery(String user) {
@@ -23499,8 +23513,8 @@ public final class mudclient implements Runnable {
 		if (!preview) username = user;
 		user = DataOperations.addCharacters(user, 20);
 		if (!preview) password = pass;
-		pass = DataOperations.addCharacters(pass, 20);
-		confirm = DataOperations.addCharacters(confirm, 20);
+		pass = AccountPassword.padded(pass, passwordSymbolsAvailable);
+		confirm = AccountPassword.padded(confirm, passwordSymbolsAvailable);
 
 		if (user.trim().length() == 0) {
 			showLoginScreenStatus("Please fill in all requested", "information to continue!");
@@ -23514,7 +23528,7 @@ public final class mudclient implements Runnable {
 			showLoginScreenStatus("Username is too long, please use", "username with length of 2-12");
 			return;
 		}
-		if (!pass.trim().equalsIgnoreCase(confirm.trim())) {
+		if (passwordSymbolsAvailable ? !pass.equals(confirm) : !pass.trim().equalsIgnoreCase(confirm.trim())) {
 			showLoginScreenStatus("The two passwords entered are not", "the same as each other!");
 			return;
 		}
@@ -23563,13 +23577,12 @@ public final class mudclient implements Runnable {
 							// Registration already succeeded. The player can link from inside the game.
 						}
 					}
-					accountEntryPreview.startRegistration();
-					loginScreenNumber = 0;
-					panelLoginWelcome.setText(accountEntryWelcomeStatus, "@gre@Account created");
-					panelLoginWelcome.setText(accountEntryWelcomeDetail,
-						code.matches("[a-z2-9]{16}") ? "DM Spoiled Bot with !pair " + code
-							: !discordName.isEmpty() ? "Discord linking is unavailable. Try ::pair later in game." : "");
-					drawLogin();
+					if (code.matches("[a-z2-9]{16}")) {
+						accountEntryPreview.showPairingReceipt(code);
+						drawLogin();
+					} else {
+						finishAccountRegistration(!discordName.isEmpty());
+					}
 					return;
 				}
 				// panelLogin.setText(controlLoginUser, username.replaceAll("[^=,\\da-zA-Z\\s]|(?<!,)\\s", " ").trim());
@@ -28387,11 +28400,8 @@ public final class mudclient implements Runnable {
 						//TODO: Add encryption version as server variable sent to client so we can read it here instead of hardcoding it so server operators can control the encryption version.
 						byte loginEncryptionVersion = 1; //0 = none, 1 = RSA, 2 = SSL/TLS --TODO: maybe "RSA enhanced" with a larger key size?
 						this.packetHandler.getClientStream().bufferBits.putByte(loginEncryptionVersion);
-						//TODO: This strips special chars to underscore. We may want to in the future allow special chars.
-						//this.packetHandler.getClientStream().bufferBits.putString(DataOperations.addCharacters(password, 20));
-
 						RSBuffer rsBuffer = new RSBuffer(500);
-						rsBuffer.putString(DataOperations.addCharacters(password, 20));
+						rsBuffer.putString(AccountPassword.padded(password, passwordSymbolsAvailable));
 						rsBuffer.encodeWithRSA(MiscFunctions.RSA_EXPONENT, MiscFunctions.RSA_MODULUS);
 						this.packetHandler.getClientStream().bufferBits.writeBytes(rsBuffer.dataBuffer, rsBuffer.packetEnd);
 

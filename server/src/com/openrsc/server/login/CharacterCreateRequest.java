@@ -204,8 +204,10 @@ public class CharacterCreateRequest extends LoginExecutorProcess{
 
 				/* Create the game character */
 				String accountEmail = getServer().getConfig().WANT_MYWORLD && !getServer().getConfig().WANT_EMAIL ? "" : getEmail();
+				String passwordHash = getServer().getConfig().WANT_MYWORLD
+					? DataConversions.hashExactPassword(getPassword(), null) : DataConversions.hashPassword(getPassword(), null);
 				final int playerId = getServer().getDatabase().createPlayer(getUsername(), accountEmail,
-					DataConversions.hashPassword(getPassword(), null),
+					passwordHash,
 					System.currentTimeMillis() / 1000, getIpAddress());
 
 				if (playerId == -1) {
