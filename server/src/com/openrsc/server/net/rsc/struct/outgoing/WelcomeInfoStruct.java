@@ -9,4 +9,5 @@ public class WelcomeInfoStruct extends AbstractStruct<OpcodeOut> {
 	public int daysSinceLogin;
 	public int daysSinceRecoveryChange = -1; // default not set
 	public int unreadMessages;
+	public String firstLoginIntroduction;
 }

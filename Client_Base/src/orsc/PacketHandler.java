@@ -2346,7 +2346,7 @@ public class PacketHandler {
 			else if (opcode == 204) playSound();
 
 				// Show Log In Dialog
-			else if (opcode == 182) showLoginDialog();
+			else if (opcode == 182) showLoginDialog(length);
 
 				// Show Server Message Dialog
 			else if (opcode == 222) showServerMessageDialog();
@@ -5551,12 +5551,13 @@ public class PacketHandler {
 		soundPlayer.playSoundFile(filename);
 	}
 
-	private void showLoginDialog() {
+	private void showLoginDialog(int length) {
 		if (!Config.C_HIDE_LOGIN_BOX) {
 			if (!mc.getWelcomeScreenShown()) {
 				mc.setWelcomeLastLoggedInIp(packetsIncoming.readString());
 				mc.setWelcomeLastLoggedInDays(packetsIncoming.getShort());
 				mc.setWelcomeRecoverySetDays(packetsIncoming.getShort());
+				mc.setFirstLoginIntroduction(packetsIncoming.packetEnd < length ? packetsIncoming.readString() : null);
 				mc.setWelcomeTipOfDay((int) (Math.random() * 6.0D));
 				//this.welcomeUnreadMessages = packetsIncoming.getShort();
 				mc.setShowDialogMessage(true);

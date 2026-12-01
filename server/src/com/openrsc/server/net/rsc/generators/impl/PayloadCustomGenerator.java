@@ -1307,6 +1307,9 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						builder.writeShort(0);
 					}
 					//builder.writeShort(sw.unreadMessages); // info not used on custom
+					if (sw.firstLoginIntroduction != null) {
+						builder.writeString(sw.firstLoginIntroduction);
+					}
 					break;
 
 				case SEND_WORLD_INFO:
