@@ -2,6 +2,7 @@ package com.openrsc.server.content;
 
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
+import com.openrsc.server.content.status.ActiveStatusEntry;
 import com.openrsc.server.model.Point;
 import com.openrsc.server.model.entity.GameObject;
 import com.openrsc.server.model.entity.GroundItem;
@@ -12,6 +13,7 @@ import com.openrsc.server.model.world.coordinate.WorldCoordinate;
 import com.openrsc.server.model.world.coordinate.WorldLocation;
 import com.openrsc.server.model.world.coordinate.WorldRegionWindow;
 import com.openrsc.server.net.rsc.ActionSender;
+import java.util.List;
 
 public final class SemiTutorialIsland {
     public static final int DEVOTION_BONES = 1;
@@ -172,11 +174,25 @@ public final class SemiTutorialIsland {
         setStage(player, DONE);
         player.getCache().store(BOOST_UNTIL, System.currentTimeMillis() + PRACTICE_MILLIS);
         ActionSender.sendDerivedEquipmentStats(player);
+        ActionSender.sendActivePotionEffects(player);
     }
 
     public static int prayerBonus(Player player) {
-        return player.getCache().hasKey(BOOST_UNTIL) && active(player)
-            && System.currentTimeMillis() < player.getCache().getLong(BOOST_UNTIL) ? PRACTICE_POINTS : 0;
+        return remainingPracticeMillis(player) > 0 ? PRACTICE_POINTS : 0;
+    }
+
+    private static long remainingPracticeMillis(Player player) {
+        if (!player.getCache().hasKey(BOOST_UNTIL) || !active(player)) return 0;
+        return Math.max(0, player.getCache().getLong(BOOST_UNTIL) - System.currentTimeMillis());
+    }
+
+    public static void appendPrayerPracticeStatus(Player player, List<ActiveStatusEntry> statuses) {
+        long remaining = remainingPracticeMillis(player);
+        if (remaining > 0) {
+            // The item icon is the fallback for clients without the Prayer toolbar artwork.
+            statuses.add(ActiveStatusEntry.item("tutorial:prayer_practice",
+                ItemId.HOLY_SYMBOL_OF_SARADOMIN.id(), (int) ((remaining + 999) / 1000)));
+        }
     }
 
     public static void updatePrayerPractice(Player player) {
@@ -184,6 +200,7 @@ public final class SemiTutorialIsland {
         player.getCache().remove(BOOST_UNTIL);
         player.getPrayers().deactivateOverflowingPrayers();
         ActionSender.sendDerivedEquipmentStats(player);
+        ActionSender.sendActivePotionEffects(player);
     }
 
     public static boolean respawn(Player player, boolean bubble) {

@@ -2285,6 +2285,7 @@ public class ActionSender {
 
 		List<ActiveStatusEntry> statuses = new ArrayList<ActiveStatusEntry>(
 			player.getActivePotionEffectStatuses());
+		SemiTutorialIsland.appendPrayerPracticeStatus(player, statuses);
 		ClericActiveStatusCollector.append(player, statuses);
 		com.openrsc.server.content.monsterslayer.GiantFrogCombat.appendStatuses(player, statuses);
 		com.openrsc.server.content.monsterslayer.AbyssalDemonCombat.appendStatuses(player, statuses);
