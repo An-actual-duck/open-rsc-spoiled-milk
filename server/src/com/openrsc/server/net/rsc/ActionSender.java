@@ -1309,6 +1309,13 @@ public class ActionSender {
 		boolean recoveryNotSet = player.getDaysSinceLastRecoveryChangeRequest() - currently == 0;
 		struct.daysSinceRecoveryChange = recoveryNotSet ? -1 : player.getDaysSinceLastRecoveryChangeRequest();
 		struct.unreadMessages = 0; // TODO: if player.getUnreadMessages is implemented, place that here
+		if (player.getConfig().WANT_MYWORLD && player.getLastLogin() == 0L) {
+			struct.firstLoginIntroduction = "Welcome to RuneScape Spoiled Milk Edition%"
+				+ "A lot has changed in Spoiled Milk, and there are plenty of ways to get help as you explore.%%"
+				+ "Visit www.rscspoiledmilk.com for links to the wiki and Discord.%%"
+				+ "For help in game, open Stats on the toolbar and click any skill to read its guide.%%"
+				+ "If you still have a question, come ask us on Discord.";
+		}
 		tryFinalizeAndSendPacket(OpcodeOut.SEND_WELCOME_INFO, struct, player);
 	}
 
@@ -2447,18 +2454,6 @@ public class ActionSender {
 		tryFinalizeAndSendPacket(OpcodeOut.SEND_INPUT_BOX, struct, player);
 	}
 
-	private static void sendMyWorldFirstLoginIntro(Player player) {
-		sendBox(player,
-			"@gre@Welcome to Spoiled Milk.% %"
-				+ "@whi@There is no Tutorial Island here. Most players already know the basics of RuneScape, "
-				+ "and the old tutorial area is planned for a future rework.% %"
-				+ "Check your bank for your starting tools, runes, arrows, and coins.% %"
-				+ "For skill details, open the stats menu and click a skill to read its in-game guide.% %"
-				+ "The GitHub README has more release notes and useful information:%"
-				+ "@cya@github.com/An-actual-duck/open-rsc-spoiled-milk",
-			true);
-	}
-
 	private static boolean shouldUseMyWorldStarterLoadout(Player player, boolean playerInTutorialLanding) {
 		return player.getConfig().WANT_MYWORLD
 			&& player.getConfig().ARRIVE_LUMBRIDGE
@@ -2607,13 +2602,9 @@ public class ActionSender {
 				sendWakeUp(player, false, true);
 
 				if (firstLogin && SemiTutorialIsland.active(player)) {
-					sendBox(player, "@gre@Welcome to Spoiled Milk.% %Follow the dock to meet the Island Curator.", true);
+					sendBox(player, "@yel@Welcome to Spoiled Milk.% %@whi@Follow the dock to meet the Island Curator.", true);
 				} else if (playerInTutorialLanding) {
 					sendBox(player, "@gre@Welcome to the " + player.getConfig().SERVER_NAME + " tutorial.% %Most actions are performed with the mouse. To walk around left click on the ground where you want to walk. To interact with something, first move your mouse pointer over it. Then left click or right click to perform different actions% %Try left clicking on one of the guides to talk to her. She will tell you more about how to play", true);
-				}
-				if (player.getLastLogin() == 0L
-					&& shouldUseMyWorldStarterLoadout(player, playerInTutorialLanding)) {
-					sendMyWorldFirstLoginIntro(player);
 				}
 
 				sendNpcKills(player);

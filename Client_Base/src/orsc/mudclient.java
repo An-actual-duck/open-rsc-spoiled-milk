@@ -1504,6 +1504,7 @@ public final class mudclient implements Runnable {
 	private String welcomeLastLoggedInHost = null;
 	private String welcomeLastLoggedInIp;
 	private int welcomeTipOfDay;
+	private String firstLoginIntroduction;
 	private static final String[][] WELCOME_SECURITY_TIPS = {
 		{"Don't tell ANYONE your password or recovery questions!", "Not even people claiming to be Jagex staff."},
 		{"Never enter your password or recovery questions into ANY", "website other than this one - Not even if it looks similar."},
@@ -9992,27 +9993,34 @@ public final class mudclient implements Runnable {
 		boolean hasLastLogin = welcomeLastLoggedInIp != null && !"0.0.0.0".equalsIgnoreCase(welcomeLastLoggedInIp);
 		boolean includeIp = hasLastLogin && settingsHideIP != null && settingsHideIP != 1;
 		if (welcomeNotice == null || welcomeNoticeIncludesIp != includeIp) {
-			String account = localPlayer.accountName == null ? getUsername() : localPlayer.accountName;
-			String title = "Welcome to " + getServerName() + ", " + account;
-			StringBuilder body = new StringBuilder();
-			if (hasLastLogin) {
-				body.append("You last logged in ").append(welcomeDayLabel(welcomeLastLoggedInDays));
-				if (includeIp) body.append(" from ").append(getHostnameFromIP());
-				body.append(".%%");
-			}
-			boolean recovery = welcomeRecoverySetDays > 0;
-			if (recovery) {
-				body.append("@lre@Recovery question change pending@whi@%You requested new recovery questions ")
-					.append(welcomeDayLabel(14 - welcomeRecoverySetDays)).append(". They will activate in ")
-					.append(welcomeRecoverySetDays).append(welcomeRecoverySetDays == 1 ? " day." : " days.")
-					.append("%If you do not remember making this request, cancel it and change your password immediately.");
+			int separator = firstLoginIntroduction == null ? -1 : firstLoginIntroduction.indexOf('%');
+			if (separator > 0) {
+				welcomeNoticeIncludesIp = includeIp;
+				welcomeNotice = SessionNoticeWindow.welcome(firstLoginIntroduction.substring(0, separator),
+					firstLoginIntroduction.substring(separator + 1), "Continue", null);
 			} else {
-				String[] tip = WELCOME_SECURITY_TIPS[welcomeTipOfDay];
-				body.append("Security tip of the day%").append(tip[0]).append(' ').append(tip[1]);
+				String account = localPlayer.accountName == null ? getUsername() : localPlayer.accountName;
+				String title = "Welcome to " + getServerName() + ", " + account;
+				StringBuilder body = new StringBuilder();
+				if (hasLastLogin) {
+					body.append("You last logged in ").append(welcomeDayLabel(welcomeLastLoggedInDays));
+					if (includeIp) body.append(" from ").append(getHostnameFromIP());
+					body.append(".%%");
+				}
+				boolean recovery = welcomeRecoverySetDays > 0;
+				if (recovery) {
+					body.append("@lre@Recovery question change pending@whi@%You requested new recovery questions ")
+						.append(welcomeDayLabel(14 - welcomeRecoverySetDays)).append(". They will activate in ")
+						.append(welcomeRecoverySetDays).append(welcomeRecoverySetDays == 1 ? " day." : " days.")
+						.append("%If you do not remember making this request, cancel it and change your password immediately.");
+				} else {
+					String[] tip = WELCOME_SECURITY_TIPS[welcomeTipOfDay];
+					body.append("Security tip of the day%").append(tip[0]).append(' ').append(tip[1]);
+				}
+				welcomeNoticeIncludesIp = includeIp;
+				welcomeNotice = SessionNoticeWindow.welcome(title, body.toString(), recovery ? "Keep request" : "Continue",
+					recovery ? "Cancel request" : null);
 			}
-			welcomeNoticeIncludesIp = includeIp;
-			welcomeNotice = SessionNoticeWindow.welcome(title, body.toString(), recovery ? "Keep request" : "Continue",
-				recovery ? "Cancel request" : null);
 		}
 		SessionNoticeWindow.Action action = welcomeNotice.draw(this, chatLayout.entryTop());
 		if (action == SessionNoticeWindow.Action.SECONDARY) {
@@ -32258,6 +32266,10 @@ public final class mudclient implements Runnable {
 
 	public void setWelcomeTipOfDay(int i) {
 		this.welcomeTipOfDay = i;
+	}
+
+	void setFirstLoginIntroduction(String introduction) {
+		this.firstLoginIntroduction = introduction;
 	}
 
 	public void setShowDialogMessage(boolean show) {

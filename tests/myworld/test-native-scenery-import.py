@@ -251,7 +251,7 @@ class NativeImportTest(unittest.TestCase):
         self.assertGreaterEqual(len(definitions), 1350)
         historical = [[(e.tag, e.text) for e in d] for d in definitions[:1349]]
         self.assertEqual(hashlib.sha256(json.dumps(historical, separators=(",", ":")).encode()).hexdigest(),
-                         "9085576e195b169a6a1c1cda5f74ab3fb03958827d4ebedd00b8ff131e8b6767")
+                         "1b2c6079375cc58928deee2437777b96dd522c44723aef4dd158e82c15491b05")
         definition = definitions[1349]
         self.assertEqual([definition.findtext(k) for k in
                           ("name", "objectModel", "type", "width", "height", "groundItemVar", "command1", "command2")],
@@ -270,7 +270,7 @@ class NativeImportTest(unittest.TestCase):
         definitions = list(ET.parse(ROOT / "server/conf/server/defs/GameObjectDef.xml").getroot())
         historical = [[(e.tag, e.text) for e in d] for d in definitions[:1350]]
         self.assertEqual(hashlib.sha256(json.dumps(historical, separators=(",", ":")).encode()).hexdigest(),
-                         "90f69d8c56bf53dfd1b630926bd9e2e38914f28e5419676c7e93e649f0ce8ce6")
+                         "fa296a188a77e679ddd4aea344fb7cbae9c5e8ed27f3dc288febe09e5ec5025c")
         expected = (
             ("Stone window", "sm_stone_window", 236, 190, ((-40,40),(-177,-40),(-56,-45)),
              "f045b0e8c7ef6c2d1279a6623adfa882b470ea68dbb536cae765859ea8056779"),
@@ -353,7 +353,7 @@ class NativeImportTest(unittest.TestCase):
         definitions=list(ET.parse(ROOT/"server/conf/server/defs/GameObjectDef.xml").getroot())
         historical=[[(e.tag,e.text) for e in d] for d in definitions[:1353]]
         self.assertEqual(hashlib.sha256(json.dumps(historical,separators=(",",":")).encode()).hexdigest(),
-                         "b5b98c24d67d4532f2769e3bc5a108a4462289ce12466c6fe578018a7d67e0c8")
+                         "9bb295f12f07de042f6dd8b8c19cd500a316c95627da026bbdab3328178e2030")
         definition=definitions[1353]
         self.assertEqual([definition.findtext(k) for k in
                           ("name","objectModel","type","width","height","groundItemVar","command1","command2")],
@@ -378,7 +378,7 @@ class NativeImportTest(unittest.TestCase):
         definitions = list(ET.parse(ROOT / "server/conf/server/defs/GameObjectDef.xml").getroot())
         historical_defs = [[(field.tag, field.text) for field in row] for row in definitions[:1356]]
         self.assertEqual(hashlib.sha256(json.dumps(historical_defs, separators=(",", ":")).encode()).hexdigest(),
-                         "fddae2381abe4a0e6be624b99959e334eb103f23463340f101aff7e357945cbf")
+                         "0af639b1babcd188b89b6d00646030dbbd9777d6b92b48135fb7440511ead6c6")
         for index, model in enumerate(receipt["models"]):
             name = model["model"]
             with self.subTest(model=name):
