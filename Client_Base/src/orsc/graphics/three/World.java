@@ -63,6 +63,8 @@ public final class World {
 		&& Boolean.getBoolean("spoiledmilk.persistentSurfaceCollision");
 	private static final boolean FIXED_SURFACE_DRAW = orsc.BrowserWorldStreaming.allowsSurfaceFeatures()
 		&& Boolean.getBoolean("spoiledmilk.fixedSurfaceDraw");
+	private static final boolean REUSE_TRAVEL_TERRAIN = orsc.BrowserWorldStreaming.enabled()
+		|| Boolean.getBoolean("spoiledmilk.desktopWorldStreaming");
 	private volatile SurfaceTerrainDrawField fixedSurfaceDraw;
 	private volatile SurfaceHaloMeshes retainedVisualSurfaceHalo;
 	private volatile List<SurfaceHaloMeshes> retainedCompleteSurfaceHalos = Collections.emptyList();
@@ -571,7 +573,7 @@ public final class World {
 		} else {
 			renderTerrain = haloTerrain;
 		}
-		final boolean retainSurfaceHalo = orsc.BrowserWorldStreaming.enabled()
+		final boolean retainSurfaceHalo = REUSE_TRAVEL_TERRAIN
 			&& renderTerrain.getLevel() == 0 && "global".equals(renderTerrain.getWorldSpace())
 			&& reusableChunks.getChunkCount() == 0
 			&& !WorldEditorBuildSettings.isEnabled() && !worldEditorTerrainWasEdited;
@@ -6825,7 +6827,7 @@ public final class World {
 		int worldOffsetZ) {
 		// A floor change advances the live scene revision. The decoded pages and
 		// their coordinate basis are sufficient to identify unedited products.
-		boolean reusableSource = orsc.BrowserWorldStreaming.enabled()
+		boolean reusableSource = REUSE_TRAVEL_TERRAIN
 			&& !WorldEditorBuildSettings.isEnabled() && !worldEditorTerrainWasEdited;
 		return sectorFilename(height, sectionX, sectionY)
 			+ (reusableSource ? "-source-" + worldOffsetX + "," + worldOffsetZ : "-editor-" + terrainRevision)
