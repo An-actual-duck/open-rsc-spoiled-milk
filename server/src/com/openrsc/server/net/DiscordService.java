@@ -1,6 +1,8 @@
 package com.openrsc.server.net;
 
 import com.openrsc.server.Server;
+import com.openrsc.server.login.LoginExecutorProcess;
+import com.openrsc.server.model.entity.UnregisterForcefulness;
 import com.openrsc.server.constants.Constants;
 import com.openrsc.server.content.market.MarketItem;
 import com.openrsc.server.database.GameDatabaseException;
@@ -17,12 +19,15 @@ import com.openrsc.server.net.rsc.ActionSender;
 import com.openrsc.server.util.MessageFilterType;
 import com.openrsc.server.util.ServerAwareThreadFactory;
 import com.openrsc.server.util.rsc.MessageType;
-import com.openrsc.server.util.rsc.DataConversions;
 import com.vdurmont.emoji.EmojiParser;
-import net.dv8tion.jda.api.AccountType;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
-import net.dv8tion.jda.api.entities.*;
+import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.User;
+import net.dv8tion.jda.api.entities.channel.ChannelType;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.AnnotatedEventManager;
 import net.dv8tion.jda.api.hooks.SubscribeEvent;
@@ -33,32 +38,23 @@ import org.apache.logging.log4j.core.util.JsonUtils;
 import org.gitlab4j.api.GitLabApi;
 import org.gitlab4j.api.GitLabApiException;
 
-import javax.security.auth.login.LoginException;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.security.SecureRandom;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 public class DiscordService implements Runnable{
 	private static final int WATCHLIST_MAX_SIZE = 10;
-	private static final long PASSWORD_RESET_CONFIRMATION_MILLIS = TimeUnit.MINUTES.toMillis(10);
-	private static final long PASSWORD_RESET_COOLDOWN_MILLIS = TimeUnit.HOURS.toMillis(24);
-	private static final int TEMPORARY_PASSWORD_LENGTH = 14;
-	private static final String TEMPORARY_PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-	private static final SecureRandom PASSWORD_RANDOM = new SecureRandom();
+	private static final int TEMPORARY_PASSWORD_LENGTH = 18;
 
 	private ScheduledExecutorService scheduledExecutor;
 
@@ -69,60 +65,87 @@ public class DiscordService implements Runnable{
 	private final Queue<DiscordEmbed> reportAbuseRequests = new ConcurrentLinkedQueue<DiscordEmbed>();
 	private final Queue<DiscordEmbed> naughtyWordsRequests = new ConcurrentLinkedQueue<DiscordEmbed>();
 	private final Queue<DiscordEmbed> downtimeReports = new ConcurrentLinkedQueue<DiscordEmbed>();
-	private final ConcurrentMap<Long, Long> pendingPasswordResetByDiscordId = new ConcurrentHashMap<Long, Long>();
-	private final ConcurrentMap<Long, Long> lastPasswordResetByDiscordId = new ConcurrentHashMap<Long, Long>();
 
 	private static final Logger LOGGER = LogManager.getLogger();
 	private long monitoringLastUpdate = 0;
 	private Boolean running = false;
 
 	private final Server server;
-	private JDABuilder builder;
-	private JDA jda;
+	private volatile JDA jda;
+	private final DiscordAccountRequests accounts;
 	private GitLabApi gitLabApi;
 
 	public DiscordService(final Server server) {
 		this.server = server;
+		this.accounts = new DiscordAccountRequests(server);
+	}
 
-		if (server.getConfig().WANT_DISCORD_BOT) {
-			File tokenFile = new File(server.getConfig().SERVER_NAME + ".tok");
-			if (tokenFile.exists()) {
-				try
-				{
-					final byte[] encoded = Files.readAllBytes(Paths.get(tokenFile.getPath()));
-					startPlayerBot(new String(encoded, StandardCharsets.UTF_8));
-				} catch (final IOException a) {
-					a.printStackTrace();
-				}
-			} else {
-				LOGGER.info(server.getConfig().SERVER_NAME + ".tok not found. Cannot start bot.");
+	private void startPlayerBot() {
+		String configuredPath = System.getenv("SPOILED_MILK_DISCORD_ACCOUNT_BOT_TOKEN_FILE");
+		File tokenFile = new File(configuredPath == null || configuredPath.isEmpty()
+			? server.getConfig().SERVER_NAME + ".tok" : configuredPath);
+		if (!tokenFile.isFile()) {
+			LOGGER.info("Discord account bot is waiting for a token file");
+			return;
+		}
+		try {
+			String token = new String(Files.readAllBytes(tokenFile.toPath()), StandardCharsets.UTF_8).trim();
+			JDABuilder builder = JDABuilder.createLight(token, GatewayIntent.DIRECT_MESSAGES)
+				.setEventManager(new AnnotatedEventManager()).addEventListeners(this);
+			if (server.getConfig().CROSS_CHAT_CHANNEL != 0) {
+				builder.enableIntents(GatewayIntent.GUILD_MESSAGES, GatewayIntent.MESSAGE_CONTENT);
 			}
-
-			tokenFile = new File("gitlab.pat");
-			if (tokenFile.exists()) {
-				try
-				{
-					byte[] encoded = Files.readAllBytes(Paths.get(tokenFile.getPath()));
-					//gitLabApi = new GitLabApi("http://gitlab.openrsc.com", new String(encoded, StandardCharsets.UTF_8));
-				} catch (final IOException a) {
-					a.printStackTrace();
-				}
-			} else {
-				LOGGER.info("gitlab.pat not found. Cannot start gitlab API.");
-			}
+			jda = builder.build();
+		} catch (IOException | RuntimeException failure) {
+			LOGGER.warn("Discord account bot failed to start ({})", failure.getClass().getSimpleName());
 		}
 	}
 
-	private void startPlayerBot(final String token) {
-		this.builder = new JDABuilder(AccountType.BOT);
-		this.builder.setEventManager(new AnnotatedEventManager());
-		this.builder.addEventListeners(this);
-		this.builder.setToken(token);
-		try {
-			this.jda = this.builder.build();
-		} catch (final LoginException a) {
-			a.printStackTrace();
-		}
+	public boolean accountBotAvailable() {
+		JDA bot = jda;
+		return bot != null && bot.getStatus() == JDA.Status.CONNECTED;
+	}
+
+	public String issueAccountPairing(int playerId, String discordName) {
+		if (playerId <= 0 || !accountBotAvailable()
+			|| !discordName.isEmpty() && !DiscordAccountRequests.validDiscordName(discordName)) return "";
+		return accounts.issuePairing(playerId, discordName, System.currentTimeMillis());
+	}
+
+	private boolean runAccountTask(Runnable task) {
+		return server.getLoginExecutor().add(new LoginExecutorProcess() {
+			@Override
+			protected void processInternal() {
+				task.run();
+			}
+		});
+	}
+
+	private void reply(MessageChannel channel, String text) {
+		channel.sendMessage(text).setAllowedMentions(java.util.Collections.emptySet()).queue(
+			ignored -> {}, failure -> LOGGER.warn("Discord account reply failed ({})", failure.getClass().getSimpleName()));
+	}
+
+	public void requestAccountRecovery(String username, String ip) {
+		if (!accountBotAvailable() || !accounts.acceptRequestFrom(ip, System.currentTimeMillis())) return;
+		runAccountTask(() -> {
+			try {
+				PlayerLoginData account = server.getDatabase().getPlayerLoginData(username);
+				if (account == null) return;
+				long id = accounts.linkedDiscordId(account.id);
+				if (id == 0L) return;
+				String challenge = accounts.issueReset(id, account.id, System.currentTimeMillis());
+				JDA bot = jda;
+				if (bot != null && !challenge.isEmpty()) {
+					bot.retrieveUserById(id).flatMap(User::openPrivateChannel)
+						.flatMap(channel -> channel.sendMessage(resetPrompt(account.username, challenge))
+							.setAllowedMentions(java.util.Collections.emptySet()))
+						.queue(ignored -> {}, failure -> LOGGER.debug("Discord recovery DM could not be delivered"));
+				}
+			} catch (Exception failure) {
+				LOGGER.warn("Discord recovery request lookup failed ({})", failure.getClass().getSimpleName());
+			}
+		});
 	}
 
 	@SubscribeEvent
@@ -139,37 +162,14 @@ public class DiscordService implements Runnable{
 					reply = "To see the commands that are available, type !commands. Some commands require you to pair your discord account to your openrsc account. To do this, type ::pair in game to get your pairing token, then return to this DM and type !pair TOKEN";
 				} else if (message.getContentRaw().startsWith("!commands")) {
 					reply = "!auctions\n!stats\n!watch\n!pair\n!resetpassword\n!help";
-				} else if (message.getContentRaw().startsWith("!pair")) {
+				} else if (args[0].equalsIgnoreCase("!pair")) {
 					if (args.length != 2) {
-						reply = "Usage: !pair TOKEN";
+						reply = "Usage: !pair CODE";
 					} else {
-						try {
-							int dbID = getServer().getDatabase().playerIdFromDiscordPairToken(args[1]);
-							if (dbID != -1) {
-								getServer().getDatabase().pairDiscord(dbID, message.getAuthor().getIdLong());
-
-								String username = dbIdToUsername(dbID);
-								if (!username.isEmpty()) {
-									reply = "You have successfully paired " + username + " to this discord account.";
-									Player mrMan = this.server.getWorld().getPlayerID(dbID);
-									if (mrMan != null)
-									{
-										mrMan.getCache().remove("pair_token");
-										mrMan.getCache().store("discordID", message.getAuthor().getIdLong());
-									}
-								} else {
-									reply = "[Error 1580] Please contact an administrator.";
-								}
-
-							} else {
-								reply = "Invalid pair token.";
-							}
-						} catch (GameDatabaseException a) {
-							a.printStackTrace();
-						}
+						runAccountTask(() -> claimAccountPairing(event.getAuthor(), channel, args[1]));
 					}
-				} else if (args.length > 0 && args[0].equalsIgnoreCase("!resetpassword")) {
-					reply = handlePasswordResetCommand(message.getAuthor(), args);
+				} else if (args[0].equalsIgnoreCase("!resetpassword")) {
+					runAccountTask(() -> handlePasswordResetCommand(event.getAuthor(), channel, args));
 				} else if (message.getContentRaw().startsWith("!auctions")) {
 					final ArrayList<MarketItem> auctionList = (ArrayList<MarketItem>)this.server.getWorld().getMarket().getAuctionItems().clone();
 					final Iterator<MarketItem> e = auctionList.iterator();
@@ -344,7 +344,8 @@ public class DiscordService implements Runnable{
 						reply = "Usage: !watch [list add del help]";
 
 				}
-			} else if (message.getChannel().getIdLong() == this.server.getConfig().CROSS_CHAT_CHANNEL
+			} else if (this.server.getConfig().CROSS_CHAT_CHANNEL != 0
+						&& event.getChannel().getIdLong() == this.server.getConfig().CROSS_CHAT_CHANNEL
 						&& !message.getContentRaw().isEmpty()) {
 				final String strMessage = EmojiParser.parseToAliases(message.getContentRaw());
 
@@ -363,100 +364,101 @@ public class DiscordService implements Runnable{
 		}
 	}
 
-	private String handlePasswordResetCommand(final User user, final String[] args) {
-		if (args.length > 2) {
-			return "Usage: !resetpassword";
-		}
-
-		final long discordId = user.getIdLong();
-		final int playerId = discordToDBId(discordId);
-		if (playerId == 0) {
-			return "You have not paired an account yet. Log in to the game, type ::pair, then DM me !pair TOKEN.";
-		}
-
-		final String username = dbIdToUsername(playerId);
-		if (username.isEmpty()) {
-			return "[Error 1591] Please contact an administrator.";
-		}
-
-		final long now = System.currentTimeMillis();
-		final Long lastReset = lastPasswordResetByDiscordId.get(discordId);
-		if (lastReset != null && now - lastReset < PASSWORD_RESET_COOLDOWN_MILLIS) {
-			final long hoursLeft = ((PASSWORD_RESET_COOLDOWN_MILLIS - (now - lastReset)) + TimeUnit.HOURS.toMillis(1) - 1)
-				/ TimeUnit.HOURS.toMillis(1);
-			return "Password reset is on cooldown for this Discord account. Try again in about " + hoursLeft + " hour(s).";
-		}
-
-		if (args.length == 1) {
-			pendingPasswordResetByDiscordId.put(discordId, now + PASSWORD_RESET_CONFIRMATION_MILLIS);
-			return "This will reset the game password for `" + username + "` and DM you a temporary password. "
-				+ "If you want to continue, type `!resetpassword confirm` within 10 minutes.";
-		}
-
-		if (!args[1].equalsIgnoreCase("confirm")) {
-			return "Usage: !resetpassword";
-		}
-
-		final Long confirmationExpires = pendingPasswordResetByDiscordId.get(discordId);
-		if (confirmationExpires == null || confirmationExpires < now) {
-			pendingPasswordResetByDiscordId.put(discordId, now + PASSWORD_RESET_CONFIRMATION_MILLIS);
-			return "Confirmation expired or was not started. Type `!resetpassword` first, then `!resetpassword confirm` within 10 minutes.";
-		}
-
-		return resetPairedAccountPassword(discordId, playerId, username, now);
-	}
-
-	private String resetPairedAccountPassword(final long discordId, final int playerId, final String username, final long now) {
+	private void claimAccountPairing(User user, MessageChannel channel, String token) {
 		try {
-			if (getServer().getWorld().getPlayerID(playerId) != null) {
-				return "Please log `" + username + "` out of the game before resetting the password.";
+			int playerId = accounts.claimPairing(token, user.getIdLong(), user.getName(), System.currentTimeMillis());
+			if (playerId > 0) {
+				Player player = server.getWorld().getPlayerID(playerId);
+				if (player != null) {
+					player.getCache().remove("pair_token");
+					player.getCache().store("discordID", user.getIdLong());
+					player.message("Your Discord account is now linked.");
+				}
+				reply(channel, "Discord is now linked to `" + dbIdToUsername(playerId) + "`.");
+			} else {
+				reply(channel, "This code could not be used. Sign in and type ::pair for a new code.");
 			}
-
-			final PlayerLoginData playerData = getServer().getDatabase().getPlayerLoginData(username);
-			if (playerData == null || playerData.id != playerId) {
-				return "[Error 1592] Please contact an administrator.";
-			}
-
-			final String temporaryPassword = generateTemporaryPassword();
-			final String newDBPass = DataConversions.hashPassword(temporaryPassword, playerData.salt);
-			getServer().getDatabase().saveNewPassword(playerId, newDBPass);
-
-			String earlierPw;
-			try {
-				earlierPw = getServer().getDatabase().getPreviousPassword(playerId);
-			} catch (Exception e) {
-				earlierPw = "";
-			}
-			getServer().getDatabase().savePreviousPasswords(playerId, playerData.password, earlierPw);
-
-			getServer().getGameLogger().addQuery(new SecurityChangeLog(getServer(), playerId, "Discord:" + discordId,
-				SecurityChangeLog.ChangeEvent.PASSWORD_CHANGE,
-				"(@Discord reset) From: " + playerData.password + ", To: " + newDBPass));
-
-			pendingPasswordResetByDiscordId.remove(discordId);
-			lastPasswordResetByDiscordId.put(discordId, now);
-
-			LOGGER.info("Discord password reset completed for player ID {} by Discord ID {}", playerId, discordId);
-			return "Password reset for `" + username + "`.\n"
-				+ "Temporary password: `" + temporaryPassword + "`\n"
-				+ "Log in with that password and change it in game right away.";
-		} catch (Exception e) {
-			LOGGER.catching(e);
-			return "Password reset failed. Please contact an administrator.";
+		} catch (Exception failure) {
+			LOGGER.warn("Discord pairing failed ({})", failure.getClass().getSimpleName());
+			reply(channel, "Discord pairing is temporarily unavailable. Please try again.");
 		}
 	}
 
-	private String generateTemporaryPassword() {
-		final StringBuilder password = new StringBuilder(TEMPORARY_PASSWORD_LENGTH);
-		for (int index = 0; index < TEMPORARY_PASSWORD_LENGTH; index++) {
-			password.append(TEMPORARY_PASSWORD_CHARS.charAt(PASSWORD_RANDOM.nextInt(TEMPORARY_PASSWORD_CHARS.length())));
+	private static String resetPrompt(String username, String challenge) {
+		return "Password reset requested for `" + username + "`. If you requested it, reply with "
+			+ "`!resetpassword confirm " + challenge + "` within 10 minutes.";
+	}
+
+	private void handlePasswordResetCommand(User user, MessageChannel channel, String[] args) {
+		long discordId = user.getIdLong();
+		try {
+			if (args.length == 1) {
+				int playerId = accounts.linkedPlayerId(discordId);
+				if (playerId <= 0) {
+					reply(channel, "Sign in to the game and type ::pair to link this Discord account first.");
+					return;
+				}
+				String challenge = accounts.issueReset(discordId, playerId, System.currentTimeMillis());
+				reply(channel, challenge.isEmpty() ? "Check your recent DMs or try again in a few minutes."
+					: resetPrompt(dbIdToUsername(playerId), challenge));
+				return;
+			}
+			if (args.length != 3 || !args[1].equalsIgnoreCase("confirm")) {
+				reply(channel, "Use !resetpassword to request a reset, then follow the confirmation message.");
+				return;
+			}
+			int playerId = accounts.claimReset(discordId, args[2], System.currentTimeMillis());
+			if (playerId <= 0 || accounts.linkedPlayerId(discordId) != playerId) {
+				reply(channel, "This confirmation is invalid, expired, or on cooldown.");
+				return;
+			}
+			PlayerLoginData account = server.getDatabase().getPlayerLoginData(dbIdToUsername(playerId));
+			if (account == null || account.id != playerId) {
+				accounts.allowResetRetry(discordId);
+				reply(channel, "This reset could not be completed.");
+				return;
+			}
+			String password = DiscordAccountRequests.secret(TEMPORARY_PASSWORD_LENGTH);
+			channel.sendMessage("Temporary password for `" + account.username + "` is `" + password
+				+ "`. After the reset completes, you have 20 minutes to sign in and change it in Settings.")
+				.setAllowedMentions(java.util.Collections.emptySet()).queue(
+					ignored -> runAccountTask(() -> finishPasswordReset(discordId, account, password, channel)),
+					failure -> accounts.allowResetRetry(discordId));
+		} catch (Exception failure) {
+			LOGGER.warn("Discord password reset could not be processed ({})", failure.getClass().getSimpleName());
+			reply(channel, "This reset could not be completed.");
 		}
-		return password.toString();
+	}
+
+	private void finishPasswordReset(long discordId, PlayerLoginData account, String password, MessageChannel channel) {
+		try {
+			long expiresAt = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(20);
+			if (!accounts.replacePassword(discordId, account, password, expiresAt)) {
+				accounts.allowResetRetry(discordId);
+				reply(channel, "The account changed during this reset. Request a new reset.");
+				return;
+			}
+			server.getLoginAdmissions().revoke(account.id);
+			Player online = server.getWorld().getPlayerID(account.id);
+			if (online != null) {
+				online.unregister(UnregisterForcefulness.FORCED, "Verified Discord password reset");
+				if (online.getChannel() != null) online.getChannel().close();
+			}
+			server.getGameLogger().addQuery(new SecurityChangeLog(server, account.id, "Discord:" + discordId,
+				SecurityChangeLog.ChangeEvent.PASSWORD_CHANGE, "Verified Discord password reset"));
+			reply(channel, "Password reset complete. You can now sign in with the temporary password.");
+		} catch (Exception failure) {
+			accounts.allowResetRetry(discordId);
+			LOGGER.warn("Discord password reset failed ({})", failure.getClass().getSimpleName());
+			reply(channel, "This reset could not be completed.");
+		}
 	}
 
 	public void sendMessage(final String message) {
+		JDA bot = jda;
+		if (bot == null || this.server.getConfig().CROSS_CHAT_CHANNEL == 0) return;
 		try {
-			final TextChannel textChannel = jda.getTextChannelById(this.server.getConfig().CROSS_CHAT_CHANNEL);
+			final TextChannel textChannel = bot.getTextChannelById(this.server.getConfig().CROSS_CHAT_CHANNEL);
 			if (textChannel != null) {
 				textChannel.sendMessage(message).queue();
 			}
@@ -467,12 +469,12 @@ public class DiscordService implements Runnable{
 	}
 
 	public void sendPM(final long channelID, final String message) {
-		final PrivateChannel textChannel = jda.getPrivateChannelById(channelID);
-		final User user = jda.getUserById(channelID);
-		if (user != null)
-			user.openPrivateChannel().queue((channel) -> {
-				channel.sendMessage(message).queue();
-			});
+		JDA bot = jda;
+		if (bot != null) {
+			bot.retrieveUserById(channelID).flatMap(User::openPrivateChannel)
+				.flatMap(channel -> channel.sendMessage(message))
+				.queue(ignored -> {}, failure -> LOGGER.debug("Discord DM could not be delivered"));
+		}
 	}
 
 	public final Server getServer() {
@@ -811,6 +813,7 @@ public class DiscordService implements Runnable{
 	}
 
 	public void start() {
+		if (server.getConfig().WANT_DISCORD_BOT) startPlayerBot();
 		scheduledExecutor = Executors.newSingleThreadScheduledExecutor(
 				new ServerAwareThreadFactory(
 						server.getName()+" : DiscordServiceThread",
@@ -822,6 +825,9 @@ public class DiscordService implements Runnable{
 	}
 
 	public void stop() {
+		JDA bot = jda;
+		jda = null;
+		if (bot != null) bot.shutdownNow();
 		scheduledExecutor.shutdown();
 		try {
 			final boolean terminationResult = scheduledExecutor.awaitTermination(1, TimeUnit.MINUTES);

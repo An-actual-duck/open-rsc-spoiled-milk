@@ -1528,6 +1528,8 @@ public final class mudclient implements Runnable {
 	private Panel menuNewUser;
 	private AccountEntryPreview accountEntryPreview;
 	private int accountEntryWelcomeStatus;
+	private int accountEntryWelcomeDetail;
+	boolean discordAccountEntryAvailable;
 	private int menuNewUserUsername;
 	private int menuNewUserPassword;
 	private int menuNewUserConfirmPassword;
@@ -3407,7 +3409,10 @@ public final class mudclient implements Runnable {
 				preview ? "Create Account" : "New User", preview ? 4 : 5);
 			loginButtonExistingUser = welcome.button(100, welcomeHeading + 50, 120, 35,
 				preview ? "Log In" : "Existing User", 5);
-			if (preview) accountEntryWelcomeStatus = welcome.label(0, welcomeHeading + 82, "", 4, true);
+			if (preview) {
+				accountEntryWelcomeStatus = welcome.label(0, welcomeHeading + 82, "", 4, true);
+				accountEntryWelcomeDetail = welcome.label(0, welcomeHeading + 102, "", 4, true);
+			}
 
 			AccountEntryLayout login = new AccountEntryLayout(getSurface(), 50, centerX, centerY, scale);
 			panelLogin = login.panel;
@@ -23422,6 +23427,7 @@ public final class mudclient implements Runnable {
 					loginScreenNumber = 1;
 					if (accountEntryPreview != null) {
 						panelLoginWelcome.setText(accountEntryWelcomeStatus, "");
+						panelLoginWelcome.setText(accountEntryWelcomeDetail, "");
 						accountEntryPreview.startRegistration();
 						enterPressed = false;
 						return;
@@ -23444,14 +23450,18 @@ public final class mudclient implements Runnable {
 		boolean enter = enterPressed;
 		enterPressed = false;
 		if (loginScreenNumber == 4) {
-			if (accountEntryPreview.updateRecovery(mouseX, mouseY, currentMouseButtonDown, lastMouseButtonDown, enter)) {
+			AccountEntryPreview.RecoveryAction recovery = accountEntryPreview.updateRecovery(
+				mouseX, mouseY, currentMouseButtonDown, lastMouseButtonDown, enter);
+			if (recovery == AccountEntryPreview.RecoveryAction.BACK) {
 				loginScreenNumber = 2;
 				panelLogin.setFocus(controlLoginUser);
+			} else if (recovery == AccountEntryPreview.RecoveryAction.SEND) {
+				accountEntryPreview.showRecoveryResult(sendDiscordRecovery(accountEntryPreview.recoveryName()));
 			}
 			return;
 		}
 		AccountEntryPreview.RegistrationAction action = accountEntryPreview.updateRegistration(
-			mouseX, mouseY, currentMouseButtonDown, lastMouseButtonDown, enter, !wantEmail());
+			mouseX, mouseY, currentMouseButtonDown, lastMouseButtonDown, enter, !wantEmail(), discordAccountEntryAvailable);
 		if (action == AccountEntryPreview.RegistrationAction.CANCEL) {
 			accountEntryPreview.startRegistration();
 			loginScreenNumber = 0;
@@ -23461,9 +23471,31 @@ public final class mudclient implements Runnable {
 		}
 	}
 
+	private boolean sendDiscordRecovery(String user) {
+		if (!discordAccountEntryAvailable) return false;
+		String ip = Config.SERVER_IP != null ? Config.SERVER_IP : Config.getServerIp();
+		int port = Config.SERVER_IP != null ? Config.SERVER_PORT : Config.getServerPort();
+		try {
+			Network_Socket stream = new Network_Socket(packetHandler.openSocket(port, ip), packetHandler);
+			packetHandler.setClientStream(stream);
+			stream.m_d = MiscFunctions.maxReadTries;
+			stream.newPacket(17);
+			stream.bufferBits.putInt(0x44524331);
+			stream.bufferBits.putString(user);
+			stream.finishPacketAndFlush();
+			return stream.read() == 1;
+		} catch (IOException | RuntimeException failure) {
+			return false;
+		} finally {
+			closeClientStreamOnly();
+		}
+	}
+
 	private void sendRegister(String user, String pass, String confirm, String email) {
 		this.m_Zb = 1500;
 		boolean preview = accountEntryPreview != null;
+		String discordName = preview ? accountEntryPreview.discordName() : "";
+		boolean requestPairing = !discordName.isEmpty() && discordAccountEntryAvailable;
 		if (!preview) username = user;
 		user = DataOperations.addCharacters(user, 20);
 		if (!preview) password = pass;
@@ -23515,6 +23547,7 @@ public final class mudclient implements Runnable {
 			if (wantEmail() || preview) {
 				this.packetHandler.getClientStream().bufferBits.putString(email);
 			}
+			if (requestPairing) this.packetHandler.getClientStream().bufferBits.putString(discordName);
 			this.packetHandler.getClientStream().finishPacketAndFlush();
 
 			int registerResponse = this.packetHandler.getClientStream().read();
@@ -23522,9 +23555,20 @@ public final class mudclient implements Runnable {
 			System.out.println("Registration response:" + registerResponse);
 			if (registerResponse == 0) {
 				if (preview) {
+					String code = "";
+					if (requestPairing) {
+						try {
+							code = packetHandler.getClientStream().readString();
+						} catch (RuntimeException ignored) {
+							// Registration already succeeded. The player can link from inside the game.
+						}
+					}
 					accountEntryPreview.startRegistration();
 					loginScreenNumber = 0;
 					panelLoginWelcome.setText(accountEntryWelcomeStatus, "@gre@Account created");
+					panelLoginWelcome.setText(accountEntryWelcomeDetail,
+						code.matches("[a-z2-9]{16}") ? "DM Spoiled Bot with !pair " + code
+							: !discordName.isEmpty() ? "Discord linking is unavailable. Try ::pair later in game." : "");
 					drawLogin();
 					return;
 				}

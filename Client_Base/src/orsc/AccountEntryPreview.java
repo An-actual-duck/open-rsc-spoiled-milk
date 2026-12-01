@@ -9,6 +9,7 @@ final class AccountEntryPreview {
 	private static final String RECOVERY_RECEIPT = "If this account is linked to Discord, check your DMs for a recovery request.";
 
 	enum RegistrationAction { NONE, CANCEL, CREATE }
+	enum RecoveryAction { NONE, BACK, SEND }
 
 	private final Panel registration;
 	private final Panel confirmation;
@@ -60,7 +61,6 @@ final class AccountEntryPreview {
 		sendRecovery = reset.button(-61, 7, 110, 32, "Send", 4);
 		backToLogin = reset.button(61, 7, 110, 32, "Back", 4);
 		recoveryStatus = reset.label(0, 47, "", 1, true);
-		reset.label(0, 66, "@yel@Preview only. Discord delivery is pending.", 1, true);
 	}
 
 	void startRegistration() {
@@ -99,7 +99,8 @@ final class AccountEntryPreview {
 		recovery.drawPanel();
 	}
 
-	RegistrationAction updateRegistration(int x, int y, int down, int click, boolean enter, boolean acceptsEmptyEmail) {
+	RegistrationAction updateRegistration(int x, int y, int down, int click, boolean enter,
+										  boolean acceptsEmptyEmail, boolean discordAvailable) {
 		boolean cancelled = escape.getAndSet(false);
 		if (confirming) {
 			confirmation.handleMouse(x, y, down, click);
@@ -139,9 +140,12 @@ final class AccountEntryPreview {
 				registration.setFocus(repeatPassword);
 			} else if (!acceptsEmptyEmail) {
 				showRegistrationStatus("Account creation here is pending.", "This server still requires legacy registration.");
-			} else if (!registration.getControlText(discord).trim().isEmpty()) {
-				showRegistrationStatus("Discord linking is pending in this preview.", "Leave Discord Username blank to create an account now.");
+			} else if (!discordName().isEmpty() && discordAvailable
+				&& (!discordName().matches("[a-z0-9_.]{2,32}") || discordName().contains(".."))) {
+				showRegistrationStatus("Enter your Discord username.", "Use your username from Discord Settings.");
 				registration.setFocus(discord);
+			} else if (!discordName().isEmpty() || !discordAvailable) {
+				return RegistrationAction.CREATE;
 			} else {
 				showRegistrationStatus("", "");
 				confirming = true;
@@ -150,14 +154,26 @@ final class AccountEntryPreview {
 		return RegistrationAction.NONE;
 	}
 
-	boolean updateRecovery(int x, int y, int down, int click, boolean enter) {
+	RecoveryAction updateRecovery(int x, int y, int down, int click, boolean enter) {
 		recovery.handleMouse(x, y, down, click);
-		if (recovery.isClicked(backToLogin) || escape.getAndSet(false)) return true;
+		if (recovery.isClicked(backToLogin) || escape.getAndSet(false)) return RecoveryAction.BACK;
 		if (recovery.isClicked(sendRecovery) || recovery.isClicked(recoveryUsername) || enter) {
-			String user = recovery.getControlText(recoveryUsername).trim();
-			recovery.setText(recoveryStatus, user.isEmpty() ? "Enter your game username." : RECOVERY_RECEIPT);
+			if (recoveryName().matches("[A-Za-z0-9 ]{2,12}")) return RecoveryAction.SEND;
+			recovery.setText(recoveryStatus, "Enter your game username.");
 		}
-		return false;
+		return RecoveryAction.NONE;
+	}
+
+	String recoveryName() {
+		return recovery.getControlText(recoveryUsername).trim();
+	}
+
+	void showRecoveryResult(boolean submitted) {
+		recovery.setText(recoveryStatus, submitted ? RECOVERY_RECEIPT : "Discord recovery is temporarily unavailable.");
+	}
+
+	String discordName() {
+		return registration.getControlText(discord).trim().toLowerCase(java.util.Locale.ROOT);
 	}
 
 	String username() {

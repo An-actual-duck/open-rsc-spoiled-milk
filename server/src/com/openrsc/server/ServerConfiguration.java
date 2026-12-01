@@ -917,8 +917,7 @@ public class ServerConfiguration {
 			"SPOILED_MILK_DISCORD_SHOWCASE_COOLDOWN_SECONDS",
 			"discord_item_showcase_cooldown_seconds",
 			60);
-		WANT_DISCORD_BOT = tryReadBool("want_discord_bot").orElse(false)
-			&& CROSS_CHAT_CHANNEL != 0;
+		WANT_DISCORD_BOT = tryReadBool("want_discord_bot").orElse(false);
 
 		// Monitoring to ensure server is online
 		MONITOR_IP = tryReadString("monitor_ip").orElse("localhost");

@@ -45,10 +45,11 @@ returns to the form with the entered information intact. After the server
 confirms registration, return automatically to the main screen and show
 **Account created** there.
 
-A supplied Discord username starts a pending link. Confirm control of the
-Discord account before saving its user ID as the recovery identity. Account
-creation can complete while the link is pending. Update client registration
-and server handling together so the Discord username reaches the linking flow.
+A supplied Discord username starts a pending link. After creating the account,
+the client displays a ten-minute code to DM to Spoiled Bot with `!pair CODE`.
+The bot checks the sender's username and saves the sender's Discord user ID
+only when the code is redeemed. Players can also request a code with `::pair`
+after signing in.
 
 ### Log In and password recovery
 
@@ -67,11 +68,9 @@ The native terrain path has used a black backdrop since the World Builder map
 migration. Restoring the rotating views for native clients needs a separate
 pass with approved views from the current map.
 
-Account creation with a blank Discord field works against the preview server's
-email-free registration configuration. It returns to the main screen after the
-server accepts the account. While linking is pending, a supplied Discord name
-prompts the player to clear the field to continue. The recovery form labels its
-response as a preview while Discord delivery is pending.
+Both Spoiled Milk profiles support registration without an email. Account
+creation completes even if Discord is temporarily unavailable. The form
+returns to the main screen when the server accepts the account.
 
 ## Retired from the player interface
 
@@ -85,21 +84,17 @@ response as a preview while Discord delivery is pending.
 
 ## Discord account identity and recovery rework
 
-Use a linked Discord account as the primary identity for account recovery.
-The server already pairs a signed-in game account with a Discord user ID and
-supports a password reset initiated in a DM with the bot. In the planned
-flow, **Send** on the recovery form starts a reset request for the verified
-Discord link. The bot DMs the linked account to confirm the request. After
-confirmation, the server resets the password and the bot sends a temporary
-password by DM. The player can sign in and change it in Settings.
+**Send** queues a rate-limited request to the verified Discord user ID. The
+bot sends a ten-minute confirmation code. After it delivers a temporary
+password, the server replaces the old credential and closes any current
+session for the account. The temporary password expires after twenty minutes.
+Players can change it in Settings.
 
-Review the bot and server capabilities during the account rework, including
-how to end an active game session after a confirmed reset for a compromised
-account. The current bot reset requires the character to log out first.
-
-The account rework will retire recovery questions and email-based recovery.
-Remove email and personal contact information from the account forms that
-collect them as part of that rework.
+The hosted bot reads its token from the private file named by
+`SPOILED_MILK_DISCORD_ACCOUNT_BOT_TOKEN_FILE`. It connects for DMs even with
+cross-chat disabled. Verify a pair and reset on Discord using a disposable
+account before activating production recovery. Spoiled Milk retires its
+pre-login recovery-question endpoints.
 
 ## Dialogue and item windows
 

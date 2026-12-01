@@ -39,7 +39,7 @@ sourceSets {
 
 dependencies {
     // Only available on jcenter which is due to be shutdown, reference locally
-    implementation files("lib/JDA-4.0.0_55-withDependencies.jar")
+    implementation files("lib/JDA-6.6.0-withDependencies-no-opus.jar")
 
     // Discord
     implementation "com.vdurmont:emoji-java:4.0.0"

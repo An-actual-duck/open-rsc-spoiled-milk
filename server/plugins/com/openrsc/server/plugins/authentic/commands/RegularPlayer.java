@@ -31,7 +31,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
 import static com.openrsc.server.plugins.Functions.*;
 import static com.openrsc.server.plugins.authentic.quests.free.ShieldOfArrav.isBlackArmGang;
@@ -1064,39 +1063,17 @@ public final class RegularPlayer implements CommandTrigger {
 
 	private void pairDiscordID(Player player) {
 		if (player.getCache().hasKey("discordID")) {
-			player.message("Your account is already paired. Please message a mod on discord to unpair.");
-		} else {
-			if (player.getCache().hasKey("pair_token")) {
-				player.message("Your pair token is: " + player.getCache().getString("pair_token"));
-			} else {
-				Random rand = new Random();
-				int tokenLength = 10;
-				StringBuilder builder = new StringBuilder(tokenLength);
-				for (int i = 0; i < tokenLength; i++) {
-					boolean isCharacter = (rand.nextInt(2)) == 1;
-					if (isCharacter) {
-						boolean isCaps = (rand.nextInt(2)) == 1;
-						if (isCaps) {
-							builder.append((char)((rand.nextInt(26)) + 65));
-						} else {
-							builder.append((char)((rand.nextInt(26)) + 97));
-						}
-					} else {
-						builder.append((char)((rand.nextInt(10)) + 48));
-					}
-				}
-
-				player.getCache().store("pair_token", builder.toString());
-
-				try {
-					player.getWorld().getServer().getPlayerService().savePlayerCache(player);
-					player.message("Your pair token is: " + builder.toString());
-				} catch (final GameDatabaseException ex) {
-					LOGGER.catching(ex);
-					player.message("Error while saving token. Please try again or report in Discord.");
-				}
-			}
+			player.message("Your account is already linked to Discord.");
+			return;
 		}
+		com.openrsc.server.net.DiscordService bot = player.getWorld().getServer().getDiscordService();
+		String code = bot == null ? "" : bot.issueAccountPairing(player.getDatabaseID(), "");
+		if (code.isEmpty()) {
+			player.message("Discord pairing is temporarily unavailable.");
+			return;
+		}
+		player.message("DM Spoiled Bot with !pair " + code + " within 10 minutes.");
+		player.message("Keep this code private.");
 	}
 
 	private void sendMessageDiscord(Player player, String[] args) {

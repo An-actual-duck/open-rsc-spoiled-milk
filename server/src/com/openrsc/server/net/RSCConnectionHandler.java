@@ -20,6 +20,8 @@ import java.net.InetSocketAddress;
 
 public class RSCConnectionHandler extends ChannelInboundHandlerAdapter implements AttributeMap {
 	private static final Logger LOGGER = LogManager.getLogger();
+	static final int DISCORD_RECOVERY_OPCODE = 17;
+	static final int DISCORD_RECOVERY_MAGIC = 0x44524331;
 
 	public static final AttributeKey<ConnectionAttachment> attachment = AttributeKey.valueOf("conn-attachment");
 
@@ -76,6 +78,12 @@ public class RSCConnectionHandler extends ChannelInboundHandlerAdapter implement
             if(player==null&&com.openrsc.server.login.StagedLoginSession.handlePreWorld(getServer(),channel,packet)) {
                 ReferenceCountUtil.release(message);return;
             }
+			if (player == null && packet.getID() == DISCORD_RECOVERY_OPCODE && packet.getReadableBytes() >= 4
+				&& packet.getBuffer().getInt(packet.getBuffer().readerIndex()) == DISCORD_RECOVERY_MAGIC) {
+				loginHandler.processDiscordRecovery(packet, channel, getServer());
+				ReferenceCountUtil.release(message);
+				return;
+			}
 			// Authentic client > 194 <= 204 sends packet 32 to request a session ID.
 			if (player == null && packet.getLength() == 2 && packet.getID() == 32) {
 				// The first byte sent by 204 is always 32, the opcode for "session id request"

@@ -147,18 +147,36 @@ public final class DataConversions {
 		return bcryptHashPassword(passwordCompatHashed);
 	}
 
+	private static final String DISCORD_PASSWORD_PREFIX = "discord-reset:";
+
+	public static String hashTemporaryPassword(String password, String salt, long expiresAt) {
+		return DISCORD_PASSWORD_PREFIX + expiresAt + ":" + hashPassword(password, salt);
+	}
+
 	public static final boolean checkPassword(final String passwordPlainText, final String salt, final String passwordHashed) {
 		if(passwordPlainText == null || passwordPlainText.isEmpty() || passwordHashed == null || passwordHashed.isEmpty())
 			return false;
 
+		String hash = passwordHashed;
+		if (hash.startsWith(DISCORD_PASSWORD_PREFIX)) {
+			int separator = hash.indexOf(':', DISCORD_PASSWORD_PREFIX.length());
+			if (separator < 0) return false;
+			try {
+				if (Long.parseLong(hash.substring(DISCORD_PASSWORD_PREFIX.length(), separator)) <= System.currentTimeMillis()) return false;
+			} catch (NumberFormatException invalid) {
+				return false;
+			}
+			hash = hash.substring(separator + 1);
+			if (passwordNeedsRehash(hash)) return false;
+		}
 		final String plainTextCompatHashed = hashPasswordCompatibility(passwordPlainText, salt);
 
 		// Password is in old DB format.
-		if(passwordNeedsRehash(passwordHashed)) {
-			return plainTextCompatHashed.equals(passwordHashed);
+		if(passwordNeedsRehash(hash)) {
+			return plainTextCompatHashed.equals(hash);
 		}
 
-		return BCrypt.checkpw(plainTextCompatHashed, passwordHashed);
+		return BCrypt.checkpw(plainTextCompatHashed, hash);
 	}
 
 	public static final boolean passwordNeedsRehash(final String passwordHashed) {

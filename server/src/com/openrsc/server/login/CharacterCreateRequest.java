@@ -34,6 +34,7 @@ public class CharacterCreateRequest extends LoginExecutorProcess{
 	private boolean authenticClient;
 	private Channel channel;
 	private boolean isSimRegister;
+	private String discordName = "";
 
 	public CharacterCreateRequest(final Server server, final Channel channel, final String username, final String password, final boolean isAuthenticClient, final int clientVersion) {
 		this.server = server;
@@ -118,6 +119,10 @@ public class CharacterCreateRequest extends LoginExecutorProcess{
 		this.email = email;
 	}
 
+	public void setRequestedDiscordName(String name) {
+		if (name.length() >= 2 && name.length() <= 32) discordName = name;
+	}
+
 	public Server getServer() {
 		return server;
 	}
@@ -198,7 +203,8 @@ public class CharacterCreateRequest extends LoginExecutorProcess{
 				}
 
 				/* Create the game character */
-				final int playerId = getServer().getDatabase().createPlayer(getUsername(), getEmail(),
+				String accountEmail = getServer().getConfig().WANT_MYWORLD && !getServer().getConfig().WANT_EMAIL ? "" : getEmail();
+				final int playerId = getServer().getDatabase().createPlayer(getUsername(), accountEmail,
 					DataConversions.hashPassword(getPassword(), null),
 					System.currentTimeMillis() / 1000, getIpAddress());
 
@@ -210,7 +216,12 @@ public class CharacterCreateRequest extends LoginExecutorProcess{
 				}
 
 				LOGGER.info(getIpAddress() + " - Registration successful");
-				getChannel().writeAndFlush(new PacketBuilder().writeByte((byte) 0).toPacket());
+				PacketBuilder response = new PacketBuilder().writeByte((byte) 0);
+				if (!discordName.isEmpty()) {
+					com.openrsc.server.net.DiscordService bot = server.getDiscordService();
+					response.writeString(bot == null ? "" : bot.issueAccountPairing(playerId, discordName));
+				}
+				getChannel().writeAndFlush(response.toPacket());
 			} catch (Exception e) {
 				LOGGER.error("Error while registering {}: ", getUsername(), e);
 				getChannel().writeAndFlush(new PacketBuilder().writeByte((byte) 5).toPacket());
