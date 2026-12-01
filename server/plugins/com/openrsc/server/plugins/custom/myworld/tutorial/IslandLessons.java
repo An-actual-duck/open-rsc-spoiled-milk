@@ -150,27 +150,23 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                 finishDevotion(player, npc);
                 break;
             case DEVOTION_REWARDED:
-                npcsay(player, npc, "So you're interested in cleric spells",
-                    "Cleric spells help nearby allies or weaken nearby enemies",
-                    "Buffs and healing affect party members around you",
-                    "They never target you",
-                    "Cleric spells use sigils to cast",
-                    "They're like runes, but you make them differently",
-                    "Let's learn how to make a god sigil",
-                    "South of here is a cave with some rocks and a pickaxe",
-                    "Mine a piece of stone, then come back and see me");
-                setStage(player, MINING);
+                npcsay(player, npc, "Cleric spells use sigils, a bit like runes.",
+                    "Debuffs weaken enemies. Buffs and heals help nearby party members.",
+                    "Your own buffs and heals won't target you.");
+                if (inventory.hasCatalogID(ItemId.RUNE_STONE.id(), false)) {
+                    teachCarving(player, npc);
+                } else {
+                    npcsay(player, npc, "There's a pickaxe in the cave to the south.",
+                        "Mine a piece of stone and bring it back.");
+                    setStage(player, MINING);
+                }
                 break;
             case MINING:
-                if (inventory.countId(ItemId.RUNE_STONE.id()) == 0) {
+                if (!inventory.hasCatalogID(ItemId.RUNE_STONE.id(), false)) {
                     npcsay(player, npc, "Bring me a piece of stone from the rocks in the cave.");
                     return;
                 }
-                npcsay(player, npc, "Now that you have some stone, grab the chisel from the table behind me",
-                    "Use the chisel on the stone to see the designs you can carve",
-                    "Carve a sigil for any one of the three gods",
-                    "Let me know when you're done");
-                setStage(player, CARVING);
+                teachCarving(player, npc);
                 break;
             case CARVING:
                 boolean carved = ClericSigilProductionCatalog.getUnblessedIdentities(ClericSigilMaterial.STONE)
@@ -179,9 +175,9 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                     npcsay(player, npc, "Use a chisel on stone and choose a god sigil to carve.");
                     return;
                 }
-                npcsay(player, npc, "Good, now use one of the carved sigils on its matching god altar",
-                    "All matching carved sigils in your inventory will be imbued",
-                    "Return to me when you're done");
+                npcsay(player, npc, "Use a carved sigil on its god's altar.",
+                    "It'll imbue every matching sigil you're carrying.",
+                    "Come back when you're done.");
                 setStage(player, BLESSING);
                 break;
             case BLESSING:
@@ -201,29 +197,30 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
         }
     }
 
+    private void teachCarving(Player player, Npc npc) {
+        npcsay(player, npc, "Grab the chisel from the table behind me.",
+            "Use it on your stone and carve a sigil for any god.",
+            "Show me when you've carved one.");
+        setStage(player, CARVING);
+    }
+
     private void startDevotion(Player player, Npc npc) {
-        if (!player.getCache().hasKey(WORSHIP_EXPLAINED)) {
-            npcsay(player, npc, "Where has prayer gone and what is worship?",
-                "That's what I'll be helping you learn today",
-                "Prayer isn't gone, it simply got too big and complex, and became worship",
-                "Worship is now three different prayer sets, one for each god",
-                "An entire set of cleric spells",
-                "And an all new devotion mechanic, that governs how each god feels towards you",
-                "We'll get into how all that works, but first, you need to select a god to worship",
-                "Speak with each of the godly knights over next to the altars to learn about each god",
-                "Choose a god that fits best with your play style",
-                "Don't worry about making the wrong choice",
-                "You can switch at any point by worshipping at another god's altar");
-            player.getCache().store(WORSHIP_EXPLAINED, true);
-            if (SemiTutorialIsland.awaitingAlignment(player)) return;
-        }
         if (SemiTutorialIsland.awaitingAlignment(player)) {
-            npcsay(player, npc, "Worship at an altar to choose a god, then come back and see me.");
+            if (!player.getCache().hasKey(WORSHIP_EXPLAINED)) {
+                npcsay(player, npc, "Prayer's grown into Worship. Each god has their own prayers.",
+                    "Talk to the knights and see whose style suits you.",
+                    "You can always switch gods at another altar.",
+                    "Pray at the altar of your choice, then come back.");
+                player.getCache().store(WORSHIP_EXPLAINED, true);
+            } else {
+                npcsay(player, npc, "Pray at an altar to choose a god, then come back.");
+            }
             return;
         }
-        npcsay(player, npc, "Now that you are worshipping a god, I've got a present for you",
-            "10 piles of bones!", "Bury them all and then talk to me again after");
-        grant(player, BONES, 10, DEVOTION_BONES);
+        if (grant(player, BONES, 10, DEVOTION_BONES)) {
+            npcsay(player, npc, "Good choice. Here are ten bones.",
+                "Bury them and watch for a green message. Then come see me.");
+        }
     }
 
     private void continueDevotion(Player player, Npc npc, Inventory inventory) {
@@ -246,49 +243,38 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                     "Raise your devotion or worship a different god to carry on.");
                 return;
             }
-            npcsay(player, npc, "Looks like you switched gods again mid tutorial, that's fine, you just might need a few more bones.");
-            grant(player, BONES, missing, DEVOTION_BONES);
+            if (grant(player, BONES, missing, DEVOTION_BONES)) {
+                npcsay(player, npc, "Switched gods? That's fine. Bury these to build devotion with this one.");
+            }
             return;
         }
-        npcsay(player, npc, "Did you see the green message? You gained a devotion point",
-            "You'll gain a devotion point every 10 bones you bury",
-            "But what does that do? Well, here is another pile of bones",
-            "Bury them and pay attention to your XP, then talk to me again");
-        grant(player, BONES, 1, DEMONSTRATION_BONE);
+        if (grant(player, BONES, 1, DEMONSTRATION_BONE)) {
+            npcsay(player, npc, "See that green message? Ten bones earn a devotion point.",
+                "Here's one more. See how much XP it gives you.",
+                "Come back after you bury it.");
+        }
     }
 
     private void finishDevotion(Player player, Npc npc) {
-        npcsay(player, npc, "Did you notice? You gained additional XP",
-            "Each point of devotion gives you 10% more Worship XP from offerings",
-            "Devotion ranges from -1000 to 1000, so it can add up quite substantially",
-            "Devotion is remembered for each god individually",
-            "There are other ways to gain and lose devotion",
-            "Check the skill guide for more info on devotion",
-            "Talk to me again if you want to learn about cleric spells");
+        npcsay(player, npc, "See the difference? Devotion gives you more Worship XP from offerings.",
+            "Each god tracks your devotion separately. The Worship guide has more.",
+            "Come back if you'd like to learn Cleric spells.");
         setStage(player, DEVOTION_REWARDED);
     }
 
     private void finishBlessing(Player player, Npc npc) {
-        npcsay(player, npc, "Congrats, what you just performed is a blessing",
-            "Blessing is a secondary skill to worship",
-            "You can make sigils but also god aligned equipment with it",
-            "Here are some imbued stone Grace sigils",
-            "Pair one with a god sigil you just made to cast that god's first buff",
-            "Buffs only affect nearby party members. They never target you");
         if (!grant(player, GRACE, 50, PRAYER_PRACTICE)) return;
-        prayerPractice(player, npc);
+        npcsay(player, npc, "That's Blessing. It works on god-aligned gear, too.",
+            "Take these Grace sigils. Pair one with your god sigil to cast your first buff.",
+            "Come back and I'll show you how prayer points work.");
     }
 
     private void prayerPractice(Player player, Npc npc) {
-        npcsay(player, npc, "The last thing I can teach you is about the new way prayer points work.",
-            "Prayers don't drain points anymore.",
-            "There's no level requirement to turn them on.",
-            "Turning a prayer on reserves points for as long as it's active.",
-            "Turn it off and you get those points back right away.",
-            "You can keep several prayers on as long as you have enough free points.",
-            "Some special prayers still need the right equipment.",
-            "Here, I'll give you 100 extra prayer points for five minutes.",
-            "Try stacking prayers to see how their benefits work together.");
+        npcsay(player, npc, "One last thing. Prayers reserve points while they're on.",
+            "Turn one off and you get those points back right away.",
+            "There's no level requirement, though some prayers still need the right gear.",
+            "Here, have 100 extra points for five minutes.",
+            "Try keeping a few prayers on at once.");
         SemiTutorialIsland.startPrayerPractice(player);
     }
 
