@@ -65,7 +65,7 @@ final class WorkshopLessons {
                     break;
                 case 3:
                     IslandRewards.HIDES.offer(player, npc);
-                    return;
+                    break;
                 default:
                     return;
             }
