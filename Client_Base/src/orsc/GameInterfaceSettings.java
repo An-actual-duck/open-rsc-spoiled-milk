@@ -9,11 +9,13 @@ public final class GameInterfaceSettings {
 	static final String UI_SIZE_KEY = "game_ui_size";
 	static final String TEXT_SIZE_KEY = "game_ui_text_size";
 	static final String CHAT_BACKGROUND_KEY = "game_ui_chat_background";
+	private static final String DIALOGUE_AUTO_CLOSE_KEY = "game_ui_dialogue_auto_close";
 
 	private static Size size = Size.STANDARD;
 	private static final Map<Element, Size> elementSizes = new EnumMap<>(Element.class);
 	private static TextSize textSize = TextSize.STANDARD;
 	private static boolean chatBackground;
+	private static boolean dialogueAutoClose;
 
 	private GameInterfaceSettings() {
 	}
@@ -59,6 +61,14 @@ public final class GameInterfaceSettings {
 		chatBackground = !chatBackground;
 	}
 
+	static boolean dialogueAutoClose() {
+		return dialogueAutoClose;
+	}
+
+	static void toggleDialogueAutoClose() {
+		dialogueAutoClose = !dialogueAutoClose;
+	}
+
 	static void cycleSize() {
 		if (elementSizes.isEmpty()) size = size.nextPreset();
 		elementSizes.clear();
@@ -91,6 +101,7 @@ public final class GameInterfaceSettings {
 
 	static void loadFromClientSettings(Properties properties) {
 		chatBackground = Boolean.parseBoolean(properties.getProperty(CHAT_BACKGROUND_KEY));
+		dialogueAutoClose = Boolean.parseBoolean(properties.getProperty(DIALOGUE_AUTO_CLOSE_KEY));
 		size = Size.fromSetting(properties.getProperty(UI_SIZE_KEY), Size.STANDARD);
 		elementSizes.clear();
 		for (Element element : Element.ALL) {
@@ -107,6 +118,7 @@ public final class GameInterfaceSettings {
 
 	static void saveToClientSettings(Properties properties) {
 		properties.setProperty(CHAT_BACKGROUND_KEY, Boolean.toString(chatBackground));
+		properties.setProperty(DIALOGUE_AUTO_CLOSE_KEY, Boolean.toString(dialogueAutoClose));
 		properties.setProperty(UI_SIZE_KEY, Integer.toString(size.percent));
 		for (Element element : Element.ALL) {
 			Size choice = elementSizes.get(element);

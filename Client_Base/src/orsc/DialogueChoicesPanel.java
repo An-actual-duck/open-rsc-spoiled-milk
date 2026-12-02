@@ -2,6 +2,7 @@ package orsc;
 
 import orsc.graphics.two.GraphicsController;
 
+import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.ToIntFunction;
@@ -11,12 +12,17 @@ final class DialogueChoicesPanel {
 	static final int CANCEL = -1;
 	static final int NO_SELECTION = -2;
 	static final int DISMISS_HISTORY = -3;
+	static final int TOGGLE_AUTO_CLOSE = -4;
 	private static final String HEADING = "Choose a response";
+	private static final String AUTO_CLOSE = "Auto close";
 
 	private final int left, top, width, bottom, padding;
 	private final int speechHeight, portraitSize, historyLeft, historyRight;
 	private final int headerHeight, lineHeight, labelFont, bodyFont, scrollWidth;
 	private final int closeSize;
+	private final int footerHeight;
+	private final int checkSize;
+	private final Rectangle autoCloseButton;
 	private final Transcript transcript;
 	private final boolean finished;
 	private final List<SpeechLine> speech = new ArrayList<>();
@@ -41,7 +47,13 @@ final class DialogueChoicesPanel {
 		scrollWidth = size.pixels(24);
 		closeSize = Math.max(labelHeight + 4, size.pixels(20));
 
-		int hardLimit = Math.max(1, anchorBottom - padding);
+		checkSize = Math.max(size.pixels(13), labelHeight - 3);
+		int buttonHeight = Math.max(size.pixels(26), labelHeight + padding);
+		footerHeight = transcript == null ? 0 : buttonHeight + padding;
+		autoCloseButton = transcript == null ? null : new Rectangle(left + padding,
+			bottom - footerHeight, Math.min(width - 2 * padding, checkSize + measure.applyAsInt(AUTO_CLOSE) + 3 * padding),
+			buttonHeight);
+		int hardLimit = Math.max(1, anchorBottom - padding - footerHeight);
 		int responsePadding = count == 0 ? 0 : padding;
 		int responseHeight = layoutResponses(numbered, choices, count, measure);
 		if (transcript == null) {
@@ -62,7 +74,7 @@ final class DialogueChoicesPanel {
 			int historyHeight = layoutSpeech(textWidth, size.pixels(4), measure);
 			int speechMinimum = Math.min(Math.max(portraitSize, lineHeight * 2) + padding * 2,
 				Math.max(0, hardLimit - responseOverhead - responseMinimum));
-			int halfScreenLimit = anchorBottom - viewportHeight / 2;
+			int halfScreenLimit = anchorBottom - viewportHeight / 2 - footerHeight;
 			int panelLimit = Math.min(hardLimit, Math.max(halfScreenLimit,
 				speechMinimum + responseOverhead + responseMinimum));
 			int responseRoom = panelLimit - speechMinimum - responseOverhead;
@@ -70,7 +82,7 @@ final class DialogueChoicesPanel {
 				: Math.min(responseRoom, Math.max(responseMinimum, (panelLimit - responseOverhead) / 2));
 			speechHeight = Math.min(Math.max(portraitSize, historyHeight) + padding * 2,
 				panelLimit - responseOverhead - responseViewport);
-			top = bottom - speechHeight - responseOverhead - responseViewport;
+			top = bottom - footerHeight - speechHeight - responseOverhead - responseViewport;
 			historyMaxScroll = Math.max(0, historyHeight - (speechHeight - padding * 2));
 		}
 		responseMaxScroll = Math.max(0, responseHeight - (visibleBottom() - visibleTop()));
@@ -117,6 +129,7 @@ final class DialogueChoicesPanel {
 
 	int activate(int mouseX, int mouseY) {
 		if (!contains(mouseX, mouseY)) return CANCEL;
+		if (autoCloseButton != null && autoCloseButton.contains(mouseX, mouseY)) return TOGGLE_AUTO_CLOSE;
 		if (finished && mouseX >= left + width - padding - closeSize && mouseX < left + width - padding
 			&& mouseY >= top + padding / 2 && mouseY < top + padding / 2 + closeSize) {
 			return DISMISS_HISTORY;
@@ -172,10 +185,13 @@ final class DialogueChoicesPanel {
 		void draw(int x, int y, int size, boolean player);
 	}
 
-	void draw(GraphicsController surface, int mouseX, int mouseY, PortraitPainter portraits) {
+	void draw(GraphicsController surface, int mouseX, int mouseY, boolean autoClose, PortraitPainter portraits) {
 		surface.drawBoxAlpha(left, top, width, bottom - top, InterfacePalette.PANEL, 224);
 		surface.drawBoxBorder(left, width, top, bottom - top, InterfacePalette.BORDER);
-		if (transcript != null) drawTranscript(surface, portraits, mouseX, mouseY);
+		if (transcript != null) {
+			drawTranscript(surface, portraits, mouseX, mouseY);
+			drawAutoClose(surface, mouseX, mouseY, autoClose);
+		}
 		if (responses.isEmpty()) return;
 
 		surface.drawString(HEADING, left + padding * 2, visibleTop() - padding, 0xFFDC82, labelFont);
@@ -203,6 +219,21 @@ final class DialogueChoicesPanel {
 		if (responseMaxScroll > 0) {
 			drawScrollControls(surface, responseScrollX(), visibleTop(), visibleBottom(), responseScroll, responseMaxScroll);
 		}
+	}
+
+	private void drawAutoClose(GraphicsController surface, int mouseX, int mouseY, boolean checked) {
+		Rectangle button = autoCloseButton;
+		int color = button.contains(mouseX, mouseY) ? InterfacePalette.CONTROL_HOVER : InterfacePalette.ROW;
+		surface.drawBoxAlpha(button.x, button.y, button.width, button.height, color, 224);
+		int checkX = button.x + padding / 2;
+		int checkY = button.y + (button.height - checkSize) / 2;
+		surface.drawBox(checkX, checkY, checkSize, checkSize, checked ? InterfacePalette.CONTROL_SELECTED : InterfacePalette.INSET);
+		surface.drawBoxBorder(checkX, checkSize, checkY, checkSize, InterfacePalette.BORDER);
+		int baseline = button.y + (button.height + surface.fontHeight(labelFont)) / 2 - 3;
+		if (checked) {
+			surface.drawColoredStringCentered(checkX + checkSize / 2, "X", InterfacePalette.TEXT, 0, labelFont, baseline);
+		}
+		surface.drawString(AUTO_CLOSE, checkX + checkSize + padding / 2, baseline, InterfacePalette.TEXT, labelFont);
 	}
 
 	private void drawTranscript(GraphicsController surface, PortraitPainter portraits, int mouseX, int mouseY) {
@@ -267,7 +298,7 @@ final class DialogueChoicesPanel {
 	}
 
 	private int visibleBottom() {
-		return bottom - (responses.isEmpty() ? 0 : padding);
+		return bottom - footerHeight - (responses.isEmpty() ? 0 : padding);
 	}
 
 	static final class Transcript {

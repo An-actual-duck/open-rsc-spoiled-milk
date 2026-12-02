@@ -1678,10 +1678,14 @@ public final class mudclient implements Runnable {
 	}
 
 	private void applyGameInterfaceSettings() {
+		saveGameInterfaceSettings();
+		chatLayoutDirty = true;
+	}
+
+	private static void saveGameInterfaceSettings() {
 		Properties props = loadClientSettings();
 		GameInterfaceSettings.saveToClientSettings(props);
 		saveClientSettings(props);
-		chatLayoutDirty = true;
 	}
 
 	private static void saveClientSetting(String key, String value) {
@@ -8784,7 +8788,9 @@ public final class mudclient implements Runnable {
 		panel.scrollTranscript(dialogueHistoryScroll.getAndSet(0));
 		if (mouseButtonClick != 0 && (choices || pointerInside)) {
 			int action = panel.activate(mouseX, mouseY);
-			if (action == DialogueChoicesPanel.DISMISS_HISTORY) {
+			if (action == DialogueChoicesPanel.TOGGLE_AUTO_CLOSE && mouseButtonClick == 1) {
+				toggleDialogueAutoClose();
+			} else if (action == DialogueChoicesPanel.DISMISS_HISTORY) {
 				clearDialogueHistory();
 			} else if (choices && action >= DialogueChoicesPanel.CANCEL) {
 				submitDialogueChoice(action);
@@ -14379,7 +14385,7 @@ public final class mudclient implements Runnable {
 				}
 				dialogue = dialoguePanel();
 				if (dialogue != null) {
-					dialogue.draw(getSurface(), mouseX, mouseY, dialoguePortraits);
+					dialogue.draw(getSurface(), mouseX, mouseY, GameInterfaceSettings.dialogueAutoClose(), dialoguePortraits);
 				}
 			}
 			this.mouseButtonClick = 0;
@@ -19004,6 +19010,7 @@ public final class mudclient implements Runnable {
 	// wrench settings menu
 	private static final String[] SETTINGS_TAB_LABELS = {"Social", "General", "Graphics"};
 	private static final int CHAT_BACKGROUND_ACTION = 79;
+	private static final int DIALOGUE_AUTO_CLOSE_ACTION = 80;
 
 	private SettingsPanelLayout settingsPanelLayout() {
 		if (chatLayout == null) return null;
@@ -19575,6 +19582,8 @@ public final class mudclient implements Runnable {
 		if (chatLayout != null) {
 			add.accept("@whi@Chat background - " + (GameInterfaceSettings.chatBackground() ? "@gre@On" : "@red@Off"),
 				CHAT_BACKGROUND_ACTION);
+			add.accept("@whi@Auto close dialog box - " + (GameInterfaceSettings.dialogueAutoClose() ? "@gre@On" : "@red@Off"),
+				DIALOGUE_AUTO_CLOSE_ACTION);
 		}
 		// Keep the Android row subject to the same temporary availability gate
 		// as desktop Graphics.
@@ -20107,6 +20116,10 @@ public final class mudclient implements Runnable {
 	}
 
 	private void applyGeneralSettingsRow(int settingIndex) {
+		if (settingIndex == DIALOGUE_AUTO_CLOSE_ACTION) {
+			toggleDialogueAutoClose();
+			return;
+		}
 		if (settingIndex == CHAT_BACKGROUND_ACTION) {
 			GameInterfaceSettings.toggleChatBackground();
 			applyGameInterfaceSettings();
@@ -30980,7 +30993,17 @@ public final class mudclient implements Runnable {
 		if (dialogueMenuId == id) setOptionsMenuShow(false);
 		dialogueId = 0;
 		dialogueMenuId = 0;
-		dialogueChoicesPanel = null;
+		if (GameInterfaceSettings.dialogueAutoClose()) {
+			clearDialogueHistory();
+		} else {
+			dialogueChoicesPanel = null;
+		}
+	}
+
+	private void toggleDialogueAutoClose() {
+		GameInterfaceSettings.toggleDialogueAutoClose();
+		saveGameInterfaceSettings();
+		if (GameInterfaceSettings.dialogueAutoClose() && dialogueId == 0) clearDialogueHistory();
 	}
 
 	private void clearDialoguePresentation() {
