@@ -82,14 +82,15 @@ final class CraftingWindow {
 		int line = surface.fontHeight(font);
 		int gap = size(8);
 		int available = Math.max(1, client.getGameWidth() - 2 * gap);
-		int dockWidth = Math.min(Math.max(size(218), measure(font, "Keep window open") + 5 * gap), available / 3);
+		int quantityWidth = 6 * (measure(font, "+5") + 4) + 4 * gap;
+		int dockWidth = Math.min(Math.max(size(218), Math.max(quantityWidth,
+			measure(font, "Remember last input") + 5 * gap)), available / 3);
 		int dockSpace = teleportPicker ? 0 : dockWidth + gap;
 		int width = Math.min(size(teleportPicker ? 440 : 600), available - dockSpace);
 		int x = (client.getGameWidth() - width - dockSpace) / 2;
 		int panelBottom = client.getCraftingPanelBottom();
-		int height = Math.min(size(teleportPicker ? 270 : 428), panelBottom - 2 * gap);
-		int y = Math.min((client.getGameHeight() - height) / 2, panelBottom - height - gap);
-		boolean compactHeight = height < size(370);
+		int preferredHeight = size(teleportPicker ? 270 : 428);
+		boolean compactHeight = Math.min(preferredHeight, panelBottom - 2 * gap) < size(370);
 		int verticalGap = compactHeight ? Math.max(4, gap / 2) : gap;
 		int header = Math.max(size(compactHeight ? 28 : 37), surface.fontHeight(titleFont) + 2 * verticalGap);
 		int tabHeight = Math.max(size(compactHeight ? 22 : 26), line + verticalGap);
@@ -110,6 +111,15 @@ final class CraftingWindow {
 		int tooltipHeight = 2 * line + verticalGap;
 		int costHeight = teleportPicker ? tabHeight + 2 * verticalGap
 			: Math.max(size(compactHeight ? 69 : 82), 2 * line + size(40));
+		int pageHeight = Math.max(size(24), line + gap / 2);
+		int gridMinimumHeight = Math.max(2 * tabHeight, pageHeight + size(47)) + gap;
+		int contentMinimumHeight = header + tabsHeight + tooltipHeight + costHeight
+			+ (tabRows > 0 ? 4 : 3) * verticalGap + gridMinimumHeight;
+		int buttonHeight = Math.max(size(26), line + gap);
+		int controlsHeight = teleportPicker ? 0 : header + line + 5 * gap + buttonHeight
+			* (5 + (session.productionRememberSupported ? 1 : 0) + (session.productionKeepOpenSupported ? 1 : 0));
+		int height = Math.min(panelBottom - 2 * gap, Math.max(preferredHeight, Math.max(contentMinimumHeight, controlsHeight)));
+		int y = Math.min((client.getGameHeight() - height) / 2, panelBottom - height - gap);
 		int tabsY = y + header + verticalGap;
 		int tooltipY = tabsY + tabsHeight + (tabRows > 0 ? verticalGap : 0);
 		int contentY = tooltipY + tooltipHeight + verticalGap;
@@ -346,7 +356,7 @@ final class CraftingWindow {
 	private void drawControls(int x, int y, int width, int height, int header, int gap, int titleFont, int font) {
 		frame(x, y, width, height);
 		client.getSurface().drawVerticalGradient(x + 1, y + 1, width - 2, header - 1, InterfacePalette.HEADER_LIGHT, InterfacePalette.HEADER_DARK);
-		draw("Crafting controls", x + gap, baseline(y, header, titleFont), titleFont, TEXT);
+		draw(fit("Crafting controls", titleFont, width - 2 * gap), x + gap, baseline(y, header, titleFont), titleFont, TEXT);
 		int left = x + gap;
 		int inner = width - 2 * gap;
 		int line = client.getSurface().fontHeight(font);
@@ -487,7 +497,7 @@ final class CraftingWindow {
 	}
 
 	private static int size(int pixels) {
-		return GameInterfaceSettings.size().pixels(pixels);
+		return GameInterfaceSettings.size(GameInterfaceSettings.Element.CRAFTING).pixels(pixels);
 	}
 
 	private static int limit(int value, int maximum) {

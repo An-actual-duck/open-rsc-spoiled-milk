@@ -23,7 +23,7 @@ final class MinimapFrameLayout {
 		int limit = floating ? Math.min(gameHeight, anchor) : gameHeight;
 		if (left < chatRight) limit = Math.min(limit, chatEntryTop);
 		bottom = Math.min(top + size.pixels(420), limit - padding);
-		headerHeight = size.pixels(SideToolbarLayout.HEADER_HEIGHT);
+		headerHeight = SideToolbarLayout.headerHeight(size);
 		viewport = new MapViewport(left + padding, top + headerHeight + padding / 2,
 			left + width - padding, bottom - padding, size, text, labelLine);
 		int buttonSize = headerHeight - 2 * size.pixels(2);

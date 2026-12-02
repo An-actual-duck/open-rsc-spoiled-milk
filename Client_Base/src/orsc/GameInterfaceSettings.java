@@ -1,5 +1,7 @@
 package orsc;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Properties;
 
 /** Local preferences for the game interface. */
@@ -9,6 +11,7 @@ public final class GameInterfaceSettings {
 	static final String CHAT_BACKGROUND_KEY = "game_ui_chat_background";
 
 	private static Size size = Size.STANDARD;
+	private static final Map<Element, Size> elementSizes = new EnumMap<>(Element.class);
 	private static TextSize textSize = TextSize.STANDARD;
 	private static boolean chatBackground;
 
@@ -19,13 +22,29 @@ public final class GameInterfaceSettings {
 		return size.fits(RenderSurfaceSettings.getHeight());
 	}
 
+	public static Size size(Element element) {
+		return sizePreference(element).fits(RenderSurfaceSettings.getHeight());
+	}
+
+	static Size sizePreference(Element element) {
+		return elementSizes.getOrDefault(element, size);
+	}
+
 	static Size sizePreference() {
 		return size;
 	}
 
 	static String sizeLabel() {
-		Size fitted = size();
-		return size.label + (fitted == size ? "" : " (fits at " + fitted.label + ")");
+		return elementSizes.isEmpty() ? sizeLabel(size) : "Custom";
+	}
+
+	static String sizeLabel(Element element) {
+		return sizeLabel(sizePreference(element));
+	}
+
+	private static String sizeLabel(Size preference) {
+		Size fitted = preference.fits(RenderSurfaceSettings.getHeight());
+		return preference.label + (fitted == preference ? "" : " (fits at " + fitted.label + ")");
 	}
 
 	public static TextSize textSize() {
@@ -41,18 +60,28 @@ public final class GameInterfaceSettings {
 	}
 
 	static void cycleSize() {
-		switch (size) {
-			case STANDARD:
-			case LARGE:
-				size = Size.EXTRA_LARGE;
-				break;
-			case EXTRA_LARGE:
-				size = Size.DOUBLE;
-				break;
-			default:
-				size = Size.STANDARD;
-				break;
+		if (elementSizes.isEmpty()) size = size.nextPreset();
+		elementSizes.clear();
+	}
+
+	static void cycleSize(Element element) {
+		setSize(element, sizePreference(element).nextPreset());
+		normalizeElementSizes();
+	}
+
+	private static void setSize(Element element, Size choice) {
+		if (choice == size) elementSizes.remove(element);
+		else elementSizes.put(element, choice);
+	}
+
+	private static void normalizeElementSizes() {
+		if (elementSizes.size() != Element.ALL.length) return;
+		Size first = sizePreference(Element.ALL[0]);
+		for (Size choice : elementSizes.values()) {
+			if (choice != first) return;
 		}
+		size = first;
+		elementSizes.clear();
 	}
 
 	static void cycleTextSize() {
@@ -62,12 +91,12 @@ public final class GameInterfaceSettings {
 
 	static void loadFromClientSettings(Properties properties) {
 		chatBackground = Boolean.parseBoolean(properties.getProperty(CHAT_BACKGROUND_KEY));
-		size = Size.STANDARD;
-		for (Size choice : Size.values()) {
-			if (Integer.toString(choice.percent).equals(properties.getProperty(UI_SIZE_KEY))) {
-				size = choice;
-			}
+		size = Size.fromSetting(properties.getProperty(UI_SIZE_KEY), Size.STANDARD);
+		elementSizes.clear();
+		for (Element element : Element.ALL) {
+			setSize(element, Size.fromSetting(properties.getProperty(element.key), size));
 		}
+		normalizeElementSizes();
 		textSize = TextSize.STANDARD;
 		for (TextSize choice : TextSize.values()) {
 			if (choice.id.equals(properties.getProperty(TEXT_SIZE_KEY))) {
@@ -79,11 +108,42 @@ public final class GameInterfaceSettings {
 	static void saveToClientSettings(Properties properties) {
 		properties.setProperty(CHAT_BACKGROUND_KEY, Boolean.toString(chatBackground));
 		properties.setProperty(UI_SIZE_KEY, Integer.toString(size.percent));
+		for (Element element : Element.ALL) {
+			Size choice = elementSizes.get(element);
+			if (choice == null) properties.remove(element.key);
+			else properties.setProperty(element.key, Integer.toString(choice.percent));
+		}
 		properties.setProperty(TEXT_SIZE_KEY, textSize.id);
 	}
 
+	public enum Element {
+		TOOLBAR("toolbar", "Toolbar"),
+		INVENTORY("inventory", "Inventory and equipment"),
+		MINIMAP("minimap", "Minimap"),
+		ACCOMPLISHMENTS("accomplishments", "Skills and quests"),
+		MAGE("mage", "Mage"),
+		CLERIC("cleric", "Cleric"),
+		PRAYER("prayer", "Prayer"),
+		SUMMONING("summoning", "Summoning"),
+		SOCIAL("social", "Social"),
+		SETTINGS("settings", "Settings"),
+		CHAT("chat", "Chat bar"),
+		DIALOGUE("dialogue", "NPC dialogue"),
+		CRAFTING("crafting", "Crafting"),
+		SHOP("shop", "Shops");
+
+		static final Element[] ALL = values();
+		final String key;
+		final String label;
+
+		Element(String id, String label) {
+			key = UI_SIZE_KEY + "_" + id;
+			this.label = label;
+		}
+	}
+
 	public enum Size {
-		COMPACT(75, "0.75x"), STANDARD(100, "1x"), LARGE(125, "1.25x"), EXTRA_LARGE(150, "1.5x"), DOUBLE(200, "2x");
+		HALF(50, "0.5x"), COMPACT(75, "0.75x"), STANDARD(100, "1x"), LARGE(125, "1.25x"), EXTRA_LARGE(150, "1.5x"), DOUBLE(200, "2x");
 
 		final int percent;
 		final String label;
@@ -91,6 +151,28 @@ public final class GameInterfaceSettings {
 		Size(int percent, String label) {
 			this.percent = percent;
 			this.label = label;
+		}
+
+		static Size fromSetting(String value, Size fallback) {
+			for (Size choice : values()) {
+				if (Integer.toString(choice.percent).equals(value)) return choice;
+			}
+			return fallback;
+		}
+
+		Size nextPreset() {
+			switch (this) {
+				case HALF:
+				case COMPACT:
+					return STANDARD;
+				case STANDARD:
+				case LARGE:
+					return EXTRA_LARGE;
+				case EXTRA_LARGE:
+					return DOUBLE;
+				default:
+					return HALF;
+			}
 		}
 
 		public int pixels(int baseline) {

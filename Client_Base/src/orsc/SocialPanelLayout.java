@@ -70,7 +70,9 @@ final class SocialPanelLayout {
 
 		int limit = bottomLauncher ? anchor - padding : chatTop;
 		if (left < chatRight) limit = Math.min(limit, chatTop - padding);
-		int height = Math.min(size.pixels(342), limit - (bottomLauncher ? padding : anchor));
+		int contentLines = clans ? 3 : 1;
+		int minimumHeight = tabHeight + actionHeight + contentLines * bodyLine + rowHeight + 4 * padding;
+		int height = Math.min(Math.max(size.pixels(342), minimumHeight), limit - (bottomLauncher ? padding : anchor));
 		top = bottomLauncher ? limit - height : anchor;
 		bottom = top + height;
 	}

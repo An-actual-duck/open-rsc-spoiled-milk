@@ -1,6 +1,8 @@
 package orsc;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 import java.util.Collections;
 
@@ -19,6 +21,7 @@ public final class NativeHdInterfaceFixture {
 			"Selectable resolutions");
 
 		verifyIndependentSizing();
+		verifyCustomSizing();
 		verifyAbilityBookSettings();
 		verifySettingRows(preview);
 		verifyGraphicsTuningDrag();
@@ -99,13 +102,41 @@ public final class NativeHdInterfaceFixture {
 			false, false, false, false);
 		int sizeRow = -1;
 		int textRow = -1;
-		for (RendererSettingsPanel.Row row : RendererSettingsPanel.rows(state)) {
-			if (row.label.contains("UI size -")) sizeRow = row.action;
+		List<RendererSettingsPanel.Row> rows = RendererSettingsPanel.rows(state);
+		for (RendererSettingsPanel.Row row : rows) {
+			if (row.label.contains("UI Scaling -")) sizeRow = row.action;
 			if (row.label.contains("Text size -")) textRow = row.action;
 		}
 		check(preview == (sizeRow >= 0 && textRow >= 0), "Sizing controls follow preview admission");
 		if (preview) {
 			check(sizeRow != textRow, "Each preference has its own action");
+			List<GameInterfaceSettings.Element> selected = new ArrayList<>();
+			RendererSettingsPanel.Actions actions = new RendererSettingsPanel.Actions() {
+				@Override public void perform(RendererSettingsPanel.Action action) {
+					throw new AssertionError("Element row dispatched a global action");
+				}
+
+				@Override public void rendererTuningChanged(String control, int level, float value) {
+					throw new AssertionError("Element row dispatched a rendering adjustment");
+				}
+
+				@Override public void cycleInterfaceElementSize(GameInterfaceSettings.Element element) {
+					selected.add(element);
+				}
+			};
+			for (List<RendererSettingsPanel.Row> variant :
+				java.util.Arrays.asList(rows, RendererSettingsPanel.previewRows(state))) {
+				int first = 0;
+				while (variant.get(first).action != sizeRow) first++;
+				selected.clear();
+				for (GameInterfaceSettings.Element element : GameInterfaceSettings.Element.ALL) {
+					RendererSettingsPanel.Row row = variant.get(++first);
+					check(row.label.contains(element.label + " -"), "Each element appears below UI Scaling");
+					check(RendererSettingsPanel.applyRowAction(row.action, state, true, actions),
+						"Each visible row accepts a click");
+					check(selected.get(selected.size() - 1) == element, "The row changes its own element");
+				}
+			}
 		}
 	}
 
@@ -142,7 +173,9 @@ public final class NativeHdInterfaceFixture {
 			&& GameInterfaceSettings.Size.DOUBLE.fits(1080) == GameInterfaceSettings.Size.DOUBLE,
 			"Large UI preferences fit small surfaces and scale fully at 1080p");
 		GameInterfaceSettings.cycleSize();
-		check(GameInterfaceSettings.sizePreference() == GameInterfaceSettings.Size.STANDARD, "2x cycles back to 1x");
+		check(GameInterfaceSettings.sizePreference() == GameInterfaceSettings.Size.HALF, "0.5x follows 2x");
+		GameInterfaceSettings.cycleSize();
+		check(GameInterfaceSettings.sizePreference() == GameInterfaceSettings.Size.STANDARD, "1x follows 0.5x");
 		check(GameInterfaceSettings.textSize() == GameInterfaceSettings.TextSize.EXTRA_LARGE, "Text size reload");
 		check("960x540".equals(settings.getProperty(RenderSurfaceSettings.SURFACE_MODE_PROPERTY_KEY))
 			&& RenderSurfaceSettings.getMode() == renderMode, "Sizing changes preserve framebuffer settings");
@@ -158,6 +191,40 @@ public final class NativeHdInterfaceFixture {
 		check(compactWithBigText.entryHeight >= compactWithBigText.lineHeight
 			&& compactWithBigText.recentBaseline(4) - compactWithBigText.lineHeight >= compactWithBigText.historyTop(),
 			"Compact geometry fits large text");
+	}
+
+	private static void verifyCustomSizing() {
+		Properties settings = new Properties();
+		settings.setProperty(GameInterfaceSettings.UI_SIZE_KEY, "200");
+		settings.setProperty(GameInterfaceSettings.TEXT_SIZE_KEY, "medium");
+		settings.setProperty(GameInterfaceSettings.Element.MAGE.key, "invalid");
+		GameInterfaceSettings.loadFromClientSettings(settings);
+		check(GameInterfaceSettings.sizePreference(GameInterfaceSettings.Element.MAGE) == GameInterfaceSettings.Size.DOUBLE,
+			"Invalid overrides inherit the previous global preset");
+		GameInterfaceSettings.cycleSize(GameInterfaceSettings.Element.MINIMAP);
+		check("Custom".equals(GameInterfaceSettings.sizeLabel()), "A differing element selects Custom");
+		check(GameInterfaceSettings.size(GameInterfaceSettings.Element.MINIMAP) == GameInterfaceSettings.Size.HALF,
+			"The minimap supports 0.5x in a mixed layout");
+		check(GameInterfaceSettings.sizePreference(GameInterfaceSettings.Element.TOOLBAR) == GameInterfaceSettings.Size.DOUBLE,
+			"Scaling the minimap preserves toolbar scale");
+		GameInterfaceSettings.saveToClientSettings(settings);
+		GameInterfaceSettings.loadFromClientSettings(new Properties());
+		GameInterfaceSettings.loadFromClientSettings(settings);
+		check("Custom".equals(GameInterfaceSettings.sizeLabel())
+			&& GameInterfaceSettings.sizePreference(GameInterfaceSettings.Element.MINIMAP) == GameInterfaceSettings.Size.HALF
+			&& GameInterfaceSettings.textSize() == GameInterfaceSettings.TextSize.MEDIUM,
+			"Mixed scales and independent text size survive restart");
+
+		for (GameInterfaceSettings.Element element : GameInterfaceSettings.Element.ALL) {
+			if (element != GameInterfaceSettings.Element.MINIMAP) GameInterfaceSettings.cycleSize(element);
+		}
+		check("0.5x".equals(GameInterfaceSettings.sizeLabel()), "Matching scales return to their shared preset");
+		GameInterfaceSettings.saveToClientSettings(settings);
+		check(!settings.containsKey(GameInterfaceSettings.Element.MINIMAP.key), "Uniform preset clears redundant overrides");
+		GameInterfaceSettings.cycleSize(GameInterfaceSettings.Element.MAGE);
+		GameInterfaceSettings.cycleSize();
+		check("0.5x".equals(GameInterfaceSettings.sizeLabel()), "Cycling from Custom restores the uniform preset");
+		GameInterfaceSettings.loadFromClientSettings(new Properties());
 	}
 
 	private static void verifyInventoryBounds(int width, int height, GameInterfaceSettings.Size size,
@@ -227,7 +294,7 @@ public final class NativeHdInterfaceFixture {
 			check(toolbar.buttonAt(x + toolbar.buttonSize, toolbar.top) == next, "Adjacent buttons touch");
 		}
 		check(toolbar.buttonAt(toolbar.left, toolbar.bottom()) == -1, "Toolbar stops above sidebar title");
-		check(toolbar.panelTop() - toolbar.bottom() == size.pixels(23), "Sidebar title height scales");
+		check(toolbar.panelTop() - toolbar.bottom() == Math.max(16, size.pixels(23)), "Sidebar title height scales");
 		if (bottomLauncher && toolbar.left < chat.left + chat.width) {
 			check(toolbar.bottom() < chat.entryTop(), "Lower toolbar fits above chat");
 		}
@@ -257,8 +324,10 @@ public final class NativeHdInterfaceFixture {
 		int firstQuestY = panel.listTop(AccomplishmentsLayout.QUESTS);
 		AccomplishmentsLayout.QuestRow firstQuest = panel.quests.get(0);
 		check(firstQuest.lines.size() > 1, "Long quest name wraps");
-		check(panel.questAt(panel.bodyLeft(), firstQuestY + firstQuest.height - 1, 0) == 1, "Wrapped row keeps its first ID");
-		check(panel.questAt(panel.bodyLeft(), firstQuestY + firstQuest.height, 0) == 3, "Next row skips missing quest IDs");
+		int firstQuestScroll = Math.max(0, firstQuest.height - (panel.listBottom() - firstQuestY - 1));
+		int nextQuestY = firstQuestY + firstQuest.height - firstQuestScroll;
+		check(panel.questAt(panel.bodyLeft(), nextQuestY - 1, firstQuestScroll) == 1, "Wrapped row keeps its first ID");
+		check(panel.questAt(panel.bodyLeft(), nextQuestY, firstQuestScroll) == 3, "Next row skips missing quest IDs");
 		int maxScroll = panel.clampScroll(AccomplishmentsLayout.QUESTS, 100_000);
 		check(maxScroll > 0 && panel.questAt(panel.bodyLeft(), panel.listBottom() - 1, maxScroll) == 59,
 			"Last visible quest at maximum scroll");
@@ -349,13 +418,14 @@ public final class NativeHdInterfaceFixture {
 				}
 			}
 			check(panel.tabAt(panel.left, panel.top + panel.tabHeight) == -1, "Social tabs end at the content");
-			int listTop = panel.listTop(SocialPanelLayout.CLAN, true);
-			int rows = panel.visibleRows(SocialPanelLayout.CLAN, listTop);
-			check(rows > 0, "Clan details leave room for members at " + width + "x" + height + " / " + size + " / " + text + " / bottom=" + bottomLauncher);
-			check(panel.rowAt(SocialPanelLayout.CLAN, panel.bodyLeft(), listTop + (rows - 1) * panel.rowHeight, listTop, 2, 100) == rows + 1,
+			int activeList = clans ? SocialPanelLayout.CLAN : SocialPanelLayout.FRIENDS;
+			int listTop = panel.listTop(activeList, clans);
+			int rows = panel.visibleRows(activeList, listTop);
+			check(rows > 0, "Social details leave room for members at " + width + "x" + height + " / " + size + " / " + text + " / bottom=" + bottomLauncher);
+			check(panel.rowAt(activeList, panel.bodyLeft(), listTop + (rows - 1) * panel.rowHeight, listTop, 2, 100) == rows + 1,
 				"Social hit testing honors scroll and last full row");
-			check(panel.rowAt(SocialPanelLayout.CLAN, panel.scrollbarLeft(), listTop, listTop, 2, 100) == -1, "Scrollbar excludes row actions");
-			check(panel.rowAt(SocialPanelLayout.CLAN, panel.bodyLeft(), panel.actionTop(), listTop, 2, 100) == -1,
+			check(panel.rowAt(activeList, panel.scrollbarLeft(), listTop, listTop, 2, 100) == -1, "Scrollbar excludes row actions");
+			check(panel.rowAt(activeList, panel.bodyLeft(), panel.actionTop(), listTop, 2, 100) == -1,
 				"Footer excludes row actions");
 			int onlineTop = panel.listTop(SocialPanelLayout.ONLINE, false);
 			int onlineRows = panel.visibleRows(SocialPanelLayout.ONLINE, onlineTop);
@@ -393,8 +463,8 @@ public final class NativeHdInterfaceFixture {
 			ScaledWindow.ScalingAlgorithm.INTEGER_SCALING, 1, Collections.singletonList(1f),
 			false, false, false, false);
 		java.util.List<RendererSettingsPanel.Row> rows = RendererSettingsPanel.previewRows(state);
-		check(rows.get(1).label.contains("Resolution") && rows.get(2).label.contains("UI size")
-			&& rows.get(3).label.contains("Text size"), "Display sizing options are grouped together");
+		check(rows.get(1).label.contains("Resolution") && rows.get(2).label.contains("Text size")
+			&& rows.get(3).label.contains("UI Scaling"), "Display sizing options are grouped together");
 		int sliders = 0;
 		for (RendererSettingsPanel.Row row : rows) {
 			if (RendererSettingsPanel.isRendererTuningSlider(row.action)) {
