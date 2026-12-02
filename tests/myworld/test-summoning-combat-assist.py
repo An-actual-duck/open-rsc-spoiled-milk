@@ -58,7 +58,7 @@ def main() -> None:
     require(
         summoning,
         "SUMMON_ASSIST_ENGAGEMENT_COOLDOWN_MS = 8000L",
-        "Summon assist should keep a short cooldown after owner damage participation",
+        "Summon assist should keep a short cooldown after combat engagement",
     )
     require(
         summoning,
@@ -83,9 +83,9 @@ def main() -> None:
         )
 
     for snippet in (
-        "&& ownerHasDamagedTarget(owner, activeTarget)",
-        "private static boolean ownerHasDamagedTarget",
-        "return ((Npc) target).hasDamageFrom(owner);",
+        "&& ownerIsActivelyAttacking(owner, activeTarget)",
+        "source instanceof Player && !result.isAttackSuppressed() && !result.isTargetTerminal()",
+        "((Player) source).recordSummonAssistEngagement(result.getRequest().getTarget());",
         "private static boolean ownerHasTakenDamageFrom",
         "return owner.getTrackedDamage(attacker) > 0 || owner.getTrackedBlockedDamage(attacker) > 0;",
         "private static boolean ownerHasRecentSummonAssistEngagement",
@@ -104,7 +104,7 @@ def main() -> None:
         require(
             summoning,
             snippet,
-            f"Summon assist damage-participation resolver missing {snippet}",
+            f"Summon assist engagement resolver missing {snippet}",
         )
 
     if "npc.getBehavior().getChaseTarget() == owner" in summoning:
@@ -194,8 +194,13 @@ def main() -> None:
     for source, label in ((pvp_melee, "PvP melee"), (pvm_melee, "PvM melee"), (projectile_event, "projectile")):
         require(
             source,
+            "Summoning.recordOwnerAttackForSummonAssist(damageResult);",
+            f"{label} should establish engagement even when a primary attack settles for zero",
+        )
+        require(
+            source,
             "Summoning.recordOwnerCombatSummonDamage",
-            f"{label} owner damage should refresh summon assist engagement",
+            f"{label} secondary damage should keep its existing engagement rule",
         )
     require(
         pvm_melee,

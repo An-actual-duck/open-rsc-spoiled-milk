@@ -536,6 +536,9 @@ public class PvmMeleeEvent extends GameTickEvent {
             .build();
 		final DamageResult damageResult = target.getWorld().getServer()
 			.getResolvedDamageTransaction().apply(damageRequest);
+		if (!offhand) {
+			Summoning.recordOwnerAttackForSummonAssist(damageResult);
+		}
         if(!offhand&&!attackSuppressed)com.openrsc.server.content.coatings.BattleaxeCoatings.primaryHit(
             hitter,target,committedCoatingWeapon,damageResult.getActualDamage());
         if(!offhand&&!attackSuppressed&&!damageResult.isPvpSafetyBlocked()&&!damageResult.isNonCorporealBlocked())
@@ -560,7 +563,9 @@ public class PvmMeleeEvent extends GameTickEvent {
 			Player player = ((Player) hitter);
 			damage = Math.min(damage, lastHits);
 			n.addCombatDamage(player, damage);
-			Summoning.recordOwnerCombatSummonDamage(player, n, damage);
+			if (offhand) {
+				Summoning.recordOwnerCombatSummonDamage(player, n, damage);
+			}
 			DivineGrace.apply(player, damage);
       if (!attackSuppressed
           && target.getSkills().getLevel(Skill.HITS.id()) > 0
