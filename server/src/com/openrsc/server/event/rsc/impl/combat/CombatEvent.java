@@ -668,6 +668,9 @@ public class CombatEvent extends GameTickEvent {
             .build();
 		final DamageResult damageResult = target.getWorld().getServer()
 			.getResolvedDamageTransaction().apply(damageRequest);
+		if (!offhand) {
+			Summoning.recordOwnerAttackForSummonAssist(damageResult);
+		}
         if (damageResult.isPvpSafetyBlocked()) return damageResult;
 		final int damageDealt = damageResult.getLegacyDamageDealt();
 		damage = damageResult.getRequest().getResolvedDamage();
@@ -686,7 +689,9 @@ public class CombatEvent extends GameTickEvent {
 			Player player = ((Player) hitter);
 			damage = Math.min(damage, lastHits);
 			n.addCombatDamage(player, damage);
-			Summoning.recordOwnerCombatSummonDamage(player, n, damage);
+			if (offhand) {
+				Summoning.recordOwnerCombatSummonDamage(player, n, damage);
+			}
 			DivineGrace.apply(player, damage);
       if (!attackSuppressed
           && target.getSkills().getLevel(Skill.HITS.id()) > 0

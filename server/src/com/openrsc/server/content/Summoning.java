@@ -961,6 +961,14 @@ public final class Summoning {
 		target.recordPendingSummoningExperience(owner, internalExperience(displayedExperience), expiresTick);
 	}
 
+	/** A settled primary attack establishes assist engagement even when it deals zero damage. */
+	public static void recordOwnerAttackForSummonAssist(final DamageResult result) {
+		final Mob source = result.getRequest().getSource();
+		if (source instanceof Player && !result.isAttackSuppressed() && !result.isTargetTerminal()) {
+			((Player) source).recordSummonAssistEngagement(result.getRequest().getTarget());
+		}
+	}
+
 	public static void recordOwnerCombatSummonDamage(final Player owner, final Mob target, final int damage) {
 		if (owner == null || target == null || damage <= 0) {
 			return;
@@ -1674,7 +1682,6 @@ public final class Summoning {
 		final Mob activeTarget = getOwnerActiveAttackTarget(owner);
 		if (isValidSummonAssistTarget(owner, summon, activeTarget)
 			&& ownerIsActivelyAttacking(owner, activeTarget)
-			&& ownerHasDamagedTarget(owner, activeTarget)
 			&& ownerHasRecentSummonAssistEngagement(owner, activeTarget)) {
 			return activeTarget;
 		}
@@ -1742,14 +1749,6 @@ public final class Summoning {
 	private static boolean playerIsAttackingOwner(final Player player, final Player owner) {
 		return player.getOpponent() == owner
 			|| ownerIsActivelyAttacking(player, owner);
-	}
-
-	private static boolean ownerHasDamagedTarget(final Player owner, final Mob target) {
-        if(target instanceof Player)return ((Player)target).getTrackedDamage(owner)>0;
-		if (target == null || !target.isNpc()) {
-			return false;
-		}
-		return ((Npc) target).hasDamageFrom(owner);
 	}
 
 	private static boolean ownerHasTakenDamageFrom(final Player owner, final Mob attacker) {

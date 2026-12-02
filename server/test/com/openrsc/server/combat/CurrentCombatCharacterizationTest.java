@@ -452,6 +452,8 @@ public final class CurrentCombatCharacterizationTest {
 				CurrentCombatCharacterizationTest::primaryMeleeSharedHitsMitigation);
 			run(harness, "damage_observer_failure_cannot_change_current_settlement",
 				CurrentCombatCharacterizationTest::damageObserverFailureIsolation);
+			run(harness, "armor_and_manual_summons_assist_after_zero_damage_attacks",
+				CurrentSummonAssistCharacterization::zeroDamageAssist);
 		}
 		writeSummary();
 		System.out.println("Combat characterization scenarios passed: " + passed);
