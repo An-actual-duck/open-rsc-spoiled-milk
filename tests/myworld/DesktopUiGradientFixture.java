@@ -105,6 +105,40 @@ public final class DesktopUiGradientFixture {
 		Arrays.fill(surface.pixelData, WORLD_COLOR);
 	}
 
+	private static void verifyMixedScaleLayouts(mudclient client, ChatPanelLayout chat) throws Exception {
+		set(client, "gameWidth", WIDTH);
+		set(client, "gameHeight", HEIGHT - 12);
+		Method toolbarLayout = method(mudclient.class, "sideToolbarLayout");
+		Method minimapLayout = method(mudclient.class, "minimapFrameLayout");
+		Method abilityLayout = method(mudclient.class, "abilityPanelLayout", AbilityBook.class);
+		SideToolbarLayout toolbar = (SideToolbarLayout) toolbarLayout.invoke(client);
+		MinimapFrameLayout minimap = (MinimapFrameLayout) minimapLayout.invoke(client);
+		AbilityPanelLayout mage = (AbilityPanelLayout) abilityLayout.invoke(client, AbilityBook.MAGE);
+
+		for (int i = 0; i < 3; i++) {
+			GameInterfaceSettings.cycleSize(GameInterfaceSettings.Element.MINIMAP);
+			GameInterfaceSettings.cycleSize(GameInterfaceSettings.Element.MAGE);
+		}
+		MinimapFrameLayout smallMap = (MinimapFrameLayout) minimapLayout.invoke(client);
+		check(smallMap.width < minimap.width && smallMap.expand.width > 0
+			&& smallMap.contains(smallMap.expand.x, smallMap.expand.y), "The resized minimap updates drawing and click bounds");
+		check(toolbarLayout.invoke(client) == toolbar && smallMap.top == minimap.top,
+			"Resizing the minimap preserves its toolbar anchor and toolbar scale");
+
+		AbilityPanelLayout smallMage = (AbilityPanelLayout) abilityLayout.invoke(client, AbilityBook.MAGE);
+		AbilityPanelLayout cleric = (AbilityPanelLayout) abilityLayout.invoke(client, AbilityBook.CLERIC);
+		check(smallMage.iconSize < mage.iconSize && cleric.iconSize == mage.iconSize,
+			"Mage and Cleric compute different layouts from their own scales");
+		GameInterfaceSettings.cycleSize(GameInterfaceSettings.Element.TOOLBAR);
+		SideToolbarLayout bigToolbar = (SideToolbarLayout) toolbarLayout.invoke(client);
+		MinimapFrameLayout movedMap = (MinimapFrameLayout) minimapLayout.invoke(client);
+		check(bigToolbar.buttonSize > toolbar.buttonSize && movedMap.top == bigToolbar.bottom() && movedMap.width == smallMap.width,
+			"A larger toolbar repositions the minimap at the same minimap scale");
+
+		GameInterfaceSettings.loadFromClientSettings(new Properties());
+		set(client, "chatLayout", chat);
+	}
+
 	public static void main(String[] args) throws Exception {
 		System.setProperty("spoiledmilk.openglWorldUiReplay", "true");
 		Path root = Paths.get(args[0]);
@@ -121,11 +155,13 @@ public final class DesktopUiGradientFixture {
 		mudclient client = createClient(surface, chat, root);
 		verifyChatBackground(client, surface, chat);
 		verifyTransparentChatScrolling(surface, chat);
+		if (RenderSurfaceSettings.isInterfacePreviewEnabled()) verifyMixedScaleLayouts(client, chat);
 		surface.beginRenderer2DFrame();
 		surface.setRenderer2DPhase(Renderer2DFrame.Phase.UI_OVERLAY);
 		method(mudclient.class, "drawSideToolbar", SideToolbarLayout.class).invoke(client, toolbar);
-		method(mudclient.class, "drawSidebarTitle", String.class, int.class, int.class, int.class, int.class)
-			.invoke(client, "Satchel", toolbar.left, toolbar.bottom(), toolbar.width, toolbar.headerHeight);
+		method(mudclient.class, "drawSidebarTitle", String.class, int.class, int.class, int.class, int.class,
+			GameInterfaceSettings.Size.class).invoke(client, "Satchel", toolbar.left, toolbar.bottom(), toolbar.width,
+			toolbar.headerHeight, GameInterfaceSettings.Size.STANDARD);
 		method(mudclient.class, "drawScaledChatTabs", boolean.class).invoke(client, true);
 
 		surface.setClip(121, 144, 141, 125);

@@ -58,6 +58,9 @@ final class PointShopWindow extends ShopWindow {
 	}
 
 	@Override int detailLineCount() { return detailLines; }
+	@Override int minimumControlsHeight(int line, int gap) {
+		return 2 * line + 3 * gap + 2 * (gap / 2) + 4 * (line + gap);
+	}
 
 	@Override
 	void drawDetails(int index, int x, int y, int width, int line, int font) {

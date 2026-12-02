@@ -9,7 +9,7 @@ final class SideToolbarLayout {
 	};
 	static final int BUTTON_COUNT = TABS.length;
 	static final int ICON_SIZE = 32;
-	static final int HEADER_HEIGHT = 23;
+	private static final int HEADER_HEIGHT = 23;
 	final int left;
 	final int top;
 	final int buttonSize;
@@ -37,7 +37,7 @@ final class SideToolbarLayout {
 		int baseIcon = bottomLauncher ? ICON_SIZE : 40;
 		buttonSize = Math.min(maxSize, size.pixels(baseButton));
 		iconSize = Math.max(1, Math.min(buttonSize - size.pixels(4), size.pixels(baseIcon)));
-		headerHeight = size.pixels(HEADER_HEIGHT);
+		headerHeight = headerHeight(size);
 		width = buttonSize * BUTTON_COUNT;
 		right = surfaceWidth - size.pixels(3);
 		left = right - width;
@@ -71,6 +71,10 @@ final class SideToolbarLayout {
 
 	int bottom() {
 		return top + buttonSize;
+	}
+
+	static int headerHeight(GameInterfaceSettings.Size size) {
+		return Math.max(16, size.pixels(HEADER_HEIGHT));
 	}
 
 	int panelTop() {

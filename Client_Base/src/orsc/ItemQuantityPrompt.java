@@ -69,7 +69,8 @@ final class ItemQuantityPrompt {
 		}
 
 		MudClientGraphics surface = client.getSurface();
-		GameInterfaceSettings.Size size = GameInterfaceSettings.size();
+		GameInterfaceSettings.Size size = GameInterfaceSettings.size(action.isShop()
+			? GameInterfaceSettings.Element.SHOP : GameInterfaceSettings.Element.INVENTORY);
 		GameInterfaceSettings.TextSize style = GameInterfaceSettings.textSize();
 		int pad = size.pixels(12);
 		int bodyLine = surface.fontHeight(style.bodyFont);

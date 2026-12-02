@@ -34,7 +34,7 @@ final class AbilityPanelLayout {
 		this.labelHeight = labelHeight;
 		iconSize = size.pixels(43);
 		scrollWidth = size.pixels(14);
-		headerHeight = size.pixels(SideToolbarLayout.HEADER_HEIGHT);
+		headerHeight = SideToolbarLayout.headerHeight(size);
 		headerInset = size.pixels(2);
 		right = surfaceWidth - size.pixels(6);
 		int width = Math.min(surfaceWidth - 2 * padding, Math.max(size.pixels(420), toggleWidth * 3 + 3 * padding));

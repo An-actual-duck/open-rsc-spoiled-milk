@@ -48,6 +48,7 @@ final class RendererSettingsPanel {
 	private static final int ACTION_BROWSER_FULLSCREEN = 76;
 	private static final int ACTION_INTERFACE_SIZE = 77;
 	private static final int ACTION_INTERFACE_TEXT_SIZE = 78;
+	private static final int ACTION_INTERFACE_ELEMENT_SIZE = 1000;
 	private static final int ACTION_TERRAIN_VARIATION = 64;
 	private static final int ACTION_HIDE_ROOFS = 26;
 	private static final int ACTION_HIDE_UNDERGROUND_FLICKER = 42;
@@ -75,6 +76,9 @@ final class RendererSettingsPanel {
 
 	interface Actions {
 		void perform(Action action);
+
+		default void cycleInterfaceElementSize(GameInterfaceSettings.Element element) {
+		}
 
 		void rendererTuningChanged(String control, int level, float value);
 	}
@@ -324,14 +328,10 @@ final class RendererSettingsPanel {
 			}
 		}
 
-		Action action = actionFor(selectedAction, state);
-		if (action == null) {
-			return selectedAction == ACTION_SCALING_ROW && !state.openGLPrimary && !state.browserGpu;
+		if (applyRowAction(selectedAction, state, input.mouseButtonClick == 1, actions)) {
+			return true;
 		}
-		if (input.mouseButtonClick == 1) {
-			actions.perform(action);
-		}
-		return true;
+		return selectedAction == ACTION_SCALING_ROW && !state.openGLPrimary && !state.browserGpu;
 	}
 
 	static List<Row> rows(State state) {
@@ -428,8 +428,25 @@ final class RendererSettingsPanel {
 	}
 
 	private static void addInterfaceSizingOptions(List<Row> rows) {
-		addRow(rows, "@whi@UI size - @gre@" + GameInterfaceSettings.sizeLabel(), ACTION_INTERFACE_SIZE);
 		addRow(rows, "@whi@Text size - @gre@" + GameInterfaceSettings.textSize().label, ACTION_INTERFACE_TEXT_SIZE);
+		addRow(rows, "@whi@UI Scaling - @gre@" + GameInterfaceSettings.sizeLabel(), ACTION_INTERFACE_SIZE);
+		for (GameInterfaceSettings.Element element : GameInterfaceSettings.Element.ALL) {
+			addRow(rows, "@whi@" + element.label + " - @gre@" + GameInterfaceSettings.sizeLabel(element),
+				ACTION_INTERFACE_ELEMENT_SIZE + element.ordinal());
+		}
+	}
+
+	static boolean applyRowAction(int selected, State state, boolean clicked, Actions actions) {
+		int elementIndex = selected - ACTION_INTERFACE_ELEMENT_SIZE;
+		if (RenderSurfaceSettings.isInterfacePreviewEnabled()
+			&& elementIndex >= 0 && elementIndex < GameInterfaceSettings.Element.ALL.length) {
+			if (clicked) actions.cycleInterfaceElementSize(GameInterfaceSettings.Element.ALL[elementIndex]);
+			return true;
+		}
+		Action action = actionFor(selected, state);
+		if (action == null) return false;
+		if (clicked) actions.perform(action);
+		return true;
 	}
 
 	static Action actionFor(int selectedAction, State state) {

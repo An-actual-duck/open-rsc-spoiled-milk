@@ -1,5 +1,6 @@
 package orsc;
 
+import orsc.GameInterfaceSettings.Element;
 import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.entityhandling.EntityHandler.GUIPARTS;
 import com.openrsc.client.entityhandling.EntityHandler.PROJECTILE_TYPES;
@@ -862,6 +863,8 @@ public final class mudclient implements Runnable {
 	private MinimapView minimapView;
 	private volatile WorldMapWindow worldMapWindow;
 	private SideToolbarLayout minimapFrameToolbar;
+	private ChatPanelLayout minimapFrameChat;
+	private GameInterfaceSettings.Size minimapFrameSize;
 	private GameInterfaceSettings.TextSize minimapFrameText;
 	/** A detached non-map side panel, independent of the transient tab state. */
 	private int pinnedSideMenuTab = 0;
@@ -1244,6 +1247,12 @@ public final class mudclient implements Runnable {
 		@Override
 		public void perform(RendererSettingsPanel.Action action) {
 			applyRendererSettingsAction(action);
+		}
+
+		@Override
+		public void cycleInterfaceElementSize(Element element) {
+			GameInterfaceSettings.cycleSize(element);
+			applyGameInterfaceSettings();
 		}
 
 		@Override
@@ -8756,7 +8765,7 @@ public final class mudclient implements Runnable {
 		if (!hasChoices && !showHistory) return null;
 		DialogueChoicesPanel panel = dialogueChoicesPanel;
 		if (panel == null) {
-			GameInterfaceSettings.Size size = GameInterfaceSettings.size();
+			GameInterfaceSettings.Size size = GameInterfaceSettings.size(Element.DIALOGUE);
 			GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
 			MudClientGraphics surface = getSurface();
 			panel = new DialogueChoicesPanel(getGameWidth(), getGameHeight(), chatLayout.historyTop() - size.pixels(8),
@@ -14985,10 +14994,10 @@ public final class mudclient implements Runnable {
 
 	private InventoryEquipmentLayout inventoryEquipmentLayout() {
 		if (chatLayout == null || getSurface() == null) return null;
-		GameInterfaceSettings.Size size = GameInterfaceSettings.size();
+		GameInterfaceSettings.Size size = GameInterfaceSettings.size(Element.INVENTORY);
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
 		int width = getSurface().width2;
-		int launcherY = C_CUSTOM_UI ? getUITabsY() : getAuthenticSidebarPanelTop();
+		int launcherY = C_CUSTOM_UI ? getUITabsY() : getAuthenticSidebarPanelTop(size);
 		int chatRight = chatLayout.left + chatLayout.width;
 		int chatEntryTop = chatLayout.entryTop();
 		if (inventoryEquipmentLayout == null || !inventoryEquipmentLayout.matches(width, launcherY, C_CUSTOM_UI,
@@ -15010,7 +15019,7 @@ public final class mudclient implements Runnable {
 	private void drawInventoryEquipmentPreview(InventoryEquipmentLayout layout, boolean acceptInput) {
 		MudClientGraphics surface = getSurface();
 		if (!C_CUSTOM_UI) {
-			drawToolbarPanelTitle("Satchel", layout.left, layout.width);
+			drawToolbarPanelTitle("Satchel", layout.left, layout.width, GameInterfaceSettings.size(Element.INVENTORY));
 		}
 		surface.drawBoxAlpha(layout.left, layout.top, layout.width, layout.bottom() - layout.top, InterfacePalette.PANEL, 225);
 		surface.drawBoxBorder(layout.left, layout.width, layout.top, layout.bottom() - layout.top, InterfacePalette.BORDER);
@@ -15529,9 +15538,9 @@ public final class mudclient implements Runnable {
 	private SocialPanelLayout socialPanelLayout() {
 		if (chatLayout == null) return null;
 		MudClientGraphics surface = getSurface();
-		GameInterfaceSettings.Size size = GameInterfaceSettings.size();
+		GameInterfaceSettings.Size size = GameInterfaceSettings.size(Element.SOCIAL);
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
-		int anchor = C_CUSTOM_UI ? getUITabsY() : getAuthenticSidebarPanelTop();
+		int anchor = C_CUSTOM_UI ? getUITabsY() : getAuthenticSidebarPanelTop(size);
 		int chatRight = chatLayout.left + chatLayout.width;
 		int chatTop = chatLayout.entryTop();
 		if (socialPanelLayout == null || !socialPanelLayout.matches(surface.width2, anchor, C_CUSTOM_UI,
@@ -15554,7 +15563,7 @@ public final class mudclient implements Runnable {
 		}
 		int tab = panelSocialTab;
 		int width = layout.right - layout.left;
-		if (!C_CUSTOM_UI) drawToolbarPanelTitle("Social", layout.left, width);
+		if (!C_CUSTOM_UI) drawToolbarPanelTitle("Social", layout.left, width, GameInterfaceSettings.size(Element.SOCIAL));
 		surface.drawBoxAlpha(layout.left, layout.top, width, layout.bottom - layout.top, InterfacePalette.PANEL, 228);
 		surface.drawBoxBorder(layout.left, width, layout.top, layout.bottom - layout.top, InterfacePalette.BORDER);
 		for (int index = SocialPanelLayout.FRIENDS; index <= SocialPanelLayout.ONLINE; index++) {
@@ -16373,8 +16382,8 @@ public final class mudclient implements Runnable {
 		return chatLayout != null && AbilityBook.forTab(tab) != null;
 	}
 
-	private AbilityPanelLayout abilityPanelLayout() {
-		GameInterfaceSettings.Size size = GameInterfaceSettings.size();
+	private AbilityPanelLayout abilityPanelLayout(AbilityBook book) {
+		GameInterfaceSettings.Size size = GameInterfaceSettings.size(book.uiElement);
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
 		MudClientGraphics surface = getSurface();
 		int width = surface.width2;
@@ -16419,13 +16428,14 @@ public final class mudclient implements Runnable {
 	}
 
 	private void drawAbilityBook(AbilityBook book, boolean acceptsInput) {
-		AbilityPanelLayout layout = abilityPanelLayout();
+		AbilityPanelLayout layout = abilityPanelLayout(book);
 		MudClientGraphics surface = getSurface();
+		GameInterfaceSettings.Size size = GameInterfaceSettings.size(book.uiElement);
 		if (book == AbilityBook.PRAYER && !prayerAlignmentChosen) {
 			int width = layout.right - layout.left;
 			surface.drawBoxAlpha(layout.left, layout.top, width, layout.bottom - layout.top, InterfacePalette.PANEL, 228);
 			surface.drawBoxBorder(layout.left, width, layout.top, layout.bottom - layout.top, InterfacePalette.BORDER);
-			drawSidebarTitle(book.title, layout.left, layout.top, width, layout.headerHeight);
+			drawSidebarTitle(book.title, layout.left, layout.top, width, layout.headerHeight, size);
 			drawUnchosenPrayer(layout.left, layout.top, width, layout.bottom - layout.top);
 			return;
 		}
@@ -16441,8 +16451,8 @@ public final class mudclient implements Runnable {
 		int width = layout.right - layout.left;
 		surface.drawBoxAlpha(layout.left, layout.top, width, layout.bottom - layout.top, InterfacePalette.PANEL, 228);
 		surface.drawBoxBorder(layout.left, width, layout.top, layout.bottom - layout.top, InterfacePalette.BORDER);
-		drawSidebarTitle(book.title, layout.left, layout.top, width, layout.headerHeight);
-		int toggleFont = sidebarHeaderFont(layout.toggleHeight());
+		drawSidebarTitle(book.title, layout.left, layout.top, width, layout.headerHeight, size);
+		int toggleFont = sidebarHeaderFont(layout.toggleHeight(), size);
 		drawInterfacePreviewTab(layout.toggleLeft, layout.toggleTop(), layout.right - layout.padding - layout.toggleLeft,
 			layout.toggleHeight(), text ? "Icon view" : "Text view", toggleFont,
 			layout.toggleTop() + (layout.toggleHeight() + surface.fontHeight(toggleFont)) / 2 - 3, false, toggleHovered);
@@ -18331,13 +18341,17 @@ public final class mudclient implements Runnable {
 		SideToolbarLayout toolbar = sideToolbarLayout();
 		if (toolbar == null) return null;
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
-		if (minimapFrame == null || minimapFrameToolbar != toolbar || minimapFrameText != text) {
+		GameInterfaceSettings.Size size = GameInterfaceSettings.size(Element.MINIMAP);
+		if (minimapFrame == null || minimapFrameToolbar != toolbar || minimapFrameChat != chat
+			|| minimapFrameSize != size || minimapFrameText != text) {
 			MudClientGraphics surface = getSurface();
 			int anchor = C_CUSTOM_UI ? toolbar.top : toolbar.bottom();
 			minimapFrame = new MinimapFrameLayout(surface.width2, getGameHeight(), anchor, C_CUSTOM_UI,
-				chat.left + chat.width, chat.entryTop(), GameInterfaceSettings.size(), text,
+				chat.left + chat.width, chat.entryTop(), size, text,
 				surface.fontHeight(text.labelFont));
 			minimapFrameToolbar = toolbar;
+			minimapFrameChat = chat;
+			minimapFrameSize = size;
 			minimapFrameText = text;
 		}
 		return minimapFrame;
@@ -18349,12 +18363,13 @@ public final class mudclient implements Runnable {
 		MudClientGraphics surface = getSurface();
 		surface.drawBoxAlpha(frame.left, frame.top, frame.width, frame.bottom - frame.top, InterfacePalette.PANEL, 244);
 		surface.drawBoxBorder(frame.left, frame.width, frame.top, frame.bottom - frame.top, InterfacePalette.BORDER);
-		drawSidebarTitle("Minimap", frame.left, frame.top, frame.width, frame.headerHeight);
+		GameInterfaceSettings.Size size = GameInterfaceSettings.size(Element.MINIMAP);
+		drawSidebarTitle("Minimap", frame.left, frame.top, frame.width, frame.headerHeight, size);
 		boolean expandHovered = frame.expand.contains(mouseX, mouseY);
 		WorldMapWindow.drawControl(surface, frame.expand, acceptInput && expandHovered, false);
 		if (acceptInput && expandHovered) {
 			String label = "Open world map";
-			int font = sidebarHeaderFont(frame.headerHeight);
+			int font = sidebarHeaderFont(frame.headerHeight, size);
 			int baseline = frame.top + (frame.headerHeight + surface.fontHeight(font)) / 2 - 3;
 			int labelX = frame.expand.x - frame.padding - surface.stringWidth(font, label);
 			surface.drawString(label, labelX, baseline, InterfacePalette.TEXT, font);
@@ -18993,9 +19008,9 @@ public final class mudclient implements Runnable {
 	private SettingsPanelLayout settingsPanelLayout() {
 		if (chatLayout == null) return null;
 		MudClientGraphics surface = getSurface();
-		GameInterfaceSettings.Size size = GameInterfaceSettings.size();
+		GameInterfaceSettings.Size size = GameInterfaceSettings.size(Element.SETTINGS);
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
-		int anchor = C_CUSTOM_UI ? getUITabsY() : getAuthenticSidebarPanelTop();
+		int anchor = C_CUSTOM_UI ? getUITabsY() : getAuthenticSidebarPanelTop(size);
 		int chatRight = chatLayout.left + chatLayout.width;
 		int chatTop = chatLayout.entryTop();
 		if (settingsPanelLayout == null || !settingsPanelLayout.matches(surface.width2, anchor, C_CUSTOM_UI,
@@ -19008,7 +19023,7 @@ public final class mudclient implements Runnable {
 
 	private void drawSettingsPreview(SettingsPanelLayout layout, boolean acceptInput) {
 		MudClientGraphics surface = getSurface();
-		if (!C_CUSTOM_UI) drawToolbarPanelTitle("Settings", layout.left, layout.right - layout.left);
+		if (!C_CUSTOM_UI) drawToolbarPanelTitle("Settings", layout.left, layout.right - layout.left, GameInterfaceSettings.size(Element.SETTINGS));
 		boolean canClick = acceptInput && !settingsTuningDrag.isActive();
 		int hoveredTab = canClick ? layout.tabAt(mouseX, mouseY) : -1;
 		if (hoveredTab >= 0 && mouseButtonClick == 1) {
@@ -19088,8 +19103,7 @@ public final class mudclient implements Runnable {
 			if (overLogout) sendLogout(0);
 			else if (selected != RendererSettingsPanel.SECTION_ROW) {
 				if (graphics != null) {
-					RendererSettingsPanel.Action action = RendererSettingsPanel.actionFor(selected, graphics);
-					if (action != null) applyRendererSettingsAction(action);
+					RendererSettingsPanel.applyRowAction(selected, graphics, true, rendererSettingsActions);
 				} else if (settingTab == SettingsPanelLayout.GENERAL) {
 					applyGeneralSettingsRow(selected);
 				} else {
@@ -20896,10 +20910,10 @@ public final class mudclient implements Runnable {
 
 	private AccomplishmentsLayout accomplishmentsLayout() {
 		if (!isAccomplishmentsPreviewEnabled()) return null;
-		GameInterfaceSettings.Size size = GameInterfaceSettings.size();
+		GameInterfaceSettings.Size size = GameInterfaceSettings.size(Element.ACCOMPLISHMENTS);
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
 		int width = getSurface().width2;
-		int anchor = C_CUSTOM_UI ? getUITabsY() : getAuthenticSidebarPanelTop();
+		int anchor = C_CUSTOM_UI ? getUITabsY() : getAuthenticSidebarPanelTop(size);
 		int chatRight = chatLayout.left + chatLayout.width;
 		int chatTop = chatLayout.entryTop();
 		if (accomplishmentsLayout == null || !accomplishmentsLayout.matches(width, anchor, C_CUSTOM_UI,
@@ -20922,7 +20936,7 @@ public final class mudclient implements Runnable {
 
 	private void drawAccomplishmentsPreview(AccomplishmentsLayout layout, boolean acceptInput) {
 		MudClientGraphics surface = getSurface();
-		if (!C_CUSTOM_UI) drawToolbarPanelTitle("Accomplishments", layout.left, layout.width);
+		if (!C_CUSTOM_UI) drawToolbarPanelTitle("Accomplishments", layout.left, layout.width, GameInterfaceSettings.size(Element.ACCOMPLISHMENTS));
 		surface.drawBoxAlpha(layout.left, layout.top, layout.width, layout.bottom - layout.top, InterfacePalette.PANEL, 228);
 		surface.drawBoxBorder(layout.left, layout.width, layout.top, layout.bottom - layout.top, InterfacePalette.BORDER);
 
@@ -21802,7 +21816,7 @@ public final class mudclient implements Runnable {
 		if (!isAndroid() && RenderSurfaceSettings.isInterfacePreviewEnabled()) {
 			GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
 			MudClientGraphics surface = getSurface();
-			chatLayout = new ChatPanelLayout(gameWidth, gameHeight + 12, GameInterfaceSettings.size(), text,
+			chatLayout = new ChatPanelLayout(gameWidth, gameHeight + 12, GameInterfaceSettings.size(Element.CHAT), text,
 				surface.fontHeight(text.bodyFont), surface.fontHeight(text.labelFont),
 				surface.stringWidth(text.labelFont, ReportPlayerWindow.TITLE));
 		}
@@ -24790,7 +24804,7 @@ public final class mudclient implements Runnable {
 
 	private SideToolbarLayout sideToolbarLayout() {
 		if (getSurface() == null || isAndroid() || !RenderSurfaceSettings.isInterfacePreviewEnabled()) return null;
-		GameInterfaceSettings.Size size = GameInterfaceSettings.size();
+		GameInterfaceSettings.Size size = GameInterfaceSettings.size(Element.TOOLBAR);
 		int width = getSurface().width2;
 		int chatRight = C_CUSTOM_UI && chatLayout != null ? chatLayout.left + chatLayout.width : 0;
 		int chatEntryTop = C_CUSTOM_UI && chatLayout != null ? chatLayout.entryTop() : 0;
@@ -24804,6 +24818,11 @@ public final class mudclient implements Runnable {
 	private int getAuthenticSidebarPanelTop() {
 		SideToolbarLayout toolbar = sideToolbarLayout();
 		return toolbar == null ? 36 : toolbar.panelTop();
+	}
+
+	private int getAuthenticSidebarPanelTop(GameInterfaceSettings.Size size) {
+		SideToolbarLayout toolbar = sideToolbarLayout();
+		return toolbar == null ? 36 : toolbar.bottom() + SideToolbarLayout.headerHeight(size);
 	}
 
 	private void drawSideToolbar(SideToolbarLayout toolbar) {
@@ -24837,6 +24856,7 @@ public final class mudclient implements Runnable {
 				surface.drawSprite(icon, iconX, iconY, toolbar.iconSize, toolbar.iconSize, 5924);
 			} else if (book != null) {
 				int font = toolbar.iconSize > SideToolbarLayout.ICON_SIZE ? 7 : 6;
+				while (font > 0 && surface.fontHeight(font) > toolbar.buttonSize - 4) font--;
 				surface.drawColoredStringCentered(x + toolbar.buttonSize / 2, book.letter,
 					selected ? 0xFFDC82 : 0xFFFFFF, 0, font, toolbar.top + (toolbar.buttonSize + surface.fontHeight(font)) / 2 - 3);
 			}
@@ -24849,7 +24869,7 @@ public final class mudclient implements Runnable {
 			String count = inventoryItemCount + "/" + inventoryCapacity;
 			int color = (0x00FFFFFF << (inventoryItemCount / 15 * 8)) & 0x00FFFFFF;
 			int font = hudLabelFont();
-			int inset = GameInterfaceSettings.size().pixels(3);
+			int inset = GameInterfaceSettings.size(Element.TOOLBAR).pixels(3);
 			int width = surface.stringWidth(font, count);
 			while (font > 1 && width > toolbar.buttonSize - 2 * inset) {
 				width = surface.stringWidth(--font, count);
@@ -24870,28 +24890,29 @@ public final class mudclient implements Runnable {
 		if (sideToolbarLayout() == null) {
 			getSurface().drawSprite(spriteSelect(part.getDef()), getSurface().width2 - 248, 3);
 		} else {
-			drawToolbarPanelTitle(label, left, width);
+			drawToolbarPanelTitle(label, left, width, GameInterfaceSettings.size(Element.TOOLBAR));
 		}
 	}
 
-	private void drawToolbarPanelTitle(String title, int left, int width) {
+	private void drawToolbarPanelTitle(String title, int left, int width, GameInterfaceSettings.Size size) {
 		SideToolbarLayout toolbar = sideToolbarLayout();
-		if (toolbar != null) drawSidebarTitle(title, left, toolbar.bottom(), width, toolbar.headerHeight);
+		if (toolbar != null) drawSidebarTitle(title, left, toolbar.bottom(), width,
+			SideToolbarLayout.headerHeight(size), size);
 	}
 
-	private void drawSidebarTitle(String title, int x, int y, int width, int height) {
+	private void drawSidebarTitle(String title, int x, int y, int width, int height, GameInterfaceSettings.Size size) {
 		MudClientGraphics surface = getSurface();
-		int font = sidebarHeaderFont(height);
-		int padding = GameInterfaceSettings.size().pixels(8);
+		int font = sidebarHeaderFont(height, size);
+		int padding = size.pixels(8);
 		surface.drawVerticalGradient(x, y, width, height, 0x961D1C, 0x691513);
 		surface.drawBoxBorder(x, width, y, height, 0xB34A42);
 		surface.drawString(title, x + padding, y + (height + surface.fontHeight(font)) / 2 - 3, 0xFFFFFF, font);
 	}
 
-	private int sidebarHeaderFont(int height) {
+	private int sidebarHeaderFont(int height, GameInterfaceSettings.Size size) {
 		MudClientGraphics surface = getSurface();
 		int preferredFont = GameInterfaceSettings.textSize().labelFont;
-		int textHeight = Math.min(height - 2, GameInterfaceSettings.size().pixels(surface.fontHeight(preferredFont)));
+		int textHeight = Math.min(height - 2, size.pixels(surface.fontHeight(preferredFont)));
 		int font = 7;
 		while (font > 0 && surface.fontHeight(font) > textHeight) font--;
 		return font;
@@ -24945,8 +24966,9 @@ public final class mudclient implements Runnable {
 			if (preview != null) return preview.contains(x, y);
 		}
 
-		if (chatLayout != null && AbilityBook.forTab(getVisibleSideMenuTab()) != null) {
-			return abilityPanelLayout().contains(x, y);
+		AbilityBook book = AbilityBook.forTab(getVisibleSideMenuTab());
+		if (chatLayout != null && book != null) {
+			return abilityPanelLayout(book).contains(x, y);
 		}
 		if (getVisibleSideMenuTab() == Config.FRIENDS_TAB) {
 			SocialPanelLayout preview = socialPanelLayout();
@@ -25229,7 +25251,7 @@ public final class mudclient implements Runnable {
 
 			// If we are on Android, this area needs to be larger in the Y direction for the "cast last spell" box
 			if (slotUsesAbilityPreview(showUiTab) && !isCurrentSideMenuHomeTab()) {
-				AbilityPanelLayout panel = abilityPanelLayout();
+				AbilityPanelLayout panel = abilityPanelLayout(AbilityBook.forTab(showUiTab));
 				if (mouseX < Math.min(hoverLeft, panel.left) || mouseY >= panel.bottom) closeOrRestorePinnedSideMenu();
 			} else if (this.showUiTab == MAGIC_AND_PRAYER_TAB && !this.isCurrentSideMenuHomeTab()) {
 				if (isAndroid()) {
@@ -34616,7 +34638,7 @@ public final class mudclient implements Runnable {
 			panelSettings.scrollMethodCustomList(controlSettingPanel, x, 1);
 		} else if (slotUsesAbilityPreview(visibleSideMenuTab)) {
 			AbilityBook book = AbilityBook.forTab(visibleSideMenuTab);
-			AbilityPanelLayout panel = abilityPanelLayout();
+			AbilityPanelLayout panel = abilityPanelLayout(book);
 			if (panel.contains(mouseX, mouseY) && !skillGuideInterface.isVisible() && !questGuideInterface.isVisible()) {
 				if (mouseY >= panel.lastRowY) {
 					abilityDetailWheel.addAndGet(book.ordinal(), x);

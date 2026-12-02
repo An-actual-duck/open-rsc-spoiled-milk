@@ -61,6 +61,10 @@ public final class StandardShopWindow extends ShopWindow {
 	@Override void close() { client.closeShopPreview(); }
 	@Override boolean acceptsInput() { return client.shopPreviewInputAvailable(); }
 	@Override int detailLineCount() { return 2; }
+	@Override int minimumControlsHeight(int line, int gap) {
+		int sectionHeight = 2 * line + 5 * (gap / 2) + 2 * (line + 2);
+		return 2 * sectionHeight + gap;
+	}
 
 	@Override
 	void drawDetails(int index, int x, int y, int width, int line, int font) {

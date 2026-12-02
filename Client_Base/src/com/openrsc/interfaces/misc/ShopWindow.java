@@ -43,6 +43,7 @@ abstract class ShopWindow {
 	abstract String itemName(int index);
 	abstract void close();
 	abstract int detailLineCount();
+	abstract int minimumControlsHeight(int line, int gap);
 	abstract void drawDetails(int index, int x, int y, int width, int line, int font);
 	abstract void drawControls(int index, int x, int y, int width, int height, int gap, int line, int font);
 
@@ -79,7 +80,8 @@ abstract class ShopWindow {
 		int detailHeight = detailLineCount() * line + gap;
 		int chrome = header + tabSpace + tabHeight * 2 + detailHeight + 5 * gap;
 		int bottom = client.getCraftingPanelBottom();
-		int height = Math.min(bottom - 2 * gap, chrome + 3 * (cellHeight + gap / 2));
+		int height = Math.min(bottom - 2 * gap, Math.max(chrome + 3 * (cellHeight + gap / 2),
+			header + 2 * gap + minimumControlsHeight(line, gap)));
 		int y = Math.max(gap, (bottom - height) / 2);
 		int top = y + header + gap;
 		int tabStep = (inside + gap / 2) / tabColumns;
@@ -217,7 +219,7 @@ abstract class ShopWindow {
 	}
 
 	static int size(int pixels) {
-		return GameInterfaceSettings.size().pixels(pixels);
+		return GameInterfaceSettings.size(GameInterfaceSettings.Element.SHOP).pixels(pixels);
 	}
 
 	static int clamp(int value, int min, int max) {
