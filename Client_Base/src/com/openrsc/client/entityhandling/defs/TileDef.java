@@ -1,6 +1,8 @@
 package com.openrsc.client.entityhandling.defs;
 
 public class TileDef {
+	public static final int BLENDED_COLOUR = 6;
+
 	public int colour;
 	private int tileValue;
 	private int objectType;
@@ -21,5 +23,9 @@ public class TileDef {
 
 	public int getObjectType() {
 		return objectType;
+	}
+
+	public boolean isBlendedColour() {
+		return tileValue == BLENDED_COLOUR && colour < 0;
 	}
 }

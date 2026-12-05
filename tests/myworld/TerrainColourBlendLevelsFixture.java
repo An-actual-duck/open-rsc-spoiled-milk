@@ -99,6 +99,11 @@ public final class TerrainColourBlendLevelsFixture {
         Constructor<?> ctor=sourceType.getDeclaredConstructor(Sector[].class);ctor.setAccessible(true);Object source=ctor.newInstance((Object)sectors);
         @SuppressWarnings("unchecked") List<TileDef> definitions=(List<TileDef>)field(EntityHandler.class,"tiles").get(null);
         definitions.clear();definitions.add(new TileDef(5,2,0));
+        int iceWhite=GenUtil.colorToResource(248,248,248);
+        int iceBlue=GenUtil.colorToResource(72,160,216);
+        definitions.add(new TileDef(iceWhite,TileDef.BLENDED_COLOUR,0));
+        definitions.add(new TileDef(iceBlue,TileDef.BLENDED_COLOUR,0));
+        definitions.add(new TileDef(iceBlue,TileDef.BLENDED_COLOUR,1));
         @SuppressWarnings("unchecked") List<DoorDef> walls = (List<DoorDef>) field(EntityHandler.class, "doors").get(null);
         walls.clear();
         walls.add(new DoorDef("Wall", "", "WalkTo", "Examine", 1, 0, 192, 2, 2, 0));
@@ -121,6 +126,28 @@ public final class TerrainColourBlendLevelsFixture {
         checkBlend(vertex(world, source, 3, 24, 24), 0, 0x7c007c, 255, "Blocked base ground excluded from blend");
         Object blocked=face(world,sourceType,source,3,24,24);
         check(flag(blocked,"terrainVariationEligible")&&flag(blocked,"collisionFullBlock"),"Blend changed blocking-ground semantics");
+
+        int iceX=72,iceZ=48;
+        tile(sectors,iceX-1,iceZ-1).groundOverlay=2;
+        tile(sectors,iceX-1,iceZ).groundOverlay=2;
+        tile(sectors,iceX,iceZ-1).groundOverlay=3;
+        tile(sectors,iceX,iceZ).groundOverlay=4;
+        for(int plane:new int[]{0,3}){
+            checkBlend(vertex(world,source,plane,iceX,iceZ),0,0xa0cce8,255,
+                "Ice shades did not share the ground blend across the sector seam");
+            Object walkable=face(world,sourceType,source,plane,iceX,iceZ-1);
+            Object unwalkable=face(world,sourceType,source,plane,iceX,iceZ);
+            for(Object ice:new Object[]{walkable,unwalkable}){
+                check(field(ice.getClass(),"colorResource").getInt(ice)==iceBlue
+                    &&field(ice.getClass(),"res01").getInt(ice)==iceBlue
+                    &&flag(ice,"terrainVariationEligible"),"Native floor rules replaced part of the ice face");
+            }
+            check(!flag(walkable,"collisionFullBlock")&&flag(unwalkable,"collisionFullBlock"),
+                "Ice lost its walkable or blocking variant");
+        }
+        tile(sectors,iceX-1,iceZ).groundOverlay=0;
+        checkBlend(vertex(world,source,0,iceX,iceZ),0,0xa08eaa,255,
+            "Ice shades did not blend with ordinary ground");
 
         tile(sectors,24,24).groundOverlay=1;
         check(!flag(face(world,sourceType,source,3,24,24),"terrainVariationEligible"),"Texture received ground blending");
