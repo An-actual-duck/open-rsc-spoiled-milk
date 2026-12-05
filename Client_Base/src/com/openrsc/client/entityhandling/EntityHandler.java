@@ -8389,7 +8389,7 @@ public class EntityHandler {
         animations.add(new AnimationDef("cape","equipment",0x65B8AC,0,true,false,0));
         WhiteEquipmentAppearances.appendAnimations(animations, Config.S_WANT_CUSTOM_SPRITES);
 		if (Config.S_WANT_CUSTOM_SPRITES) {
-			ShurikenAppearances.appendAnimations(animations);
+			ShurikenAppearances.appendAnimations(animations, items);
 		}
 	}
 
