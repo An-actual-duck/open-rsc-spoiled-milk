@@ -330,6 +330,31 @@ public class EntityHandler {
 		// CLERIC WELL FLOORS END
 		tiles.add(new TileDef(73, 2, 0)); // Floor overlay 29: cobblestone
 		tiles.add(new TileDef(74, 2, 0)); // Floor overlay 30: wide planks
+		// Ice floor shades, each available as a walkable and a blocked surface.
+		tiles.add(new TileDef(-32768, 6, 0)); // #F8F8F8
+		tiles.add(new TileDef(-32768, 6, 1));
+		tiles.add(new TileDef(-30688, 6, 0)); // #E8F0F8
+		tiles.add(new TileDef(-30688, 6, 1));
+		tiles.add(new TileDef(-28608, 6, 0)); // #D8E8F8
+		tiles.add(new TileDef(-28608, 6, 1));
+		tiles.add(new TileDef(-26528, 6, 0)); // #C8E0F8
+		tiles.add(new TileDef(-26528, 6, 1));
+		tiles.add(new TileDef(-24448, 6, 0)); // #B8D8F8
+		tiles.add(new TileDef(-24448, 6, 1));
+		tiles.add(new TileDef(-22368, 6, 0)); // #A8D0F8
+		tiles.add(new TileDef(-22368, 6, 1));
+		tiles.add(new TileDef(-20288, 6, 0)); // #98C8F8
+		tiles.add(new TileDef(-20288, 6, 1));
+		tiles.add(new TileDef(-18207, 6, 0)); // #88C0F0
+		tiles.add(new TileDef(-18207, 6, 1));
+		tiles.add(new TileDef(-16127, 6, 0)); // #78B8F0
+		tiles.add(new TileDef(-16127, 6, 1));
+		tiles.add(new TileDef(-14046, 6, 0)); // #68B0E8
+		tiles.add(new TileDef(-14046, 6, 1));
+		tiles.add(new TileDef(-11965, 6, 0)); // #58A8E0
+		tiles.add(new TileDef(-11965, 6, 1));
+		tiles.add(new TileDef(-9884, 6, 0)); // #48A0D8
+		tiles.add(new TileDef(-9884, 6, 1));
 
 	}
 
@@ -8364,7 +8389,7 @@ public class EntityHandler {
         animations.add(new AnimationDef("cape","equipment",0x65B8AC,0,true,false,0));
         WhiteEquipmentAppearances.appendAnimations(animations, Config.S_WANT_CUSTOM_SPRITES);
 		if (Config.S_WANT_CUSTOM_SPRITES) {
-			ShurikenAppearances.appendAnimations(animations);
+			ShurikenAppearances.appendAnimations(animations, items);
 		}
 	}
 

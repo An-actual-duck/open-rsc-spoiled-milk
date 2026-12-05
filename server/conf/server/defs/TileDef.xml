@@ -136,4 +136,29 @@
 <!-- CLERIC WELL FLOORS END -->
   <TileDef><colour>73</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
   <TileDef><colour>74</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <!-- Ice floor shades, walkable and blocked pairs. Type 6 blends with colored ground. -->
+  <TileDef><colour>-32768</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-32768</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-30688</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-30688</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-28608</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-28608</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-26528</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-26528</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-24448</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-24448</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-22368</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-22368</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-20288</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-20288</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-18207</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-18207</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-16127</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-16127</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-14046</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-14046</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-11965</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-11965</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
+  <TileDef><colour>-9884</colour><unknown>6</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>-9884</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
 </TileDef-array>

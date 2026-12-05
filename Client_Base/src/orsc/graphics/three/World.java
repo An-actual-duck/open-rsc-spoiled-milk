@@ -2,6 +2,7 @@ package orsc.graphics.three;
 
 import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.entityhandling.defs.DoorDef;
+import com.openrsc.client.entityhandling.defs.TileDef;
 import com.openrsc.client.model.Sector;
 import com.openrsc.client.model.Tile;
 import com.openrsc.data.DataConversions;
@@ -4662,11 +4663,14 @@ public final class World {
 			int quadrant = Integer.numberOfTrailingZeros(samples);
 			int tileX = vertexX - 1 + ((quadrant + 1) & 2) / 2;
 			int tileZ = vertexZ - 1 + quadrant / 2;
-			if (!isLocalFaceTile(tileX, tileZ)
-				|| !WorldBuilderTerrainOverlay.usesBaseColor(source.tileDecorationID(tileX, tileZ))) {
+			if (!isLocalFaceTile(tileX, tileZ)) {
 				continue;
 			}
-			int color = terrainRgbForTile(source, tileX, tileZ);
+			int resource = blendableTerrainColor(source.tile(tileX, tileZ));
+			if (resource == Scene.TRANSPARENT) {
+				continue;
+			}
+			int color = resourceToRgb(resource) & 0xffffff;
 			if (firstColor < 0) {
 				firstColor = color;
 			} else if (firstColor != color) {
@@ -4687,8 +4691,15 @@ public final class World {
 		return new TerrainVertexBlendInput(blendedColor, 255);
 	}
 
-	private int terrainRgbForTile(TerrainModelInputSource source, int tileX, int tileZ) {
-		return resourceToRgb(this.colorToResource[source.terrainColour(tileX, tileZ)]) & 0xffffff;
+	private int blendableTerrainColor(Tile tile) {
+		int overlay = tile == null ? 0 : tile.groundOverlay & 0xff;
+		if (WorldBuilderTerrainOverlay.usesBaseColor(overlay)) {
+			return this.colorToResource[tile == null ? 0 : tile.groundTexture & 0xff];
+		}
+		TileDef definition = EntityHandler.getTileDef(overlay - 1);
+		return definition != null && definition.isBlendedColour()
+			? definition.getColour()
+			: Scene.TRANSPARENT;
 	}
 
 	private static int tileDecorationType(int rawOverlay) {
@@ -4741,10 +4752,13 @@ public final class World {
 				if (WorldBuilderTerrainOverlay.isBlockingBaseColor(decorID)) {
 					collisionFullBlock = true;
 				} else if (decorID > 0) {
-					int decorType = Objects.requireNonNull(EntityHandler.getTileDef(decorID - 1)).getTileValue();
+					TileDef definition = Objects.requireNonNull(EntityHandler.getTileDef(decorID - 1));
+					int decorType = definition.getTileValue();
+					boolean blendedColour = definition.isBlendedColour();
+					terrainVariationEligible = blendedColour && plane != 1 && plane != 2;
 					waterLike = decorType == 4;
 					int decorType2 = source.tileType2(x, z);
-					colorResource = res01 = Objects.requireNonNull(EntityHandler.getTileDef(decorID - 1)).getColour();
+					colorResource = res01 = definition.getColour();
 					if (decorType == 4) {
 						colorResource = 1;
 						res01 = 1;
@@ -4774,8 +4788,8 @@ public final class World {
 								colorResource = source.tileDecorationCacheVal(x - 1, z, defaultVal, colorToResource);
 							}
 						}
-					} else if (decorType != 2
-						|| source.wallDiagonal(x, z) > 0 && source.wallDiagonal(x, z) < 24000) {
+					} else if (!blendedColour && (decorType != 2
+						|| source.wallDiagonal(x, z) > 0 && source.wallDiagonal(x, z) < 24000)) {
 						if (decorType2 != source.tileType2(x - 1, z)
 							&& source.tileType2(x, z - 1) != decorType2) {
 							colorResource = defaultVal;
@@ -4795,8 +4809,8 @@ public final class World {
 						}
 					}
 
-					collisionFullBlock = Objects.requireNonNull(EntityHandler.getTileDef(decorID - 1)).getObjectType() != 0;
-					collisionObject = Objects.requireNonNull(EntityHandler.getTileDef(decorID - 1)).getTileValue() == 2;
+					collisionFullBlock = definition.getObjectType() != 0;
+					collisionObject = decorType == 2;
 				}
 
 				int slope = source.tileElevation(x + 1, z + 1) - source.tileElevation(x, z)
@@ -7130,9 +7144,10 @@ public final class World {
 					this.collisionFlags[x][z] = FastMath.bitwiseOr(
 						this.collisionFlags[x][z], CollisionFlag.FULL_BLOCK_C);
 				} else if (decorID > 0) {
-					int decorType = tileDecorationType(decorID);
+					TileDef definition = Objects.requireNonNull(EntityHandler.getTileDef(decorID - 1));
+					int decorType = definition.getTileValue();
 					int decorType2 = this.isTileType2(x, z, plane, 15282);
-					colorResource = res01 = Objects.requireNonNull(EntityHandler.getTileDef(decorID - 1)).getColour();
+					colorResource = res01 = definition.getColour();
 					if (decorType == 4) {
 						colorResource = 1;
 						res01 = 1;
@@ -7164,7 +7179,7 @@ public final class World {
 								bridge00_11 = 1;
 								colorResource = this.getTileDecorationCacheVal(x - 1, z, plane, defaultVal);
 							}
-					} else if (decorType != 2 || this.getWallDiagonal(x, z) > 0 && this.getWallDiagonal(x, z) < 24000)
+					} else if (!definition.isBlendedColour() && (decorType != 2 || this.getWallDiagonal(x, z) > 0 && this.getWallDiagonal(x, z) < 24000))
 						if (decorType2 != this.isTileType2(x - 1, z, plane, 15282)
 							&& this.isTileType2(x, z - 1, plane, 15282) != decorType2) {
 							colorResource = defaultVal;
@@ -7183,11 +7198,11 @@ public final class World {
 							bridge00_11 = 1;
 						}
 
-					if (Objects.requireNonNull(EntityHandler.getTileDef(decorID - 1)).getObjectType() != 0)
+					if (definition.getObjectType() != 0)
 						this.collisionFlags[x][z] = FastMath.bitwiseOr(this.collisionFlags[x][z],
 							CollisionFlag.FULL_BLOCK_C);
 
-					if (tileDecorationType(decorID) == 2)
+					if (decorType == 2)
 						this.collisionFlags[x][z] = FastMath.bitwiseOr(this.collisionFlags[x][z], CollisionFlag.OBJECT);
 				}
 				this.drawMinimapTile(x, (int) z, bridge00_11, res01, colorResource);

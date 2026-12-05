@@ -1,5 +1,6 @@
 package com.openrsc.client.entityhandling;
 
+import com.openrsc.client.entityhandling.defs.ItemDef;
 import com.openrsc.client.entityhandling.defs.extras.AnimationDef;
 import java.util.List;
 
@@ -13,13 +14,13 @@ public final class ShurikenAppearances {
 
     private ShurikenAppearances() { }
 
-    static void appendAnimations(List<AnimationDef> animations) {
+    static void appendAnimations(List<AnimationDef> animations, List<ItemDef> items) {
         if (animations.size() != TUTOR_ANIMATION) {
             throw new IllegalStateException("Held shuriken appearance IDs moved");
         }
         animations.add(animation(0)); // 1215: preserve the tutor's approved silver artwork.
         for (int item = FIRST_METAL_ITEM; item <= LAST_METAL_ITEM; item++) {
-            animations.add(animation(EntityHandler.getItemDef(item).getPictureMask())); // 1216–1225
+            animations.add(animation(items.get(item).getPictureMask())); // 1216–1225
         }
     }
 
