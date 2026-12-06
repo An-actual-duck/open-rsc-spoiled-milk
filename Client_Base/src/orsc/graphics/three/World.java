@@ -4703,7 +4703,7 @@ public final class World {
 			: Scene.TRANSPARENT;
 	}
 
-	private TextureFeather textureFeather(TerrainModelInputSource source, int x, int z) {
+	private TextureFeather textureFeather(TerrainModelInputSource source, int x, int z, TileDef surface) {
 		int diagonal = source.wallDiagonal(x, z);
 		if (diagonal > 0 && diagonal < 24000
 			&& isTerrainBlendWall(diagonal < 12000 ? diagonal : diagonal - 12000)) {
@@ -4721,9 +4721,8 @@ public final class World {
 				: source.verticalWall(x, Math.max(z, nextZ));
 			Tile neighbor = source.tile(nextX, nextZ);
 			if (neighbor == null || isTerrainBlendWall(wall)) continue;
-			int resource = blendableTerrainColor(neighbor);
-			if (resource == Scene.TRANSPARENT) continue;
-			int color = resourceToRgb(resource);
+			int color = featherNeighborColor(neighbor, surface);
+			if (color < 0) continue;
 			edges |= 1 << direction;
 			red += (color >> 16) & 255;
 			green += (color >> 8) & 255;
@@ -4732,6 +4731,17 @@ public final class World {
 		if (edges == 0) return TextureFeather.NONE;
 		int count = Integer.bitCount(edges);
 		return new TextureFeather(edges, ((red / count) << 16) | ((green / count) << 8) | (blue / count));
+	}
+
+	private int featherNeighborColor(Tile neighbor, TileDef surface) {
+		int resource = blendableTerrainColor(neighbor);
+		if (resource != Scene.TRANSPARENT) return resourceToRgb(resource);
+		int targetTexture = surface.getFeatherNeighborTexture();
+		int targetRgb = surface.getFeatherNeighborRgb();
+		if (targetTexture < 0 || targetRgb < 0 || targetRgb > 0xffffff) return -1;
+		int overlay = neighbor.groundOverlay & 0xff;
+		TileDef definition = EntityHandler.getTileDef(overlay - 1);
+		return definition != null && definition.getColour() == targetTexture ? targetRgb : -1;
 	}
 
 	private static int tileDecorationType(int rawOverlay) {
@@ -4790,7 +4800,7 @@ public final class World {
 					boolean blendedColour = definition.isBlendedColour();
 					boolean featheredTexture = definition.isFeatheredTexture();
 					if (featheredTexture) {
-						feather = plane == 1 || plane == 2 ? TextureFeather.NONE : textureFeather(source, x, z);
+						feather = plane == 1 || plane == 2 ? TextureFeather.NONE : textureFeather(source, x, z, definition);
 					}
 					terrainVariationEligible = blendedColour && plane != 1 && plane != 2;
 					waterLike = decorType == 4;

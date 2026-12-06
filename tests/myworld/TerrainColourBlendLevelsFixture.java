@@ -112,7 +112,9 @@ public final class TerrainColourBlendLevelsFixture {
         definitions.add(new TileDef(iceWhite,TileDef.BLENDED_COLOUR,0));
         definitions.add(new TileDef(iceBlue,TileDef.BLENDED_COLOUR,0));
         definitions.add(new TileDef(iceBlue,TileDef.BLENDED_COLOUR,1));
-        definitions.add(new TileDef(81,TileDef.FEATHERED_TEXTURE,0));
+        definitions.add(new TileDef(81,TileDef.FEATHERED_TEXTURE,0,15,0xf8f8fc));
+        definitions.add(new TileDef(15,2,0));
+        definitions.add(new TileDef(15,2,1));
         @SuppressWarnings("unchecked") List<DoorDef> walls = (List<DoorDef>) field(EntityHandler.class, "doors").get(null);
         walls.clear();
         walls.add(new DoorDef("Wall", "", "WalkTo", "Examine", 1, 0, 192, 2, 2, 0));
@@ -190,6 +192,17 @@ public final class TerrainColourBlendLevelsFixture {
             }
         }
         check(pathTriangles==2,"The mesh lost the rocky snow edges or a path triangle");
+
+        tile(sectors,pathX-1,pathZ).groundOverlay=6;
+        tile(sectors,pathX+1,pathZ).groundOverlay=7;
+        Object snowPath=face(world,sourceType,source,0,pathX,pathZ);
+        checkTextureEdges(snowPath,3);
+        Object transition=field(snowPath.getClass(),"feather").get(snowPath);
+        check(field(transition.getClass(),"fallbackColor").getInt(transition)==0xf8f8fc,
+            "Snow texture boundaries did not supply the declared snow tint");
+        tile(sectors,pathX,pathZ).horizontalWall=1;
+        checkTextureEdges(face(world,sourceType,source,0,pathX,pathZ),2);
+        tile(sectors,pathX,pathZ).horizontalWall=0;
 
         tile(sectors,24,24).groundOverlay=1;
         check(!flag(face(world,sourceType,source,3,24,24),"terrainVariationEligible"),"Texture received ground blending");

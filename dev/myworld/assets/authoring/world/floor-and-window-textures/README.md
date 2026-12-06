@@ -47,7 +47,9 @@ Rocky Snow uses `rocky-snow-source.png`, created with built-in ImageGen for this
 project. Export to opaque RGB at 64 × 64 using Box resampling and a 96-color
 palette without dithering. The cache installer appends custom texture 81 and
 authentic sprite 4126. Overlay 55 reuses Snow with blocking collision. Overlay 56
-uses Rocky Snow with texture edges that fade into adjacent colored ground.
+uses Rocky Snow with texture edges that fade into adjacent colored ground
+or the boundary color of regular Snow. The regular Snow texture is declared
+as a compatible neighbor by the Rocky Snow floor definition.
 
 ImageGen prompt
 

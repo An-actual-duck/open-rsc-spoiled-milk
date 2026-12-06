@@ -7,11 +7,19 @@ public class TileDef {
 	public int colour;
 	private int tileValue;
 	private int objectType;
+	private int featherNeighborTexture = -1;
+	private int featherNeighborRgb = -1;
 
 	public TileDef(int colour, int tileValue, int objectType) {
 		this.colour = colour;
 		this.tileValue = tileValue;
 		this.objectType = objectType;
+	}
+
+	public TileDef(int colour, int tileValue, int objectType, int featherNeighborTexture, int featherNeighborRgb) {
+		this(colour, tileValue, objectType);
+		this.featherNeighborTexture = featherNeighborTexture;
+		this.featherNeighborRgb = featherNeighborRgb;
 	}
 
 	public int getColour() {
@@ -24,6 +32,14 @@ public class TileDef {
 
 	public int getObjectType() {
 		return objectType;
+	}
+
+	public int getFeatherNeighborTexture() {
+		return featherNeighborTexture;
+	}
+
+	public int getFeatherNeighborRgb() {
+		return featherNeighborRgb;
 	}
 
 	public boolean isBlendedColour() {
