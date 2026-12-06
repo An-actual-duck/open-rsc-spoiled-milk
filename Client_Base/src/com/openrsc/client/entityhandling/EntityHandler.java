@@ -355,6 +355,8 @@ public class EntityHandler {
 		tiles.add(new TileDef(-11965, 6, 1));
 		tiles.add(new TileDef(-9884, 6, 0)); // #48A0D8
 		tiles.add(new TileDef(-9884, 6, 1));
+		tiles.add(new TileDef(15, 2, 1)); // Floor overlay 55: unwalkable snow
+		tiles.add(new TileDef(81, 7, 0)); // Floor overlay 56: rocky snow
 
 	}
 
@@ -449,6 +451,7 @@ public class EntityHandler {
 		textures.add(new TextureDef("high-cathedral-window", "", 4123)); // 78
 		textures.add(new TextureDef("high-stone-arrowslit", "", 4124)); // 79
 		textures.add(new TextureDef("high-barred-stone-window", "", 4125)); // 80
+		textures.add(new TextureDef("rocky-snow", "", 4126)); // 81
 
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {
