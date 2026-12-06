@@ -51,6 +51,8 @@ and overlay 57 use walkable and blocked Rocky Snow. Both fade into adjacent
 colored ground or the boundary color of regular Snow. Regular Snow on
 overlays 17 and 55 also fades into adjacent ground colors. These transitions
 span half a tile and soften both exposed corners and bends in a path.
+The two snow materials use triplanar mapping on steep terrain. Their side
+projections repeat in world units independently of the tile-edge fades.
 
 ImageGen prompt
 

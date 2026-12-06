@@ -1,5 +1,6 @@
 package orsc;
 
+import com.openrsc.client.entityhandling.EntityHandler;
 import orsc.graphics.three.Renderer3DFrame;
 import orsc.graphics.three.Renderer3DMaterialFamily;
 import orsc.graphics.three.Renderer3DModelKind;
@@ -2004,6 +2005,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			gl.glCullFace(gl.GL_BACK);
 		}
 		long shadowProofSignature = currentShadowProofSignature(chunkFrame);
+		OpenGLTextureRegion terrainTextureBound = null;
 		try {
 			for (Renderer3DWorldChunkFrame.ChunkMesh chunk : chunkFrame.getChunks()) {
 				if (!shouldDrawChunkModelKind(frame, chunk, modelKind)) {
@@ -2091,6 +2093,10 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 					if (pendingRange == null) {
 						bindChunkBatchDrawState(drawState, accumulator, shaderActive);
 						if (shaderActive) {
+							if (drawState.terrainTextureRegion != null && drawState.terrainTextureRegion != terrainTextureBound) {
+								terrainTextureBound = drawState.terrainTextureRegion;
+								residentChunkShader.setTerrainTextureBounds(terrainTextureBound);
+							}
 							if (shaderTextureEnabled == null
 								|| shaderTextureEnabled.booleanValue() != drawState.textureEnabled) {
 								residentChunkShader.setTextureEnabled(drawState.textureEnabled);
@@ -2380,7 +2386,9 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 				? WorldChunkBatchDrawState.SKIPPED
 				: WorldChunkBatchDrawState.FLAT_FALLBACK;
 		}
-		return WorldChunkBatchDrawState.textured(region.getTextureId());
+		int material = effectiveChunkTextureId(frame, batch.textureId, batch.fallbackColor);
+		boolean triplanar = batch.kind == Renderer3DModelKind.TERRAIN && EntityHandler.isTriplanarTerrainTexture(material);
+		return WorldChunkBatchDrawState.textured(region.getTextureId(), triplanar ? region : null);
 	}
 
 	private void bindChunkBatchDrawState(
@@ -3832,33 +3840,41 @@ enum WorldChunkBatchBindResult {
 
 final class WorldChunkBatchDrawState {
 	static final WorldChunkBatchDrawState FLAT_FALLBACK =
-		new WorldChunkBatchDrawState(WorldChunkBatchBindResult.FLAT_FALLBACK, -1, false);
+		new WorldChunkBatchDrawState(WorldChunkBatchBindResult.FLAT_FALLBACK, -1, false, null);
 	static final WorldChunkBatchDrawState UNTEXTURED =
-		new WorldChunkBatchDrawState(WorldChunkBatchBindResult.UNTEXTURED, -1, false);
+		new WorldChunkBatchDrawState(WorldChunkBatchBindResult.UNTEXTURED, -1, false, null);
 	static final WorldChunkBatchDrawState SKIPPED =
-		new WorldChunkBatchDrawState(WorldChunkBatchBindResult.SKIPPED, -1, false);
+		new WorldChunkBatchDrawState(WorldChunkBatchBindResult.SKIPPED, -1, false, null);
 
 	final WorldChunkBatchBindResult bindResult;
 	final int textureId;
 	final boolean textureEnabled;
+	final OpenGLTextureRegion terrainTextureRegion;
 
 	private WorldChunkBatchDrawState(
 		WorldChunkBatchBindResult bindResult,
 		int textureId,
-		boolean textureEnabled) {
+		boolean textureEnabled,
+		OpenGLTextureRegion terrainTextureRegion) {
 		this.bindResult = bindResult == null ? WorldChunkBatchBindResult.SKIPPED : bindResult;
 		this.textureId = textureId;
 		this.textureEnabled = textureEnabled;
+		this.terrainTextureRegion = terrainTextureRegion;
 	}
 
 	static WorldChunkBatchDrawState textured(int textureId) {
-		return new WorldChunkBatchDrawState(WorldChunkBatchBindResult.TEXTURED, textureId, true);
+		return textured(textureId, null);
+	}
+
+	static WorldChunkBatchDrawState textured(int textureId, OpenGLTextureRegion terrainTextureRegion) {
+		return new WorldChunkBatchDrawState(WorldChunkBatchBindResult.TEXTURED, textureId, true, terrainTextureRegion);
 	}
 
 	boolean isCompatibleWith(WorldChunkBatchDrawState other) {
 		return other != null
 			&& bindResult == other.bindResult
 			&& textureId == other.textureId
+			&& terrainTextureRegion == other.terrainTextureRegion
 			&& textureEnabled == other.textureEnabled;
 	}
 }

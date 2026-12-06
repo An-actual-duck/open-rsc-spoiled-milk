@@ -8449,6 +8449,10 @@ public final class World {
 				populateTextureCoordinates(texture, faceVertexCoords, textureU, textureV);
 			}
             WallTextureMapping.apply(textureU, textureUStart, textureUScale);
+			int terrainTexture = texture == Scene.TRANSPARENT ? fallbackColor : texture;
+			if (kind == Renderer3DModelKind.TERRAIN && EntityHandler.isTriplanarTerrainTexture(terrainTexture)) {
+				terrainVariationMask |= Renderer3DWorldChunkFrame.TRIPLANAR_TERRAIN_FLAG;
+			}
 			for (int vertex = 1; vertex < vertexCount - 1; vertex++) {
 				addTriangle(
 					kind,
