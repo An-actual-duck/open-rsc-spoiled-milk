@@ -4340,9 +4340,9 @@ public final class World {
 				drawOriginX + vd.x, vd.y, drawOriginZ + vd.z
 			},
 			new int[] {va.light, vb.light, vc.light, vd.light},
-			new int[] {va.blendColor(3), vb.blendColor(2), vc.blendColor(1), vd.blendColor(0)},
+			new int[] {face.blendColor(va, 3), face.blendColor(vb, 2), face.blendColor(vc, 1), face.blendColor(vd, 0)},
 			new int[] {va.blendStrength(3), vb.blendStrength(2), vc.blendStrength(1), vd.blendStrength(0)},
-			face.terrainVariationEligible ? 1 : 0);
+			face.variationMask());
 	}
 
 	private static void addTerrainTriangleByVertexIndex(
@@ -4372,9 +4372,9 @@ public final class World {
 				drawOriginX + vc.x, vc.y, drawOriginZ + vc.z
 			},
 			new int[] {va.light, vb.light, vc.light},
-			new int[] {va.blendColor(qa), vb.blendColor(qb), vc.blendColor(qc)},
+			new int[] {face.blendColor(va, qa), face.blendColor(vb, qb), face.blendColor(vc, qc)},
 			new int[] {va.blendStrength(qa), vb.blendStrength(qb), vc.blendStrength(qc)},
-			face.terrainVariationEligible ? 1 : 0);
+			face.variationMask());
 	}
 
 	private static void addWallGpuChunkMesh(
@@ -4580,7 +4580,8 @@ public final class World {
 					}
 				}
 				vertices[vertex] =
-					new TerrainVertexInput(x * 128, y, z * 128, light, blend.color, blend.strength, wallSideBlends);
+					new TerrainVertexInput(x * 128, y, z * 128, light,
+						blend == TerrainVertexBlendInput.NONE ? -1 : blend.color, blend.strength, wallSideBlends);
 			}
 		}
 		return vertices;
@@ -4702,6 +4703,37 @@ public final class World {
 			: Scene.TRANSPARENT;
 	}
 
+	private TextureFeather textureFeather(TerrainModelInputSource source, int x, int z) {
+		int diagonal = source.wallDiagonal(x, z);
+		if (diagonal > 0 && diagonal < 24000
+			&& isTerrainBlendWall(diagonal < 12000 ? diagonal : diagonal - 12000)) {
+			return TextureFeather.NONE;
+		}
+
+		int edges = 0, red = 0, green = 0, blue = 0;
+		// Bit order matches the shader distances: -X, +X, -Z, +Z.
+		for (int direction = 0; direction < 4; direction++) {
+			int nextX = x + (direction == 0 ? -1 : direction == 1 ? 1 : 0);
+			int nextZ = z + (direction == 2 ? -1 : direction == 3 ? 1 : 0);
+			if (!isLocalFaceTile(nextX, nextZ)) continue;
+			int wall = direction < 2
+				? source.horizontalWall(Math.max(x, nextX), z)
+				: source.verticalWall(x, Math.max(z, nextZ));
+			Tile neighbor = source.tile(nextX, nextZ);
+			if (neighbor == null || isTerrainBlendWall(wall)) continue;
+			int resource = blendableTerrainColor(neighbor);
+			if (resource == Scene.TRANSPARENT) continue;
+			int color = resourceToRgb(resource);
+			edges |= 1 << direction;
+			red += (color >> 16) & 255;
+			green += (color >> 8) & 255;
+			blue += color & 255;
+		}
+		if (edges == 0) return TextureFeather.NONE;
+		int count = Integer.bitCount(edges);
+		return new TextureFeather(edges, ((red / count) << 16) | ((green / count) << 8) | (blue / count));
+	}
+
 	private static int tileDecorationType(int rawOverlay) {
 		if (WorldBuilderTerrainOverlay.isBlockingBaseColor(rawOverlay)) {
 			return 6;
@@ -4748,6 +4780,7 @@ public final class World {
 				int decorID = source.tileDecorationID(x, z);
 				boolean terrainVariationEligible = plane != 1 && plane != 2
 					&& WorldBuilderTerrainOverlay.usesBaseColor(decorID);
+				TextureFeather feather = null;
 				boolean lavaGlowEmitter = decorID == LAVA_GLOW_OVERLAY_ID;
 				if (WorldBuilderTerrainOverlay.isBlockingBaseColor(decorID)) {
 					collisionFullBlock = true;
@@ -4755,6 +4788,10 @@ public final class World {
 					TileDef definition = Objects.requireNonNull(EntityHandler.getTileDef(decorID - 1));
 					int decorType = definition.getTileValue();
 					boolean blendedColour = definition.isBlendedColour();
+					boolean featheredTexture = definition.isFeatheredTexture();
+					if (featheredTexture) {
+						feather = plane == 1 || plane == 2 ? TextureFeather.NONE : textureFeather(source, x, z);
+					}
 					terrainVariationEligible = blendedColour && plane != 1 && plane != 2;
 					waterLike = decorType == 4;
 					int decorType2 = source.tileType2(x, z);
@@ -4788,7 +4825,7 @@ public final class World {
 								colorResource = source.tileDecorationCacheVal(x - 1, z, defaultVal, colorToResource);
 							}
 						}
-					} else if (!blendedColour && (decorType != 2
+					} else if (!blendedColour && !featheredTexture && (decorType != 2
 						|| source.wallDiagonal(x, z) > 0 && source.wallDiagonal(x, z) < 24000)) {
 						if (decorType2 != source.tileType2(x - 1, z)
 							&& source.tileType2(x, z - 1) != decorType2) {
@@ -4824,6 +4861,7 @@ public final class World {
 					slope,
 					source.pickableInvisibleOverlay(x, z),
 					terrainVariationEligible,
+					feather,
 					lavaGlowEmitter,
 					Renderer3DMaterialClassifier.classifyTerrain(waterLike, lavaGlowEmitter),
 					collisionFullBlock,
@@ -7179,7 +7217,8 @@ public final class World {
 								bridge00_11 = 1;
 								colorResource = this.getTileDecorationCacheVal(x - 1, z, plane, defaultVal);
 							}
-					} else if (!definition.isBlendedColour() && (decorType != 2 || this.getWallDiagonal(x, z) > 0 && this.getWallDiagonal(x, z) < 24000))
+					} else if (!definition.isBlendedColour() && !definition.isFeatheredTexture()
+						&& (decorType != 2 || this.getWallDiagonal(x, z) > 0 && this.getWallDiagonal(x, z) < 24000))
 						if (decorType2 != this.isTileType2(x - 1, z, plane, 15282)
 							&& this.isTileType2(x, z - 1, plane, 15282) != decorType2) {
 							colorResource = defaultVal;
@@ -8356,7 +8395,19 @@ public final class World {
 			addWallShadowCaster(kind, faceVertexCoords);
 			float[] textureU = new float[vertexCount];
 			float[] textureV = new float[vertexCount];
-			populateTextureCoordinates(texture, faceVertexCoords, textureU, textureV);
+			if (terrainVariationMask >= TextureFeather.FLAG) {
+				int baseX = Integer.MAX_VALUE, baseZ = Integer.MAX_VALUE;
+				for (int i = 0; i < vertexCount; i++) {
+					baseX = Math.min(baseX, faceVertexCoords[i * 3]);
+					baseZ = Math.min(baseZ, faceVertexCoords[i * 3 + 2]);
+				}
+				for (int i = 0; i < vertexCount; i++) {
+					textureU[i] = (faceVertexCoords[i * 3] - baseX) / 128.0f;
+					textureV[i] = (faceVertexCoords[i * 3 + 2] - baseZ) / 128.0f;
+				}
+			} else {
+				populateTextureCoordinates(texture, faceVertexCoords, textureU, textureV);
+			}
             WallTextureMapping.apply(textureU, textureUStart, textureUScale);
 			for (int vertex = 1; vertex < vertexCount - 1; vertex++) {
 				addTriangle(
@@ -9208,12 +9259,28 @@ public final class World {
 			return tileX * 128 == x ? 1 : 0;
 		}
 
+		private boolean hasBlendColor(int quadrant) {
+			return wallSideBlends == null ? terrainBlendColor >= 0 : wallSideBlends[quadrant] != TerrainVertexBlendInput.NONE;
+		}
+
 		private int blendColor(int quadrant) {
-			return wallSideBlends == null ? terrainBlendColor : wallSideBlends[quadrant].color;
+			return wallSideBlends == null ? Math.max(0, terrainBlendColor) : wallSideBlends[quadrant].color;
 		}
 
 		private int blendStrength(int quadrant) {
 			return wallSideBlends == null ? terrainBlendStrength : wallSideBlends[quadrant].strength;
+		}
+	}
+
+	private static final class TextureFeather {
+		private static final int FLAG = 2;
+		private static final TextureFeather NONE = new TextureFeather(0, 0);
+		private final int edges;
+		private final int fallbackColor;
+
+		private TextureFeather(int edges, int fallbackColor) {
+			this.edges = edges;
+			this.fallbackColor = fallbackColor;
 		}
 	}
 
@@ -9238,6 +9305,7 @@ public final class World {
 		private final int slope;
 		private final boolean pickableInvisibleOverlay;
 		private final boolean terrainVariationEligible;
+		private final TextureFeather feather;
 		private final boolean lavaGlowEmitter;
 		private final Renderer3DMaterialFamily materialFamily;
 		private final boolean collisionFullBlock;
@@ -9252,6 +9320,7 @@ public final class World {
 			int slope,
 			boolean pickableInvisibleOverlay,
 			boolean terrainVariationEligible,
+			TextureFeather feather,
 			boolean lavaGlowEmitter,
 			Renderer3DMaterialFamily materialFamily,
 			boolean collisionFullBlock,
@@ -9264,12 +9333,22 @@ public final class World {
 			this.slope = slope;
 			this.pickableInvisibleOverlay = pickableInvisibleOverlay;
 			this.terrainVariationEligible = terrainVariationEligible;
+			this.feather = feather;
 			this.lavaGlowEmitter = lavaGlowEmitter;
 			this.materialFamily = materialFamily == null
 				? Renderer3DMaterialFamily.TERRAIN
 				: materialFamily;
 			this.collisionFullBlock = collisionFullBlock;
 			this.collisionObject = collisionObject;
+		}
+
+		private int variationMask() {
+			// 0/1 remain the ordinary material flags. Texture edges use bits 2–5.
+			return feather != null ? TextureFeather.FLAG | (feather.edges << 2) : terrainVariationEligible ? 1 : 0;
+		}
+
+		private int blendColor(TerrainVertexInput vertex, int quadrant) {
+			return feather != null && !vertex.hasBlendColor(quadrant) ? feather.fallbackColor : vertex.blendColor(quadrant);
 		}
 	}
 

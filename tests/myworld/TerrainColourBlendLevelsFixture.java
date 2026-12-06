@@ -46,6 +46,14 @@ public final class TerrainColourBlendLevelsFixture {
             worldType("TerrainPredictionSlice")).invoke(world,plane,source,null);
         int side=field(World.class,"LOCAL_FACE_TILE_COUNT").getInt(null);return faces[x*side+z];
     }
+    static void checkTextureEdges(Object face,int edges)throws Exception {
+        Method mask=face.getClass().getDeclaredMethod("variationMask");
+        mask.setAccessible(true);
+        check((int)mask.invoke(face)==(2|(edges<<2)),"Unexpected rocky snow edge mask");
+        check(field(face.getClass(),"colorResource").getInt(face)==81
+            &&field(face.getClass(),"res01").getInt(face)==81&&!flag(face,"collisionFullBlock"),
+            "Rocky snow lost texture coverage or became blocked");
+    }
     static void colours(Sector[] sectors,int x,int z)throws Exception {
         for(int dx=-1;dx<=0;dx++)for(int dz=-1;dz<=0;dz++){
             Tile tile=tile(sectors,x+dx,z+dz);tile.groundTexture=(byte)(dx<0?0:1);tile.groundOverlay=0;
@@ -104,6 +112,7 @@ public final class TerrainColourBlendLevelsFixture {
         definitions.add(new TileDef(iceWhite,TileDef.BLENDED_COLOUR,0));
         definitions.add(new TileDef(iceBlue,TileDef.BLENDED_COLOUR,0));
         definitions.add(new TileDef(iceBlue,TileDef.BLENDED_COLOUR,1));
+        definitions.add(new TileDef(81,TileDef.FEATHERED_TEXTURE,0));
         @SuppressWarnings("unchecked") List<DoorDef> walls = (List<DoorDef>) field(EntityHandler.class, "doors").get(null);
         walls.clear();
         walls.add(new DoorDef("Wall", "", "WalkTo", "Examine", 1, 0, 192, 2, 2, 0));
@@ -148,6 +157,39 @@ public final class TerrainColourBlendLevelsFixture {
         tile(sectors,iceX-1,iceZ).groundOverlay=0;
         checkBlend(vertex(world,source,0,iceX,iceZ),0,0xa08eaa,255,
             "Ice shades did not blend with ordinary ground");
+
+        int pathX=48,pathZ=64;
+        tile(sectors,pathX,pathZ).groundOverlay=5;
+        tile(sectors,pathX,pathZ+1).groundOverlay=5;
+        tile(sectors,pathX,pathZ-1).groundOverlay=1;
+        tile(sectors,pathX-1,pathZ).groundOverlay=2;
+        tile(sectors,pathX+1,pathZ).groundOverlay=3;
+        checkTextureEdges(face(world,sourceType,source,0,pathX,pathZ),3);
+        checkTextureEdges(face(world,sourceType,source,1,pathX,pathZ),0);
+        tile(sectors,pathX,pathZ).horizontalWall=1;
+        checkTextureEdges(face(world,sourceType,source,0,pathX,pathZ),2);
+        tile(sectors,pathX,pathZ).horizontalWall=0;
+        tile(sectors,pathX,pathZ).diagonalWalls=1;
+        checkTextureEdges(face(world,sourceType,source,0,pathX,pathZ),0);
+        tile(sectors,pathX,pathZ).diagonalWalls=0;
+
+        // The same planar UV frame must span both triangles of a sloped path.
+        tile(sectors,pathX+1,pathZ+1).groundElevation=5;
+        Renderer3DWorldChunkFrame.ChunkMesh pathMesh=mesh(world,sectors,0);
+        int pathTriangles=0;
+        for(int triangle=0;triangle<pathMesh.getTriangleCount();triangle++){
+            if(pathMesh.getTriangleFallbackColor(triangle)!=81)continue;
+            int mask=pathMesh.getTriangleTerrainVariationMask(triangle);
+            if(mask!=(2|(3<<2)))continue;
+            pathTriangles++;
+            for(int i=0;i<3;i++){
+                int v=pathMesh.getIndex(triangle*3+i);
+                check(pathMesh.getVertexTextureU(v)==pathMesh.getVertexCoord(v*3)/128.0f-pathX
+                    &&pathMesh.getVertexTextureV(v)==pathMesh.getVertexCoord(v*3+2)/128.0f-pathZ,
+                    "Rocky snow sloped triangles did not share tile UVs");
+            }
+        }
+        check(pathTriangles==2,"The mesh lost the rocky snow edges or a path triangle");
 
         tile(sectors,24,24).groundOverlay=1;
         check(!flag(face(world,sourceType,source,3,24,24),"terrainVariationEligible"),"Texture received ground blending");

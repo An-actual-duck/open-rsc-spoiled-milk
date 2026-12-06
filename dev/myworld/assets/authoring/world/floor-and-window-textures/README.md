@@ -42,3 +42,13 @@ Boundary 228 uses the same inset for its lower 192 units, with the stock plank
 material above it to reach 275 units. Boundary 6 uses the centered cathedral
 inset at 192 units. Tall stone boundaries 216–219 retain the original 275-unit
 height and use one continuous material on each side.
+
+Rocky Snow uses `rocky-snow-source.png`, created with built-in ImageGen for this
+project. Export to opaque RGB at 64 × 64 using Box resampling and a 96-color
+palette without dithering. The cache installer appends custom texture 81 and
+authentic sprite 4126. Overlay 55 reuses Snow with blocking collision. Overlay 56
+uses Rocky Snow with texture edges that fade into adjacent colored ground.
+
+ImageGen prompt
+
+> Create one original top-down terrain texture for an old-school low-resolution 3D fantasy map editor: rocky snow for a mountain footpath. Output a seamless, tileable square albedo texture, viewed exactly orthographic from directly above, edge to edge. This is one tile of surface material, not a scene or an icon. The tile must be predominantly near-white and cool pale blue-gray snow, with 5 to 8 small scattered, distinct, partly snow-buried slate-gray stones (just the size of small stepping gravel when seen in a game, not large boulders). Their gray silhouettes and gentle blue-gray shadows make the rocky snow distinguishable while keeping the snow almost white. Evenly distribute rocks, quiet snow at the edges, no borders, no framed margins, no big dark patches, no directional footprints, no road outline, no vegetation, no text. Flat diffuse lighting, subdued palette, crisp chunky clusters of pixels that will read clearly after shrinking to 64 × 64. It must repeat cleanly in both directions without a bright or dark square edge.
