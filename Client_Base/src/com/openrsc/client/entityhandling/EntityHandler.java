@@ -314,7 +314,7 @@ public class EntityHandler {
 		tiles.add(new TileDef(32, 2, 0));
 		tiles.add(new TileDef(-9225, 2, 0));
 		tiles.add(new TileDef(-3172, 2, 0));
-		tiles.add(new TileDef(15, 2, 0));
+		tiles.add(new TileDef(15, 2, 0, true)); // Snow keeps its native floor behavior with soft color edges.
 		tiles.add(new TileDef(-2, 2, 0));
 		tiles.add(new TileDef(-1, 3, 1));
 		tiles.add(new TileDef(-2, 4, 0));
@@ -355,8 +355,9 @@ public class EntityHandler {
 		tiles.add(new TileDef(-11965, 6, 1));
 		tiles.add(new TileDef(-9884, 6, 0)); // #48A0D8
 		tiles.add(new TileDef(-9884, 6, 1));
-		tiles.add(new TileDef(15, 2, 1)); // Floor overlay 55: unwalkable snow
+		tiles.add(new TileDef(15, 2, 1, true)); // Floor overlay 55: unwalkable snow
 		tiles.add(new TileDef(81, 7, 0, 15, 0xf8f8fc)); // Rocky snow fades into the regular snow texture.
+		tiles.add(new TileDef(81, 7, 1, 15, 0xf8f8fc)); // Floor overlay 57: unwalkable rocky snow.
 
 	}
 

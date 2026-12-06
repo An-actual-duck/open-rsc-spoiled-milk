@@ -163,4 +163,5 @@
   <TileDef><colour>-9884</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
   <TileDef><colour>15</colour><unknown>2</unknown><objectType>1</objectType></TileDef>
   <TileDef><colour>81</colour><unknown>7</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>81</colour><unknown>7</unknown><objectType>1</objectType></TileDef>
 </TileDef-array>
