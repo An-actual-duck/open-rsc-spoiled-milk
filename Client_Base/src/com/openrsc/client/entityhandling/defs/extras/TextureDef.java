@@ -4,6 +4,7 @@ public class TextureDef {
 	private String dataName;
 	private String animationName;
 	private int nativeSpriteId;
+	private boolean triplanarTerrain;
 
 	public TextureDef(String dataName, String animationName) {
 		this(dataName, animationName, -1);
@@ -18,6 +19,13 @@ public class TextureDef {
 	}
 
 	public int getNativeSpriteId() { return nativeSpriteId; }
+
+	public TextureDef(String dataName, String animationName, int nativeSpriteId, boolean triplanarTerrain) {
+		this(dataName, animationName, nativeSpriteId);
+		this.triplanarTerrain = triplanarTerrain;
+	}
+
+	public boolean getTriplanarTerrain() { return triplanarTerrain; }
 
 	public String getDataName() {
 		return dataName;

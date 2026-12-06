@@ -116,6 +116,11 @@ public final class TerrainColourBlendLevelsFixture {
         definitions.add(new TileDef(15,2,0,true));
         definitions.add(new TileDef(15,2,1,true));
         definitions.add(new TileDef(81,TileDef.FEATHERED_TEXTURE,1,15,0xf8f8fc));
+        Method loadTextures=EntityHandler.class.getDeclaredMethod("loadTextureDefinitions");
+        loadTextures.setAccessible(true);
+        loadTextures.invoke(null);
+        check(EntityHandler.isTriplanarTerrainTexture(15)&&EntityHandler.isTriplanarTerrainTexture(81)
+            &&!EntityHandler.isTriplanarTerrainTexture(5),"Only the selected materials should repeat on slopes");
         @SuppressWarnings("unchecked") List<DoorDef> walls = (List<DoorDef>) field(EntityHandler.class, "doors").get(null);
         walls.clear();
         walls.add(new DoorDef("Wall", "", "WalkTo", "Examine", 1, 0, 192, 2, 2, 0));
@@ -183,7 +188,7 @@ public final class TerrainColourBlendLevelsFixture {
         for(int triangle=0;triangle<pathMesh.getTriangleCount();triangle++){
             if(pathMesh.getTriangleFallbackColor(triangle)!=81)continue;
             int mask=pathMesh.getTriangleTerrainVariationMask(triangle);
-            if(mask!=(2|(3<<2)))continue;
+            if(mask!=(2|(3<<2)|Renderer3DWorldChunkFrame.TRIPLANAR_TERRAIN_FLAG))continue;
             pathTriangles++;
             for(int i=0;i<3;i++){
                 int v=pathMesh.getIndex(triangle*3+i);

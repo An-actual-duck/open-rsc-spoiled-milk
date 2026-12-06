@@ -182,6 +182,12 @@ public class EntityHandler {
 		return REGISTRY.texture(id);
 	}
 
+	public static boolean isTriplanarTerrainTexture(int id) {
+		if (id < 0 || id >= textureCount()) return false;
+		TextureDef definition = getTextureDef(id);
+		return definition != null && definition.getTriplanarTerrain();
+	}
+
 	public static int animationCount() {
 		return REGISTRY.animationCount();
 	}
@@ -384,7 +390,7 @@ public class EntityHandler {
 		textures.add(new TextureDef("railings", ""));
 		textures.add(new TextureDef("painting1", ""));
 		textures.add(new TextureDef("painting2", ""));
-		textures.add(new TextureDef("marble", ""));
+		textures.add(new TextureDef("marble", "", -1, true)); // Native terrain material used by Snow.
 		textures.add(new TextureDef("deadtree", ""));
 		textures.add(new TextureDef("fountain", ""));
 		textures.add(new TextureDef("wall", "stainedglass"));
@@ -452,7 +458,7 @@ public class EntityHandler {
 		textures.add(new TextureDef("high-cathedral-window", "", 4123)); // 78
 		textures.add(new TextureDef("high-stone-arrowslit", "", 4124)); // 79
 		textures.add(new TextureDef("high-barred-stone-window", "", 4125)); // 80
-		textures.add(new TextureDef("rocky-snow", "", 4126)); // 81
+		textures.add(new TextureDef("rocky-snow", "", 4126, true)); // 81
 
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {

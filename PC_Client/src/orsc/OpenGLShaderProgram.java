@@ -182,6 +182,7 @@ final class OpenGLShaderProgram implements AutoCloseable {
 		"#version 120\n"
 			+ "uniform sampler2D uTexture;\n"
 			+ "uniform float uBushTexelSize;\n"
+			+ "uniform vec4 uTerrainTextureBounds;\n"
 			+ "uniform sampler2D uShadowMask;\n"
 			+ "uniform sampler2D uGlowMask;\n"
 			+ "uniform int uTextureEnabled;\n"
@@ -343,7 +344,7 @@ final class OpenGLShaderProgram implements AutoCloseable {
 			+ "\treturn mix(mix(a, b, fraction.x), mix(c, d, fraction.x), fraction.y);\n"
 			+ "}\n"
 			+ "vec3 applyTargetedTerrainVariation(vec3 color) {\n"
-			+ "\tif (uTerrainVariationEnabled == 0 || vTerrainVariationMask < 0.5 || uTextureEnabled != 0 || uRawMaterialMode != 0 || !(vModelKind > 0.5 && vModelKind < 1.5)) {\n"
+			+ "\tif (uTerrainVariationEnabled == 0 || mod(floor(vTerrainVariationMask + 0.5), 128.0) < 0.5 || uTextureEnabled != 0 || uRawMaterialMode != 0 || !(vModelKind > 0.5 && vModelKind < 1.5)) {\n"
 			+ "\t\treturn color;\n"
 			+ "\t}\n"
 			+ "\tvec3 target = vec3(uTerrainVariationTargetRed, uTerrainVariationTargetGreen, uTerrainVariationTargetBlue);\n"
@@ -387,18 +388,19 @@ final class OpenGLShaderProgram implements AutoCloseable {
 			+ "\treturn smoothstep(0.0, 1.0, fogT);\n"
 			+ "}\n"
 			+ "vec3 applyTerrainTransitionBlend(vec3 color) {\n"
-			+ "\tif (uTerrainVariationEnabled == 0 || vTerrainVariationMask < 0.5 || uRawMaterialMode != 0 || !(vModelKind > 0.5 && vModelKind < 1.5)) {\n"
+			+ "\tfloat transitionMask = mod(floor(vTerrainVariationMask + 0.5), 128.0);\n"
+			+ "\tif (uTerrainVariationEnabled == 0 || transitionMask < 0.5 || uRawMaterialMode != 0 || !(vModelKind > 0.5 && vModelKind < 1.5)) {\n"
 			+ "\t\treturn color;\n"
 			+ "\t}\n"
-			+ "\tif (vTerrainVariationMask > 1.5) {\n"
-			+ "\t\tfloat edges = mod(floor(vTerrainVariationMask * 0.25 + 0.01), 16.0);\n"
-			+ "\t\tif (edges < 0.5 && vTerrainVariationMask < 63.5) return color;\n"
+			+ "\tif (transitionMask > 1.5) {\n"
+			+ "\t\tfloat edges = mod(floor(transitionMask * 0.25), 16.0);\n"
+			+ "\t\tif (edges < 0.5 && transitionMask < 64.0) return color;\n"
 			+ "\t\tvec2 tile = fract(vTerrainWorldXZ / 128.0);\n"
 			+ "\t\tvec4 distances = vec4(tile.x, 1.0 - tile.x, tile.y, 1.0 - tile.y);\n"
 			+ "\t\tvec4 enabled = mod(floor(edges / vec4(1.0, 2.0, 4.0, 8.0)), 2.0);\n"
 			+ "\t\tvec4 fade = (1.0 - smoothstep(vec4(0.0), vec4(0.50), distances)) * enabled;\n"
 			+ "\t\tfloat amount = 1.0 - (1.0 - max(fade.x, fade.y)) * (1.0 - max(fade.z, fade.w));\n"
-			+ "\t\tif (vTerrainVariationMask >= 63.5) {\n"
+			+ "\t\tif (transitionMask >= 64.0) {\n"
 			+ "\t\t\tvec4 radii = vec4(length(tile), length(vec2(1.0 - tile.x, tile.y)), length(1.0 - tile), length(vec2(tile.x, 1.0 - tile.y)));\n"
 			+ "\t\t\tvec4 corners = mod(floor(floor(vTerrainBlendStrength + 0.5) / vec4(1.0, 2.0, 4.0, 8.0)), 2.0);\n"
 			+ "\t\t\tvec4 rounded = (1.0 - smoothstep(vec4(0.0), vec4(0.50), radii)) * corners;\n"
@@ -433,6 +435,17 @@ final class OpenGLShaderProgram implements AutoCloseable {
 			+ "}\n"
 			+ "vec4 worldTextureSample() {\n"
 			+ "  vec4 center = texture2D(uTexture, vTexCoord);\n"
+			+ "  if (vTerrainVariationMask >= 127.5 && vModelKind > 0.5 && vModelKind < 1.5) {\n"
+			+ "    vec2 sideNormal = abs(vNormal.xz) / max(length(vNormal), 0.0001);\n"
+			+ "    float sideBlend = smoothstep(0.45, 0.80, length(sideNormal));\n"
+			+ "    if (sideBlend <= 0.0) return center;\n"
+			+ "    vec3 p = vec3(vTerrainWorldXZ.x, -vShadowWorldPosition.y, vTerrainWorldXZ.y) / 128.0;\n"
+			+ "    vec2 uX = mix(uTerrainTextureBounds.xy, uTerrainTextureBounds.zw, fract(p.zy));\n"
+			+ "    vec2 uZ = mix(uTerrainTextureBounds.xy, uTerrainTextureBounds.zw, fract(p.xy));\n"
+			+ "    vec2 w = sideNormal * sideNormal;\n"
+			+ "    vec4 side = mix(texture2D(uTexture, uX), texture2D(uTexture, uZ), w.y / (w.x + w.y));\n"
+			+ "    return mix(center, side, sideBlend);\n"
+			+ "  }\n"
 			+ "  if (abs(vMaterialFamily - " + Renderer3DMaterialFamily.BUSH.getShaderId() + ".0) > 0.5 || uBushTexelSize <= 0.0) return center;\n"
 			+ "  vec2 footprint = fwidth(vTexCoord) / uBushTexelSize;\n"
 			+ "  float strength = smoothstep(1.15, 2.90, max(footprint.x, footprint.y));\n"
@@ -495,6 +508,7 @@ final class OpenGLShaderProgram implements AutoCloseable {
 	private final int terrainWorldOffsetZUniformLocation;
 	private final int textureUniformLocation;
 	private final int bushTexelSizeUniform;
+	private final int terrainTextureBoundsUniform;
 	private final int shadowMaskUniformLocation;
 	private final int glowMaskUniformLocation;
 	private final int textureEnabledUniformLocation;
@@ -611,6 +625,7 @@ final class OpenGLShaderProgram implements AutoCloseable {
 			gl.glGetUniformLocation(programId, "uTerrainWorldOffsetZ");
 		this.textureUniformLocation = textureUniformLocation;
 		bushTexelSizeUniform = gl.glGetUniformLocation(programId, "uBushTexelSize");
+		terrainTextureBoundsUniform = gl.glGetUniformLocation(programId, "uTerrainTextureBounds");
 		this.shadowMaskUniformLocation = shadowMaskUniformLocation;
 		this.glowMaskUniformLocation = glowMaskUniformLocation;
 		this.textureEnabledUniformLocation = textureEnabledUniformLocation;
@@ -1050,6 +1065,12 @@ final class OpenGLShaderProgram implements AutoCloseable {
 	void setTextureEnabled(boolean textureEnabled) throws Exception {
 		if (textureEnabledUniformLocation >= 0) {
 			gl.glUniform1i(textureEnabledUniformLocation, textureEnabled ? 1 : 0);
+		}
+	}
+
+	void setTerrainTextureBounds(OpenGLTextureRegion region) throws Exception {
+		if (terrainTextureBoundsUniform >= 0) {
+			gl.glUniform4f(terrainTextureBoundsUniform, region.getU0(), region.getV0(), region.getU1(), region.getV1());
 		}
 	}
 
