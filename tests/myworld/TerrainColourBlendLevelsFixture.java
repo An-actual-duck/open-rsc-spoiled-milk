@@ -113,8 +113,9 @@ public final class TerrainColourBlendLevelsFixture {
         definitions.add(new TileDef(iceBlue,TileDef.BLENDED_COLOUR,0));
         definitions.add(new TileDef(iceBlue,TileDef.BLENDED_COLOUR,1));
         definitions.add(new TileDef(81,TileDef.FEATHERED_TEXTURE,0,15,0xf8f8fc));
-        definitions.add(new TileDef(15,2,0));
-        definitions.add(new TileDef(15,2,1));
+        definitions.add(new TileDef(15,2,0,true));
+        definitions.add(new TileDef(15,2,1,true));
+        definitions.add(new TileDef(81,TileDef.FEATHERED_TEXTURE,1,15,0xf8f8fc));
         @SuppressWarnings("unchecked") List<DoorDef> walls = (List<DoorDef>) field(EntityHandler.class, "doors").get(null);
         walls.clear();
         walls.add(new DoorDef("Wall", "", "WalkTo", "Examine", 1, 0, 192, 2, 2, 0));
@@ -203,6 +204,32 @@ public final class TerrainColourBlendLevelsFixture {
         tile(sectors,pathX,pathZ).horizontalWall=1;
         checkTextureEdges(face(world,sourceType,source,0,pathX,pathZ),2);
         tile(sectors,pathX,pathZ).horizontalWall=0;
+
+        // A patch of an identical path material can share a diagonal fade
+        // across walkable and blocked versions without cutting across a wall.
+        int bendX=54, bendZ=70;
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)tile(sectors,bendX+dx,bendZ+dz).groundOverlay=8;
+        tile(sectors,bendX-1,bendZ-1).groundOverlay=6;
+        tile(sectors,bendX-1,bendZ).groundOverlay=5;
+        Object bend=face(world,sourceType,source,0,bendX,bendZ);
+        Method blendMask=bend.getClass().getDeclaredMethod("variationMask");blendMask.setAccessible(true);
+        check((int)blendMask.invoke(bend)==(2|Renderer3DWorldChunkFrame.TERRAIN_FEATHER_CORNERS_FLAG)
+            &&flag(bend,"collisionFullBlock"),"Blocked Rocky Snow lost its corner fade or collision");
+        Object snowBend=field(bend.getClass(),"feather").get(bend);
+        check(field(snowBend.getClass(),"corners").getInt(snowBend)==1,"Wrong diagonal fade at path bend");
+        tile(sectors,bendX,bendZ-1).horizontalWall=1;
+        bend=face(world,sourceType,source,0,bendX,bendZ);
+        check((int)blendMask.invoke(bend)==2,"Inside-corner fade crossed a wall");
+
+        // Opting the original Snow material in should preserve both of its
+        // classic collision flags while fading into ordinary ground.
+        for(int overlay=6;overlay<=7;overlay++){
+            tile(sectors,bendX,bendZ).groundOverlay=(byte)overlay;
+            tile(sectors,bendX+1,bendZ).groundOverlay=2;
+            Object snow=face(world,sourceType,source,0,bendX,bendZ);
+            check((int)blendMask.invoke(snow)==(2|(2<<2))&&flag(snow,"collisionObject")
+                &&flag(snow,"collisionFullBlock")== (overlay==7),"Snow lost its colors or native collision");
+        }
 
         tile(sectors,24,24).groundOverlay=1;
         check(!flag(face(world,sourceType,source,3,24,24),"terrainVariationEligible"),"Texture received ground blending");

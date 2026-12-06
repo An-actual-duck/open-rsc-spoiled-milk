@@ -3221,14 +3221,17 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			? chunk.getTriangleMaterialFamily(triangle)
 			: Renderer3DMaterialFamily.UNCLASSIFIED;
 		values[at++] = (float) materialFamily.getShaderId();
-		values[at++] = triangle >= 0 && triangle < chunk.getTriangleCount()
-			? (float) chunk.getTriangleTerrainVariationMask(triangle)
-			: 0.0f;
+		int variationMask = triangle >= 0 && triangle < chunk.getTriangleCount()
+			? chunk.getTriangleTerrainVariationMask(triangle) : 0;
+		values[at++] = variationMask;
 		int terrainBlendColor = chunk.getVertexTerrainBlendColor(vertex);
 		values[at++] = ((terrainBlendColor >> 16) & 0xFF) / 255.0f;
 		values[at++] = ((terrainBlendColor >> 8) & 0xFF) / 255.0f;
 		values[at++] = (terrainBlendColor & 0xFF) / 255.0f;
-		values[at++] = chunk.getVertexTerrainBlendStrength(vertex) / 255.0f;
+		int blend = chunk.getVertexTerrainBlendStrength(vertex);
+		// The compact browser layout already preserves integer attributes here.
+		values[at++] = (variationMask & Renderer3DWorldChunkFrame.TERRAIN_FEATHER_CORNERS_FLAG) != 0
+			? blend : blend / 255.0f;
 	}
 
 	private float[] buildBakedTerrainShadowMask(
