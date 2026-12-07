@@ -366,7 +366,7 @@ public class EntityHandler {
 		tiles.add(new TileDef(81, 7, 1, 82, 0xeef2fc)); // Floor overlay 57: unwalkable Rocky Snow.
 		tiles.add(new TileDef(83, 7, 0, 82, 0xeef2fc)); // Floor overlay 58: Powdery Rocky Snow.
 		tiles.add(new TileDef(83, 7, 1, 82, 0xeef2fc)); // Floor overlay 59: unwalkable Powdery Rocky Snow.
-
+		tiles.add(new TileDef(-26426, 6, 1)); // Floor overlay 60: unwalkable, blended cliff grey (#C8C8C8).
 	}
 
 	private static void loadElevationDefinitions() {

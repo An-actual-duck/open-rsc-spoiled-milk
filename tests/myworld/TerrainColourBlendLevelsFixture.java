@@ -106,6 +106,27 @@ public final class TerrainColourBlendLevelsFixture {
         Class<?> sourceType=Class.forName("orsc.graphics.three.World$TerrainModelInputSource");
         Constructor<?> ctor=sourceType.getDeclaredConstructor(Sector[].class);ctor.setAccessible(true);Object source=ctor.newInstance((Object)sectors);
         @SuppressWarnings("unchecked") List<TileDef> definitions=(List<TileDef>)field(EntityHandler.class,"tiles").get(null);
+        definitions.clear();
+        Method loadTiles = EntityHandler.class.getDeclaredMethod("loadTileDefinitions");
+        loadTiles.setAccessible(true);
+        loadTiles.invoke(null);
+
+        TileDef hardCliff = definitions.get(8);
+        TileDef blendedCliff = definitions.get(59);
+        check(hardCliff.getColour() == blendedCliff.getColour()
+            && hardCliff.getObjectType() == 1 && blendedCliff.getObjectType() == 1
+            && hardCliff.getTileValue() == 1 && blendedCliff.getTileValue() == TileDef.BLENDED_COLOUR,
+            "Both cliff floors must retain the original grey and block movement");
+        tile(sectors, 31, 30).groundOverlay = 60;
+        tile(sectors, 32, 30).groundOverlay = 9;
+        Object smoothRock = face(world, sourceType, source, 0, 31, 30);
+        Object hardRock = face(world, sourceType, source, 0, 32, 30);
+        check(flag(smoothRock, "collisionFullBlock") && flag(smoothRock, "terrainVariationEligible")
+            && flag(hardRock, "collisionFullBlock") && !flag(hardRock, "terrainVariationEligible"),
+            "Only the blended cliff floor should accept terrain blending");
+        tile(sectors, 31, 30).groundOverlay = 0;
+        tile(sectors, 32, 30).groundOverlay = 0;
+
         definitions.clear();definitions.add(new TileDef(5,2,0));
         int iceWhite=GenUtil.colorToResource(248,248,248);
         int iceBlue=GenUtil.colorToResource(72,160,216);
