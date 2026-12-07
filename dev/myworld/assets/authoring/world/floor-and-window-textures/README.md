@@ -44,16 +44,30 @@ inset at 192 units. Tall stone boundaries 216–219 retain the original 275-unit
 height and use one continuous material on each side.
 
 Rocky Snow uses `rocky-snow-source.png`, created with built-in ImageGen for this
-project. Export to opaque RGB at 64 × 64 using Box resampling and a 96-color
-palette without dithering. The cache installer appends custom texture 81 and
-authentic sprite 4126. Overlay 55 reuses Snow with blocking collision. Overlay 56
-and overlay 57 use walkable and blocked Rocky Snow. Both fade into adjacent
-colored ground or the boundary color of regular Snow. Regular Snow on
-overlays 17 and 55 also fades into adjacent ground colors. These transitions
-span half a tile and soften both exposed corners and bends in a path.
-The two snow materials use triplanar mapping on steep terrain. Their side
-projections repeat in world units independently of the tile-edge fades.
+project. The original 64 × 64 export uses Box resampling and a 96-color palette
+without dithering. The blue Rocky Snow uses texture 81 and sprite 4126. It is
+available on overlays 56 and 57.
+
+Snow uses the approved `snow-source.png` preview and the exact 64 × 64 RGB
+review export on the original walkable and blocked overlays, 17 and 55.
+Its new texture is 82 and its sprite is 4127. Powdery Rocky Snow uses
+`powdery-rocky-snow-source.png`, reduced to opaque 64 × 64 RGB with area
+resampling, as texture 83 and sprite 4128. It uses overlays 58 and 59.
+
+Both rocky materials fade into colored ground and the edge color of Snow,
+`#EEF2FC`. Snow also fades into adjacent ground colors. The fades span half a
+tile and round corners and path bends. All three snow materials repeat on
+steep slopes using world-space triplanar projection.
 
 ImageGen prompt
 
 > Create one original top-down terrain texture for an old-school low-resolution 3D fantasy map editor: rocky snow for a mountain footpath. Output a seamless, tileable square albedo texture, viewed exactly orthographic from directly above, edge to edge. This is one tile of surface material, not a scene or an icon. The tile must be predominantly near-white and cool pale blue-gray snow, with 5 to 8 small scattered, distinct, partly snow-buried slate-gray stones (just the size of small stepping gravel when seen in a game, not large boulders). Their gray silhouettes and gentle blue-gray shadows make the rocky snow distinguishable while keeping the snow almost white. Evenly distribute rocks, quiet snow at the edges, no borders, no framed margins, no big dark patches, no directional footprints, no road outline, no vegetation, no text. Flat diffuse lighting, subdued palette, crisp chunky clusters of pixels that will read clearly after shrinking to 64 × 64. It must repeat cleanly in both directions without a bright or dark square edge.
+
+Snow was generated with built-in ImageGen.
+
+> Use case: stylized-concept. Generate one original seamless repeating albedo tile of plain, softly packed snow for a classic low-resolution fantasy game mountain. Perfectly orthographic top-down, square, with the material extending evenly to all four image edges. Quiet diffuse daylight. Very light cool off-white snow (around RGB 246,247,251) with faint cloudy pale blue-gray mottling and small, soft, irregular powder grains. Low contrast throughout. The subtle variations should be broadly and evenly distributed with little structure at the scale of the entire tile. Opposite borders must match, with no inset, no softened frame, no edge darkening, and no center focal point. Avoid hard outlines, cracks, veins, strata, zigzags, grooves, directional streaks, large patches, footsteps, stones, objects, highlights, shadows, visible repeated motifs, and lettering. A calm neutral ground material that still reads as snow when reduced to 64 by 64. Provide the single square tile only.
+
+Powdery Rocky Snow was generated with built-in ImageGen using the original
+Rocky Snow source and the approved Snow export as references.
+
+> Use case: precise-object-edit for a 64×64 floor material. Input 1 is the existing blue Rocky Snow tile and defines the composition. Input 2 is the approved plain powder Snow tile and defines the snow background color and grain. Create a separate Powdery Rocky Snow variant. Preserve the six stone positions, approximate silhouettes, scale, granular pixel-art style, top-down orthographic view and edge-to-edge square. Replace the blue rippled snow around the stones with the faint cloudy off-white powder from input 2, close to RGB 238, 242, 252, with quiet nearly neutral blue-gray variation. Keep the rocks legible in muted medium gray, with small gentle neutral contact shadows. The entire background including its corners must resemble the plain powder Snow. No directional blue streaks, white rims around the tile, new rocks, visible tile outline, big drifts, perspective, text, or objects. Match opposite borders for repeated tiling and keep the stone placement away from tile edges. Output only one square texture, meant to read clearly after area downsampling to 64 by 64.
