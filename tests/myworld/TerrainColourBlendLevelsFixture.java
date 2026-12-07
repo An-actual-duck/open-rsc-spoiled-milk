@@ -112,15 +112,18 @@ public final class TerrainColourBlendLevelsFixture {
         definitions.add(new TileDef(iceWhite,TileDef.BLENDED_COLOUR,0));
         definitions.add(new TileDef(iceBlue,TileDef.BLENDED_COLOUR,0));
         definitions.add(new TileDef(iceBlue,TileDef.BLENDED_COLOUR,1));
-        definitions.add(new TileDef(81,TileDef.FEATHERED_TEXTURE,0,15,0xf8f8fc));
-        definitions.add(new TileDef(15,2,0,true));
-        definitions.add(new TileDef(15,2,1,true));
-        definitions.add(new TileDef(81,TileDef.FEATHERED_TEXTURE,1,15,0xf8f8fc));
+        definitions.add(new TileDef(81,TileDef.FEATHERED_TEXTURE,0,82,0xeef2fc));
+        definitions.add(new TileDef(82,2,0,true));
+        definitions.add(new TileDef(82,2,1,true));
+        definitions.add(new TileDef(81,TileDef.FEATHERED_TEXTURE,1,82,0xeef2fc));
+        definitions.add(new TileDef(83,TileDef.FEATHERED_TEXTURE,0,82,0xeef2fc));
+        definitions.add(new TileDef(83,TileDef.FEATHERED_TEXTURE,1,82,0xeef2fc));
         Method loadTextures=EntityHandler.class.getDeclaredMethod("loadTextureDefinitions");
         loadTextures.setAccessible(true);
         loadTextures.invoke(null);
-        check(EntityHandler.isTriplanarTerrainTexture(15)&&EntityHandler.isTriplanarTerrainTexture(81)
-            &&!EntityHandler.isTriplanarTerrainTexture(5),"Only the selected materials should repeat on slopes");
+        check(EntityHandler.isTriplanarTerrainTexture(81)&&EntityHandler.isTriplanarTerrainTexture(82)
+            &&EntityHandler.isTriplanarTerrainTexture(83)&&!EntityHandler.isTriplanarTerrainTexture(15)
+            &&!EntityHandler.isTriplanarTerrainTexture(5),"Only the selected snow materials should repeat on slopes");
         @SuppressWarnings("unchecked") List<DoorDef> walls = (List<DoorDef>) field(EntityHandler.class, "doors").get(null);
         walls.clear();
         walls.add(new DoorDef("Wall", "", "WalkTo", "Examine", 1, 0, 192, 2, 2, 0));
@@ -204,11 +207,23 @@ public final class TerrainColourBlendLevelsFixture {
         Object snowPath=face(world,sourceType,source,0,pathX,pathZ);
         checkTextureEdges(snowPath,3);
         Object transition=field(snowPath.getClass(),"feather").get(snowPath);
-        check(field(transition.getClass(),"fallbackColor").getInt(transition)==0xf8f8fc,
+        check(field(transition.getClass(),"fallbackColor").getInt(transition)==0xeef2fc,
             "Snow texture boundaries did not supply the declared snow tint");
         tile(sectors,pathX,pathZ).horizontalWall=1;
         checkTextureEdges(face(world,sourceType,source,0,pathX,pathZ),2);
         tile(sectors,pathX,pathZ).horizontalWall=0;
+
+        for(int overlay=9;overlay<=10;overlay++){
+            tile(sectors,pathX,pathZ).groundOverlay=(byte)overlay;
+            Object powder=face(world,sourceType,source,0,pathX,pathZ);
+            Method mask=powder.getClass().getDeclaredMethod("variationMask");mask.setAccessible(true);
+            Object feather=field(powder.getClass(),"feather").get(powder);
+            check(field(powder.getClass(),"colorResource").getInt(powder)==83
+                &&(int)mask.invoke(powder)==(2|(3<<2))
+                &&field(feather.getClass(),"fallbackColor").getInt(feather)==0xeef2fc
+                &&flag(powder,"collisionFullBlock")== (overlay==10),
+                "Powdery Rocky Snow should fade into Snow and keep its walking rules");
+        }
 
         // A patch of an identical path material can share a diagonal fade
         // across walkable and blocked versions without cutting across a wall.

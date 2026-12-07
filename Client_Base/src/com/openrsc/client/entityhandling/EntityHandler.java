@@ -320,7 +320,7 @@ public class EntityHandler {
 		tiles.add(new TileDef(32, 2, 0));
 		tiles.add(new TileDef(-9225, 2, 0));
 		tiles.add(new TileDef(-3172, 2, 0));
-		tiles.add(new TileDef(15, 2, 0, true)); // Snow keeps its native floor behavior with soft color edges.
+		tiles.add(new TileDef(82, 2, 0, true)); // Snow keeps its native floor behavior with soft color edges.
 		tiles.add(new TileDef(-2, 2, 0));
 		tiles.add(new TileDef(-1, 3, 1));
 		tiles.add(new TileDef(-2, 4, 0));
@@ -361,9 +361,11 @@ public class EntityHandler {
 		tiles.add(new TileDef(-11965, 6, 1));
 		tiles.add(new TileDef(-9884, 6, 0)); // #48A0D8
 		tiles.add(new TileDef(-9884, 6, 1));
-		tiles.add(new TileDef(15, 2, 1, true)); // Floor overlay 55: unwalkable snow
-		tiles.add(new TileDef(81, 7, 0, 15, 0xf8f8fc)); // Rocky snow fades into the regular snow texture.
-		tiles.add(new TileDef(81, 7, 1, 15, 0xf8f8fc)); // Floor overlay 57: unwalkable rocky snow.
+		tiles.add(new TileDef(82, 2, 1, true)); // Floor overlay 55: unwalkable Snow.
+		tiles.add(new TileDef(81, 7, 0, 82, 0xeef2fc)); // Blue Rocky Snow.
+		tiles.add(new TileDef(81, 7, 1, 82, 0xeef2fc)); // Floor overlay 57: unwalkable Rocky Snow.
+		tiles.add(new TileDef(83, 7, 0, 82, 0xeef2fc)); // Floor overlay 58: Powdery Rocky Snow.
+		tiles.add(new TileDef(83, 7, 1, 82, 0xeef2fc)); // Floor overlay 59: unwalkable Powdery Rocky Snow.
 
 	}
 
@@ -390,7 +392,7 @@ public class EntityHandler {
 		textures.add(new TextureDef("railings", ""));
 		textures.add(new TextureDef("painting1", ""));
 		textures.add(new TextureDef("painting2", ""));
-		textures.add(new TextureDef("marble", "", -1, true)); // Native terrain material used by Snow.
+		textures.add(new TextureDef("marble", ""));
 		textures.add(new TextureDef("deadtree", ""));
 		textures.add(new TextureDef("fountain", ""));
 		textures.add(new TextureDef("wall", "stainedglass"));
@@ -459,6 +461,8 @@ public class EntityHandler {
 		textures.add(new TextureDef("high-stone-arrowslit", "", 4124)); // 79
 		textures.add(new TextureDef("high-barred-stone-window", "", 4125)); // 80
 		textures.add(new TextureDef("rocky-snow", "", 4126, true)); // 81
+		textures.add(new TextureDef("snow", "", 4127, true)); // 82
+		textures.add(new TextureDef("powdery-rocky-snow", "", 4128, true)); // 83
 
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {
