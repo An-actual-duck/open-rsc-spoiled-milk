@@ -444,6 +444,8 @@ public final class CurrentCombatCharacterizationTest {
 				CurrentMonsterSlayerShopRuntimeCharacterization::contactRoutesAreRankedAndSingleAssignment);
 			run(harness, "player_death_preserves_cleanup_duplicate_and_respawn_reset",
 				CurrentCombatDeathLifecycleCharacterization::playerDeathPolicies);
+			run(harness, "player_death_drops_stay_on_the_death_floor",
+				CurrentCombatDeathLifecycleCharacterization::playerDeathDropsKeepDeathFloor);
 			run(harness, "plugin_owned_npc_death_remains_an_explicit_compatibility_path",
 				CurrentCombatDeathLifecycleCharacterization::pluginOwnedNpcCompatibility);
 			run(harness, "tutorial_and_logged_out_player_death_compatibility_is_preserved",

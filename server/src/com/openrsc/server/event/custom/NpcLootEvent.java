@@ -47,10 +47,10 @@ public class NpcLootEvent extends SingleEvent {
 		ItemDefinition itemDef = player.getWorld().getServer().getEntityHandler().getItemDef(itemId);
 
 		if(itemDef.isStackable()) {
-			getWorld().registerItem(new GroundItem(player.getWorld(), itemId, n.getX(), n.getY(), itemAmount, player));
+			getWorld().registerItem(new GroundItem(getWorld(), itemId, n.getWorldLocation(), itemAmount, player, false));
 		} else {
 			for (int i = 0; i < itemAmount; i++) {
-				getWorld().registerItem(new GroundItem(player.getWorld(), itemId, n.getX(), n.getY(), itemAmount, player));
+				getWorld().registerItem(new GroundItem(getWorld(), itemId, n.getWorldLocation(), itemAmount, player, false));
 			}
 		}
 
@@ -71,10 +71,10 @@ public class NpcLootEvent extends SingleEvent {
 		ItemDefinition itemDef = n.getWorld().getServer().getEntityHandler().getItemDef(itemId);
 
 		if(itemDef.isStackable()) {
-			getWorld().registerItem(new GroundItem(n2.getWorld(), itemId, n.getX(), n.getY(), itemAmount));
+			getWorld().registerItem(new GroundItem(getWorld(), itemId, n.getWorldLocation(), itemAmount, null, false));
 		} else {
 			for (int i = 0; i < itemAmount; i++) {
-				getWorld().registerItem(new GroundItem(n2.getWorld(), itemId, n.getX(), n.getY(), itemAmount));
+				getWorld().registerItem(new GroundItem(getWorld(), itemId, n.getWorldLocation(), itemAmount, null, false));
 			}
 		}
 

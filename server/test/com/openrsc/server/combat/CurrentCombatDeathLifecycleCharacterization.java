@@ -12,11 +12,18 @@ import com.openrsc.server.content.minigame.monsterslayer.MonsterSlayerTaskServic
 import com.openrsc.server.content.minigame.monsterslayer.MonsterSlayerDefinitions;
 import com.openrsc.server.event.custom.NpcLootEvent;
 import com.openrsc.server.event.rsc.GameTickEvent;
+import com.openrsc.server.model.container.Item;
+import com.openrsc.server.model.entity.GroundItem;
+import com.openrsc.server.model.entity.Mob;
 import com.openrsc.server.model.entity.npc.Npc;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.model.entity.death.DeathContext;
 import com.openrsc.server.model.entity.death.DeathLifecycleSnapshot;
 import com.openrsc.server.model.entity.death.DeathLifecycleState;
+import com.openrsc.server.model.world.coordinate.LayeredCompatibilityPointAdapter;
+import com.openrsc.server.model.world.coordinate.WorldCoordinate;
+import com.openrsc.server.model.world.coordinate.WorldLocation;
+import com.openrsc.server.model.world.coordinate.WorldRegionWindow;
 import com.openrsc.server.net.rsc.enums.OpcodeOut;
 import com.openrsc.server.plugins.triggers.KillNpcTrigger;
 
@@ -498,6 +505,62 @@ final class CurrentCombatDeathLifecycleCharacterization {
 			"player respawn clears the completed death identity");
 		assertFalse(victim.completeDeathLifecycleRespawn(waiting.getContext()),
 			"stale player reset cannot alter the new lifetime");
+	}
+
+	static void playerDeathDropsKeepDeathFloor(final CurrentCombatHarness harness) {
+		final boolean spatial = harness.server().getConfig().WANT_LAYERED_SPATIAL_RUNTIME_AUTHORITY;
+		final boolean location = harness.server().getConfig().WANT_LAYERED_PLAYER_LOCATION_AUTHORITY;
+		final boolean deep = harness.server().getConfig().WANT_LAYERED_SYNTHETIC_DEEP_FIXTURE;
+		harness.server().getConfig().WANT_LAYERED_PLAYER_LOCATION_AUTHORITY = true;
+		harness.server().getConfig().WANT_LAYERED_SPATIAL_RUNTIME_AUTHORITY = true;
+		harness.server().getConfig().WANT_LAYERED_SYNTHETIC_DEEP_FIXTURE = true;
+		try {
+			final int x = LayeredCompatibilityPointAdapter.SYNTHETIC_DEEP_ENTRY_X;
+			final int y = LayeredCompatibilityPointAdapter.SYNTHETIC_DEEP_ENTRY_Y;
+			final int level = LayeredCompatibilityPointAdapter.SYNTHETIC_DEEP_LEVEL;
+			final WorldLocation underground = WorldLocation.global(new WorldCoordinate(x, y, level));
+			final Player victim = harness.player("death drop deep", x, y,
+				player -> player.setInitialLayeredLocation(underground));
+			assertEquals(underground, victim.getWorldLocation(), "victim starts on the deep floor");
+			assertEquals(y, victim.getY(), "the compatibility point shares the surface Y");
+			verifyUnownedDeathDrops(harness, victim, null);
+		} finally {
+			harness.server().getConfig().WANT_LAYERED_SYNTHETIC_DEEP_FIXTURE = deep;
+			harness.server().getConfig().WANT_LAYERED_SPATIAL_RUNTIME_AUTHORITY = spatial;
+			harness.server().getConfig().WANT_LAYERED_PLAYER_LOCATION_AUTHORITY = location;
+		}
+	}
+
+	static void verifyUnownedDeathDrops(final CurrentCombatHarness harness, final Player victim, final Mob killer) {
+		final WorldLocation deathLocation = victim.getWorldLocation();
+		final WorldCoordinate tile = deathLocation.getCoordinate();
+		final WorldLocation surface = new WorldLocation(deathLocation.getWorldSpace(),
+			new WorldCoordinate(tile.getX(), tile.getY(), 0));
+		final int itemId = ItemId.AIR_RUNE.id();
+		assertFalse(harness.server().getEntityHandler().getItemDef(itemId).isUntradable(),
+			"fixture must use the tradeable drop path");
+		victim.getCarriedItems().getInventory().getItems().add(new Item(itemId, 37, false, 1L));
+		assertFalse(victim.keepsInventoryOnDeath(), "fixture must use ordinary death drops");
+		victim.getSkills().setLevel(Skill.HITS.id(), 0);
+		victim.killedBy(killer);
+		assertFalse(deathLocation.equals(victim.getWorldLocation()), "victim has already respawned");
+		final List<GroundItem> drops = harness.world().getRegionManager()
+			.snapshotGroundItems(WorldRegionWindow.around(deathLocation, 0));
+		final long bones = drops.stream()
+			.filter(item -> item.getID() == ItemId.BONES.id() && deathLocation.equals(item.getWorldLocation())).count();
+		assertEquals(1L, bones, "bones remain at the exact death location");
+		final GroundItem stack = drops.stream()
+			.filter(item -> item.getID() == itemId && deathLocation.equals(item.getWorldLocation()))
+			.findFirst().orElseThrow(() -> new AssertionError("missing rune stack at " + deathLocation));
+		assertEquals(37, stack.getAmount(), "the complete stack stays in the death pile");
+		assertEquals(0L, stack.getOwnerUsernameHash(), "monster and environmental drops remain ownerless");
+		assertTrue(stack.belongsTo(victim), "the pile still records the victim under monster and environmental death");
+		assertFalse(harness.world().getRegionManager().snapshotGroundItems(WorldRegionWindow.around(surface, 0))
+			.stream().anyMatch(item -> surface.equals(item.getWorldLocation())), "nothing lands on the surface above");
+		for (GroundItem item : drops) {
+			if (deathLocation.equals(item.getWorldLocation())) item.remove();
+		}
+		harness.logout(victim);
 	}
 
 	static void pluginOwnedNpcCompatibility(final CurrentCombatHarness harness)
