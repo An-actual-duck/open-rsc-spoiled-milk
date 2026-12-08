@@ -14818,4 +14818,40 @@
     <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_support_tall</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Mountain handholds (lower)</name><description>A short climb up the mountain face.</description>
+    <command1>Climb</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_mountain_holds_lower</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Mountain handholds (second)</name><description>A long climb up the mountain face.</description>
+    <command1>Climb</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_mountain_holds_second</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Sloping balance log</name><description>A slippery log bridging the two ledges.</description>
+    <command1>Balance on</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_mountain_balance_log</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Mountain handholds (upper)</name><description>Handholds leading off the log ledge.</description>
+    <command1>Climb</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_mountain_holds_upper</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Mountain handholds (long)</name><description>A long climb above the upper ledge.</description>
+    <command1>Climb</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_mountain_holds_long</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Mountain climbing rope</name><description>A rope hanging from a wooden support.</description>
+    <command1>Climb</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_mountain_rope</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

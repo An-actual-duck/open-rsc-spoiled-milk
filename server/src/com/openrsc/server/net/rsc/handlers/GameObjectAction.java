@@ -2,6 +2,7 @@ package com.openrsc.server.net.rsc.handlers;
 
 import com.openrsc.server.external.GameObjectDef;
 import com.openrsc.server.model.Point;
+import com.openrsc.server.model.action.MountainAgilityRoute;
 import com.openrsc.server.model.action.WalkToObjectAction;
 import com.openrsc.server.model.entity.GameObject;
 import com.openrsc.server.model.entity.player.Player;
@@ -57,6 +58,8 @@ public class GameObjectAction implements PayloadProcessor<TargetObjectStruct, Op
 			player.setSuspiciousPlayer(true, "game object action null object");
 			return;
 		}
+
+		if (player.click == 0 && MountainAgilityRoute.approach(player, object)) return;
 
 		player.setWalkToAction(new WalkToObjectAction(player, object) {
 			public void executeInternal() {

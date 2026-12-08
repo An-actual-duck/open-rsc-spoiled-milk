@@ -10540,6 +10540,12 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Divine wellspring", "Divine water gathers here, pale blue and still.", "Dip sigils", "Examine", 0, 1, 1, 0, "interaction_spot", ++i, true)); //1355
 		objects.add(new GameObjectDef("Support short", "A short wooden pole", "WalkTo", "Examine", 1, 1, 1, 0, "sm_support_short", ++i)); //1356
 		objects.add(new GameObjectDef("Support tall", "A tall wooden pole", "WalkTo", "Examine", 1, 1, 1, 0, "sm_support_tall", ++i)); //1357
+		objects.add(new GameObjectDef("Mountain handholds (lower)", "A short climb up the mountain face.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_holds_lower", ++i));
+		objects.add(new GameObjectDef("Mountain handholds (second)", "A long climb up the mountain face.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_holds_second", ++i));
+		objects.add(new GameObjectDef("Sloping balance log", "A slippery log bridging the two ledges.", "Balance on", "Examine", 0, 1, 1, 0, "sm_mountain_balance_log", ++i));
+		objects.add(new GameObjectDef("Mountain handholds (upper)", "Handholds leading off the log ledge.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_holds_upper", ++i));
+		objects.add(new GameObjectDef("Mountain handholds (long)", "A long climb above the upper ledge.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_holds_long", ++i));
+		objects.add(new GameObjectDef("Mountain climbing rope", "A rope hanging from a wooden support.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_rope", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
