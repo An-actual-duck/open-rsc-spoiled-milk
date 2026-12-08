@@ -27,7 +27,7 @@ def main() -> None:
             "staff death retention still respects the test override")
     require(player, "} else if (!keepsInventoryOnDeath())",
             "death drops should use the same retention decision as the preview")
-    require(player, "getCarriedItems().getInventory().dropOnDeath(mob);", "normal death drop path")
+    require(player, "getCarriedItems().getInventory().dropOnDeath(mob, deathLocation);", "normal death drop path")
 
     print("PASS: moderators use normal death drop behavior")
 

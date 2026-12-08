@@ -5,6 +5,7 @@ import com.openrsc.server.model.container.ContainerListener;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.container.ItemContainer;
 import com.openrsc.server.model.entity.GroundItem;
+import com.openrsc.server.model.world.coordinate.WorldLocation;
 import com.openrsc.server.net.rsc.ActionSender;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -163,7 +164,7 @@ public class Duel implements ContainerListener {
 		return true;
 	}
 
-	public void dropOnDeath() {
+	public void dropOnDeath(final WorldLocation deathLocation) {
 		DeathLog log = new DeathLog(player, duelRecipient, true);
 		Player duelOpponent = getDuelRecipient();
 		synchronized(getDuelOffer().getItems()) {
@@ -177,7 +178,8 @@ public class Duel implements ContainerListener {
 							item.getDef(player.getWorld()).getWearableId(), false);
 						if (player.getCarriedItems().getEquipment().remove(item, item.getAmount()) != -1) {
 							log.addDroppedItem(item);
-							player.getWorld().registerItem(new GroundItem(duelOpponent.getWorld(), item.getCatalogId(), player.getX(), player.getY(), item.getAmount(), duelOpponent));
+							player.getWorld().registerItem(new GroundItem(player.getWorld(), item.getCatalogId(),
+								deathLocation, item.getAmount(), duelOpponent, false));
 						}
 					}
 					LOGGER.info("Missing staked item [" + item.getCatalogId() + ", " + item.getAmount()
@@ -185,7 +187,8 @@ public class Duel implements ContainerListener {
 				} else {
 					if (player.getCarriedItems().remove(new Item(item.getCatalogId(), item.getAmount(), item.getNoted(), affectedItem.getItemId())) != -1) {
 						log.addDroppedItem(item);
-						player.getWorld().registerItem(new GroundItem(duelOpponent.getWorld(), item.getCatalogId(), player.getX(), player.getY(), item.getAmount(), duelOpponent, item.getNoted()));
+						player.getWorld().registerItem(new GroundItem(player.getWorld(), item.getCatalogId(),
+							deathLocation, item.getAmount(), duelOpponent, item.getNoted()));
 					}
 				}
 			}

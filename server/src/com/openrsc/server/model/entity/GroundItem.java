@@ -61,15 +61,38 @@ public class GroundItem extends Entity {
 	}
 
 	public GroundItem(final World world, final int id, final int x, final int y, final int amount, final Player owner, final long spawnTime, final boolean noted) {
+		this(world, id, amount, owner, spawnTime, noted);
+		trySetLocation(Point.location(x, y), owner);
+		applyOwnerRestrictions(owner);
+	}
+
+	/** Places a drop at an exact world location, independent of who can loot it. */
+	public GroundItem(final World world, final int id, final WorldLocation location,
+			final int amount, final Player owner, final boolean noted) {
+		this(world, id, amount, owner, System.currentTimeMillis(), noted);
+		if (canPlaceItem()) {
+			if (getConfig().WANT_LAYERED_SPATIAL_RUNTIME_AUTHORITY) {
+				setWorldLocation(location);
+			} else {
+				setLocation(world.getRegionManager().toRuntimeCompatibilityPoint(location));
+			}
+		}
+		applyOwnerRestrictions(owner);
+	}
+
+	private GroundItem(final World world, final int id, final int amount, final Player owner,
+			final long spawnTime, final boolean noted) {
 		super(world, EntityType.GROUND_ITEM);
 		setID(id);
 		setNoted(noted);
 		setAmount(amount);
 		this.ownerUsernameHash = owner == null ? 0 : owner.getUsernameHash();
 		spawnedTime = spawnTime;
-		trySetLocation(Point.location(x, y), owner);
+	}
+
+	private void applyOwnerRestrictions(final Player owner) {
 		if (owner != null) {
-			if (SemiTutorialIsland.isOnIsland(owner) && SemiTutorialIsland.contains(getWorldLocation())) {
+			if (canPlaceItem() && SemiTutorialIsland.isOnIsland(owner) && SemiTutorialIsland.contains(getWorldLocation())) {
 				setAttribute("tutorialPrivateDrop", true);
 			}
 			if (owner.getIronMan() == IronmanMode.Transfer.id()) {
@@ -127,8 +150,7 @@ public class GroundItem extends Entity {
 	private void trySetLocation(
 		final Point point,
 		final Player spatialOwner) {
-		if (getWorld().getServer().getConfig().RESTRICT_ITEM_ID <= ItemId.NOTHING.id()
-			|| this.getID() <= getWorld().getServer().getConfig().RESTRICT_ITEM_ID) {
+		if (canPlaceItem()) {
 			if (spatialOwner != null
 				&& getConfig().WANT_LAYERED_SPATIAL_RUNTIME_AUTHORITY) {
 				WorldLocation ownerLocation =
@@ -144,6 +166,10 @@ public class GroundItem extends Entity {
 				setLocation(point);
 			}
 		}
+	}
+
+	private boolean canPlaceItem() {
+		return getConfig().RESTRICT_ITEM_ID <= ItemId.NOTHING.id() || getID() <= getConfig().RESTRICT_ITEM_ID;
 	}
 
 	public boolean isOn(final int x, final int y) {

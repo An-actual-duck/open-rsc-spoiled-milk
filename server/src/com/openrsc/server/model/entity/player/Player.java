@@ -4491,15 +4491,15 @@ public final class Player extends Mob {
 			}
 		}
 
-		// Drops to world if player is null
-		getWorld().registerItem(new GroundItem(getWorld(), ItemId.BONES.id(), getX(), getY(), 1, player));
+		final WorldLocation deathLocation = deathContext.getLocation();
+		getWorld().registerItem(new GroundItem(getWorld(), ItemId.BONES.id(), deathLocation, 1, player, false));
 
 		if (getDuel().isDuelActive() || (player != null && player.getDuel().isDuelActive())) {
-			getDuel().dropOnDeath();
+			getDuel().dropOnDeath(deathLocation);
 			 // disables duel spam in activity feed
 			 // if (player != null) getWorld().getServer().getGameLogger().addQuery(new LiveFeedLog(player, String.format("has just won a stake against <strong>%s</strong>", username)));
 		} else if (!keepsInventoryOnDeath()) {
-			getCarriedItems().getInventory().dropOnDeath(mob);
+			getCarriedItems().getInventory().dropOnDeath(mob, deathLocation);
 		}
 
 		if (isIronMan(IronmanMode.Hardcore.id())) {

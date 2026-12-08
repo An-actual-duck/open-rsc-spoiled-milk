@@ -1144,7 +1144,7 @@ public class Npc extends Mob {
 	}
 
 	private GroundItem createNpcGroundItem(Player owner, int itemId, int amount, boolean noted, boolean personalDrop) {
-		GroundItem groundItem = new GroundItem(owner.getWorld(), itemId, getX(), getY(), amount, owner, noted);
+		GroundItem groundItem = new GroundItem(getWorld(), itemId, getWorldLocation(), amount, owner, noted);
 		groundItem.setAttribute("npcdrop", true);
 		if (personalDrop) {
 			groundItem.setAttribute("personalNpcDrop", true);
