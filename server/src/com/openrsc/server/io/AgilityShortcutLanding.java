@@ -19,6 +19,17 @@ public final class AgilityShortcutLanding {
 		return (mask & (CollisionFlag.FULL_BLOCK | CollisionFlag.OBJECT)) == 0;
 	}
 	public static void requireSafe(WorldLocation location, Terrain terrain) {
+		NativeLayeredTerrainTile center = requireWalkableTile(location, terrain);
+		int overlay = center.getOverlay();
+		for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) {
+			NativeLayeredTerrainTile tile = terrain.tile(at(location, dx, dy));
+			if (tile == null || tile.getOverlay() != overlay || tile.getTexture() != center.getTexture())
+				refuse(location, "landing needs a complete matching 3 by 3 floor area");
+		}
+	}
+
+	/** Checks one surveyed ledge tile, including dynamic collision on the actual floor. */
+	public static NativeLayeredTerrainTile requireWalkableTile(WorldLocation location, Terrain terrain) {
 		LayeredCompatibilityPointAdapter.toCompatibilityPoint(location, false, true);
 		int x = location.getCoordinate().getX(), y = location.getCoordinate().getY(), level = location.getCoordinate().getLevel();
 		if (!"global".equals(location.getWorldSpace().getValue()) || x < 1 || y < 1 || x > 32766 || y > 32766)
@@ -34,16 +45,10 @@ public final class AgilityShortcutLanding {
 				|| definition.getUnknown() < 0 || definition.getUnknown() > 2)
 				refuse(location, "blocked, invisible, bridge or unsupported floor");
 		}
-		for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) {
-			NativeLayeredTerrainTile tile = terrain.tile(at(location, dx, dy));
-			if (tile == null || tile.getOverlay() != overlay || tile.getTexture() != center.getTexture())
-				refuse(location, "landing needs a complete matching 3 by 3 floor area");
-		}
-		// A diagonal/embedded field crosses the actual tile. Neighbor walls and
-		// cardinal edges are safe beside a pipe exit; the floor proof above is
-		// intentionally still a homogeneous 3x3 area, not merely walkability.
+		// A diagonal/embedded field crosses the tile; a cardinal edge only borders it.
 		if (center.getDiagonalWall() != 0 || !terrain.collisionClear(location))
 			refuse(location, "landing is obstructed");
+		return center;
 	}
 	private static WorldLocation at(WorldLocation location, int dx, int dy) {
 		return new WorldLocation(location.getWorldSpace(), new WorldCoordinate(location.getCoordinate().getX() + dx,

@@ -16,9 +16,9 @@ tables, and active ID constants. Curated corrections live in
 
 ## Coverage
 
-- Scenery: 1358 definitions; 136 repeated-name groups covering 1010 rows.
+- Scenery: 1364 definitions; 136 repeated-name groups covering 1010 rows.
 - Boundaries: 229 definitions; 13 repeated-name groups covering 173 rows.
-- Scenery label sources: `behavior:fishing` 8, `behavior:harvesting` 11, `behavior:mining` 26, `behavior:runecrafting` 13, `behavior:woodcutting` 7, `canonical` 348, `constant` 707, `fallback-id` 48, `model` 189, `override` 1.
+- Scenery label sources: `behavior:fishing` 8, `behavior:harvesting` 11, `behavior:mining` 26, `behavior:runecrafting` 13, `behavior:woodcutting` 7, `canonical` 354, `constant` 707, `fallback-id` 48, `model` 189, `override` 1.
 - Boundary label sources: `canonical` 52, `constant` 168, `model` 5, `override` 4.
 - Explicit ID fallback rows still needing semantic review: 48.
 

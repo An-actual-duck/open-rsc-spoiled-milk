@@ -1358,6 +1358,12 @@ scenery	1354	Ichor well	Ichor well	canonical	scenery;canonical	Ichor well | A da
 scenery	1355	Divine wellspring	Divine wellspring	canonical	scenery;canonical	Divine wellspring | Divine water gathers here, pale blue and still. | Dip sigils | Examine | interaction_spot | scenery | canonical
 scenery	1356	Support short	Support short	canonical	scenery;canonical	Support short | A short wooden pole | WalkTo | Examine | sm_support_short | scenery | canonical
 scenery	1357	Support tall	Support tall	canonical	scenery;canonical	Support tall | A tall wooden pole | WalkTo | Examine | sm_support_tall | scenery | canonical
+scenery	1358	Mountain handholds (lower)	Mountain handholds (lower)	canonical	scenery;canonical	Mountain handholds (lower) | A short climb up the mountain face. | Climb | Examine | sm_mountain_holds_lower | scenery | canonical
+scenery	1359	Mountain handholds (second)	Mountain handholds (second)	canonical	scenery;canonical	Mountain handholds (second) | A long climb up the mountain face. | Climb | Examine | sm_mountain_holds_second | scenery | canonical
+scenery	1360	Sloping balance log	Sloping balance log	canonical	scenery;canonical	Sloping balance log | A slippery log bridging the two ledges. | Balance on | Examine | sm_mountain_balance_log | scenery | canonical
+scenery	1361	Mountain handholds (upper)	Mountain handholds (upper)	canonical	scenery;canonical	Mountain handholds (upper) | Handholds leading off the log ledge. | Climb | Examine | sm_mountain_holds_upper | scenery | canonical
+scenery	1362	Mountain handholds (long)	Mountain handholds (long)	canonical	scenery;canonical	Mountain handholds (long) | A long climb above the upper ledge. | Climb | Examine | sm_mountain_holds_long | scenery | canonical
+scenery	1363	Mountain climbing rope	Mountain climbing rope	canonical	scenery;canonical	Mountain climbing rope | A rope hanging from a wooden support. | Climb | Examine | sm_mountain_rope | scenery | canonical
 boundary	0	Wall	Wall (model: 192 2 2 1)	model	boundary;model;wall	Wall (model: 192 2 2 1) | Wall | WalkTo | Examine | 192 2 2 1 | boundary | model
 boundary	1	Doorframe	Doorframe (model: 192 4 4 0)	model	boundary;model;doorframe	Doorframe (model: 192 4 4 0) | Doorframe | WalkTo | Close | 192 4 4 0 | boundary | model
 boundary	2	Door	Door (model: 192 0 0 1)	model	boundary;model;door	Door (model: 192 0 0 1) | Door | The door is shut | Open | Examine | 192 0 0 1 | boundary | model

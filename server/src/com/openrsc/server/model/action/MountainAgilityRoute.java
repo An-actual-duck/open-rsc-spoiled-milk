@@ -1,0 +1,84 @@
+package com.openrsc.server.model.action;
+
+import com.openrsc.server.io.AgilityShortcut;
+import com.openrsc.server.io.NativeLayeredWorldPackage;
+import com.openrsc.server.model.Point;
+import com.openrsc.server.model.entity.GameObject;
+import com.openrsc.server.model.entity.player.Player;
+import com.openrsc.server.model.world.coordinate.NativeLayeredGameObjectIdentity;
+import com.openrsc.server.model.world.coordinate.WorldCoordinate;
+import com.openrsc.server.model.world.coordinate.WorldLocation;
+
+/** Surveyed approaches and landings for the six scenery models fitted to this mountain. */
+public final class MountainAgilityRoute {
+	private static final int REQUIRED_LEVEL = 70;
+	private static final int FIRST_MODEL_ID = 1358;
+	private static final Obstacle[] OBSTACLES = {
+		climb(394, 415, 394, 416, 394, 413),
+		climb(394, 409, 394, 409, 392, 409),
+		new Obstacle(tile(390, 408), tile(390, 408), new AgilityShortcut(AgilityShortcut.Template.BALANCE,
+			REQUIRED_LEVEL, 65, 95, 99, tile(386, 408), tile(390, 417))),
+		climb(385, 408, 386, 408, 384, 408),
+		climb(382, 407, 382, 407, 380, 407),
+		climb(379, 400, 379, 402, 379, 398)
+	};
+	private static final class Obstacle {
+		final WorldLocation location;
+		final WorldLocation approach;
+		final AgilityShortcut shortcut;
+		Obstacle(WorldLocation location, WorldLocation approach, AgilityShortcut shortcut) {
+			this.location = location;
+			this.approach = approach;
+			this.shortcut = shortcut;
+		}
+	}
+	private MountainAgilityRoute() {}
+
+	public static boolean approach(Player player, GameObject object) {
+		int index = object.getID() - FIRST_MODEL_ID;
+		if (index < 0 || index >= OBSTACLES.length) return false;
+		Obstacle obstacle = OBSTACLES[index];
+		NativeLayeredGameObjectIdentity identity = object.getLoc().getNativeLayeredGameObjectIdentity();
+		if (identity == null || !"scenery".equals(identity.getKind()) || !obstacle.location.equals(identity.getLocation())) return false;
+
+		NativeLayeredWorldPackage owner = player.getWorld().getRegionManager()
+			.findNativeLayeredWorldPackage(identity.getPackageId()).orElse(null);
+		if (owner == null || player.getWorld().getRegionManager()
+			.findNativeLayeredWorldPackage(player.getWorldLocation()).orElse(null) != owner
+			|| player.getWorldLocation().getCoordinate().getLevel() != obstacle.approach.getCoordinate().getLevel()) {
+			return true;
+		}
+
+		// The client aims for the model pivot. The rope foot and some ledges use a different tile.
+		player.resetPath();
+		Point approach = Point.location(obstacle.approach.getCoordinate().getX(), obstacle.approach.getCoordinate().getY());
+		player.setWalkToAction(new WalkToAction(player, approach) {
+			@Override
+			protected boolean shouldExecuteInternal() {
+				return obstacle.approach.equals(player.getWorldLocation());
+			}
+			@Override
+			protected void executeInternal() {
+				player.resetPath();
+				if (player.isRanging()) return;
+				ConfiguredAgilityShortcutHandler.begin(player, object, obstacle.shortcut, owner,
+					() -> obstacle.approach.equals(player.getWorldLocation()), true,
+					() -> player.getWorld().getServer().getCombatRandom().nextInt(10000));
+			}
+		});
+		if (!obstacle.approach.equals(player.getWorldLocation())) {
+			player.walkToEntityAStar(approach.getX(), approach.getY());
+		}
+		return true;
+	}
+
+	private static Obstacle climb(int x, int y, int approachX, int approachY, int landingX, int landingY) {
+		WorldLocation landing = tile(landingX, landingY);
+		return new Obstacle(tile(x, y), tile(approachX, approachY),
+			new AgilityShortcut(AgilityShortcut.Template.CLIMB, REQUIRED_LEVEL, 100, 100, REQUIRED_LEVEL, landing, landing));
+	}
+
+	private static WorldLocation tile(int x, int y) {
+		return WorldLocation.global(new WorldCoordinate(x, y, 0));
+	}
+}
