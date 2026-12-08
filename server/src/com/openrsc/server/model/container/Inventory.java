@@ -13,6 +13,7 @@ import com.openrsc.server.model.entity.Mob;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.model.entity.player.Prayers;
 import com.openrsc.server.model.struct.UnequipRequest;
+import com.openrsc.server.model.world.coordinate.WorldLocation;
 import com.openrsc.server.net.rsc.ActionSender;
 import com.openrsc.server.content.minigame.monsterslayer.MonsterSlayerData;
 import com.openrsc.server.content.minigame.monsterslayer.MonsterSlayerState;
@@ -799,7 +800,7 @@ public class Inventory {
 		return new DeathItems(items, keptCount);
 	}
 
-	public void dropOnDeath(final Mob mob) {
+	public void dropOnDeath(final Mob mob, final WorldLocation deathLocation) {
 		List<Item> deathItemsList = orderedDeathItems();
 		final ListIterator<Item> iterator = deathItemsList.listIterator(keptOnDeathCount(deathItemsList));
 
@@ -818,16 +819,16 @@ public class Inventory {
 
 			// Island death drops remain with the player.
 			if (SemiTutorialIsland.isOnIsland(player) || item.getDef(player.getWorld()).isUntradable()) {
-				final GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(), player.getX(),
-					player.getY(), item.getAmount(), player, item.getNoted());
+				final GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(),
+					deathLocation, item.getAmount(), player, item.getNoted());
 				player.getWorld().registerItem(groundItem, player.getConfig().GAME_TICK * 1000);
 				continue;
 			}
 
 			// Drop to the world if mob is null or npc
 			if (mob == null || mob.isNpc()) {
-				final GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(), player.getX(),
-					player.getY(), item.getAmount(), null, item.getNoted());
+				final GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(),
+					deathLocation, item.getAmount(), null, item.getNoted());
 				groundItem.setAttribute("killedByMob", player.getUsernameHash());
 				player.getWorld().registerItem(groundItem, player.getConfig().GAME_TICK * 1000);
 
@@ -839,8 +840,8 @@ public class Inventory {
 			// Drop to the mob if they aren't an ironman, otherwise to the player
 			final Player dropOwner = playerMob.getIronMan() == IronmanMode.None.id() ? playerMob : player;
 
-			final GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(), player.getX(),
-				player.getY(), item.getAmount(), dropOwner, item.getNoted());
+			final GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(),
+				deathLocation, item.getAmount(), dropOwner, item.getNoted());
 
 			groundItem.setAttribute("playerKill", true);
 			groundItem.setAttribute("killerHash", playerMob.getUsernameHash());
