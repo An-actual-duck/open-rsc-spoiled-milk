@@ -1080,8 +1080,9 @@ public final class RegularPlayer implements CommandTrigger {
 			player.message("Discord pairing is temporarily unavailable.");
 			return;
 		}
-		player.message("Use /pair with code " + code + " in the Spoiled Milk Discord within 10 minutes.");
-		player.message("You can also DM Spoiled Bot with !pair " + code + ". Keep your code private.");
+		player.message("DM Spoiled Bot with !pair " + code + " within 10 minutes.");
+		player.message("Enable Discord DMs so you can receive the pairing message.");
+		player.message("If the DM fails, use /pair in the Spoiled Milk Discord with the same code.");
 	}
 
 	private void sendMessageDiscord(Player player, String[] args) {
