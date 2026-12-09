@@ -356,7 +356,7 @@ def test_packaged_archives_are_clean_and_configured() -> None:
                     'if exist "%~dp0game-files\\Spoiled_Milk_Client.jar"',
                     'if exist "%~dp0Spoiled_Milk_Client.jar" del /q',
                     'if exist "%~dp0Cache" rmdir /s /q',
-                    'powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0game-files\\update-spoiled-milk.ps1"',
+                    'powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0game-files\\update-spoiled-milk.ps1" -LaunchAfterCheck',
                     "if errorlevel 1 (\n    pause\n    exit /b 1\n  )",
                     "-Dspoiledmilk.desktopWorldStreaming=true",
                     'cd /d "%~dp0game-files"',
