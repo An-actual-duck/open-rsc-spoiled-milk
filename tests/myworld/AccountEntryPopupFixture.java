@@ -29,14 +29,20 @@ public final class AccountEntryPopupFixture {
         require(entry.updateRegistration(x - 72 * scale, y + 135 * scale, 0, 1, false, true, false)
             == AccountEntryPreview.RegistrationAction.CREATE, "symbols can be submitted");
 
-        String code = "abcde23456fghjk7";
+        for (String code : new String[]{"F7K9", "abcde23456fghjk7"}) {
+            checkPairingReceipt(entry, x, y, scale, code);
+        }
+    }
+
+    private static void checkPairingReceipt(AccountEntryPreview entry, int x, int y, int scale, String code) {
+        require(AccountEntryPreview.validPairingReceiptCode(code), "supported pairing code displays a receipt");
         entry.showPairingReceipt(code);
         require(entry.password().isEmpty() && entry.repeatPassword().isEmpty(), "completed signup clears password fields");
         entry.keyPressed(1, 27, 27);
         require(entry.updateRegistration(x + 72 * scale, y + 135 * scale, 0, 1, true, true, true)
             == AccountEntryPreview.RegistrationAction.NONE, "Escape, Enter, and the underlying Cancel cannot dismiss the modal");
         require(entry.pendingPairingCode().equals(code), "pairing code stays available until acknowledged");
-        require(entry.updateRegistration(x, y + 52 * scale, 0, 1, false, true, true)
+        require(entry.updateRegistration(x, y + 62 * scale, 0, 1, false, true, true)
             == AccountEntryPreview.RegistrationAction.ACKNOWLEDGE, "OK acknowledges the receipt");
         entry.startRegistration();
         require(entry.pendingPairingCode().isEmpty(), "acknowledged code is cleared");
