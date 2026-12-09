@@ -112,28 +112,78 @@ shutil.copyfile(source,Path(args[args.index('-o')+1]))
 @unittest.skipUnless(shutil.which("pwsh"), "PowerShell is not installed; native Windows execution remains unverified")
 class PowerShellPlayerUpdaterTest(PlayerUpdaterTest):
     """Run the identical end-to-end cases when PowerShell is available."""
-    def run_updater(self, current):
+    def run_updater(self, current, launch=False, package_kind="java"):
         script = self.payload / "update-spoiled-milk.ps1"
         script.write_text((ROOT / "release/player/update-spoiled-milk.ps1").read_text()
-                          .replace("@VERSION@", current).replace("@PACKAGE_KIND@", "java"))
+                          .replace("@VERSION@", current).replace("@PACKAGE_KIND@", package_kind))
         wrapper = self.root / "fixture.ps1"
         wrapper.write_text(r'''$ErrorActionPreference = "Stop"
 function Invoke-RestMethod {
-    param($Uri, $Headers)
+    param($Uri, $Headers, [switch]$UseBasicParsing, [int]$TimeoutSec)
+    if (-not $UseBasicParsing -or $TimeoutSec -le 0) { throw "Expected a bounded, non-HTML release check" }
     Add-Content -Path (Join-Path $env:UPDATER_FIXTURE "requests.log") -Value $Uri
     if (Test-Path (Join-Path $env:UPDATER_FIXTURE "api-fails")) { throw "Fixture API unavailable" }
     return Get-Content -Raw (Join-Path $env:UPDATER_FIXTURE "releases.json") | ConvertFrom-Json
 }
 function Invoke-WebRequest {
-    param($Uri, $OutFile, $Headers)
+    param($Uri, $OutFile, $Headers, [switch]$UseBasicParsing, [int]$TimeoutSec)
+    if (-not $UseBasicParsing -or $TimeoutSec -le 0) { throw "Expected a bounded, non-HTML download" }
     Add-Content -Path (Join-Path $env:UPDATER_FIXTURE "requests.log") -Value $Uri
     Copy-Item -LiteralPath (Join-Path $env:UPDATER_FIXTURE ($Uri.Split('/')[-1])) -Destination $OutFile
 }
-& $env:UPDATER_SCRIPT
+function Copy-Item {
+    param($Path, $LiteralPath, $Destination, [switch]$Recurse, [switch]$Force)
+    if ($Path -and (Test-Path (Join-Path $env:UPDATER_FIXTURE "install-fails"))) { throw "Fixture install failed" }
+    Microsoft.PowerShell.Management\Copy-Item @PSBoundParameters
+}
+if ($env:UPDATER_LAUNCH -eq "yes") {
+    & $env:UPDATER_SCRIPT -LaunchAfterCheck
+} else {
+    & $env:UPDATER_SCRIPT
+}
+exit $LASTEXITCODE
 ''')
         return subprocess.run([shutil.which("pwsh"), "-NoProfile", "-File", str(wrapper)],
-                              env={**self.env, "UPDATER_SCRIPT": str(script)},
+                              env={**self.env, "UPDATER_SCRIPT": str(script), "UPDATER_LAUNCH": "yes" if launch else "no"},
                               text=True, capture_output=True, timeout=30)
+
+    def assert_kept_client(self, result):
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("Starting the installed version", result.stdout)
+        self.assertEqual("old payload\n", (self.payload / "VERSION.txt").read_text())
+        self.assertEqual(b"installed client", (self.payload / "Spoiled_Milk_Client.jar").read_bytes())
+        self.assertEqual("keep my settings\n", (self.payload / "preferences.ini").read_text())
+
+    def test_failed_check_allows_launch_with_bundled_windows_java(self):
+        (self.root / "api-fails").touch()
+        (self.payload / "Spoiled_Milk_Client.jar").write_bytes(b"installed client")
+        java = self.payload / "runtime/bin/java.exe"
+        java.parent.mkdir(parents=True)
+        java.write_bytes(b"fixture java")
+        self.assert_kept_client(self.run_updater("v0.2.89", launch=True, package_kind="windows-x64"))
+        self.assertEqual(b"fixture java", java.read_bytes())
+
+    def test_failed_check_requires_installed_windows_java(self):
+        (self.root / "api-fails").touch()
+        (self.payload / "Spoiled_Milk_Client.jar").write_bytes(b"installed client")
+        result = self.run_updater("v0.2.89", launch=True, package_kind="windows-x64")
+        self.assertNotEqual(0, result.returncode)
+        self.assertNotIn("Starting the installed version", result.stdout)
+
+    def test_failed_download_allows_launch_without_installing(self):
+        self.releases("v0.3.0")
+        (self.root / "spoiled-milk-v0.3.0-java.zip").unlink()
+        (self.payload / "Spoiled_Milk_Client.jar").write_bytes(b"installed client")
+        self.assert_kept_client(self.run_updater("v0.2.89", launch=True))
+
+    def test_failed_install_does_not_launch_mixed_payload(self):
+        self.releases("v0.3.0")
+        (self.payload / "Spoiled_Milk_Client.jar").write_bytes(b"installed client")
+        (self.root / "install-fails").touch()
+        result = self.run_updater("v0.2.89", launch=True)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Fixture install failed", result.stderr)
+        self.assertNotIn("Starting the installed version", result.stdout)
 
 
 if __name__ == "__main__":
