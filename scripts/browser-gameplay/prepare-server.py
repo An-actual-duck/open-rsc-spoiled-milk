@@ -103,7 +103,7 @@ def main():
     marker['sourceCommit'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     marker['artifacts'] = artifacts
     (server / 'BROWSER-PRIVATE.json').write_text(json.dumps(marker, indent=2) + '\n')
-    ordered = ['log4j-api-2.17.0.jar', 'log4j-core-2.17.0.jar', 'log4j-iostreams-2.17.0.jar', 'xpp3-1.1.4c.jar', 'mysql-connector-j-9.4.0.jar', 'commons-lang-2.6.jar']
+    ordered = ['log4j-api-2.25.6.jar', 'log4j-core-2.25.6.jar', 'log4j-iostreams-2.25.6.jar', 'xpp3-1.1.4c.jar', 'mysql-connector-j-9.4.0.jar', 'commons-lang-2.6.jar']
     classes = run / 'server-classes'; classes.mkdir()
     cp = ':'.join([str(lib / name) for name in ordered] + [str(server / 'core-gameplay-overlay.jar'), str(server / 'core.jar'), str(server / 'plugins.jar'), str(lib / '*'), str(classes)])
     subprocess.run(['javac', '-source', '8', '-target', '8', '-cp', cp, '-d', str(classes), str(ROOT / 'tools/browser-gameplay/src/BrowserPrivateServer.java')], check=True)

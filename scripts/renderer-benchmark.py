@@ -63,7 +63,7 @@ def free_ports():
 
 def classpath(server, classes):
     lib = server / "lib"
-    first = ["log4j-api-2.17.0.jar", "log4j-core-2.17.0.jar", "log4j-iostreams-2.17.0.jar", "xpp3-1.1.4c.jar", "mysql-connector-j-9.4.0.jar", "commons-lang-2.6.jar"]
+    first = ["log4j-api-2.25.6.jar", "log4j-core-2.25.6.jar", "log4j-iostreams-2.25.6.jar", "xpp3-1.1.4c.jar", "mysql-connector-j-9.4.0.jar", "commons-lang-2.6.jar"]
     return os.pathsep.join(map(str, [*(lib / name for name in first), server / "core-gameplay-overlay.jar", server / "core.jar", server / "plugins.jar", lib / "*", classes]))
 
 

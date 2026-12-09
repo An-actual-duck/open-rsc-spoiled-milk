@@ -7,7 +7,7 @@ MARKER='MOVEMENT-INPUT-PROOF.json'
 
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def cp(server,classes):
-    first=['log4j-api-2.17.0.jar','log4j-core-2.17.0.jar','log4j-iostreams-2.17.0.jar','xpp3-1.1.4c.jar','mysql-connector-j-9.4.0.jar','commons-lang-2.6.jar']
+    first=['log4j-api-2.25.6.jar','log4j-core-2.25.6.jar','log4j-iostreams-2.25.6.jar','xpp3-1.1.4c.jar','mysql-connector-j-9.4.0.jar','commons-lang-2.6.jar']
     return os.pathsep.join(map(str,[*(server/'lib'/n for n in first),server/'core-gameplay-overlay.jar',server/'core.jar',server/'plugins.jar',server/'lib/*',classes]))
 def prepare(a):
     if not re.fullmatch(r'[A-Za-z0-9_-]+',a.name): raise ValueError('Simple new run name required')
