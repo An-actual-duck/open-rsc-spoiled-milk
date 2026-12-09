@@ -11,11 +11,14 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 final class DiscordAccountRequests {
+    static final int PAIRING_CODE_LENGTH = 4;
     private static final int MAX_PENDING = 4096;
+    private static final int MAX_PAIRING_ATTEMPTS = 5;
     private static final long EXPIRY = TimeUnit.MINUTES.toMillis(10);
     private static final long IP_COOLDOWN = TimeUnit.SECONDS.toMillis(20);
     private static final long ACCOUNT_COOLDOWN = TimeUnit.MINUTES.toMillis(2);
@@ -25,6 +28,7 @@ final class DiscordAccountRequests {
 
     private final Server server;
     private final Map<String, Pairing> pairings = new HashMap<>();
+    private final Map<Long, PairingAttempts> pairingAttempts = new HashMap<>();
     private final Map<Long, Reset> resets = new HashMap<>();
     private final Map<String, Long> requestIps = new HashMap<>();
     private final Map<Long, Long> requestAccounts = new HashMap<>();
@@ -39,20 +43,33 @@ final class DiscordAccountRequests {
     }
 
     synchronized String issuePairing(int playerId, String discordName, long now) {
+        if (!validDiscordName(discordName)) return "";
         pairings.values().removeIf(entry -> entry.expiresAt <= now || entry.playerId == playerId);
         if (pairings.size() >= MAX_PENDING) return "";
         String token;
         do {
-            token = secret(16);
+            token = secret(PAIRING_CODE_LENGTH).toUpperCase(Locale.ROOT);
         } while (pairings.containsKey(token));
-        pairings.put(token, new Pairing(playerId, discordName, now + EXPIRY));
+        pairings.put(token, new Pairing(token, playerId, discordName, now + EXPIRY));
         return token;
     }
 
-    synchronized int claimPairing(String token, long discordId, String discordName, long now) throws SQLException {
-        Pairing pairing = pairings.get(token);
-        if (pairing == null || pairing.expiresAt <= now
-            || !pairing.discordName.isEmpty() && !pairing.discordName.equals(discordName)) return 0;
+    synchronized Pairing beginPairing(String token, long discordId, String discordName, long now) {
+        if (token.length() != PAIRING_CODE_LENGTH || !acceptPairingAttempt(discordId, now)) return null;
+        Pairing pairing = pairings.get(token.toUpperCase(Locale.ROOT));
+        if (pairing == null || pairing.expiresAt <= now || pairing.verifyingDiscordId != 0
+            || !pairing.discordName.equals(discordName.toLowerCase(Locale.ROOT))) return null;
+        pairing.verifyingDiscordId = discordId;
+        return pairing;
+    }
+
+    synchronized void cancelPairing(Pairing pairing) {
+        pairing.verifyingDiscordId = 0;
+    }
+
+    synchronized int claimPairing(Pairing pairing, long now) throws SQLException {
+        long discordId = pairing.verifyingDiscordId;
+        if (discordId == 0 || pairing.expiresAt <= now || pairings.get(pairing.code) != pairing) return 0;
 
         // The link is a conditional insert. A pending request cannot replace a link
         // on either the character or the Discord ID. Codes are consumed only on success.
@@ -67,9 +84,24 @@ final class DiscordAccountRequests {
             link.setInt(3, pairing.playerId);
             link.setString(4, id);
             if (link.executeUpdate() != 1) return 0;
+            pairings.remove(pairing.code);
+            return pairing.playerId;
+        } finally {
+            cancelPairing(pairing);
         }
-        pairings.remove(token);
-        return pairing.playerId;
+    }
+
+    private boolean acceptPairingAttempt(long discordId, long now) {
+        PairingAttempts attempts = pairingAttempts.get(discordId);
+        if (attempts == null || attempts.expiresAt <= now) {
+            pairingAttempts.values().removeIf(entry -> entry.expiresAt <= now);
+            if (pairingAttempts.size() >= MAX_PENDING) return false;
+            attempts = new PairingAttempts(now + EXPIRY);
+            pairingAttempts.put(discordId, attempts);
+        }
+        if (attempts.count >= MAX_PAIRING_ATTEMPTS) return false;
+        attempts.count++;
+        return true;
     }
 
     synchronized boolean acceptRequestFrom(String address, long now) {
@@ -158,14 +190,26 @@ final class DiscordAccountRequests {
         return true;
     }
 
-    private static final class Pairing {
+    static final class Pairing {
+        final String code;
         final int playerId;
         final String discordName;
         final long expiresAt;
+        long verifyingDiscordId;
 
-        Pairing(int playerId, String discordName, long expiresAt) {
+        Pairing(String code, int playerId, String discordName, long expiresAt) {
+            this.code = code;
             this.playerId = playerId;
             this.discordName = discordName;
+            this.expiresAt = expiresAt;
+        }
+    }
+
+    private static final class PairingAttempts {
+        final long expiresAt;
+        int count;
+
+        PairingAttempts(long expiresAt) {
             this.expiresAt = expiresAt;
         }
     }

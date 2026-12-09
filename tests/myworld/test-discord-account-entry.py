@@ -105,6 +105,10 @@ def main():
         assert websocket(ws, register('browsername', 'example.name')) == b'\x00\n'
         for name in ('zz', 'browserone', 'unknownone'):
             assert websocket(ws, frame(17, b'DRC1' + name.encode() + b'\n')) == b'\x00'
+        version = int(re.search(r'(?m)^\s*client_version:\s*(\d+)', (stage / 'server/myworld.conf').read_text())[1])
+        time.sleep(1.2)
+        no_discord_login = websocket(ws, login('browsername', 'sandboxpass123', version))
+        assert no_discord_login[0] & 0x40, no_discord_login
         (stage / 'enable-discord-fixture').touch()
         for _ in range(30):
             if (stage / 'discord-fixture-ready').exists():
@@ -115,7 +119,7 @@ def main():
         time.sleep(1.2)
         symbol_password = 'Pass!,`\\_%9'
         response = websocket(ws, register('browserlink', 'example.name', symbol_password))
-        assert re.fullmatch(rb'\x00[a-z2-9]{16}\n', response)
+        assert re.fullmatch(rb'\x00[A-Z2-9]{4}\n', response)
         for name in ('zz', 'browserone', 'unknownone'):
             assert websocket(ws, frame(17, b'DRC1' + name.encode() + b'\n')) == b'\x01'
         db = stage / 'server/inc/sqlite/browser_spike_dev.db'
@@ -124,7 +128,6 @@ def main():
                 "SELECT username,email FROM players WHERE username IN ('nativeone','browserone','browsername') "
                 "ORDER BY username").fetchall()
         assert created == [('browsername', ''), ('browserone', ''), ('nativeone', '')], created
-        version = int(re.search(r'(?m)^\s*client_version:\s*(\d+)', (stage / 'server/myworld.conf').read_text())[1])
         assert websocket(ws, login('browserlink', symbol_password.replace('_', '?'), version)) == b'\x03'
         time.sleep(1.2)
         login_reply = websocket(ws, login('browserlink', symbol_password, version))
@@ -132,8 +135,8 @@ def main():
         time.sleep(1.2)
         legacy_login_reply = native(tcp, login('aliasuser', 'classic!pass', version))
         assert legacy_login_reply[0] & 0x40, legacy_login_reply
-        print('PASS TCP and WebSocket signup accept blank email and the optional Discord field.')
-        print('PASS optional signup codes, uniform recovery receipts, verified pairing, password replacement and expiry.')
+        print('PASS TCP and WebSocket signup accept blank email, and a Discord outage does not block sign-in.')
+        print('PASS four-character signup codes, DM verification requirement, attempt limits, and password reset expiry.')
         print('PASS exact symbol password signs in, underscore aliases are rejected for new passwords, and legacy aliases still sign in.')
     finally:
         (stage / 'STOP').write_text('Finish disposable account fixture\n')
