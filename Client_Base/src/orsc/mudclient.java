@@ -69,6 +69,8 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.net.ConnectException;
+import java.net.Socket;
 //import java.lang.management.ManagementFactory; //Commented out for Android
 import java.nio.file.Paths;
 import java.security.SecureRandom;
@@ -1935,13 +1937,16 @@ public final class mudclient implements Runnable {
 					this.gameState = 2;
 				}
 
-				while (this.gameState == 2) {
+				while (this.gameState == 2 && this.threadState >= 0) {
 					if (this.gotInitialConfigs) {
 						this.gameState = 0;
 						run2();
 					}
 				}
 
+			} catch (InterruptedException interrupted) {
+				Thread.currentThread().interrupt();
+				this.clientBaseThread = null;
 			} catch (Exception var10) {
 				this.logClientLoopFailure("Client bootstrap loop failed", var10);
 			}
@@ -29776,7 +29781,7 @@ public final class mudclient implements Runnable {
 		}
 	}
 
-	private void startGame(byte var1) {
+	private void startGame(byte var1) throws IOException, InterruptedException {
 		try {
 			this.fetchContainerSize();
 			if (!clientPort.drawLoading(2)) {
@@ -29785,24 +29790,6 @@ public final class mudclient implements Runnable {
 				RSBufferUtils.setStringEncryptor(RSBufferUtils.encryption);
 				this.setExperienceArray();
 				MiscFunctions.maxReadTries = 1000;
-				// We must fetch the server config before continuing.
-				if ((Config.SERVER_IP != null)) {
-					String ip = Config.SERVER_IP; // allows override if manually set in Config code
-					int port = Config.SERVER_PORT; // allows override if manually set in Config code
-					System.out.println(" ");
-					System.out.println(" ");
-					System.out.println("Fetching server configs from " + ip + ":" + port);
-					System.out.println(" ");
-					System.out.println(" ");
-				} else {
-					String ip = ClientPort.loadIP(); // loads based on Cache/ip.txt
-					int port = ClientPort.loadPort(); // loads based on Cache/port.txt
-					System.out.println(" ");
-					System.out.println(" ");
-					System.out.println("Fetching server configs from " + ip + ":" + port);
-					System.out.println(" ");
-					System.out.println(" ");
-				}
 				this.getServerConfig();
 			}
 		} catch (RuntimeException var9) {
@@ -32971,24 +32958,37 @@ public final class mudclient implements Runnable {
 		return this.experienceArray;
 	}
 
-	private void getServerConfig() {
-		try {
-			if ((Config.SERVER_IP != null)) {
-				String ip = Config.SERVER_IP; // allows override if manually set in Config code
-				int port = Config.SERVER_PORT; // allows override if manually set in Config code
-				this.packetHandler.setClientStream(new Network_Socket(this.packetHandler.openSocket(port, ip), this.packetHandler));
-			} else {
-				String ip = ClientPort.loadIP(); // loads based on Cache/ip.txt
-				int port = ClientPort.loadPort(); // loads based on Cache/port.txt
-				this.packetHandler.setClientStream(new Network_Socket(this.packetHandler.openSocket(port, ip), this.packetHandler));
+	private void getServerConfig() throws IOException, InterruptedException {
+		String ip = Config.SERVER_IP != null ? Config.SERVER_IP : ClientPort.loadIP();
+		int port = Config.SERVER_IP != null ? Config.SERVER_PORT : ClientPort.loadPort();
+		String endpoint = ip + ":" + port;
+		System.out.println("Fetching server configs from " + endpoint);
+
+		boolean waitingForServer = false;
+		while (this.threadState >= 0) {
+			Socket socket;
+			try {
+				socket = this.packetHandler.openSocket(port, ip);
+			} catch (ConnectException refused) {
+				if (!waitingForServer) {
+					String message = "Waiting for game server at " + endpoint;
+					ClientRuntimeLogger.logThrowable(message, refused);
+					System.out.println(message + ". The client will retry automatically.");
+					clientPort.showLoadingProgress(0, "Waiting for " + endpoint);
+					waitingForServer = true;
+				}
+				Thread.sleep(2000);
+				continue;
 			}
-			this.packetHandler.getClientStream().newPacket(19);
-			this.packetHandler.getClientStream().finishPacketAndFlush();
-			this.packetHandler.getClientStream().getUnsignedByte();
-			int len = this.packetHandler.getClientStream().getUnsignedByte();
-			this.packetHandler.handlePacket(this.packetHandler.getClientStream().getUnsignedByte(), len);
-		} catch (IOException var9) {
-			throw GenUtil.makeThrowable(var9, "client.KC()");
+
+			Network_Socket stream = new Network_Socket(socket, this.packetHandler);
+			this.packetHandler.setClientStream(stream);
+			stream.newPacket(19);
+			stream.finishPacketAndFlush();
+			stream.getUnsignedByte();
+			int length = stream.getUnsignedByte();
+			this.packetHandler.handlePacket(stream.getUnsignedByte(), length);
+			return;
 		}
 	}
 

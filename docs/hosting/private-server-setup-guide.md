@@ -31,7 +31,7 @@ The server launcher does these steps for you:
 
 - Checks that Java is available.
 - Creates `server/inc/sqlite/myworld_dev.db` if it does not exist yet.
-- Points the repo client to `localhost` and port `43605`.
+- Points the repo client to `localhost` and port `43615`.
 - Builds the server.
 - Starts the server.
 
@@ -64,14 +64,14 @@ If your friends are on the same home network:
    - Windows: open Command Prompt, type `ipconfig`, and look for `IPv4 Address`.
    - Linux: open Network settings and check connection details, or open Terminal
      and type `hostname -I`.
-3. Give your friends that local IP address and the port `43605`.
+3. Give your friends that local IP address and the port `43615`.
 4. Their client needs to use your local IP address instead of `localhost`.
 
 Example:
 
 ```text
 192.168.1.50
-43605
+43615
 ```
 
 `localhost` only means "this same computer", so your friends cannot use
@@ -83,9 +83,9 @@ Hosting over the internet usually requires port forwarding.
 
 1. Find your public IP address by searching the web for `what is my IP`.
 2. Log in to your router.
-3. Forward TCP port `43605` to the computer running the server.
-4. Allow TCP port `43605` through your computer firewall if it asks.
-5. Give your friends your public IP address and port `43605`.
+3. Forward TCP port `43615` to the computer running the server.
+4. Allow TCP port `43615` through your computer firewall if it asks.
+5. Give your friends your public IP address and port `43615`.
 
 Every router is different. The easiest search is usually:
 
@@ -108,7 +108,7 @@ For playing on the same computer as the server:
 
 ```text
 ip.txt: localhost
-port.txt: 43605
+port.txt: 43615
 ```
 
 For friends joining over LAN or internet, `ip.txt` should contain the host
@@ -132,7 +132,7 @@ seed.
 
 - The server window closes right away: Java may not be installed, or the files
   may not have been extracted correctly.
-- The client says it cannot connect: make sure the server window is still open.
+- If the client is waiting for the server, start the server and keep its window open. The client retries automatically while the connection is refused.
 - Friends cannot connect: check that they are using your IP address, not
   `localhost`.
 - Internet friends cannot connect: port forwarding or firewall settings are the

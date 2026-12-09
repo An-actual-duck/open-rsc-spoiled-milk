@@ -1,1 +1,5 @@
 .githooks/* text eol=lf
+
+# Installed packages are verified against hashes of their exact bytes.
+/Client_Base/world-builder/packages/** -text
+/server/world-builder/packages/** -text
