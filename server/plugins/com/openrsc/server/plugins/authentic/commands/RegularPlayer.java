@@ -14,6 +14,7 @@ import com.openrsc.server.model.entity.player.Group;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.model.entity.player.PlayerSettings;
 import com.openrsc.server.model.snapshot.Chatlog;
+import com.openrsc.server.net.DiscordService;
 import com.openrsc.server.net.rsc.ActionSender;
 import com.openrsc.server.plugins.custom.DiscordItemShowcase;
 import com.openrsc.server.plugins.custom.minigames.CombatOdyssey;
@@ -30,6 +31,7 @@ import org.apache.logging.log4j.Logger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static com.openrsc.server.plugins.Functions.*;
@@ -99,7 +101,7 @@ public final class RegularPlayer implements CommandTrigger {
 		} else if (command.equalsIgnoreCase("showitem") || command.equalsIgnoreCase("showoff")) {
 			DiscordItemShowcase.showItem(player, args);
 		} else if (command.equalsIgnoreCase("pair")) {
-			pairDiscordID(player);
+			pairDiscordID(player, args);
 		} else if (command.equalsIgnoreCase("d")) {
 			sendMessageDiscord(player, args);
 		} else if (command.equalsIgnoreCase("commands")) {
@@ -1061,19 +1063,25 @@ public final class RegularPlayer implements CommandTrigger {
 		}
 	}
 
-	private void pairDiscordID(Player player) {
+	private void pairDiscordID(Player player, String[] args) {
 		if (player.getCache().hasKey("discordID")) {
 			player.message("Your account is already linked to Discord.");
 			return;
 		}
-		com.openrsc.server.net.DiscordService bot = player.getWorld().getServer().getDiscordService();
-		String code = bot == null ? "" : bot.issueAccountPairing(player.getDatabaseID(), "");
+		String discordName = args.length == 1 ? args[0].toLowerCase(Locale.ROOT) : "";
+		if (discordName.startsWith("@")) discordName = discordName.substring(1);
+		if (!DiscordService.validPairingUsername(discordName)) {
+			player.message("Use ::pair your_discord_username. Enter your Discord username, not your display name.");
+			return;
+		}
+		DiscordService bot = player.getWorld().getServer().getDiscordService();
+		String code = bot == null ? "" : bot.issueAccountPairing(player.getDatabaseID(), discordName);
 		if (code.isEmpty()) {
 			player.message("Discord pairing is temporarily unavailable.");
 			return;
 		}
-		player.message("DM Spoiled Bot with !pair " + code + " within 10 minutes.");
-		player.message("Keep this code private.");
+		player.message("Use /pair with code " + code + " in the Spoiled Milk Discord within 10 minutes.");
+		player.message("You can also DM Spoiled Bot with !pair " + code + ". Keep your code private.");
 	}
 
 	private void sendMessageDiscord(Player player, String[] args) {

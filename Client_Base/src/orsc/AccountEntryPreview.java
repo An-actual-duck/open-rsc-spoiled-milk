@@ -27,7 +27,9 @@ final class AccountEntryPreview {
 	private final int cancelRegistration;
 	private final int continueWithoutDiscord;
 	private final int returnToRegistration;
+	private final int pairingInstructions;
 	private final int pairingCommand;
+	private final int pairingDmOption;
 	private final int acknowledgePairing;
 	private final int recoveryUsername;
 	private final int recoveryStatus;
@@ -63,14 +65,15 @@ final class AccountEntryPreview {
 		continueWithoutDiscord = confirm.button(-61, 15, 110, 32, "Yes", 4);
 		returnToRegistration = confirm.button(61, 15, 110, 32, "No", 4);
 
-		AccountEntryLayout receipt = new AccountEntryLayout(surface, 12, x, y, scale);
+		AccountEntryLayout receipt = new AccountEntryLayout(surface, 14, x, y, scale);
 		pairingReceipt = receipt.panel;
-		receipt.background(0, 0, 420, 160);
-		receipt.label(0, -52, "Account created", 5, false);
-		receipt.label(0, -25, "Message Spoiled Bot on Discord with", 4, false);
-		pairingCommand = receipt.label(0, 0, "", 5, false);
-		receipt.label(0, 22, "to finalize your account pairing.", 4, false);
-		acknowledgePairing = receipt.button(0, 52, 110, 30, "OK", 4);
+		receipt.background(0, 0, 420, 184);
+		receipt.label(0, -66, "Account created", 5, false);
+		pairingInstructions = receipt.label(0, -38, "", 4, false);
+		pairingCommand = receipt.label(0, -12, "", 5, false);
+		pairingDmOption = receipt.label(0, 12, "", 1, false);
+		receipt.label(0, 32, "Discord DMs are required to link. You can still play.", 1, false);
+		acknowledgePairing = receipt.button(0, 62, 110, 30, "OK", 4);
 
 		AccountEntryLayout reset = new AccountEntryLayout(surface, 16, x, y, scale);
 		recovery = reset.panel;
@@ -79,6 +82,7 @@ final class AccountEntryPreview {
 		sendRecovery = reset.button(-61, 7, 110, 32, "Send", 4);
 		backToLogin = reset.button(61, 7, 110, 32, "Back", 4);
 		recoveryStatus = reset.label(0, 47, "", 1, true);
+		reset.label(0, 66, "Discord DMs must be enabled for account recovery.", 1, true);
 	}
 
 	void startRegistration() {
@@ -120,7 +124,16 @@ final class AccountEntryPreview {
 	void showPairingReceipt(String code) {
 		startRegistration();
 		pendingPairingCode = code;
-		pairingReceipt.setText(pairingCommand, "!pair " + code);
+		boolean shortCode = code.length() == 4;
+		pairingReceipt.setText(pairingInstructions, shortCode
+			? "In the Spoiled Milk Discord, use /pair with this code"
+			: "Message Spoiled Bot on Discord with");
+		pairingReceipt.setText(pairingCommand, shortCode ? code : "!pair " + code);
+		pairingReceipt.setText(pairingDmOption, shortCode ? "Or DM Spoiled Bot with !pair " + code : "");
+	}
+
+	static boolean validPairingReceiptCode(String code) {
+		return code.matches("[A-Z2-9]{4}|[a-z2-9]{16}");
 	}
 
 	String pendingPairingCode() {
