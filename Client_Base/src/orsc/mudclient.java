@@ -23523,7 +23523,7 @@ public final class mudclient implements Runnable {
 		loginScreenNumber = 0;
 		panelLoginWelcome.setText(accountEntryWelcomeStatus, "@gre@Account created");
 		panelLoginWelcome.setText(accountEntryWelcomeDetail,
-			pairingUnavailable ? "Discord linking is unavailable. Try ::pair later in game." : "");
+			pairingUnavailable ? "Discord linking is unavailable. You can link later in game." : "");
 		drawLogin();
 	}
 
@@ -23619,7 +23619,7 @@ public final class mudclient implements Runnable {
 							// Registration already succeeded. The player can link from inside the game.
 						}
 					}
-					if (code.matches("[a-z2-9]{16}")) {
+					if (AccountEntryPreview.validPairingReceiptCode(code)) {
 						accountEntryPreview.showPairingReceipt(code);
 						drawLogin();
 					} else {

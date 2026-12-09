@@ -27,18 +27,40 @@ public final class DiscordAccountEntryFixture {
             long verified = 854572312534562139L;
             long other = 854572312534562139L + 1;
             String pending = state.issuePairing(first, "real.name", now);
-            require(state.claimPairing(pending, verified, "other.name", now) == 0, "typed identity must match");
-            require(state.claimPairing(pending, verified, "real.name", now) == first, "correct sender consumes code");
-            require(state.claimPairing(pending, other, "real.name", now) == 0, "no reuse");
+            require(pending.matches("[A-Z2-9]{4}"), "short pairing code");
+            require(state.issuePairing(first, "", now).isEmpty(), "pairing must specify a Discord username");
+            require(state.beginPairing(pending, other, "other.name", now) == null, "typed identity must match");
+            DiscordAccountRequests.Pairing verification = state.beginPairing(pending.toLowerCase(java.util.Locale.ROOT),
+                verified, "real.name", now);
+            require(verification != null, "case-insensitive code for the intended Discord user");
+            require(state.beginPairing(pending, verified, "real.name", now) == null, "single pending DM verification");
+            require(state.linkedDiscordId(first) == 0, "beginning DM verification does not link the character");
+            state.cancelPairing(verification);
+            require(state.claimPairing(verification, now) == 0 && state.linkedDiscordId(first) == 0,
+                "failed DM verification leaves the account unlinked");
+            require(claim(state, pending, verified, "real.name", now) == first, "confirmed DM consumes code");
+            require(claim(state, pending, other, "real.name", now) == 0, "no reuse");
             require(state.linkedPlayerId(verified) == first && state.linkedDiscordId(first) == verified, "stored real Discord ID");
             require("pairfirst".equals(server.getDatabase().usernameFromId(first)), "Discord receipts and reset resolve the linked character name");
-            require(state.claimPairing(state.issuePairing(first, "", now), other, "real.name", now) == 0, "cannot replace existing link");
-            require(state.claimPairing(state.issuePairing(second, "", now), verified, "real.name", now) == 0, "cannot reuse a linked Discord ID");
-            require(state.claimPairing(state.issuePairing(second, "", now), other, "any.name", now + 601000) == 0, "expired link");
-            require(state.claimPairing(state.issuePairing(second, "", now), other, "any.name", now) == second, "signed-in account pairing");
+            require(claim(state, state.issuePairing(first, "other.name", now), other, "other.name", now) == 0,
+                "cannot replace existing link");
+            require(claim(state, state.issuePairing(second, "real.name", now), verified, "real.name", now) == 0,
+                "cannot reuse a linked Discord ID");
+            String otherCode = state.issuePairing(second, "other.name", now);
+            require(claim(state, otherCode, other, "other.name", now + 601000) == 0, "expired link");
+            require(claim(state, state.issuePairing(second, "other.name", now + 601000), other,
+                "other.name", now + 601000) == second, "signed-in account pairing");
+            String rateCode = state.issuePairing(first, "rate.name", now);
+            long rateUser = other + 1;
+            for (int attempt = 0; attempt < 5; attempt++) {
+                require(state.beginPairing(rateCode, rateUser, "different.name", now) == null, "reject a mismatched user");
+            }
+            require(state.beginPairing(rateCode, rateUser, "rate.name", now) == null, "pairing attempt limiter");
+            require(state.beginPairing(state.issuePairing(first, "rate.name", now + 601000), rateUser,
+                "rate.name", now + 601000) != null, "pairing attempt window expires");
             require(state.acceptRequestFrom("192.0.2.1", now) && !state.acceptRequestFrom("192.0.2.1", now), "IP limiter");
             String challenge = state.issueReset(verified, first, now);
-            require(!challenge.isEmpty() && state.issueReset(verified, first, now).isEmpty(), "linked account DM limiter");
+            require(challenge.length() == 16 && state.issueReset(verified, first, now).isEmpty(), "linked account DM limiter");
             require(state.claimReset(other, challenge, now) == 0, "other Discord ID cannot confirm");
             require(state.claimReset(verified, "wrongchallenge", now) == 0, "bad confirmation");
             require(state.claimReset(verified, challenge, now) == first, "confirmation from linked account");
@@ -84,6 +106,12 @@ public final class DiscordAccountEntryFixture {
     private static int registerFixture(Server server, String name, long now) {
         return server.getDatabase().createPlayer(name, "", DataConversions.hashPassword("previous123", null),
             now / 1000, "127.0.0.1");
+    }
+
+    private static int claim(DiscordAccountRequests state, String code, long discordId, String username, long now)
+        throws java.sql.SQLException {
+        DiscordAccountRequests.Pairing pairing = state.beginPairing(code, discordId, username, now);
+        return pairing == null ? 0 : state.claimPairing(pairing, now);
     }
 
     private static void require(boolean condition, String line) {

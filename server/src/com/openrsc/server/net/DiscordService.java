@@ -28,9 +28,18 @@ import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.requests.GatewayIntent;
+import net.dv8tion.jda.api.requests.ErrorResponse;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.events.session.ReadyEvent;
+import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 import net.dv8tion.jda.api.hooks.AnnotatedEventManager;
 import net.dv8tion.jda.api.hooks.SubscribeEvent;
+import net.dv8tion.jda.api.interactions.InteractionContextType;
+import net.dv8tion.jda.api.interactions.IntegrationType;
+import net.dv8tion.jda.api.interactions.commands.OptionType;
+import net.dv8tion.jda.api.interactions.commands.build.Commands;
+import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.apache.commons.lang.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -51,10 +60,14 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 public class DiscordService implements Runnable{
 	private static final int WATCHLIST_MAX_SIZE = 10;
 	private static final int TEMPORARY_PASSWORD_LENGTH = 18;
+	private static final String PAIRING_RETRY = "Check your Discord username and code, or sign in and type "
+		+ "`::pair your_discord_username` for a new code. If you have made several attempts, try again in 10 minutes.";
+	private static final String PAIRING_UNAVAILABLE = "Discord pairing is temporarily unavailable. Please try again.";
 
 	private ScheduledExecutorService scheduledExecutor;
 
@@ -107,9 +120,33 @@ public class DiscordService implements Runnable{
 	}
 
 	public String issueAccountPairing(int playerId, String discordName) {
-		if (playerId <= 0 || !accountBotAvailable()
-			|| !discordName.isEmpty() && !DiscordAccountRequests.validDiscordName(discordName)) return "";
+		if (playerId <= 0 || !accountBotAvailable()) return "";
 		return accounts.issuePairing(playerId, discordName, System.currentTimeMillis());
+	}
+
+	public static boolean validPairingUsername(String discordName) {
+		return DiscordAccountRequests.validDiscordName(discordName);
+	}
+
+	@SubscribeEvent
+	private void registerPairingCommand(ReadyEvent event) {
+		int length = DiscordAccountRequests.PAIRING_CODE_LENGTH;
+		event.getJDA().upsertCommand(Commands.slash("pair", "Link a Spoiled Milk character to Discord")
+			.setIntegrationTypes(IntegrationType.GUILD_INSTALL)
+			.setContexts(InteractionContextType.GUILD)
+			.addOptions(new OptionData(OptionType.STRING, "code", "The four-character code shown in game", true)
+				.setRequiredLength(length, length)))
+			.queue(ignored -> {}, failure -> LOGGER.warn("Discord pairing command registration failed ({})",
+				failure.getClass().getSimpleName()));
+	}
+
+	@SubscribeEvent
+	private void handlePairingCommand(SlashCommandInteractionEvent event) {
+		if (!event.isFromGuild() || !event.getName().equals("pair")) return;
+		String code = event.getOption("code", "", option -> option.getAsString());
+		event.deferReply(true).queue(hook -> verifyAccountPairing(event.getUser(), code, text ->
+			hook.editOriginal(text).setAllowedMentions(Collections.emptySet()).queue(ignored -> {},
+				failure -> LOGGER.debug("Discord pairing interaction reply could not be delivered"))));
 	}
 
 	private boolean runAccountTask(Runnable task) {
@@ -159,14 +196,15 @@ public class DiscordService implements Runnable{
 			if (event.getChannelType() == ChannelType.PRIVATE) {
 				if (message.getContentRaw().startsWith("!help"))
 				{
-					reply = "To see the commands that are available, type !commands. Some commands require you to pair your discord account to your openrsc account. To do this, type ::pair in game to get your pairing token, then return to this DM and type !pair TOKEN";
+					reply = "Type `!commands` for available commands. To link your character, type "
+						+ "`::pair your_discord_username` in game, then use `/pair` in the server or DM me `!pair CODE`.";
 				} else if (message.getContentRaw().startsWith("!commands")) {
 					reply = "!auctions\n!stats\n!watch\n!pair\n!resetpassword\n!help";
 				} else if (args[0].equalsIgnoreCase("!pair")) {
 					if (args.length != 2) {
 						reply = "Usage: !pair CODE";
 					} else {
-						runAccountTask(() -> claimAccountPairing(event.getAuthor(), channel, args[1]));
+						verifyAccountPairing(event.getAuthor(), args[1], text -> reply(channel, text));
 					}
 				} else if (args[0].equalsIgnoreCase("!resetpassword")) {
 					runAccountTask(() -> handlePasswordResetCommand(event.getAuthor(), channel, args));
@@ -364,9 +402,38 @@ public class DiscordService implements Runnable{
 		}
 	}
 
-	private void claimAccountPairing(User user, MessageChannel channel, String token) {
+	private void verifyAccountPairing(User user, String token, Consumer<String> respond) {
+		DiscordAccountRequests.Pairing pairing = accounts.beginPairing(token, user.getIdLong(),
+			user.getName(), System.currentTimeMillis());
+		if (pairing == null) {
+			respond.accept(PAIRING_RETRY);
+			return;
+		}
+
+		user.openPrivateChannel().flatMap(channel -> channel
+			.sendMessage("Spoiled Bot can send you DMs for account recovery.")
+			.setAllowedMentions(Collections.emptySet()))
+			.queue(ignored -> {
+				if (!runAccountTask(() -> claimAccountPairing(user, pairing, respond))) {
+					accounts.cancelPairing(pairing);
+					respond.accept(PAIRING_UNAVAILABLE);
+				}
+			}, failure -> {
+				accounts.cancelPairing(pairing);
+				ErrorResponse error = failure instanceof ErrorResponseException
+					? ((ErrorResponseException) failure).getErrorResponse() : null;
+				if (error == ErrorResponse.CANNOT_SEND_TO_USER || error == ErrorResponse.NO_MUTUAL_GUILDS) {
+					respond.accept("Spoiled Bot couldn't send you a DM. Enable direct messages for the Spoiled Milk "
+						+ "Discord server and finish any membership screening, then try again. You can still play without linking.");
+				} else {
+					respond.accept(PAIRING_UNAVAILABLE);
+				}
+			});
+	}
+
+	private void claimAccountPairing(User user, DiscordAccountRequests.Pairing pairing, Consumer<String> respond) {
 		try {
-			int playerId = accounts.claimPairing(token, user.getIdLong(), user.getName(), System.currentTimeMillis());
+			int playerId = accounts.claimPairing(pairing, System.currentTimeMillis());
 			if (playerId > 0) {
 				Player player = server.getWorld().getPlayerID(playerId);
 				if (player != null) {
@@ -374,13 +441,13 @@ public class DiscordService implements Runnable{
 					player.getCache().store("discordID", user.getIdLong());
 					player.message("Your Discord account is now linked.");
 				}
-				reply(channel, "Discord is now linked to `" + dbIdToUsername(playerId) + "`.");
+				respond.accept("Discord is now linked to `" + dbIdToUsername(playerId) + "`.");
 			} else {
-				reply(channel, "This code could not be used. Sign in and type ::pair for a new code.");
+				respond.accept(PAIRING_RETRY);
 			}
 		} catch (Exception failure) {
 			LOGGER.warn("Discord pairing failed ({})", failure.getClass().getSimpleName());
-			reply(channel, "Discord pairing is temporarily unavailable. Please try again.");
+			respond.accept(PAIRING_UNAVAILABLE);
 		}
 	}
 
@@ -395,7 +462,7 @@ public class DiscordService implements Runnable{
 			if (args.length == 1) {
 				int playerId = accounts.linkedPlayerId(discordId);
 				if (playerId <= 0) {
-					reply(channel, "Sign in to the game and type ::pair to link this Discord account first.");
+					reply(channel, "Sign in to the game and type `::pair your_discord_username` to link this Discord account first.");
 					return;
 				}
 				String challenge = accounts.issueReset(discordId, playerId, System.currentTimeMillis());
