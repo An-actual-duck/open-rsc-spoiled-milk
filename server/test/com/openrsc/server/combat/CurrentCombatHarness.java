@@ -25,6 +25,8 @@ import com.openrsc.server.runtime.CombatDamageObserver;
 import com.openrsc.server.util.rsc.DataConversions;
 import com.openrsc.server.util.rsc.CollisionFlag;
 import io.netty.channel.Channel;
+import io.netty.util.AttributeKey;
+import io.netty.util.DefaultAttributeMap;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -236,10 +238,14 @@ final class CurrentCombatHarness implements AutoCloseable {
 
 	void recordOutgoingPackets(final Player player)
 			throws ReflectiveOperationException {
+		final DefaultAttributeMap attributes = new DefaultAttributeMap();
 		final Channel channel = (Channel) Proxy.newProxyInstance(
 			Channel.class.getClassLoader(), new Class<?>[] {Channel.class},
 			(proxy, method, arguments) -> {
 				final String name = method.getName();
+				if ("attr".equals(name)) {
+					return attributes.attr((AttributeKey<?>) arguments[0]);
+				}
 				if ("isOpen".equals(name) || "isActive".equals(name)
 						|| "isWritable".equals(name)) {
 					return Boolean.TRUE;
@@ -347,6 +353,12 @@ final class CurrentCombatHarness implements AutoCloseable {
 		defaultHandler.setAccessible(true);
 		defaultHandler.set(handler, plugin);
 		ensurePluginExecutor(handler);
+	}
+
+	/** Allows multiple suspended plugin tasks when a test exercises shared scenery. */
+	void allowTwoActivePlugins() {
+		pluginExecutor.setMaximumPoolSize(2);
+		pluginExecutor.setCorePoolSize(2);
 	}
 
 	private void ensurePluginExecutor(final PluginHandler handler)
