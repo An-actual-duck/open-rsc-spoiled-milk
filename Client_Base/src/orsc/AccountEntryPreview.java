@@ -27,9 +27,8 @@ final class AccountEntryPreview {
 	private final int cancelRegistration;
 	private final int continueWithoutDiscord;
 	private final int returnToRegistration;
-	private final int pairingInstructions;
 	private final int pairingCommand;
-	private final int pairingDmOption;
+	private final int pairingFallback;
 	private final int acknowledgePairing;
 	private final int recoveryUsername;
 	private final int recoveryStatus;
@@ -52,8 +51,9 @@ final class AccountEntryPreview {
 		password = form.field(-107, -29, 206, 20, "Password", true);
 		repeatPassword = form.field(107, -29, 206, 20, "Confirm password", true);
 		discord = form.field(0, 19, 420, 32, "Discord Username (optional)", false);
-		form.label(0, 50, "This is not required but is necessary if you want to have", 1, true);
-		form.label(0, 65, "access to account/password recovery.", 1, true);
+		form.label(0, 44, "Link Discord to enable account recovery.", 1, true);
+		form.label(0, 57, "If you have DMs deactivated, be sure to activate them.", 1, true);
+		form.label(0, 70, "Otherwise you won't receive the pairing message.", 1, true);
 		registrationStatus = form.label(0, 89, "", 4, true);
 		registrationDetail = form.label(0, 106, "", 1, true);
 		create = form.button(-72, 135, 134, 32, "Create Account", 4);
@@ -69,9 +69,9 @@ final class AccountEntryPreview {
 		pairingReceipt = receipt.panel;
 		receipt.background(0, 0, 420, 184);
 		receipt.label(0, -66, "Account created", 5, false);
-		pairingInstructions = receipt.label(0, -38, "", 4, false);
+		receipt.label(0, -38, "DM Spoiled Bot on Discord with", 4, false);
 		pairingCommand = receipt.label(0, -12, "", 5, false);
-		pairingDmOption = receipt.label(0, 12, "", 1, false);
+		pairingFallback = receipt.label(0, 12, "", 1, false);
 		receipt.label(0, 32, "Discord DMs are required to link. You can still play.", 1, false);
 		acknowledgePairing = receipt.button(0, 62, 110, 30, "OK", 4);
 
@@ -124,12 +124,9 @@ final class AccountEntryPreview {
 	void showPairingReceipt(String code) {
 		startRegistration();
 		pendingPairingCode = code;
-		boolean shortCode = code.length() == 4;
-		pairingReceipt.setText(pairingInstructions, shortCode
-			? "In the Spoiled Milk Discord, use /pair with this code"
-			: "Message Spoiled Bot on Discord with");
-		pairingReceipt.setText(pairingCommand, shortCode ? code : "!pair " + code);
-		pairingReceipt.setText(pairingDmOption, shortCode ? "Or DM Spoiled Bot with !pair " + code : "");
+		pairingReceipt.setText(pairingCommand, "!pair " + code);
+		pairingReceipt.setText(pairingFallback, code.length() == 4
+			? "If the DM fails, use /pair in the Spoiled Milk Discord with the same code." : "");
 	}
 
 	static boolean validPairingReceiptCode(String code) {
