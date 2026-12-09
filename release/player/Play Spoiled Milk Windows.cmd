@@ -14,11 +14,21 @@ if exist "%~dp0game-files\Spoiled_Milk_Client.jar" (
   if exist "%~dp0updates" rmdir /s /q "%~dp0updates" >nul 2>nul
 )
 if exist "%~dp0game-files\update-spoiled-milk.ps1" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0game-files\update-spoiled-milk.ps1"
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0game-files\update-spoiled-milk.ps1" -LaunchAfterCheck
   if errorlevel 1 (
     pause
     exit /b 1
   )
+)
+if not exist "%~dp0game-files\Spoiled_Milk_Client.jar" (
+  echo The installed Spoiled Milk client is missing. Extract the full game download and try again.
+  pause
+  exit /b 1
+)
+if not exist "%~dp0game-files\runtime\bin\java.exe" (
+  echo The bundled Java runtime is missing. Extract the full Windows game download and try again.
+  pause
+  exit /b 1
 )
 cd /d "%~dp0game-files"
 runtime\bin\java.exe ^

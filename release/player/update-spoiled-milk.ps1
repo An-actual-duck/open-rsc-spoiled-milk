@@ -1,3 +1,5 @@
+param([switch]$LaunchAfterCheck)
+
 $ErrorActionPreference = "Stop"
 
 $Repo = "An-actual-duck/open-rsc-spoiled-milk"
@@ -7,10 +9,26 @@ $PayloadDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $InstallDir = Split-Path -Parent $PayloadDir
 $ApiUrl = "https://api.github.com/repos/$Repo/releases"
 
+function Stop-BeforeInstalling($reason) {
+    $hasClient = Test-Path -LiteralPath (Join-Path $PayloadDir "Spoiled_Milk_Client.jar") -PathType Leaf
+    $hasRuntime = $PackageKind -ne "windows-x64" -or
+        (Test-Path -LiteralPath (Join-Path $PayloadDir "runtime/bin/java.exe") -PathType Leaf)
+    if ($LaunchAfterCheck -and $hasClient -and $hasRuntime) {
+        Write-Warning "$reason Starting the installed version ($CurrentVersion)."
+        exit 0
+    }
+    throw $reason
+}
+
 Write-Host "Checking for Spoiled Milk updates..."
-$releases = Invoke-RestMethod -Uri $ApiUrl -Headers @{ "User-Agent" = "Spoiled-Milk-Updater" }
+try {
+    $releases = Invoke-RestMethod -Uri $ApiUrl -UseBasicParsing -TimeoutSec 12 `
+        -Headers @{ "User-Agent" = "Spoiled-Milk-Updater" }
+} catch {
+    Stop-BeforeInstalling "Could not check GitHub for updates. $($_.Exception.Message)"
+}
 if (-not $releases -or $releases.Count -lt 1) {
-    throw "Unable to determine the latest version from GitHub."
+    Stop-BeforeInstalling "Unable to determine the latest version from GitHub."
 }
 
 function Get-NumberSortKey($number) {
@@ -45,7 +63,7 @@ $latest = $releases |
     Sort-Object { Get-VersionSortKey $_.tag_name } -Descending |
     Select-Object -First 1
 if (-not $latest) {
-    throw "Unable to determine the latest version from GitHub."
+    Stop-BeforeInstalling "Unable to determine the latest version from GitHub."
 }
 $latestVersion = $latest.tag_name
 if ($latestVersion -eq $CurrentVersion) {
@@ -55,7 +73,7 @@ if ($latestVersion -eq $CurrentVersion) {
 
 $currentKey = Get-VersionSortKey $CurrentVersion
 if (-not $currentKey) {
-    throw "The installed version is unreadable; keeping the installed client."
+    Stop-BeforeInstalling "The installed version is unreadable."
 }
 if ([string]::CompareOrdinal((Get-VersionSortKey $latestVersion), $currentKey) -le 0) {
     Write-Host "Installed version $CurrentVersion is newer than $latestVersion; keeping it."
@@ -65,27 +83,30 @@ if ([string]::CompareOrdinal((Get-VersionSortKey $latestVersion), $currentKey) -
 $assetName = "spoiled-milk-$latestVersion-$PackageKind.zip"
 $asset = $latest.assets | Where-Object { $_.name -eq $assetName } | Select-Object -First 1
 if (-not $asset) {
-    throw "Latest version $latestVersion does not include $assetName."
+    Stop-BeforeInstalling "Latest version $latestVersion does not include $assetName."
 }
 
 $updateDir = Join-Path $PayloadDir "updates"
 $archive = Join-Path $updateDir $assetName
 $extractDir = Join-Path $updateDir "extracted"
-New-Item -ItemType Directory -Force -Path $updateDir | Out-Null
-if (Test-Path $extractDir) {
-    Remove-Item -Recurse -Force $extractDir
+$packageRoot = Join-Path $extractDir "spoiled-milk-$latestVersion-$PackageKind"
+try {
+    New-Item -ItemType Directory -Force -Path $updateDir | Out-Null
+    if (Test-Path $extractDir) {
+        Remove-Item -Recurse -Force $extractDir
+    }
+    Write-Host "Downloading $assetName..."
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $archive -UseBasicParsing -TimeoutSec 300 `
+        -Headers @{ "User-Agent" = "Spoiled-Milk-Updater" }
+    Expand-Archive -Path $archive -DestinationPath $extractDir -Force
+} catch {
+    Stop-BeforeInstalling "Could not prepare the Spoiled Milk update. $($_.Exception.Message)"
 }
-
-Write-Host "Downloading $assetName..."
-Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $archive -Headers @{ "User-Agent" = "Spoiled-Milk-Updater" }
+if (-not (Test-Path $packageRoot)) {
+    Stop-BeforeInstalling "The downloaded update did not contain the expected package folder."
+}
 
 Write-Host "Installing $latestVersion..."
-Expand-Archive -Path $archive -DestinationPath $extractDir -Force
-$packageRoot = Join-Path $extractDir "spoiled-milk-$latestVersion-$PackageKind"
-if (-not (Test-Path $packageRoot)) {
-    throw "Downloaded package did not contain expected folder: $packageRoot"
-}
-
 Copy-Item -Path (Join-Path $packageRoot "*") -Destination $InstallDir -Recurse -Force
 $legacyFiles = @(
     "Spoiled_Milk_Client.jar",
