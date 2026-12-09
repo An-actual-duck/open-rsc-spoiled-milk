@@ -4,7 +4,10 @@ import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.Quests;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.model.Path;
+import com.openrsc.server.net.rsc.enums.OpcodeIn;
 import com.openrsc.server.net.rsc.enums.OpcodeOut;
+import com.openrsc.server.net.rsc.handlers.GameObjectWallAction;
+import com.openrsc.server.net.rsc.struct.incoming.TargetObjectStruct;
 import com.openrsc.server.event.rsc.GameTickEvent;
 import com.openrsc.server.event.rsc.PluginTickEvent;
 import com.openrsc.server.model.Point;
@@ -58,6 +61,10 @@ public final class WalkingDoorwayFixture {
             scenario(h,"external relocation interrupts crossing",()->interrupted(h,crossing));
             scenario(h,"real teleport control",()->teleportControl(h));
             scenario(h,"doorway destination guards",()->guardControls(h));
+            h.installDefaultPlugin(Class.forName("com.openrsc.server.plugins.authentic.defaults.Default")
+                .getDeclaredConstructor().newInstance());
+            h.allowTwoActivePlugins();
+            scenario(h, "two queued Crafting Guild crossings", () -> simultaneousCraftingGuildDoor(h));
         }
         System.out.println("Walking doorway checks="+checks+" failures="+failures.size());
         if(!failures.isEmpty())throw new AssertionError(failures.toString());
@@ -163,6 +170,49 @@ public final class WalkingDoorwayFixture {
             check(refused,"unsafe or context-free crossing refused: "+target);
             check(p.getWorldLocation().equals(at(12,38,0)),"refused crossing leaves location untouched");
         }
+    }
+    private static void simultaneousCraftingGuildDoor(CurrentCombatHarness h) throws Exception {
+        Point entrance = Point.location(347, 601);
+        Player first = h.player("guild first", 347, 600);
+        Player second = h.player("guild second", 347, 601);
+        Player[] players = {first, second};
+        GameObject closed = first.getViewArea().getWallObjectWithDir(entrance, 0);
+        check(closed != null && closed.getID() == 68, "native Crafting Guild entrance is closed");
+
+        // Resolve both clicks while the same closed instance is still visible to both players.
+        for (Player p : players) {
+            p.getSkills().setLevel(Skill.CRAFTING.id(), 40);
+            h.equip(p, ItemId.BROWN_APRON.id(), 1);
+            TargetObjectStruct request = new TargetObjectStruct();
+            request.setOpcode(OpcodeIn.INTERACT_WITH_BOUNDARY);
+            request.coordObject = entrance;
+            request.direction = 0;
+            new GameObjectWallAction().process(request, p);
+            h.server().getGameUpdater().executeWalkToActions(p);
+        }
+
+        GameObject opened = null;
+        for (int tick = 0; tick < 14; tick++) {
+            for (Player p : players) {
+                p.setTeleporting(false);
+                p.getWalkingQueue().processNextMovement();
+                h.server().getGameUpdater().executeWalkToActions(p);
+            }
+            h.advanceOneCombatTick();
+            GameObject current = first.getViewArea().getWallObjectWithDir(entrance, 0);
+            check(current != null, "door stays registered");
+            if (current.getID() == 11) {
+                if (opened == null) opened = current;
+                check(opened == current, "queued crossings share one open door instance");
+            }
+            check(!first.isTeleporting() && !second.isTeleporting(), "both crossings use walking");
+        }
+        check(opened != null, "shared door opened");
+        check(first.getWorldLocation().equals(at(347, 601, 0)), "first player crossed");
+        check(second.getWorldLocation().equals(at(347, 600, 0)), "second player crossed");
+        check(!first.isBusy() && !second.isBusy(), "both scripts released");
+        check(first.getViewArea().getWallObjectWithDir(entrance, 0).getID() == 68,
+            "shared door returned to the closed state");
     }
     private static void trace(CurrentCombatHarness h,Player p,int choice,WorldLocation expected)throws Exception {
         boolean teleported=false,skipped=false,wrongFacing=false;int moves=0;WorldLocation initial=p.getWorldLocation();

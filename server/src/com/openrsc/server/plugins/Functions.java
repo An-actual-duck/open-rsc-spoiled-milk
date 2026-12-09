@@ -1898,19 +1898,32 @@ public class Functions {
 	}
 
 	public static void doDoor(final GameObject object, final Player player, int replaceID, Point destination) {
-		/* For the odd looking walls. */
-		GameObject newObject = new GameObject(object.getWorld(), object.getLocation(), replaceID, object.getDirection(), object.getType());
 		if (object.getID() == replaceID) {
 			player.message("Nothing interesting happens");
 			return;
 		}
-		if (replaceID == -1) {
-			delloc(object);
-		} else {
-			player.playSound("opendoor");
-			changeloc(object, newObject);
+		// Multiple players can queue the same closed door before any of their scripts run.
+		synchronized (object) {
+			if (object.isRemoved()) {
+				GameObject current = replaceID < 0 || object.isScenery() ? null
+					: player.getViewArea().getWallObjectWithDir(object.getLocation(), object.getDirection());
+				if (current == null || current.isRemoved()
+					|| current.getType() != object.getType() || current.getID() != replaceID) {
+					player.message("The door has changed. Try again.");
+					return;
+				}
+			} else {
+				if (replaceID == -1) {
+					delloc(object);
+				} else {
+					GameObject openDoor = new GameObject(object.getWorld(), object.getLocation(),
+						replaceID, object.getDirection(), object.getType());
+					changeloc(object, openDoor);
+					player.playSound("opendoor");
+				}
+				addloc(object.getWorld(), object.getLoc(), 3000);
+			}
 		}
-		addloc(object.getWorld(), object.getLoc(), 3000);
 		if (destination != null) {
 			walkThroughDoorway(player, destination);
 			return;
