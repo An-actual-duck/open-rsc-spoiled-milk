@@ -37,6 +37,7 @@ final class LwjglBindings {
 	private final Method glfwSwapInterval;
 	private final Method glfwShowWindow;
 	private final Method glfwHideWindow;
+	private final Method glfwRestoreWindow;
 	private final Method glfwWindowShouldClose;
 	private final MethodHandle glfwPollEvents;
 	private final Method glfwSwapBuffers;
@@ -152,6 +153,7 @@ final class LwjglBindings {
 	final int GLFW_VISIBLE;
 	final int GLFW_FOCUSED;
 	final int GLFW_ICONIFIED;
+	final int GLFW_MAXIMIZED;
 	final int GLFW_DECORATED;
 	final int GLFW_DONT_CARE;
 	final int GLFW_PRESS;
@@ -269,6 +271,7 @@ final class LwjglBindings {
 		glfwSwapInterval = method(glfwClass, "glfwSwapInterval", int.class);
 		glfwShowWindow = method(glfwClass, "glfwShowWindow", long.class);
 		glfwHideWindow = method(glfwClass, "glfwHideWindow", long.class);
+		glfwRestoreWindow = method(glfwClass, "glfwRestoreWindow", long.class);
 		glfwWindowShouldClose = method(glfwClass, "glfwWindowShouldClose", long.class);
 		glfwPollEvents = methodHandle(glfwClass, "glfwPollEvents");
 		glfwSwapBuffers = method(glfwClass, "glfwSwapBuffers", long.class);
@@ -445,6 +448,7 @@ final class LwjglBindings {
 		GLFW_VISIBLE = constant(glfwClass, "GLFW_VISIBLE");
 		GLFW_FOCUSED = constant(glfwClass, "GLFW_FOCUSED");
 		GLFW_ICONIFIED = constant(glfwClass, "GLFW_ICONIFIED");
+		GLFW_MAXIMIZED = constant(glfwClass, "GLFW_MAXIMIZED");
 		GLFW_DECORATED = constant(glfwClass, "GLFW_DECORATED");
 		GLFW_DONT_CARE = constant(glfwClass, "GLFW_DONT_CARE");
 		GLFW_PRESS = constant(glfwClass, "GLFW_PRESS");
@@ -555,6 +559,10 @@ final class LwjglBindings {
 
 	void glfwHideWindow(long window) throws Exception {
 		invoke(glfwHideWindow, window);
+	}
+
+	void glfwRestoreWindow(long window) throws Exception {
+		invoke(glfwRestoreWindow, window);
 	}
 
 	boolean glfwWindowShouldClose(long window) throws Exception {
