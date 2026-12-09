@@ -7,9 +7,9 @@ The standard release connects to a public server that anyone is welcome to join.
 
 ## First Time Setup
 
-1. Install Java if you do not already have it.
-   - Windows: search for `Adoptium Temurin Java 17`, download the Windows
-     installer, and run it.
+1. Install a Java Development Kit (JDK) if you do not already have one.
+   - Windows: install the `Adoptium Temurin JDK 17`. The launchers look for a
+     JDK in `JAVA_HOME`, standard installation folders and on `PATH`.
    - Linux: install Java from your distro app store or package manager. Java 17
      is a good choice.
 2. Download this repo.

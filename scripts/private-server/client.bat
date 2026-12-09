@@ -10,9 +10,8 @@ echo Spoiled Milk local client
 echo This points the repo client at localhost:43615.
 echo.
 
-where java >nul 2>nul
+call "%SCRIPT_DIR%find-jdk.bat"
 if errorlevel 1 (
-  echo Java was not found. Install Java, then run this file again.
   pause
   exit /b 1
 )
