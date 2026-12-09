@@ -278,9 +278,12 @@ def verify_window_behavior() -> None:
             final int GLFW_VISIBLE = 2;
             final int GLFW_FOCUSED = 5;
             final int GLFW_ICONIFIED = 6;
+            final int GLFW_MAXIMIZED = 7;
             int windowAttribQueries;
             int visible = GLFW_TRUE;
             int iconified = GLFW_FALSE;
+            int maximized = GLFW_FALSE;
+            int restores;
             final int GLFW_RESIZABLE = 3;
             final int GLFW_DECORATED = 4;
             final int GLFW_DONT_CARE = -1;
@@ -320,10 +323,17 @@ def verify_window_behavior() -> None:
             void glfwSwapInterval(int interval) {}
             int glfwGetWindowAttrib(long window, int attribute) {
                 windowAttribQueries++;
-                return attribute == GLFW_VISIBLE ? visible : iconified;
+                if (attribute == GLFW_VISIBLE) return visible;
+                if (attribute == GLFW_MAXIMIZED) return maximized;
+                return iconified;
             }
-            void glfwShowWindow(long window) {}
-            void glfwHideWindow(long window) {}
+            void glfwShowWindow(long window) { visible = GLFW_TRUE; }
+            void glfwHideWindow(long window) { visible = GLFW_FALSE; }
+            void glfwRestoreWindow(long window) {
+                iconified = GLFW_FALSE;
+                maximized = GLFW_FALSE;
+                restores++;
+            }
             boolean glfwWindowShouldClose(long window) { return false; }
             void glfwPollEvents() { pollCalls++; }
             void glfwSwapBuffers(long window) { swapCalls++; }
@@ -348,13 +358,16 @@ def verify_window_behavior() -> None:
             }
             void glfwSetWindowMonitor(long window, long monitor, int x, int y,
                     int width, int height, int refreshRate) {
+                if (iconified == GLFW_TRUE || maximized == GLFW_TRUE) {
+                    throw new AssertionError("Native mode changes require a restored window");
+                }
+                if (this.monitor != monitor) monitorChanges++;
                 this.monitor = monitor;
                 this.refreshRate = refreshRate;
                 this.x = monitor == 0L ? x : 100;
                 this.y = monitor == 0L ? y : 50;
                 this.width = width;
                 this.height = height;
-                monitorChanges++;
             }
             MonitorMode getPrimaryMonitorMode() {
                 primaryMonitorQueries++;
@@ -427,6 +440,7 @@ def verify_window_behavior() -> None:
                 controller.prepareFrame(960, 540);
                 require(controller.diagnosticWindowFlags() == 3, "iconified diagnostic snapshot");
                 RendererDiagnosticSession.enabled = false;
+                gl.iconified = gl.GLFW_FALSE;
                 require(surface.framebufferWidth == 1600 && surface.framebufferHeight == 1200,
                     "framebuffer size query");
 
@@ -503,6 +517,8 @@ def verify_window_behavior() -> None:
                     "idempotent window shutdown");
                 require(delegate.closes == 0, "programmatic close must not close client twice");
 
+                verifyMinimizedAndMaximizedTransitions();
+
                 OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.FULLSCREEN);
                 LwjglBindings startupGl = new LwjglBindings();
                 Delegate startupDelegate = new Delegate();
@@ -549,6 +565,60 @@ def verify_window_behavior() -> None:
                     "cleanup failures are diagnosed and shutdown continues");
                 System.out.println("window-ok");
             }
+
+            private static void verifyMinimizedAndMaximizedTransitions() throws Exception {
+                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.WINDOWED);
+                OpenGLWindowSettings.setWindowedBounds(-600, 160, 900, 700);
+                LwjglBindings gl = new LwjglBindings();
+                OpenGLWindowController controller = new OpenGLWindowController(gl, "minimized", true, new Delegate());
+                controller.initializeGlfw();
+                controller.createWindow(960, 540, false);
+
+                // A visible frame before minimization must be the last saved normal rectangle.
+                controller.prepareFrame(960, 540);
+                gl.iconified = gl.GLFW_TRUE;
+                gl.visible = gl.GLFW_FALSE;
+                gl.x = -32000;
+                gl.y = -32000;
+                gl.width = 1;
+                gl.height = 1;
+                controller.prepareFrame(960, 540);
+                require(OpenGLWindowSettings.getWindowedX() == -600
+                        && OpenGLWindowSettings.getWindowedWidth() == 900,
+                    "minimized Win32 frame keeps the last normal bounds");
+
+                // Other window managers can report ordinary dimensions while iconified.
+                gl.x = 300;
+                gl.y = 400;
+                gl.width = 800;
+                gl.height = 500;
+                controller.prepareFrame(960, 540);
+                require(OpenGLWindowSettings.getWindowedX() == -600,
+                    "iconified window bounds are ignored even when dimensions look valid");
+
+                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN);
+                controller.prepareFrame(960, 540);
+                require(gl.restores == 1 && gl.iconified == gl.GLFW_FALSE && gl.visible == gl.GLFW_TRUE,
+                    "minimized to borderless restores a visible window");
+                require(gl.monitor == 0L && gl.x == 100 && gl.y == 50
+                        && gl.width == 1920 && gl.height == 1080,
+                    "borderless uses the monitor rectangle without exclusive fullscreen");
+
+                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.WINDOWED);
+                controller.prepareFrame(960, 540);
+                require(gl.x == -600 && gl.y == 160 && gl.width == 900 && gl.height == 700,
+                    "return to Windowed preserves valid negative coordinates on a secondary monitor");
+                gl.maximized = gl.GLFW_TRUE;
+                gl.x = 100;
+                gl.y = 50;
+                gl.width = 1800;
+                gl.height = 950;
+                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN);
+                controller.prepareFrame(960, 540);
+                require(gl.restores == 2 && OpenGLWindowSettings.getWindowedX() == -600,
+                    "maximized to borderless restores without recording the maximized bounds");
+                controller.shutdown(false);
+            }
         }
     """
     output = run_java_fixture(
@@ -589,6 +659,19 @@ def verify_window_mode_settings() -> None:
                     == OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN, "fullscreen to borderless");
                 require(OpenGLWindowSettings.cycleMode()
                     == OpenGLWindowSettings.Mode.WINDOWED, "borderless to windowed");
+                Properties corrupt = new Properties();
+                corrupt.setProperty("opengl_window_mode", "windowed");
+                corrupt.setProperty("opengl_windowed_x", "-32000");
+                corrupt.setProperty("opengl_windowed_y", "-32000");
+                corrupt.setProperty("opengl_windowed_width", "1");
+                corrupt.setProperty("opengl_windowed_height", "1");
+                OpenGLWindowSettings.loadFromClientSettings(corrupt);
+                require(OpenGLWindowSettings.getMode() == OpenGLWindowSettings.Mode.WINDOWED
+                    && !OpenGLWindowSettings.hasWindowedBounds(), "corrupt saved bounds ignored at startup");
+                require(!OpenGLWindowSettings.setWindowedBounds(-32000, -32000, 800, 600),
+                    "Win32 minimized coordinates are rejected regardless of size");
+                require(!OpenGLWindowSettings.setWindowedBounds(80, 80, 1, 600),
+                    "a collapsed window dimension is rejected regardless of position");
                 Properties saved = new Properties();
                 for (OpenGLWindowSettings.Mode mode : OpenGLWindowSettings.Mode.values()) {
                     OpenGLWindowSettings.setMode(mode);

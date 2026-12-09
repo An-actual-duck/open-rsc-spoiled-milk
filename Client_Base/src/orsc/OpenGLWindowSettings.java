@@ -57,8 +57,13 @@ final class OpenGLWindowSettings {
 		return windowedHeight;
 	}
 
+	static boolean isUsableWindowedBounds(int x, int y, int width, int height) {
+		// Win32 can park a minimized window at (-32000, -32000).
+		return width > 1 && height > 1 && (x != -32000 || y != -32000);
+	}
+
 	static boolean setWindowedBounds(int x, int y, int width, int height) {
-		if (width <= 0 || height <= 0) {
+		if (!isUsableWindowedBounds(x, y, width, height)) {
 			return false;
 		}
 		boolean changed = !hasWindowedBounds
@@ -108,9 +113,7 @@ final class OpenGLWindowSettings {
 		int y = readInt(props, WINDOWED_Y_PROPERTY_KEY, windowedY);
 		int width = readInt(props, WINDOWED_WIDTH_PROPERTY_KEY, windowedWidth);
 		int height = readInt(props, WINDOWED_HEIGHT_PROPERTY_KEY, windowedHeight);
-		if (width > 0 && height > 0) {
-			setWindowedBounds(x, y, width, height);
-		}
+		setWindowedBounds(x, y, width, height);
 	}
 
 	private static int readInt(Properties props, String key, int fallback) {
