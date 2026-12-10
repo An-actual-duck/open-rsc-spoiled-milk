@@ -42,6 +42,7 @@ class PrivateServerLaunchersTest(unittest.TestCase):
         server = (PRIVATE / "server.bat").read_text(encoding="utf-8")
         self.assertIn("localhost:43615", client)
         self.assertNotIn("43605", client)
+        self.assertIn('"-DbenchmarkJvmArgs=-Dspoiledmilk.desktopWorldStreaming=true"', server)
         self.assertIn("echo 43615", server)
         self.assertNotIn("43605", server)
         for script in (client, server):
@@ -79,7 +80,7 @@ class PrivateServerLaunchersTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual("43617\n", (root / "Client_Base/Cache/port.txt").read_text())
         self.assertEqual("localhost\n", (root / "Client_Base/Cache/ip.txt").read_text())
-        self.assertEqual("compile-and-run -DconfFile=myworld\n", (root / "ant-called").read_text())
+        self.assertEqual("compile-and-run -DconfFile=myworld -DbenchmarkJvmArgs=-Dspoiledmilk.desktopWorldStreaming=true\n", (root / "ant-called").read_text())
         self.assertEqual(b"fixture seed, never opened", (root / "server/inc/sqlite/myworld_dev.db").read_bytes())
 
     def test_unix_launch_refuses_public_port_before_mutating_local_state(self):

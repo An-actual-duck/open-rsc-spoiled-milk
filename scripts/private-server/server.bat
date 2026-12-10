@@ -45,7 +45,7 @@ if not exist "%DB_PATH%" (
 echo Building and starting the server...
 echo.
 cd /d "%ROOT_DIR%\server"
-call "%ANT_BIN%" compile-and-run -DconfFile=myworld
+call "%ANT_BIN%" compile-and-run "-DconfFile=myworld" "-DbenchmarkJvmArgs=-Dspoiledmilk.desktopWorldStreaming=true"
 if errorlevel 1 (
   echo.
   echo The server stopped because of an error.

@@ -19,7 +19,7 @@ The standard release connects to a public server that anyone is welcome to join.
 3. Open the `scripts/private-server` folder.
 4. Run the server file for your system.
 5. Wait for the server window to finish building and say it is running.
-6. Run the client file for your system.
+6. To play with the released interface, extract the [private client ZIP](https://github.com/An-actual-duck/spoiled-milk-private-server/releases/latest/download/spoiled-milk-private-client.zip). Open its `client` folder and start **Play Spoiled Milk.cmd** (Windows), **Play Spoiled Milk.command** (macOS), or `sh ./play-spoiled-milk.sh` (Linux). Its defaults connect to the Core server on this PC at `127.0.0.1:43615`. Developers can also use the repo client launcher.
 7. Register or log in from the client.
 
 The first server launch creates a local save database for you. After that, the
@@ -31,7 +31,7 @@ The server launcher does these steps for you:
 
 - Checks that Java is available.
 - Creates `server/inc/sqlite/myworld_dev.db` if it does not exist yet.
-- Points the repo client to `localhost` and port `43605`.
+- Points the repo client to `localhost` and port `43615`.
 - Builds the server.
 - Starts the server.
 
@@ -64,14 +64,14 @@ If your friends are on the same home network:
    - Windows: open Command Prompt, type `ipconfig`, and look for `IPv4 Address`.
    - Linux: open Network settings and check connection details, or open Terminal
      and type `hostname -I`.
-3. Give your friends that local IP address and the port `43605`.
+3. Give your friends that local IP address and the port `43615`.
 4. Their client needs to use your local IP address instead of `localhost`.
 
 Example:
 
 ```text
 192.168.1.50
-43605
+43615
 ```
 
 `localhost` only means "this same computer", so your friends cannot use
@@ -83,9 +83,9 @@ Hosting over the internet usually requires port forwarding.
 
 1. Find your public IP address by searching the web for `what is my IP`.
 2. Log in to your router.
-3. Forward TCP port `43605` to the computer running the server.
-4. Allow TCP port `43605` through your computer firewall if it asks.
-5. Give your friends your public IP address and port `43605`.
+3. Forward TCP port `43615` to the computer running the server.
+4. Allow TCP port `43615` through your computer firewall if it asks.
+5. Give your friends your public IP address and port `43615`.
 
 Every router is different. The easiest search is usually:
 
@@ -108,7 +108,7 @@ For playing on the same computer as the server:
 
 ```text
 ip.txt: localhost
-port.txt: 43605
+port.txt: 43615
 ```
 
 For friends joining over LAN or internet, `ip.txt` should contain the host

@@ -55,4 +55,4 @@ printf '%s\n' "$SERVER_PORT" > "$ROOT_DIR/Client_Base/Cache/port.txt"
 echo "Building and starting the server..."
 echo
 cd "$ROOT_DIR/server"
-ANT_HOME="$ANT_HOME" sh "$ANT_BIN" compile-and-run -DconfFile=myworld
+ANT_HOME="$ANT_HOME" sh "$ANT_BIN" compile-and-run -DconfFile=myworld -DbenchmarkJvmArgs=-Dspoiledmilk.desktopWorldStreaming=true
