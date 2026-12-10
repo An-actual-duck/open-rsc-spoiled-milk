@@ -541,7 +541,8 @@ public class GraphicsController {
 		}
 		boolean replace = captured
 			&& !requiresOrderedReplay
-			&& (canReplaceRenderer2DNativeUi() || canReplaceRenderer2DSceneSprite());
+			&& (canReplaceRenderer2DNativeUi()
+				|| (Renderer3DSettings.isOpenGLPresentationAvailable() && canReplaceRenderer2DSceneSprite()));
 		if (replace) {
 			if (renderer2DPhase == Renderer2DFrame.Phase.UI_OVERLAY) {
 				renderer2DCaptureReplacedUi++;
