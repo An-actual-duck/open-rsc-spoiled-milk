@@ -209,7 +209,7 @@ public class ThrowingEvent extends GameTickEvent {
 		}
 
     final com.openrsc.server.model.combat.AttackCommitment attack =
-        com.openrsc.server.model.combat.AttackState.commitAttack(player);
+        com.openrsc.server.model.combat.AttackState.commitAttack(player, throwingTargets.get(0));
     final boolean isShuriken = RangeUtils.SHURIKENS.contains(throwingID);
 		for (int i = 0; i < throwingTargets.size(); i++) {
       applyThrowingHit(

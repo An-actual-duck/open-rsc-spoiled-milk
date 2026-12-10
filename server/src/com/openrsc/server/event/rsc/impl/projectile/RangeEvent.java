@@ -181,7 +181,7 @@ public class RangeEvent extends GameTickEvent {
 		}
 
     final com.openrsc.server.model.combat.AttackCommitment attack =
-        com.openrsc.server.model.combat.AttackState.commitAttack(player);
+        com.openrsc.server.model.combat.AttackState.commitAttack(player, target);
     final com.openrsc.server.content.GodCrossbowEffects.Shot godShot = holyBolts
         ? com.openrsc.server.content.GodCrossbowEffects.capture(player,target) : null;
     final com.openrsc.server.model.combat.AttackRoll attackRoll =

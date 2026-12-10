@@ -106,7 +106,7 @@ public class RangeEventNpc extends GameTickEvent {
       setDelayTicks(adjustedDelay);
 
       final com.openrsc.server.model.combat.AttackCommitment attack =
-          com.openrsc.server.model.combat.AttackState.commitAttack(owner);
+          com.openrsc.server.model.combat.AttackState.commitAttack(owner, victim);
       final com.openrsc.server.model.combat.AttackRoll attackRoll =
           attack.isSuppressed()
               ? com.openrsc.server.model.combat.AttackRoll.normal(0)

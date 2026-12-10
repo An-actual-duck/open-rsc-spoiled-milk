@@ -1,7 +1,9 @@
 package com.openrsc.server.model.combat;
 
 import com.openrsc.server.constants.Skill;
+import com.openrsc.server.util.rsc.Formulae;
 import com.openrsc.server.model.entity.Mob;
+import com.openrsc.server.model.entity.update.CombatEffect;
 import com.openrsc.server.model.entity.npc.Npc;
 import com.openrsc.server.model.entity.player.Player;
 
@@ -43,8 +45,17 @@ public final class AttackState {
   }
 
   public static AttackCommitment commitAttack(Mob mob) {
+    return commitAttack(mob, null);
+  }
+
+  public static AttackCommitment commitAttack(Mob mob, Mob target) {
     if (!live(mob)) return AttackCommitment.normal();
     synchronized (mob) {
+      if (target != null) {
+        int facing = Formulae.getDirection(mob, target.getX(), target.getY());
+        if (facing < 0) facing = mob.getSprite() & 7;
+        mob.getUpdateFlags().queueAttackPose(new CombatEffect(mob, CombatEffect.ATTACK_POSE_BASE + facing));
+      }
       AttackState state = state(mob);
       state.cadence.committed();
       NonCorporealState.attackCommitted(mob);

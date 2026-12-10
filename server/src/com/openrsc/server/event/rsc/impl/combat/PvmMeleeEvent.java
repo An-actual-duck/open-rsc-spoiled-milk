@@ -286,7 +286,7 @@ public class PvmMeleeEvent extends GameTickEvent {
 			com.openrsc.server.content.monsterslayer.BansheeCombat.recordAttack(attackerMob, 2);
 
     boolean attackSuppressed =
-        com.openrsc.server.model.combat.AttackState.commitAttack(attackerMob).isSuppressed();
+        com.openrsc.server.model.combat.AttackState.commitAttack(attackerMob, targetMob).isSuppressed();
 		if (com.openrsc.server.content.monsterslayer.AbyssalDemonCombat.beforeMelee(
 			attackerMob, targetMob, attackSuppressed,
 			(victim, hit) -> inflictDamage(attackerMob, victim, hit, false))) {

@@ -148,6 +148,11 @@ public class UpdateFlags {
 		}
 	}
 
+	// Pose events travel beside cosmetic effects and must not replace the current effect.
+	public void queueAttackPose(CombatEffect pose) {
+		combatEffects.add(pose);
+	}
+
 	public void addHitSplat(HitSplat hitSplat) {
 		if (hitSplat != null) {
 			this.hitSplats.add(hitSplat);

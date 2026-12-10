@@ -5,6 +5,7 @@ final class InventoryEquipmentLayout {
 	static final int COLUMNS = 5;
 	static final int EQUIPMENT = 1;
 	static final int INVENTORY = 0;
+	static final int BOTH = 2;
 	private static final int EQUIPMENT_ART_HEIGHT = 202;
 
 	final int left;
@@ -112,7 +113,18 @@ final class InventoryEquipmentLayout {
 
 	int tabAt(int x, int y) {
 		if (!hasEquipment || !contains(x, y) || y < tabsTop) return -1;
-		return x < left + width / 2 ? EQUIPMENT : INVENTORY;
+		int end = left + width;
+		if (canSplit() && x >= splitTabLeft()) return BOTH;
+		if (canSplit()) end = splitTabLeft();
+		return x < (left + end) / 2 ? EQUIPMENT : INVENTORY;
+	}
+
+	boolean canSplit() {
+		return hasEquipment && left >= width + padding;
+	}
+
+	int splitTabLeft() {
+		return left + width - width / 5;
 	}
 
 	int equipmentPixels(int baseline) {
