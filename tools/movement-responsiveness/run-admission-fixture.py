@@ -35,7 +35,7 @@ classes = out/'fixture-classes'
 classes.mkdir()
 # Fat core.jar contains legacy Log4j; use the supported launcher order on every JVM.
 logging_libs = [ROOT/'server/lib'/name for name in
-    ['log4j-api-2.17.0.jar', 'log4j-core-2.17.0.jar', 'log4j-iostreams-2.17.0.jar']]
+    ['log4j-api-2.25.6.jar', 'log4j-core-2.25.6.jar', 'log4j-iostreams-2.25.6.jar']]
 libs = sorted((ROOT/'server/lib').glob('*.jar'))
 other_libs = [path for path in libs if path not in logging_libs]
 java = str(Path(shutil.which('java')).resolve(strict=True))

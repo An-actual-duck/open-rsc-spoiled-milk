@@ -296,7 +296,7 @@ public final class WorldRegionKey { public static final int REGION_SIZE = 48; }
             ROOT / "server/lib/guava-30.1.1-jre.jar",
             ROOT / "server/lib/guice-5.0.2-jar-with-dependencies.jar",
             ROOT / "server/lib/commons-lang3-3.12.0.jar",
-            ROOT / "server/lib/log4j-api-2.17.0.jar",
+            ROOT / "server/lib/log4j-api-2.25.6.jar",
         ))
         event_sources = [
             SLICE_156[name] for name in (

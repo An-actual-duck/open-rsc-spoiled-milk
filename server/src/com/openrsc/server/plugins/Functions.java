@@ -1386,25 +1386,19 @@ public class Functions {
 	 * @param base The base object
 	 * @param diff The object containing attributes to patch
 	 * @return
-	 * @throws InstantiationException
-	 * @throws IllegalAccessException
+	 * @throws ReflectiveOperationException if the object cannot be constructed or its fields cannot be patched
 	 */
-	public static <T> T patchObject(T base, T diff) throws InstantiationException, IllegalAccessException{
+	public static <T> T patchObject(T base, T diff) throws ReflectiveOperationException {
 		if (!diff.getClass().equals(base.getClass())) {
 			throw new IllegalArgumentException("Two objects have different types.");
 		}
 
 		@SuppressWarnings("unchecked")
-		T result = (T) base.getClass().newInstance();
+		T result = (T) base.getClass().getDeclaredConstructor().newInstance();
 		List<Field> fields = getAllFields(base.getClass()).stream().filter(f -> !f.getName().equals("serialVersionUID")).collect(Collectors.toList());
-		boolean accessibleChange = false;
 		Object fieldOfDiff, fieldOfBase;
-		for (Object fieldObj : fields) {
-			Field field = (Field) fieldObj;
-			if (!field.isAccessible()) {
-				field.setAccessible(true);
-				accessibleChange = true;
-			}
+		for (Field field : fields) {
+			field.setAccessible(true);
 			boolean isPrimitive = field.getType().isPrimitive();
 			fieldOfDiff = field.get(diff);
 			fieldOfBase = field.get(base);
@@ -1413,10 +1407,6 @@ public class Functions {
 					&& !fieldOfDiff.toString().equals("false") && !fieldOfDiff.toString().equals("")
 					? (fieldOfDiff.toString().equals(Long.toString(ZERO_RESERVED)) ? 0 : fieldOfDiff) : fieldOfBase
 				));
-			if (accessibleChange) {
-				accessibleChange = false;
-				field.setAccessible(false);
-			}
 		}
 		return result;
 	}

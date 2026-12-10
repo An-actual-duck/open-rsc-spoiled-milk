@@ -11,6 +11,7 @@ import orsc.Config;
 import orsc.graphics.Renderer2DFrame;
 import orsc.graphics.Renderer2DSettings;
 import orsc.graphics.three.Renderer3DFrame;
+import orsc.graphics.three.Renderer3DSettings;
 import orsc.graphics.two.GraphicsController.SceneSpriteRasterPolicy;
 
 /** Real capture, scoped actor draw and production composite: no GPU mock ownership. */
@@ -75,6 +76,26 @@ public final class SceneSpriteRasterPolicyFixture {
         Object texture=field(result,"textureData");Method pixels=texture.getClass().getDeclaredMethod("pixels");pixels.setAccessible(true);
         java.nio.ByteBuffer buffer=(java.nio.ByteBuffer)pixels.invoke(texture);byte[] bytes=new byte[buffer.remaining()];buffer.get(bytes);
         return metadata+":"+field(result,"x")+","+field(result,"y")+","+field(result,"width")+","+field(result,"height")+":"+Arrays.toString(bytes);
+    }
+    private static void desktopFallbackCases() throws Exception {
+        check(Renderer2DSettings.canReplayOpenGLWorldSprites(), "desktop replay is configured");
+        Actor actor = new Actor();
+        for (boolean presenterAvailable : new boolean[] {false, true, false}) {
+            Renderer3DSettings.setOpenGLPresentationAvailable(presenterAvailable);
+            for (boolean mirrored : new boolean[] {false, true}) {
+                for (int skew : new int[] {0, 3, -3}) {
+                    actor.mirror = mirrored;
+                    actor.skew = skew;
+                    Renderer3DFrame scene = frame();
+                    start(actor, Renderer2DFrame.Phase.SCENE, false);
+                    draw(actor, scene, SceneSpriteRasterPolicy.DEFAULT);
+                    boolean softwareRaster = !presenterAvailable || mirrored || skew != 0;
+                    check((painted(actor) > 0) == softwareRaster,
+                        "desktop actor raster: presenter=" + presenterAvailable + " mirror=" + mirrored + " skew=" + skew);
+                    check(scene.getWorldSpriteSnapshot(0).getLayerCount() == 2, "desktop capture retains both layers");
+                }
+            }
+        }
     }
     static void policyCases()throws Exception{
         for(boolean mirror:new boolean[]{false,true})for(int skew:new int[]{0,3,-3}){
@@ -156,7 +177,17 @@ public final class SceneSpriteRasterPolicyFixture {
             Actor actor=new Actor();actor.mirror=true;actor.skew=3;start(actor,Renderer2DFrame.Phase.SCENE,false);
             draw(actor,frame(),SceneSpriteRasterPolicy.GPU_OWNED);
             check(!actor.getSceneSpriteRasterFailure().isEmpty()&&painted(actor)==0,"capture-disabled GPU owner explicitly fails even with T disabled");
-        }else policyCases();
+        } else {
+            if (args.length > 0 && args[0].equals("world")) {
+                desktopFallbackCases();
+            }
+            Renderer3DSettings.setOpenGLPresentationAvailable(true);
+            try {
+                policyCases();
+            } finally {
+                Renderer3DSettings.setOpenGLPresentationAvailable(false);
+            }
+        }
         System.out.println("PASS "+checks+" scoped Scene sprite raster checks; worldReplay="+Renderer2DSettings.canReplayOpenGLWorldSprites());
     }
 }

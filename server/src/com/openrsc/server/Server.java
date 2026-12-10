@@ -90,6 +90,8 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.cert.*;
 import java.sql.PreparedStatement;
@@ -158,7 +160,7 @@ public class Server implements Runnable {
 
 	private volatile AtomicBoolean running = new AtomicBoolean(false);
 	private boolean restarting = false;
-	private boolean shuttingDown = false;
+	private volatile boolean shuttingDown = false;
 
 	private long serverStartedTime = 0;
 
@@ -481,6 +483,11 @@ public class Server implements Runnable {
 			});
 
 			configurationFiles.addAll(Arrays.asList(args));
+			// The Windows private launcher owns a fresh request file for each console.
+			final String shutdownFile = System.getenv("SPOILED_MILK_PRIVATE_SHUTDOWN_FILE");
+			final Path privateShutdown = shutdownFile != null
+				&& configurationFiles.equals(Collections.singletonList("myworld.conf"))
+				? Paths.get(shutdownFile) : null;
 
 			if (configurationFiles.size() == 0) {
 				LOGGER.info(
@@ -513,6 +520,13 @@ public class Server implements Runnable {
 				}
 
 				for (final Server server : serversList.values()) {
+					if (privateShutdown != null && server.getConfig().SERVER_PORT != 43605
+						&& Files.isRegularFile(privateShutdown, LinkOption.NOFOLLOW_LINKS)) {
+						LOGGER.info("Private server window closed. Saving players and stopping.");
+						server.shuttingDown = true;
+						server.stop(false);
+						continue;
+					}
 					server.checkShutdown();
 				}
 			}
@@ -897,7 +911,14 @@ public class Server implements Runnable {
 								config
 						)
 				);
-				scheduledExecutor.scheduleAtFixedRate(this, 0, 10, TimeUnit.MILLISECONDS);
+				final ScheduledExecutorService gameExecutor = scheduledExecutor;
+				gameExecutor.scheduleAtFixedRate(() -> {
+					synchronized (running) {
+						if (!gameExecutor.isShutdown()) {
+							run();
+						}
+					}
+				}, 0, 10, TimeUnit.MILLISECONDS);
 
 				// Do not allow two servers to be started with the same name
 				// We will bypass that if we are restarting because we never removed this server from the list.
@@ -1211,6 +1232,10 @@ public class Server implements Runnable {
 	}
 
 	public void stop() {
+		stop(true);
+	}
+
+	private void stop(boolean allowRestart) {
 		synchronized (running) {
 			try {
 				if (!isRunning()) {
@@ -1219,17 +1244,9 @@ public class Server implements Runnable {
 				LOGGER.info("Server stop requested");
 				getWorld().unloadPlayers();
 
+				// This monitor excludes active ticks. Any queued tick acquires it later
+				// and sees that its executor has shut down before touching the world.
 				scheduledExecutor.shutdown();
-				try {
-					final boolean terminationResult = scheduledExecutor.awaitTermination(1, TimeUnit.MINUTES);
-					if (!terminationResult) {
-						LOGGER.error("Server thread termination failed");
-						List<Runnable> skippedTasks = scheduledExecutor.shutdownNow();
-						LOGGER.error("{} task(s) never commenced execution, forcing shutdown", skippedTasks.size());
-					}
-				} catch (final InterruptedException e) {
-					LOGGER.error("Exception during task shutdown", e);
-				}
 				getLoginExecutor().stop();
 				if (getDiscordService() != null) {
 					getDiscordService().stop();
@@ -1276,7 +1293,7 @@ public class Server implements Runnable {
 				outgoingPayloadBytesPerPacketOpcode.clear();
 
 				// Don't remove this server from the active servers list if we are just restarting.
-				if (!isRestarting()) {
+				if (!allowRestart || !isRestarting()) {
 					serversList.remove(this.getName());
 				}
 

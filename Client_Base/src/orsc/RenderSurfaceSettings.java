@@ -144,7 +144,7 @@ final class RenderSurfaceSettings {
 
 		static Mode from(String value) {
 			if (value == null || value.trim().isEmpty()) {
-				return RELEASE_BUILD ? FULL_HD : WIDE;
+				return NATIVE_HD_INTERFACE_PREVIEW ? FULL_HD : WIDE;
 			}
 
 			String normalized = value.trim().toLowerCase().replace('_', '-');

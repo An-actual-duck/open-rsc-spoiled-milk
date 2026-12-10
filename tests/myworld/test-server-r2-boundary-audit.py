@@ -88,7 +88,7 @@ class ServerR2BoundaryAuditTest(unittest.TestCase):
             [library["file"] for library in build["libraries"]],
             [library["file"] for library in self.report["build"]["libraries"]],
         )
-        self.assertEqual(21, self.report["summary"]["libraryJars"])
+        self.assertEqual(len(build["libraries"]), self.report["summary"]["libraryJars"])
 
     def test_expected_server_input_families_are_present(self):
         summary = self.report["summary"]
