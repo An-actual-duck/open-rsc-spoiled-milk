@@ -126,17 +126,28 @@ def trophy(draw: ImageDraw.ImageDraw) -> None:
 
 
 def social(draw: ImageDraw.ImageDraw) -> None:
-    for mirrored, y, base, light in ((False, 6, "#d79459", "#ffdc99"),
-                                     (True, 12, "#72a4bd", "#c1ebf0")):
-        def face(x, dy):
-            return (31 - x if mirrored else x, y + dy)
-        contour = [(2, 4), (5, 1), (10, 0), (14, 3), (15, 6), (10, 8),
-                   (15, 10), (12, 14), (7, 15), (3, 13), (1, 9)]
-        draw.polygon([face(x, dy) for x, dy in contour], fill=base, outline="#342d32")
-        draw.line([face(3, 5), face(6, 2), face(10, 2)], fill=light)
-        draw.point(face(11, 4), fill="#251c24")
-    draw.line((18, 7, 20, 5), fill="#fff1c7")
-    draw.line((14, 22, 12, 24), fill="#def3fa")
+    for mirrored, y, skin, hair, shirt in (
+        (False, 2, "#f4c495", "#70462c", "#498559"),
+        (True, 8, "#cb946c", "#473743", "#a75950"),
+    ):
+        def shape(points, color, outline=None):
+            draw.polygon([(31 - x if mirrored else x, y + dy) for x, dy in points],
+                         fill=color, outline=outline)
+
+        ink = "#352d35"
+        shape([(0, 22), (1, 17), (6, 15), (10, 15), (14, 19), (14, 22)], shirt, ink)
+        shape([(2, 6), (4, 2), (9, 1), (12, 3), (12, 7), (15, 10),
+               (12, 10), (12, 13), (10, 15), (8, 15), (8, 18),
+               (5, 17), (5, 14), (2, 11)], skin, ink)
+        shape([(1, 7), (2, 3), (5, 0), (10, 0), (13, 3), (10, 5),
+               (6, 5), (5, 9), (3, 9), (3, 12), (1, 10)], hair)
+        shape([(10, 6), (11, 6), (11, 7), (10, 7)], ink)
+        shape([(10, 12), (12, 12), (11, 13)], ink)
+
+    draw.rounded_rectangle((17, 0, 29, 7), 2, fill="#fff4dc", outline="#44394a")
+    draw.polygon([(19, 6), (18, 10), (23, 6)], fill="#fff4dc")
+    for x in (20, 23, 26):
+        draw.point((x, 4), fill="#44394a")
 
 
 def main() -> None:
