@@ -128,6 +128,7 @@ function Invoke-RestMethod {
 function Invoke-WebRequest {
     param($Uri, $OutFile, $Headers, [switch]$UseBasicParsing, [int]$TimeoutSec)
     if (-not $UseBasicParsing -or $TimeoutSec -le 0) { throw "Expected a bounded, non-HTML download" }
+    if ($ProgressPreference -ne "SilentlyContinue") { throw "Expected download progress to be disabled" }
     Add-Content -Path (Join-Path $env:UPDATER_FIXTURE "requests.log") -Value $Uri
     Copy-Item -LiteralPath (Join-Path $env:UPDATER_FIXTURE ($Uri.Split('/')[-1])) -Destination $OutFile
 }
@@ -175,6 +176,15 @@ exit $LASTEXITCODE
         (self.root / "spoiled-milk-v0.3.0-java.zip").unlink()
         (self.payload / "Spoiled_Milk_Client.jar").write_bytes(b"installed client")
         self.assert_kept_client(self.run_updater("v0.2.89", launch=True))
+
+    def test_failed_extraction_allows_launch_without_installing(self):
+        self.releases("v0.3.0")
+        (self.root / "spoiled-milk-v0.3.0-java.zip").write_bytes(b"invalid ZIP")
+        (self.payload / "Spoiled_Milk_Client.jar").write_bytes(b"installed client")
+        result = self.run_updater("v0.2.89", launch=True)
+        self.assert_kept_client(result)
+        self.assertIn("Extracting spoiled-milk-v0.3.0-java.zip", result.stdout)
+        self.assertNotIn("Installing v0.3.0", result.stdout)
 
     def test_failed_install_does_not_launch_mixed_payload(self):
         self.releases("v0.3.0")
