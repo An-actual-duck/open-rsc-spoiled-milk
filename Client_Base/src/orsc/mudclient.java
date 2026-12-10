@@ -10829,17 +10829,19 @@ public final class mudclient implements Runnable {
 								int var9 = var3.currentZ;
 								int var10 = getPlayerProjectileCenterY(var3);
 								SpriteDef projectileDef = var3.incomingProjectileSprite;
-								if (queueStaticProjectile(projectileDef, var16, var3, var3.projectileRange, var7, var10)) {
+								int travelRange = var3.visibleProjectileRange(projectileMaxRange);
+								if (travelRange < 0) continue;
+								if (queueStaticProjectile(projectileDef, var16, var3, travelRange, var7, var10)) {
 									continue;
 								}
-								int var11 = getProjectileTravelCoordinate(projectileDef, var5, var8, var3.projectileRange);
-								int var12 = getProjectileTravelCoordinate(projectileDef, var7, var10, var3.projectileRange);
-								int var13 = getProjectileTravelCoordinate(projectileDef, var6, var9, var3.projectileRange);
+								int var11 = getProjectileTravelCoordinate(projectileDef, var5, var8, travelRange);
+								int var12 = getProjectileTravelCoordinate(projectileDef, var7, var10, travelRange);
+								int var13 = getProjectileTravelCoordinate(projectileDef, var6, var9, travelRange);
 								if (!canDrawWorldSpriteAtLocalPixel(var11, var13)) {
 									continue;
 								}
 								var3.projectileMirrored = shouldMirrorProjectile(projectileDef, var16, var3);
-								int projectileSprite = getProjectileSceneSpriteIndex(projectileDef, var3.projectileRange,
+								int projectileSprite = getProjectileSceneSpriteIndex(projectileDef, travelRange,
 									var3.projectileMirrored);
 								int projectileSize = getProjectileSceneSize(projectileDef, enemyProjectile);
 								int projectileBottomY = getProjectileSpriteBottomY(var12, projectileSize);
@@ -10876,17 +10878,19 @@ public final class mudclient implements Runnable {
 								int var9 = var3.currentZ;
 								int var10 = getNpcProjectileCenterY(var3);
 								SpriteDef projectileDef = var3.incomingProjectileSprite;
-								if (queueStaticProjectile(projectileDef, var16, var3, var3.projectileRange, var7, var10)) {
+								int travelRange = var3.visibleProjectileRange(projectileMaxRange);
+								if (travelRange < 0) continue;
+								if (queueStaticProjectile(projectileDef, var16, var3, travelRange, var7, var10)) {
 									continue;
 								}
-								int var11 = getProjectileTravelCoordinate(projectileDef, var5, var8, var3.projectileRange);
-								int var12 = getProjectileTravelCoordinate(projectileDef, var7, var10, var3.projectileRange);
-								int var13 = getProjectileTravelCoordinate(projectileDef, var6, var9, var3.projectileRange);
+								int var11 = getProjectileTravelCoordinate(projectileDef, var5, var8, travelRange);
+								int var12 = getProjectileTravelCoordinate(projectileDef, var7, var10, travelRange);
+								int var13 = getProjectileTravelCoordinate(projectileDef, var6, var9, travelRange);
 								if (!canDrawWorldSpriteAtLocalPixel(var11, var13)) {
 									continue;
 								}
 								var3.projectileMirrored = shouldMirrorProjectile(projectileDef, var16, var3);
-								int projectileSprite = getProjectileSceneSpriteIndex(projectileDef, var3.projectileRange,
+								int projectileSprite = getProjectileSceneSpriteIndex(projectileDef, travelRange,
 									var3.projectileMirrored);
 								int projectileSize = getProjectileSceneSize(projectileDef, enemyProjectile);
 								int projectileBottomY = getProjectileSpriteBottomY(var12, projectileSize);
@@ -13332,7 +13336,30 @@ public final class mudclient implements Runnable {
 				int spriteOffset = this.animFrameToSprite_Walk[player.stepFrame / 6 % 4] + actualAnimDir * 3;
 				long attackTime = System.currentTimeMillis();
 				ORSCharacterDirection facing = player.attackDirection(attackTime);
-				if (isCombatDirection(facing)) {
+				int bowFrame = player.bowShotFrame();
+				Sprite shotBow = null;
+				int bowLayer = 4;
+				if (bowFrame >= 0) {
+					// MyWorld moves bows to main hand (4); Classic definitions can use off hand (3).
+					for (int hand = 4; hand >= 3 && shotBow == null; hand--) {
+						int animation = player.layerAnimation[hand];
+						if (animation <= 0) continue;
+						AnimationDef weapon = EntityHandler.getAnimationDef(animation - 1);
+						if (weapon != null) {
+							shotBow = bowShotArtwork.bow(weapon.getName(), bowFrame);
+							bowLayer = hand;
+						}
+					}
+				}
+				if (shotBow != null) {
+					wantedAnimDir = bowLayer == 4 ? 2 : 1;
+					actualAnimDir = 5;
+					int relative = (player.bowShotFacing() + (cameraRotation + 16) / 32) & 7;
+					mirrorX = isCombatBHalf(relative);
+					// Center the planted feet of frame 17 on the ordinary walking anchor.
+					x += (mirrorX ? -22 : 22) * width / 64;
+					spriteOffset = 17;
+				} else if (isCombatDirection(facing)) {
 					wantedAnimDir = 2;
 					actualAnimDir = 5;
 					mirrorX = shouldMirrorCombatSprite(facing);
@@ -13390,10 +13417,14 @@ public final class mudclient implements Runnable {
 							}
 						}
 
-						if (actualAnimDir != 5 || EntityHandler.getAnimationDef(animID).hasA()) {
-							//int sprite = EntityHandler.getAnimationDef(animID).getNumber() + mySpriteOffset;
-							Sprite sprite = spriteSelect(EntityHandler.getAnimationDef(animID), mySpriteOffset);
-							int something1 = sprite.getSomething1();
+						boolean posedBow = shotBow != null && mappedLayer == bowLayer;
+                        if (posedBow || actualAnimDir != 5 || EntityHandler.getAnimationDef(animID).hasA()) {
+                            //int sprite = EntityHandler.getAnimationDef(animID).getNumber() + mySpriteOffset;
+							Sprite sprite = posedBow ? shotBow : spriteSelect(EntityHandler.getAnimationDef(animID), mySpriteOffset);
+                            if (shotBow != null && (mappedLayer == 1 || mappedLayer == 6 || mappedLayer == 10)) {
+                                sprite = bowShotArtwork.poseArms(sprite, bowFrame);
+                            }
+                            int something1 = sprite.getSomething1();
 							int something2 = sprite.getSomething2();
 							int something3 = this.spriteSelect(EntityHandler.getAnimationDef(animID), 0).getSomething1();
 							if (something1 != 0 && something2 != 0 && something3 != 0) {
@@ -22570,6 +22601,7 @@ public final class mudclient implements Runnable {
 				for (updateIndex = 0; updateIndex < this.playerCount; ++updateIndex) {
 					updateEntity = this.players[updateIndex];
                     if(updateEntity.clericCursePlayback!=null)updateEntity.clericCursePlayback.tick();
+					updateEntity.tickBowShot();
 					tickProjectileVisual(updateEntity);
 					if (updateEntity.combatEffectTime > 0 && --updateEntity.combatEffectTime <= 0) {
 						updateEntity.combatEffectType = 0;
@@ -26972,7 +27004,10 @@ public final class mudclient implements Runnable {
 		}
 	}
 
+	private final BowShotArtwork bowShotArtwork = new BowShotArtwork();
+
 	private void loadExternalEquipmentSprites() {
+		bowShotArtwork.load(externalAssetLoader);
 		MaterialEquipmentSprites.install(getSurface().spriteTree.get("equipment"));
 		// The greatsword artwork carries its native walk and combat canvas registration.
 		int[] greatswordOffsets = new int[COMBAT_MAIN_HAND_EQUIPMENT_BOUND_WIDTH.length];
@@ -31079,6 +31114,13 @@ public final class mudclient implements Runnable {
 			return null;
 		}
 		return this.npcsServer[i];
+	}
+
+	boolean startBowShot(int serverIndex, ORSCharacter target) {
+		if (target.incomingProjectileSprite == null || target.incomingProjectileSprite.id != PROJECTILE_TYPES.ARROW.id()
+			|| serverIndex < 0 || serverIndex >= playerServer.length || playerServer[serverIndex] == null) return false;
+		playerServer[serverIndex].startBowShot(target);
+		return true;
 	}
 
 	public void markNpcProjectileAttack(int serverIndex) {

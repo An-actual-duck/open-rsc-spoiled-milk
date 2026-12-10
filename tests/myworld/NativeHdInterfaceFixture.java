@@ -78,7 +78,23 @@ public final class NativeHdInterfaceFixture {
 		check(caster.attackDirection(1100).combatBaseDirection() == 3 && caster.attackDirection(1360) == caster.direction,
 			"Attack facing never changes movement facing");
 		check(target.attackFrame(1100) == 0, "Each actor owns its swing");
+		target.currentX = 128;
+		target.currentZ = -128;
+		caster.startBowShot(target);
+		target.incomingBowArrow = true;
+		check(caster.bowShotFacing() == 1, "North-west shot follows the target");
+		for (int tick = 0; tick <= 40; tick++) {
+			target.projectileRange = 40 - tick;
+			int frame = tick < 3 ? 0 : tick < 8 ? 1 : tick < 15 ? 2 : -1;
+			check(caster.bowShotFrame() == frame, "Lift, draw, release, then recover");
+			int range = target.visibleProjectileRange(40);
+			check((tick < 8) == (range < 0), "Arrow first appears on release");
+			if (tick == 8 || tick == 40) check(range == (tick == 8 ? 40 : 0), "Flight endpoints");
+			caster.tickBowShot();
+		}
+		caster.startBowShot(target);
 		caster.clearTransientVisualState();
+		check(caster.bowShotFrame() == -1, "Despawn clears bow draw");
 		check(caster.attackFrame(1100) == 0, "Despawn clears a pending swing");
 	}
 
