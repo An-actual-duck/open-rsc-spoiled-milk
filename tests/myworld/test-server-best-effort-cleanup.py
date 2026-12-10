@@ -11,8 +11,8 @@ import textwrap
 
 ROOT = Path(__file__).resolve().parents[2]
 LOADER = ROOT / "server/src/com/openrsc/server/plugins/io/PluginJarLoader.java"
-LOG4J_API = ROOT / "server/lib/log4j-api-2.17.0.jar"
-LOG4J_CORE = ROOT / "server/lib/log4j-core-2.17.0.jar"
+LOG4J_API = ROOT / "server/lib/log4j-api-2.25.6.jar"
+LOG4J_CORE = ROOT / "server/lib/log4j-core-2.25.6.jar"
 
 
 def fail(message: str) -> None:

@@ -54,7 +54,7 @@ run(["nice", "-n", "10", "javac", "-cp", "server/core.jar:server/plugins.jar:ser
     "compile-fixture.log")
 lib = ROOT / "server/lib"
 prefix = [str(lib / name) for name in (
-    "log4j-api-2.17.0.jar", "log4j-core-2.17.0.jar", "log4j-iostreams-2.17.0.jar")]
+    "log4j-api-2.25.6.jar", "log4j-core-2.25.6.jar", "log4j-iostreams-2.25.6.jar")]
 
 
 def execute(plugins, mode):
