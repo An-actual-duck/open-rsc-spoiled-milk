@@ -8,6 +8,22 @@ public final class ORSCharacter {
 	private static final int BOW_RELEASE_TICK = 8;
 	private int bowPoseTicks = -1;
 	private int bowFacing;
+	boolean shortbowShot;
+	private int thrownLayer;
+
+	boolean isShortbowShot() { return shortbowShot; }
+
+	void startThrowPose(int facing, long now, int heldLayer) {
+		startAttackPose(facing, now);
+		thrownLayer = heldLayer;
+	}
+
+	int appearanceForAttack(int layer, long now) {
+		// Once the item leaves the fingertips, the live equipment decides what remains.
+		if (thrownLayer != 0 && (thrownLayer >>> 12) == layer && now - attackPoseStarted < 220 && attackFrame(now) != 0)
+			return thrownLayer & 4095;
+		return layerAnimation[layer];
+	}
 	boolean incomingBowArrow;
 
 	void startBowShot(ORSCharacter target) {
@@ -47,6 +63,7 @@ public final class ORSCharacter {
 	private ORSCharacterDirection attackFacing;
 
 	void startAttackPose(int facing, long now) {
+		thrownLayer = 0;
 		attackFacing = ORSCharacterDirection.lookup(8 + facing);
 		attackPoseStarted = now;
 	}
@@ -168,6 +185,8 @@ public final class ORSCharacter {
 
 	public void clearTransientVisualState() {
 		attackFacing = null;
+		thrownLayer = 0;
+		shortbowShot = false;
 		bowPoseTicks = -1;
 		incomingBowArrow = false;
 		if (clericBuffPlayback != null) clericBuffPlayback.clear();

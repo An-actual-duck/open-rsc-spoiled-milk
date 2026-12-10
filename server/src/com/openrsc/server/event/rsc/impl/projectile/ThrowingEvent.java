@@ -181,6 +181,10 @@ public class ThrowingEvent extends GameTickEvent {
 			throwingTargets.remove(throwingTargets.size() - 1);
 		}
     if (com.openrsc.server.content.monsterslayer.SlayerLeatherEffects.delayAttack(player, com.openrsc.server.content.Slow.Cadence.RANGED)) return;
+		// Snapshot before consuming the last item so its release still has a hand sprite.
+		final int hand = getWorld().getServer().getEntityHandler().getItemDef(throwingID).getWieldPosition();
+		final int appearance = hand == 3 || hand == 4 ? player.getWornItems()[hand] : 0;
+		final int heldLayer = appearance > 0 && appearance < 4096 ? (hand << 12) | appearance : 0;
 		if (!removeThrowingItems(player, throwingID, throwsToConsume)) {
 			terminateCurrent(player);
 			return;
@@ -209,7 +213,7 @@ public class ThrowingEvent extends GameTickEvent {
 		}
 
     final com.openrsc.server.model.combat.AttackCommitment attack =
-        com.openrsc.server.model.combat.AttackState.commitAttack(player, throwingTargets.get(0));
+        com.openrsc.server.model.combat.AttackState.commitAttack(player, throwingTargets.get(0), heldLayer);
     final boolean isShuriken = RangeUtils.SHURIKENS.contains(throwingID);
 		for (int i = 0; i < throwingTargets.size(); i++) {
       applyThrowingHit(

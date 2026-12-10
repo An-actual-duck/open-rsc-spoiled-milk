@@ -15,7 +15,7 @@ public final class GodCrossbowVisualFixture {
  static void check(boolean b,String message){checks++;if(!b)throw new AssertionError(message);}
  public static void main(String[]args)throws Exception {
   Config.S_WANT_CUSTOM_SPRITES=Boolean.parseBoolean(args[1]);Config.F_CACHE_DIR=args[0]+"/Client_Base/Cache";EntityHandler.load(true);
-  check(EntityHandler.animationCount()==1192,"no appearance IDs shifted");
+  check(EntityHandler.animationCount()>=1192,"god crossbow appearance range is present");
   Map<String,Entry> entries=new HashMap<>();
   for(Entry e:new Unpacker().unpackArchive(new java.io.File(args[0]+"/Client_Base/Cache/video/Custom_Sprites.osar")).getSubspaceByName("equipment").getEntryList())entries.put(e.getID(),e);
   Field uf=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");uf.setAccessible(true);

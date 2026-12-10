@@ -152,8 +152,6 @@ def main():
     faces = list(shape(Image.open(ROOT / "approved-icon.png").convert("RGBA")))
     grips = {(row["direction"], row["phase"]): tuple(row["grip"])
              for row in json.loads((ROOT / "grips.json").read_text())}
-    for i in range(15, 18):
-        Image.new("RGBA", CANVAS).save(args.destination / f"{i:02}.png")
     for direction in range(8):
         for pose in range(3):
             source_pose = 0 if args.static else pose
@@ -168,6 +166,16 @@ def main():
             if image.getbbox() is None:
                 raise ValueError(f"rendered no blade for view {direction} pose {pose}")
             image.save(args.destination / f"{slot(direction, pose):02}.png")
+
+    # Translate the already shaded and finger-masked face to the grip of each
+    # native 84x102 profile attack. The hand changes from a guard to extension.
+    front = Image.open(args.destination / "00.png")
+    face = front.crop(front.getbbox())
+    for phase, (cx, cy, angle) in enumerate(((17, 33, 30), (37, 36, -20), (47, 42, -65))):
+        image = Image.new("RGBA", (84, 102))
+        turn = face.rotate(angle, resample=Image.Resampling.NEAREST, expand=True)
+        image.alpha_composite(turn, (cx - turn.width // 2, cy - turn.height // 2))
+        image.save(args.destination / f"{15+phase:02}.png")
 
 
 if __name__ == "__main__":

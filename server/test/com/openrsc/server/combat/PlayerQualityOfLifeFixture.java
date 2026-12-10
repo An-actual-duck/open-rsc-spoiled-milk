@@ -65,8 +65,24 @@ public final class PlayerQualityOfLifeFixture {
         range.run();
         check(attacks(archer) == 0, "release the projectile without replacing the held bow");
         ProjectileEvent shot = SharedAttackFoundationFixture.lastLaunch(h, archer);
+        check(shot.getLaunchSnapshot().getSpecification().getProjectileType() == com.openrsc.server.model.entity.update.Projectile.ARROW,
+            "longbows retain their established arrow presentation");
         shot.action();
         check(attacks(archer) == 0, "impact does not start another pose");
+
+        Player shortbow = h.player("shortbows", 445, 440);
+        h.equip(shortbow, ItemId.SHORTBOW.id(), 1);
+        h.equip(shortbow, ItemId.TIN_ARROWS.id(), 20);
+        RangeEvent quickShot = new RangeEvent(h.world(), shortbow, 0, rangedTarget);
+        shortbow.setRangeEvent(quickShot);
+        quickShot.run();
+        int arrow = SharedAttackFoundationFixture.lastLaunch(h, shortbow).getLaunchSnapshot().getSpecification().getProjectileType();
+        check(arrow == com.openrsc.server.model.entity.update.Projectile.SHORTBOW_ARROW, "observer can distinguish shortbow");
+        shortbow.setClientVersion(10066);
+        check(com.openrsc.server.content.GodCrossbows.projectileForViewer(arrow, shortbow) == com.openrsc.server.model.entity.update.Projectile.ARROW,
+            "older observers see a standard arrow");
+        shortbow.setClientVersion(10067);
+        check(com.openrsc.server.content.GodCrossbows.projectileForViewer(arrow, shortbow) == arrow, "current observer sees the shortbow draw");
 
         Player mage = h.player("spells", 450, 440);
         mage.setUsername("spells");

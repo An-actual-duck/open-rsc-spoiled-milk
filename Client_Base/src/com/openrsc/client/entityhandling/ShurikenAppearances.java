@@ -25,6 +25,6 @@ public final class ShurikenAppearances {
     }
 
     private static AnimationDef animation(int metalMask) {
-        return new AnimationDef(FAMILY, "equipment", metalMask, 0, false, true, 0);
+        return new AnimationDef(FAMILY, "equipment", metalMask, 0, true, true, 0);
     }
 }

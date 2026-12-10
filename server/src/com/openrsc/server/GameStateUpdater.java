@@ -2,6 +2,7 @@ package com.openrsc.server;
 
 import com.openrsc.server.constants.AppearanceId;
 import com.openrsc.server.external.ShurikenAppearances;
+import com.openrsc.server.external.HeldThrownAppearance;
 import com.openrsc.server.external.WhiteEquipmentAppearances;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.SceneryId;
@@ -4905,6 +4906,7 @@ public final class GameStateUpdater {
 						int weaponSprite = WhiteEquipmentAppearances.forClient(wornItems[AppearanceId.SLOT_WEAPON],
 							player.getClientVersion(), false, false);
 						weaponSprite = ShurikenAppearances.forClient(weaponSprite, player.getClientVersion(), false);
+						weaponSprite = HeldThrownAppearance.forClient(weaponSprite, player.getClientVersion(), false);
 						// as char to indicate to the generator to use appearancebyte
 						if (isRetroClient) {
 							updatesAlt.add((byte) 11); // Equipment count
@@ -4946,6 +4948,7 @@ public final class GameStateUpdater {
 							int i = WhiteEquipmentAppearances.forClient(wornAppearance, player.getClientVersion(),
 								isCustomClient, getServer().getConfig().WANT_CUSTOM_SPRITES);
 							i = ShurikenAppearances.forClient(i, player.getClientVersion(), isCustomClient);
+							i = HeldThrownAppearance.forClient(i, player.getClientVersion(), isCustomClient);
 							if (isRetroClient) {
 								updatesAlt.add((char) (AppearanceRetroConverter.convert(i) & 0xFF));
 							} else if (isCustomClient) {
@@ -4994,7 +4997,12 @@ public final class GameStateUpdater {
 					while ((combatEffect = combatEffectsNeedingDisplayed.poll()) != null) {
 						updatesMain.add((short) combatEffect.getTarget().getIndex());
 						updatesMain.add((byte) 10);
-						updatesMain.add((byte) combatEffect.getEffectType());
+						if (combatEffect.getHeldLayer() != 0 && Projectile.supportsRangedPoses(player.getClientVersion())) {
+							updatesMain.add((byte) (CombatEffect.THROW_POSE_BASE + combatEffect.getEffectType() - CombatEffect.ATTACK_POSE_BASE));
+							updatesMain.add((short) combatEffect.getHeldLayer());
+						} else {
+							updatesMain.add((byte) combatEffect.getEffectType());
+						}
 					}
 
 					// Non authentic type 11. Source-specific damage/healing indicators for custom clients.
