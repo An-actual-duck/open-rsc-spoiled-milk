@@ -1,10 +1,56 @@
 param(
-    [Parameter(Mandatory = $true)]
-    [ValidateRange(1, 65535)]
-    [int] $Port
+    [int] $ConsoleProcessId,
+    [long] $ConsoleStarted,
+    [string] $RunDirectory
 )
 
 $ErrorActionPreference = 'Stop'
+$shutdownTimeoutSeconds = 90
+
+function Remove-LauncherFiles($Directory) {
+    foreach ($name in 'server.log', 'errors.log', 'shutdown.request') {
+        Remove-Item -LiteralPath (Join-Path $Directory $name) -ErrorAction SilentlyContinue
+    }
+    try { [IO.Directory]::Delete($Directory) } catch [IO.IOException] { }
+}
+
+if (-not $ConsoleProcessId) {
+    $RunDirectory = Join-Path ([IO.Path]::GetTempPath()) ("spoiled-milk-server-" + [Guid]::NewGuid().ToString('N'))
+    [IO.Directory]::CreateDirectory($RunDirectory) | Out-Null
+    $stdout = Join-Path $RunDirectory 'server.log'
+    $stderr = Join-Path $RunDirectory 'errors.log'
+    $console = [Diagnostics.Process]::GetCurrentProcess()
+    $arguments = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -ConsoleProcessId {1} -ConsoleStarted {2} -RunDirectory "{3}"' -f
+        $PSCommandPath, $PID, $console.StartTime.ToFileTimeUtc(), $RunDirectory
+    $supervisor = $null
+    $readers = @()
+    try {
+        # The hidden supervisor has its own console and survives closing this one.
+        $supervisor = Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList $arguments `
+            -WorkingDirectory $env:SystemRoot -WindowStyle Hidden `
+            -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+        $null = $supervisor.Handle
+        $share = [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete
+        foreach ($file in $stdout, $stderr) {
+            $readers += [IO.StreamReader]::new([IO.File]::Open($file, 'Open', 'Read', $share))
+        }
+        do {
+            $finished = $supervisor.WaitForExit(150)
+            foreach ($reader in $readers) { [Console]::Write($reader.ReadToEnd()) }
+        } until ($finished)
+        exit $supervisor.ExitCode
+    } finally {
+        foreach ($reader in $readers) { $reader.Dispose() }
+        if (-not $supervisor -or $supervisor.HasExited) { Remove-LauncherFiles $RunDirectory }
+    }
+}
+
+$console = Get-Process -Id $ConsoleProcessId -ErrorAction SilentlyContinue
+if (-not $console -or $console.StartTime.ToFileTimeUtc() -ne $ConsoleStarted) {
+    Remove-LauncherFiles $RunDirectory
+    exit 0
+}
+$Port = & (Join-Path $PSScriptRoot 'private-server-port.ps1')
 $mutex = [Threading.Mutex]::new($false, "Local\SpoiledMilk.PrivateServer.$Port")
 $ownsLock = $false
 try {
@@ -75,7 +121,7 @@ public static class PrivateServerJob
     [DllImport("kernel32.dll")]
     private static extern bool CloseHandle(IntPtr handle);
 
-    public static void BindToLauncherLifetime()
+    public static void BindToSupervisorLifetime()
     {
         IntPtr job = CreateJobObjectW(IntPtr.Zero, IntPtr.Zero);
         if (job == IntPtr.Zero)
@@ -95,18 +141,35 @@ public static class PrivateServerJob
             throw;
         }
 
-        // Windows closes this non-inheritable handle when the launcher exits,
-        // ending the job and its descendants, even if Ant started Java without a console.
+        // Closing this non-inheritable handle is the supervisor's last-resort cleanup.
     }
 }
 '@
-    [PrivateServerJob]::BindToLauncherLifetime()
+    [PrivateServerJob]::BindToSupervisorLifetime()
 
-    & (Join-Path $PSScriptRoot 'server.bat') --start-locked
-    exit $LASTEXITCODE
+    if ($console.HasExited) { exit 0 }
+    $env:SPOILED_MILK_PRIVATE_SHUTDOWN_FILE = Join-Path $RunDirectory 'shutdown.request'
+    $startInfo = [Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = $env:ComSpec
+    $startInfo.Arguments = '/d /s /c ""{0}" --start-locked {1}"' -f (Join-Path $PSScriptRoot 'server.bat'), $Port
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $server = [Diagnostics.Process]::Start($startInfo)
+    do {
+        if ($server.WaitForExit(150)) { exit $server.ExitCode }
+    } until ($console.HasExited)
+
+    Write-Host 'The server window closed. Requesting a clean shutdown.'
+    [IO.File]::WriteAllText($env:SPOILED_MILK_PRIVATE_SHUTDOWN_FILE, '')
+    if (-not $server.WaitForExit($shutdownTimeoutSeconds * 1000)) {
+        Write-Warning 'The server did not finish shutting down. Forcing cleanup.'
+        exit 1
+    }
+    exit $server.ExitCode
 } finally {
     if ($ownsLock) {
         $mutex.ReleaseMutex()
     }
     $mutex.Dispose()
+    if ($console.HasExited) { Remove-LauncherFiles $RunDirectory }
 }

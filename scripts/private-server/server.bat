@@ -7,7 +7,7 @@ echo Spoiled Milk private server
 echo Keep this window open while people are playing.
 echo.
 
-powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0server-launcher.ps1" -Port 43615
+powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0server-launcher.ps1"
 set "START_RESULT=%ERRORLEVEL%"
 pause
 exit /b %START_RESULT%
@@ -42,7 +42,7 @@ if not exist "%DB_PATH%" (
 )
 
 > "%ROOT_DIR%\Client_Base\Cache\ip.txt" echo localhost
-> "%ROOT_DIR%\Client_Base\Cache\port.txt" echo 43615
+> "%ROOT_DIR%\Client_Base\Cache\port.txt" echo %~2
 
 echo Building and starting the server...
 echo.

@@ -5,6 +5,22 @@ $ErrorActionPreference = 'Stop'
 $version = '3.3.4'
 $repository = 'https://repo.maven.apache.org/maven2/org/lwjgl'
 $destination = Join-Path $PSScriptRoot '../PC_Client/lib/lwjgl'
+$checksums = @{}
+foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot 'download-lwjgl.sha256')) {
+    $checksum, $jar = $line -split '\s+', 2
+    $checksums[$jar] = $checksum
+}
+
+function Get-Sha256($Path) {
+    $stream = [IO.File]::OpenRead($Path)
+    $digest = [Security.Cryptography.SHA256]::Create()
+    try {
+        [BitConverter]::ToString($digest.ComputeHash($stream)).Replace('-', '')
+    } finally {
+        $digest.Dispose()
+        $stream.Dispose()
+    }
+}
 
 if (-not $JavaHome) {
     throw 'Set JAVA_HOME to the JDK used by the desktop client.'
@@ -21,26 +37,34 @@ $native = switch -Regex ($architecture) {
 New-Item -ItemType Directory -Path $destination -Force | Out-Null
 foreach ($module in @('lwjgl', 'lwjgl-glfw', 'lwjgl-opengl')) {
     foreach ($file in @("$module-$version.jar", "$module-$version-$native.jar")) {
+        $checksum = $checksums[$file]
+        if (-not $checksum) { throw "Missing published checksum for $file" }
         $target = Join-Path $destination $file
         if (Test-Path -LiteralPath $target -PathType Leaf) {
-            continue
+            if ((Get-Sha256 $target) -ieq $checksum) {
+                continue
+            }
+            Write-Host "Replacing damaged OpenGL library $file"
         }
 
         $url = "$repository/$module/$version/$file"
         $temporary = "$target.$([Guid]::NewGuid().ToString('N')).tmp"
         Write-Host "Downloading $file"
         try {
-            $checksum = (Invoke-WebRequest -UseBasicParsing -Uri "$url.sha1" -TimeoutSec 20).Content.Trim()
             Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $temporary -TimeoutSec 30
-            if ((Get-FileHash -LiteralPath $temporary -Algorithm SHA1).Hash -ine $checksum) {
+            if ((Get-Sha256 $temporary) -ine $checksum) {
                 throw "Checksum mismatch for $file"
             }
 
             try {
-                [IO.File]::Move($temporary, $target)
+                if ([IO.File]::Exists($target)) {
+                    [IO.File]::Replace($temporary, $target, [NullString]::Value)
+                } else {
+                    [IO.File]::Move($temporary, $target)
+                }
             } catch [IO.IOException] {
-                # Another launcher may have installed the same verified file.
-                if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { throw }
+                if (-not [IO.File]::Exists($target) -or
+                    (Get-Sha256 $target) -ine $checksum) { throw }
             }
         } finally {
             if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary }

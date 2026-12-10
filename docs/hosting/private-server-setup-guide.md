@@ -23,12 +23,15 @@ The standard release connects to a public server that anyone is welcome to join.
 7. Register or log in from the client.
 
 The private desktop clients enable the same HD interface as the player
-download. On Windows, `client.bat` downloads the OpenGL libraries if they are
-missing. On Linux, run `scripts/download-lwjgl.sh` to install the libraries
-before starting the client. If you see the basic Scaling controls in the
-Graphics tab, check the launcher for an OpenGL error.
+download. On Windows, `client.bat` repairs missing or damaged cached OpenGL
+libraries. If a download fails, the launcher can build and start the software
+client. On Linux, run `scripts/download-lwjgl.sh` to install the libraries
+before starting the client.
 
-On Windows, closing the private server window also stops the local server.
+On Windows, closing the private server window requests a graceful shutdown
+and lets the server save players before it stops. Keep the window open until
+everyone is ready to leave. If the server hangs during shutdown, the launcher
+forces its processes to stop after 90 seconds.
 
 The first server launch creates a local save database for you. After that, the
 same database is reused so characters and progress remain.
@@ -39,7 +42,8 @@ The server launcher does these steps for you:
 
 - Checks that Java is available.
 - Creates `server/inc/sqlite/myworld_dev.db` if it does not exist yet.
-- Points the repo client to `localhost` and port `43615`.
+- Points the repo client to `localhost` and the `server_port` in
+  `server/myworld.conf`. The default is `43615`.
 - Builds the server.
 - Starts the server.
 
@@ -140,12 +144,13 @@ seed.
 
 - The server window closes right away: Java may not be installed, or the files
   may not have been extracted correctly.
-- Windows says the private server is already starting or port `43615` is in
+- Windows says the private server is already starting or its port is in
   use: check the first server window. Once the world is online, run the client.
 - If the client is waiting for the server, start the server and keep its window open. The client retries automatically while the connection is refused.
 - Friends cannot connect: check that they are using your IP address, not
   `localhost`.
 - Internet friends cannot connect: port forwarding or firewall settings are the
   usual cause.
-- Another app is already using the port: change `server_port` in
-  `server/myworld.conf`, then use the same number in `Client_Base/Cache/port.txt`.
+- If another app uses the port, change `server_port` in `server/myworld.conf`
+  and restart the server and local client launchers. Both read the configured
+  port.

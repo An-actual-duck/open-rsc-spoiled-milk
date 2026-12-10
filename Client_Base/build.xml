@@ -15,10 +15,11 @@
     <property name="javac.lint" value="-Xlint:unchecked"/>
     <property name="javac.maxwarns" value="100"/>
     <property name="client.jvmargs" value=""/>
+    <property name="client.lib.excludes" value=""/>
 
     <path id="client.classpath">
         <pathelement path="${java.class.path}/"/>
-        <fileset dir="${lib}">
+        <fileset dir="${lib}" excludes="${client.lib.excludes}">
             <include name="**/*.jar"/>
         </fileset>
     </path>
@@ -64,7 +65,7 @@
              metadata. Keep the first copy so the fat JAR has one record per
              path while retaining every unique class, asset, and native. -->
         <jar basedir="${build}" destfile="${jar}.world-builder-new" duplicate="preserve">
-            <zipgroupfileset dir="${lib}" includes="**/*.jar"/>
+            <zipgroupfileset dir="${lib}" includes="**/*.jar" excludes="${client.lib.excludes}"/>
             <manifest>
                 <attribute name="Main-Class" value="orsc.OpenRSC"/>
             </manifest>
