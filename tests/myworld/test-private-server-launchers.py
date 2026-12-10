@@ -2,8 +2,10 @@
 import unittest
 import os
 import shutil
+import signal
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -56,6 +58,7 @@ class PrivateServerLaunchersTest(unittest.TestCase):
         root = Path(temporary.name)
         scripts = root / "scripts/private-server"
         scripts.mkdir(parents=True)
+        shutil.copy2(PRIVATE / "server-launcher.ps1", scripts)
         (scripts / "find-jdk.bat").write_text("@exit /b 0\n")
         server = root / "server"
         sqlite = server / "inc/sqlite"
@@ -103,6 +106,65 @@ class PrivateServerLaunchersTest(unittest.TestCase):
         retry = subprocess.run(command, capture_output=True, timeout=15, **options)
         self.assertEqual(0, retry.returncode, retry.stdout + retry.stderr)
         self.assertEqual(2, len(calls.read_text().splitlines()))
+
+    @unittest.skipUnless(os.name == "nt", "requires Windows process lifetime management")
+    def test_windows_guard_stops_detached_child_when_launcher_exits(self):
+        temporary = tempfile.TemporaryDirectory(prefix="private server lifetime ")
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        shutil.copy2(PRIVATE / "server-launcher.ps1", root)
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        (root / "server.bat").write_text(f'@"{sys.executable}" listener.py {port}\n')
+        (root / "listener.py").write_text(
+            'import os, socket, subprocess, sys, time\n'
+            'from pathlib import Path\n'
+            'if len(sys.argv) == 2:\n'
+            '    child = subprocess.Popen([sys.executable, __file__, sys.argv[1], "child"],\n'
+            '                             creationflags=subprocess.DETACHED_PROCESS)\n'
+            '    sys.exit(child.wait())\n'
+            'with socket.socket() as server:\n'
+            '    server.bind(("127.0.0.1", int(sys.argv[1])))\n'
+            '    server.listen()\n'
+            '    Path("listener.pid").write_text(str(os.getpid()))\n'
+            '    time.sleep(60)\n'
+        )
+
+        def listening():
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=0.2):
+                    return True
+            except OSError:
+                return False
+
+        marker = root / "listener.pid"
+        log = root / "launcher.log"
+        with log.open("wb") as output:
+            launcher = subprocess.Popen(
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                 "-File", "server-launcher.ps1", "-Port", str(port)], cwd=root,
+                stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT,
+                creationflags=subprocess.CREATE_NO_WINDOW,
+            )
+        try:
+            deadline = time.monotonic() + 15
+            while launcher.poll() is None and not marker.exists() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertTrue(marker.exists() and listening(), log.read_text(errors="replace"))
+
+            launcher.terminate()
+            launcher.wait(timeout=10)
+            deadline = time.monotonic() + 10
+            while listening() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertFalse(listening(), "Detached server is still listening after the launcher exited")
+        finally:
+            if launcher.poll() is None:
+                launcher.terminate()
+                launcher.wait(timeout=10)
+            if marker.exists() and listening():
+                os.kill(int(marker.read_text()), signal.SIGTERM)
 
     def run_unix_server_fixture(self, port):
         temp = tempfile.TemporaryDirectory(prefix="private-launcher-")

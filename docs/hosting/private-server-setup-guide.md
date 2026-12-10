@@ -22,6 +22,8 @@ The standard release connects to a public server that anyone is welcome to join.
 6. Run the client file for your system.
 7. Register or log in from the client.
 
+On Windows, closing the private server window also stops the local server.
+
 The first server launch creates a local save database for you. After that, the
 same database is reused so characters and progress remain.
 
