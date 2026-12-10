@@ -2,8 +2,10 @@
 import unittest
 import os
 import shutil
+import socket
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 
@@ -46,6 +48,61 @@ class PrivateServerLaunchersTest(unittest.TestCase):
         self.assertNotIn("43605", server)
         for script in (client, server):
             self.assertIn('> "%ROOT_DIR%\\Client_Base\\Cache\\port.txt" echo 43615', script)
+
+    @unittest.skipUnless(os.name == "nt", "requires the Windows batch launcher")
+    def test_windows_guard_refuses_busy_port_and_serializes_builds(self):
+        temporary = tempfile.TemporaryDirectory(prefix="private launcher ")
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        scripts = root / "scripts/private-server"
+        scripts.mkdir(parents=True)
+        (scripts / "find-jdk.bat").write_text("@exit /b 0\n")
+        server = root / "server"
+        sqlite = server / "inc/sqlite"
+        sqlite.mkdir(parents=True)
+        (sqlite / "myworld_seed.db").write_bytes(b"fixture seed")
+        (root / "Client_Base/Cache").mkdir(parents=True)
+        ant = root / "tools/vendor/apache-ant-1.10.5/bin/ant.bat"
+        ant.parent.mkdir(parents=True)
+        ant.write_text(
+            '@echo off\n'
+            '>> ant-called echo %*\n'
+            'powershell.exe -NoProfile -Command "$deadline = (Get-Date).AddSeconds(25); '
+            'while ((Get-Date) -lt $deadline -and -not (Test-Path -LiteralPath release-ant)) '
+            '{ Start-Sleep -Milliseconds 50 }"\n'
+        )
+        command = ["cmd.exe", "/d", "/c", r"scripts\private-server\server.bat"]
+        options = {"cwd": root, "stdin": subprocess.DEVNULL, "text": True}
+        with socket.socket() as occupied:
+            occupied.bind(("127.0.0.1", 0))
+            occupied.listen()
+            port = occupied.getsockname()[1]
+            launcher = (PRIVATE / "server.bat").read_text(encoding="utf-8")
+            (scripts / "server.bat").write_text(launcher.replace("43615", str(port)), encoding="utf-8")
+            result = subprocess.run(command, capture_output=True, timeout=15, **options)
+            self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+            self.assertIn(f"Port {port} is already in use", result.stdout)
+            self.assertFalse((sqlite / "myworld_dev.db").exists())
+
+        calls = server / "ant-called"
+        first = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **options)
+        try:
+            deadline = time.monotonic() + 15
+            while not calls.exists() and first.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertTrue(calls.exists(), "The first launcher did not reach Ant")
+            duplicate = subprocess.run(command, capture_output=True, timeout=15, **options)
+            self.assertEqual(1, duplicate.returncode, duplicate.stdout + duplicate.stderr)
+            self.assertIn("already starting or running", duplicate.stdout)
+            self.assertEqual(1, len(calls.read_text().splitlines()))
+        finally:
+            (server / "release-ant").touch()
+            output, _ = first.communicate(timeout=35)
+        self.assertEqual(0, first.returncode, output)
+
+        retry = subprocess.run(command, capture_output=True, timeout=15, **options)
+        self.assertEqual(0, retry.returncode, retry.stdout + retry.stderr)
+        self.assertEqual(2, len(calls.read_text().splitlines()))
 
     def run_unix_server_fixture(self, port):
         temp = tempfile.TemporaryDirectory(prefix="private-launcher-")

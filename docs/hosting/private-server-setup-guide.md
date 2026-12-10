@@ -132,6 +132,8 @@ seed.
 
 - The server window closes right away: Java may not be installed, or the files
   may not have been extracted correctly.
+- Windows says the private server is already starting or port `43615` is in
+  use: check the first server window. Once the world is online, run the client.
 - If the client is waiting for the server, start the server and keep its window open. The client retries automatically while the connection is refused.
 - Friends cannot connect: check that they are using your IP address, not
   `localhost`.
