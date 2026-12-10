@@ -13336,21 +13336,30 @@ public final class mudclient implements Runnable {
 				int spriteOffset = this.animFrameToSprite_Walk[player.stepFrame / 6 % 4] + actualAnimDir * 3;
 				long attackTime = System.currentTimeMillis();
 				ORSCharacterDirection facing = player.attackDirection(attackTime);
-                int bowFrame = player.bowShotFrame();
-                Sprite shotBow = null;
-                if (bowFrame >= 0 && player.layerAnimation[4] > 0) {
-                    AnimationDef weapon = EntityHandler.getAnimationDef(player.layerAnimation[4] - 1);
-                    if (weapon != null) shotBow = bowShotArtwork.bow(weapon.getName(), bowFrame);
-                }
-                if (shotBow != null) {
-                    wantedAnimDir = 2;
-                    actualAnimDir = 5;
-                    int relative = (player.bowShotFacing() + (cameraRotation + 16) / 32) & 7;
-                    mirrorX = isCombatBHalf(relative);
-                    // Center the planted feet of frame 17 on the ordinary walking anchor.
-                    x += (mirrorX ? -22 : 22) * width / 64;
-                    spriteOffset = 17;
-                } else if (isCombatDirection(facing)) {
+				int bowFrame = player.bowShotFrame();
+				Sprite shotBow = null;
+				int bowLayer = 4;
+				if (bowFrame >= 0) {
+					// MyWorld moves bows to main hand (4); Classic definitions can use off hand (3).
+					for (int hand = 4; hand >= 3 && shotBow == null; hand--) {
+						int animation = player.layerAnimation[hand];
+						if (animation <= 0) continue;
+						AnimationDef weapon = EntityHandler.getAnimationDef(animation - 1);
+						if (weapon != null) {
+							shotBow = bowShotArtwork.bow(weapon.getName(), bowFrame);
+							bowLayer = hand;
+						}
+					}
+				}
+				if (shotBow != null) {
+					wantedAnimDir = bowLayer == 4 ? 2 : 1;
+					actualAnimDir = 5;
+					int relative = (player.bowShotFacing() + (cameraRotation + 16) / 32) & 7;
+					mirrorX = isCombatBHalf(relative);
+					// Center the planted feet of frame 17 on the ordinary walking anchor.
+					x += (mirrorX ? -22 : 22) * width / 64;
+					spriteOffset = 17;
+				} else if (isCombatDirection(facing)) {
 					wantedAnimDir = 2;
 					actualAnimDir = 5;
 					mirrorX = shouldMirrorCombatSprite(facing);
@@ -13408,7 +13417,7 @@ public final class mudclient implements Runnable {
 							}
 						}
 
-						boolean posedBow = shotBow != null && mappedLayer == 4;
+						boolean posedBow = shotBow != null && mappedLayer == bowLayer;
                         if (posedBow || actualAnimDir != 5 || EntityHandler.getAnimationDef(animID).hasA()) {
                             //int sprite = EntityHandler.getAnimationDef(animID).getNumber() + mySpriteOffset;
 							Sprite sprite = posedBow ? shotBow : spriteSelect(EntityHandler.getAnimationDef(animID), mySpriteOffset);
