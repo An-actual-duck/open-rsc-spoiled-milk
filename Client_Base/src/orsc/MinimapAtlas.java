@@ -27,7 +27,7 @@ final class MinimapAtlas {
 		}
 	};
 	private final String manifestHash;
-	private final int level;
+	final int level;
 	private final int[] palette;
 	final Landmark[] landmarks;
 	private int minX = Integer.MAX_VALUE;
@@ -43,7 +43,9 @@ final class MinimapAtlas {
 	}
 
 	private MinimapAtlas(DataInputStream input, int expectedLevel) throws IOException {
-		if (input.readInt() != 0x524D4150 || input.readUnsignedByte() != 3) {
+		int magic = input.readInt();
+		int version = input.readUnsignedByte();
+		if (magic != 0x524D4150 || (version != 3 && version != 4)) {
 			throw new IOException("Unknown minimap format");
 		}
 		StringBuilder hash = new StringBuilder(64);
@@ -72,7 +74,7 @@ final class MinimapAtlas {
 			minY = Math.min(minY, y * SECTOR_SIZE);
 			maxY = Math.max(maxY, (y + 1) * SECTOR_SIZE - 1);
 			int length = input.readUnsignedShort();
-			if (length == 0 || length > SECTOR_PIXELS * SECTOR_PIXELS + 64) {
+			if ((version == 3 && length == 0) || length > SECTOR_PIXELS * SECTOR_PIXELS + 64) {
 				throw new IOException("Invalid minimap sector length");
 			}
 			byte[] bytes = new byte[length];
@@ -81,9 +83,13 @@ final class MinimapAtlas {
 		}
 	}
 
-	boolean matches(NativeLayeredTerrainSnapshot snapshot) {
-		return snapshot != null && snapshot.getLevel() == level && "global".equals(snapshot.getWorldSpace())
+	boolean matchesWorld(NativeLayeredTerrainSnapshot snapshot) {
+		return snapshot != null && "global".equals(snapshot.getWorldSpace())
 			&& manifestHash.equals(snapshot.getManifestSha256());
+	}
+
+	boolean hasTile(int x, int y) {
+		return sectors.containsKey(key(Math.floorDiv(x, SECTOR_SIZE), Math.floorDiv(y, SECTOR_SIZE)));
 	}
 
 	double clampX(double x) {
@@ -99,7 +105,7 @@ final class MinimapAtlas {
 		Sprite decoded = visibleSectors.get(key);
 		if (decoded != null) return decoded;
 		byte[] compressed = sectors.get(key);
-		if (compressed == null) return null;
+		if (compressed == null || compressed.length == 0) return null;
 		try (DataInputStream input = new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(compressed)))) {
 			byte[] indices = new byte[SECTOR_PIXELS * SECTOR_PIXELS];
 			input.readFully(indices);
