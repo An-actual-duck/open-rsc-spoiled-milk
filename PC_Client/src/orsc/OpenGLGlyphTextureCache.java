@@ -41,9 +41,9 @@ final class OpenGLGlyphTextureCache implements AutoCloseable {
 		if (region == null) {
 			throw new IllegalArgumentException(
 				"glyph is too large for OpenGL atlas: "
-				+ glyph.getWidth()
+				+ glyph.getSourceWidth()
 				+ "x"
-				+ glyph.getHeight());
+				+ glyph.getSourceHeight());
 		}
 		glyphRegions.put(key, region);
 		OpenGLRendererLog.log("OpenGL glyph atlas allocated: "
@@ -56,8 +56,8 @@ final class OpenGLGlyphTextureCache implements AutoCloseable {
 	}
 
 	private static DynamicTextureData createGlyphTextureData(Renderer2DFrame.TextCommand.GlyphCommand glyph) {
-		int width = glyph.getWidth();
-		int height = glyph.getHeight();
+		int width = glyph.getSourceWidth();
+		int height = glyph.getSourceHeight();
 		byte[] fontData = glyph.getFontData();
 		int dataAddress = glyph.getDataAddress();
 		ByteBuffer pixels = ByteBuffer.allocateDirect(width * height * 4);
@@ -98,8 +98,8 @@ final class OpenGLGlyphTextureCache implements AutoCloseable {
 			this.fontData = glyph.getFontData();
 			this.fontDataIdentityHash = System.identityHashCode(fontData);
 			this.dataAddress = glyph.getDataAddress();
-			this.width = glyph.getWidth();
-			this.height = glyph.getHeight();
+			this.width = glyph.getSourceWidth();
+			this.height = glyph.getSourceHeight();
 			this.antiAliased = glyph.isAntiAliased();
 		}
 

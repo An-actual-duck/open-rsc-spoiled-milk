@@ -1072,6 +1072,10 @@ public final class Renderer2DFrame {
 		public static final class GlyphCommand {
 			private final byte[] fontData;
 			private final int dataAddress;
+			private final int sourceWidth;
+			private final int sourceHeight;
+			private final int sourceX;
+			private final int sourceY;
 			private final int x;
 			private final int y;
 			private final int width;
@@ -1080,22 +1084,26 @@ public final class Renderer2DFrame {
 			private final boolean antiAliased;
 
 			public GlyphCommand(
-				byte[] fontData,
-				int dataAddress,
-				int x,
-				int y,
-				int width,
-				int height,
-				int color,
-				boolean antiAliased) {
+				byte[] fontData, int dataAddress, int sourceWidth, int sourceHeight,
+				int x, int y, int width, int height, int sourceX, int sourceY,
+				int color, boolean antiAliased) {
 				if (fontData == null) {
 					throw new IllegalArgumentException("glyph font data must not be null");
 				}
-				if (dataAddress < 0 || width <= 0 || height <= 0 || dataAddress + width * height > fontData.length) {
-					throw new IllegalArgumentException("glyph source rectangle is outside font data");
+				if (dataAddress < 0 || sourceWidth <= 0 || sourceHeight <= 0
+					|| dataAddress + (long) sourceWidth * sourceHeight > fontData.length) {
+					throw new IllegalArgumentException("glyph source is outside font data");
+				}
+				if (width <= 0 || height <= 0 || sourceX < 0 || sourceY < 0
+					|| sourceX > sourceWidth - width || sourceY > sourceHeight - height) {
+					throw new IllegalArgumentException("glyph clipping is outside the source");
 				}
 				this.fontData = fontData;
 				this.dataAddress = dataAddress;
+				this.sourceWidth = sourceWidth;
+				this.sourceHeight = sourceHeight;
+				this.sourceX = sourceX;
+				this.sourceY = sourceY;
 				this.x = x;
 				this.y = y;
 				this.width = width;
@@ -1110,6 +1118,22 @@ public final class Renderer2DFrame {
 
 			public int getDataAddress() {
 				return dataAddress;
+			}
+
+			public int getSourceWidth() {
+				return sourceWidth;
+			}
+
+			public int getSourceHeight() {
+				return sourceHeight;
+			}
+
+			public int getSourceX() {
+				return sourceX;
+			}
+
+			public int getSourceY() {
+				return sourceY;
 			}
 
 			public int getX() {

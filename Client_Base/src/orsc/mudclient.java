@@ -8776,11 +8776,9 @@ public final class mudclient implements Runnable {
 		if (panel == null) {
 			GameInterfaceSettings.Size size = GameInterfaceSettings.size(Element.DIALOGUE);
 			GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
-			MudClientGraphics surface = getSurface();
 			panel = new DialogueChoicesPanel(getGameWidth(), getGameHeight(), chatLayout.historyTop() - size.pixels(8),
-				size, text, surface.fontHeight(text.bodyFont), surface.fontHeight(text.labelFont),
-				S_WANT_KEYBOARD_SHORTCUTS > 1, optionsMenuText, hasChoices ? optionsMenuCount : 0,
-				value -> surface.stringWidth(text.bodyFont, value), showHistory ? dialogueHistory : null,
+				size, text, getSurface(), S_WANT_KEYBOARD_SHORTCUTS > 1, optionsMenuText,
+				hasChoices ? optionsMenuCount : 0, showHistory ? dialogueHistory : null,
 				showHistory && dialogueId == 0);
 			dialogueChoicesPanel = panel;
 		}

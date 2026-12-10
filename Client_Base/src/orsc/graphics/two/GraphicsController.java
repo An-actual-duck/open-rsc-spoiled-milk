@@ -884,23 +884,23 @@ public class GraphicsController {
 		if (width <= 0
 			|| height <= 0
 			|| dataAddr < 0
-			|| dataAddr + width * height > fontData.length
-			|| left < this.clipLeft
-			|| top < this.clipTop
-			|| left + width >= this.clipRight
-			|| top + height >= this.clipBottom) {
+			|| dataAddr + width * height > fontData.length) {
+			return null;
+		}
+
+		int visibleLeft = Math.max(left, clipLeft);
+		int visibleTop = Math.max(top, clipTop);
+		// Match the software bitmap font's one-pixel inset at the right and bottom clip edges.
+		int visibleRight = Math.min(left + width, clipRight - 1);
+		int visibleBottom = Math.min(top + height, clipBottom - 1);
+		if (visibleLeft >= visibleRight || visibleTop >= visibleBottom) {
 			return null;
 		}
 
 		return new Renderer2DFrame.TextCommand.GlyphCommand(
-			fontData,
-			dataAddr,
-			left,
-			top,
-			width,
-			height,
-			color,
-			antiAliased);
+			fontData, dataAddr, width, height,
+			visibleLeft, visibleTop, visibleRight - visibleLeft, visibleBottom - visibleTop,
+			visibleLeft - left, visibleTop - top, color, antiAliased);
 	}
 
 	private static final class Renderer2DTextPlotCommand {
@@ -4173,6 +4173,14 @@ public class GraphicsController {
 		} catch (RuntimeException var5) {
 			throw GenUtil.makeThrowable(var5, "ua.V(" + 16316665 + ')');
 		}
+	}
+
+	public final int fontAscent(int font) {
+		return Fonts.ascent[RendererFontSettings.displayFont(font)];
+	}
+
+	public final int fontDescent(int font) {
+		return Fonts.descent[RendererFontSettings.displayFont(font)];
 	}
 
 	public final int fontHeight(int font) {
