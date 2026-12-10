@@ -849,6 +849,17 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 	}
 
 	@Override
+	public boolean canCloseWindow() {
+		return OpenRSC.jframe != null && !Boolean.getBoolean("spoiledmilk.browserPublicAlpha")
+			&& !Boolean.getBoolean("spoiledmilk.browserStagedLogin");
+	}
+
+	@Override
+	public void requestWindowClose() {
+		java.awt.EventQueue.invokeLater(() -> scaledWindow.windowClosing(null));
+	}
+
+	@Override
 	public void close() {
 		stop();
 	}
@@ -1279,6 +1290,12 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 					var1.consume();
 					return;
 				}
+				if (SwingUtilities.isLeftMouseButton(var1) && mudclient.beginInventoryPress(clientMouseX, clientMouseY)) {
+					mudclient.mouseX = clientMouseX;
+					mudclient.mouseY = clientMouseY;
+					var1.consume();
+					return;
+				}
 				if (var1.getButton() == MouseEvent.BUTTON2 && (mudclient.hasBankPinInput() || mudclient.hasSessionNoticeInput()
 					|| mudclient.hasSocialPromptInput() || mudclient.hasDeathItemsInput()
 					|| mudclient.hasItemQuantityInput() || mudclient.hasReportPlayerInput()
@@ -1314,6 +1331,13 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 			try {
 				int x = var1 == null ? -1 : getClientMouseX(var1);
 				int y = var1 == null ? -1 : getClientMouseY(var1);
+				if ((var1 == null || SwingUtilities.isLeftMouseButton(var1)) && mudclient.endInventoryPress(x, y)) {
+					mudclient.mouseX = x;
+					mudclient.mouseY = y;
+					mudclient.currentMouseButtonDown = 0;
+					if (var1 != null) var1.consume();
+					return;
+				}
 				if (mudclient.handleWorldMapRelease(x, y, var1 == null || SwingUtilities.isLeftMouseButton(var1))) {
 					middleMouseOrbit.cancel();
 					if (var1 != null) {
@@ -1378,6 +1402,7 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 				mudclient.mouseX = getClientMouseX(var1);
 				mudclient.mouseY = getClientMouseY(var1);
 
+				if (mudclient.draggingInventory()) return;
 				if (middleMouseOrbit.update(mudclient.mouseX, mudclient.mouseY)) {
 					applyMiddleMouseOrbit(middleMouseOrbit.getDeltaX(), middleMouseOrbit.getDeltaY());
 					mudclient.mouseLastProcessedX = mudclient.mouseX;
@@ -1492,7 +1517,7 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 
 			if (!inScrollable && zoomable && (S_ZOOM_VIEW_TOGGLE || mudclient.getLocalPlayer().isStaff())) {
 				e.consume();
-				final int zoomIncrement = 10;
+				final int zoomIncrement = 20;
 				int zoomAmount = e.getWheelRotation() * zoomIncrement;
 				mudclient.adjustCameraZoomSetting(zoomAmount);
 			}

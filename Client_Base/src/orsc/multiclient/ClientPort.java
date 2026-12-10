@@ -39,6 +39,8 @@ public interface ClientPort {
 	default void beginWorldTransition(boolean ordinaryWalking) { }
 
 	void close();
+	default boolean canCloseWindow() { return false; }
+	default void requestWindowClose() { }
 
 	String getCacheLocation();
 

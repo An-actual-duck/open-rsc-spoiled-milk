@@ -22,7 +22,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.ListIterator;
@@ -59,7 +58,7 @@ public class Inventory {
 	/**
 	 * Holds all items in the logged-in users inventory
 	 */
-	private List<Item> list = Collections.synchronizedList(new ArrayList<>());
+	private final List<Item> list = Collections.synchronizedList(new ArrayList<>());
 	private boolean transactionStaging;
 
 	/**
@@ -623,80 +622,35 @@ public class Inventory {
 	}
 
 	// Used in custom bank interface to swap items.
-	public void swap(int slot, int to) {
-		if (slot < 0 || to < 0 || to == slot) {
-			return;
+	/** Move an inventory instance without discarding its equipment or item status. */
+	public boolean reorder(int from, int to, boolean insert, int expectedItem) {
+		synchronized (list) {
+			if (from < 0 || to < 0 || from >= list.size() || to >= list.size() || from == to) return false;
+			Item moving = list.get(from);
+			if (moving == null) return false;
+			int sourceItem = moving.getCatalogId() | (moving.getNoted() ? 0x8000 : 0);
+			if (expectedItem >= 0 && expectedItem != sourceItem) return false;
+			if (insert) {
+				// Shift toward the vacated slot, stopping early if a gap already exists.
+				list.set(from, null);
+				int step = from < to ? -1 : 1;
+				for (int slot = to; moving != null; slot += step) {
+					moving = list.set(slot, moving);
+				}
+			} else {
+				if (list.get(to) == null) return false;
+				Collections.swap(list, from, to);
+			}
+			return true;
 		}
-
-		final int invSize = list.size();
-
-		if (slot >= invSize || to >= invSize) {
-			return;
-		}
-
-		final Item item1 = get(slot);
-		final Item item2 = get(to);
-
-		if (item1 == null || item2 == null)
-		{
-			return;
-		}
-
-		list.set(slot, item2);
-		list.set(to, item1);
-		ActionSender.sendInventory(player);
 	}
 
-	// Used in custom bank interface to insert items.
+	public void swap(int slot, int to) {
+		if (reorder(slot, to, false, -1)) ActionSender.sendInventory(player);
+	}
+
 	public boolean insert(int slot, int to) {
-		if (slot < 0 || to < 0 || to == slot) {
-			return false;
-		}
-
-		final int invSize = list.size();
-
-		if (slot >= invSize || to >= invSize) {
-			return false;
-		}
-
-		final Item item = list.get(slot);
-
-		if (item == null) {
-			return false;
-		}
-
-		final Item[] array = list.toArray(new Item[0]);
-		array[slot] = null;
-
-		if (slot > to) {
-			int shiftFrom = to;
-			int shiftTo = slot;
-			for (int i = (to + 1); i < slot; i++) {
-				if (array[i] == null) {
-					shiftTo = i;
-					break;
-				}
-			}
-			Item[] slice = new Item[shiftTo - shiftFrom];
-			System.arraycopy(array, shiftFrom, slice, 0, slice.length);
-			System.arraycopy(slice, 0, array, shiftFrom + 1, slice.length);
-		} else {
-			int sliceStart = slot + 1;
-			int sliceEnd = to;
-			for (int i = (sliceEnd - 1); i >= sliceStart; i--) {
-				if (array[i] == null) {
-					sliceStart = i;
-					break;
-				}
-			}
-			Item[] slice = new Item[sliceEnd - sliceStart + 1];
-			System.arraycopy(array, sliceStart, slice, 0, slice.length);
-			System.arraycopy(slice, 0, array, sliceStart - 1, slice.length);
-		}
-
-		array[to] = item;
-		list = new ArrayList<Item>(Arrays.asList(array));
-		return true;
+		return reorder(slot, to, true, -1);
 	}
 
 	private List<Item> orderedDeathItems() {

@@ -21,6 +21,7 @@ public final class NativeHdInterfaceFixture {
 		check(RenderSurfaceSettings.cycleMode() == (preview ? expected : RenderSurfaceSettings.Mode.SVGA),
 			"Selectable resolutions");
 
+		verifyAttackPose();
 		verifyIndependentSizing();
 		verifyCustomSizing();
 		verifyAbilityBookSettings();
@@ -65,6 +66,20 @@ public final class NativeHdInterfaceFixture {
 			}
 		}
 		System.out.println("PASS native HD interface preview=" + preview);
+	}
+
+	private static void verifyAttackPose() {
+		ORSCharacter caster = new ORSCharacter();
+		ORSCharacter target = new ORSCharacter();
+		caster.direction = orsc.enumerations.ORSCharacterDirection.NORTH;
+		caster.startAttackPose(3, 1000);
+		check(caster.attackFrame(1000) == 1 && caster.attackFrame(1100) == 2
+			&& caster.attackFrame(1280) == 1 && caster.attackFrame(1360) == 0, "Single complete attack cycle");
+		check(caster.attackDirection(1100).combatBaseDirection() == 3 && caster.attackDirection(1360) == caster.direction,
+			"Attack facing never changes movement facing");
+		check(target.attackFrame(1100) == 0, "Each actor owns its swing");
+		caster.clearTransientVisualState();
+		check(caster.attackFrame(1100) == 0, "Despawn clears a pending swing");
 	}
 
 	private static void verifyBankPinLayout(int width, int height,
@@ -262,6 +277,9 @@ public final class NativeHdInterfaceFixture {
 		check(panel.tabAt(panel.left, panel.tabsTop) == InventoryEquipmentLayout.EQUIPMENT, "Equipment tab starts at left");
 		check(panel.tabAt(panel.left + panel.width / 2, panel.tabsTop) == InventoryEquipmentLayout.INVENTORY,
 			"Inventory tab starts at the tab boundary");
+		check(panel.tabAt(panel.left + panel.width - 1, panel.tabsTop) ==
+			(panel.canSplit() ? InventoryEquipmentLayout.BOTH : InventoryEquipmentLayout.INVENTORY),
+			"Combined view offered only when both panels fit");
 		check(panel.tabAt(panel.left, panel.bottom()) == -1 && !panel.contains(panel.left + panel.width, panel.top),
 			"Sidebar excludes bottom and right edges");
 		check(panel.inventorySlotAt(panel.left, panel.tabsTop) == -1, "Tab clicks cannot hit inventory slots");

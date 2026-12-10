@@ -1005,6 +1005,8 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 						case INVENTORY_SWAP:
 							os.slot = packet.readInt();
 							os.to = packet.readInt();
+							if ((option == InterfaceOptions.INVENTORY_INSERT || option == InterfaceOptions.INVENTORY_SWAP)
+									&& packet.getReadableBytes() >= 2) os.inventoryItem = packet.readUnsignedShort();
 							break;
 						case BANK_ITEM_PIN:
 							os.value = packet.readByte();
@@ -1019,6 +1021,7 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 						os.slot = packet.readUnsignedByte();
 						os.name = packet.readString();
 						break;
+					case ATTACK_POSES:
 					case TUTORIAL_REWARD_CLOSED:
 					case QUEST_COMPLETION_PRESENTATION:
 					case BANK_FILTER_TABS:

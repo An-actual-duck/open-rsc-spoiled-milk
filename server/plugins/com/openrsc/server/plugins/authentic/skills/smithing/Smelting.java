@@ -450,8 +450,9 @@ public class Smelting implements OpLocTrigger, UseLocTrigger {
 			player.message("Choose at least one item to make");
 			return false;
 		}
-			startbatch(player, quantity);
-			new Smelting().handleCannonBallSmelting(player);
+		int bars = player.getCarriedItems().getInventory().countId(ItemId.STEEL_BAR.id(), Optional.of(false));
+		startbatch(player, Math.min(quantity, bars));
+		new Smelting().handleCannonBallSmelting(player);
 		return true;
 	}
 
@@ -474,7 +475,7 @@ public class Smelting implements OpLocTrigger, UseLocTrigger {
 		}
 
 		int made = 0;
-		startbatch(player, requestedCount);
+		startbatch(player, Math.min(requestedCount, maxDirectSmelts(player, recipe)));
 		while (!ifinterrupted() && !isbatchcomplete()) {
 			if (!recipe.hasMaterials(player)) {
 				stopbatch();

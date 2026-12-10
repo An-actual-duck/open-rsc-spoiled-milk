@@ -254,7 +254,7 @@ public class CombatEvent extends GameTickEvent {
 
       // if(hitter.isNpc() && target.isPlayer() || target.isNpc() && hitter.isPlayer()) {
       final boolean attackSuppressed =
-          com.openrsc.server.model.combat.AttackState.commitAttack(hitter).isSuppressed();
+          com.openrsc.server.model.combat.AttackState.commitAttack(hitter, target).isSuppressed();
       com.openrsc.server.content.npccombat.CanonicalNpcCombat.committed(hitter, (int)getDelayTicks());
       com.openrsc.server.model.combat.AttackRoll primaryRoll =
           com.openrsc.server.model.combat.AttackRoll.normal(0);

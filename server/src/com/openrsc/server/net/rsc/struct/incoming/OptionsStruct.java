@@ -11,6 +11,7 @@ public class OptionsStruct extends AbstractStruct<OpcodeIn> {
 	public byte value3;
 	public int slot;
 	public int to;
+	public int inventoryItem = -1;
 	public String pin;
 	public int id;
 	public int amount;

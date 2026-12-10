@@ -7,6 +7,7 @@ import com.openrsc.server.external.ItemDefinition;
 import com.openrsc.server.model.Shop;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.player.Player;
+import com.openrsc.server.net.rsc.ActionSender;
 import com.openrsc.server.net.rsc.PayloadProcessor;
 import com.openrsc.server.net.rsc.enums.OpcodeIn;
 import com.openrsc.server.net.rsc.struct.incoming.ShopStruct;
@@ -282,12 +283,10 @@ public final class InterfaceShopHandler implements PayloadProcessor<ShopStruct, 
 				}
 			}
 
+			if (player.getCarriedItems().getInventory().remove(new Item(catalogID, amount, noted, toSell.getItemId()), true) == -1) return;
 			totalMoney += sellAmount;
 			totalSold += amount;
-
 			shop.addShopItem(new Item(catalogID, amount));
-
-			player.getCarriedItems().remove(new Item(toSell.getCatalogId(), amount, toSell.getNoted(), toSell.getItemId()));
 
 			if (sellAmount > 0) {
 				player.getCarriedItems().getInventory().add(new Item(ItemId.COINS.id(), sellAmount));
@@ -314,7 +313,7 @@ public final class InterfaceShopHandler implements PayloadProcessor<ShopStruct, 
 					return;
 				}
 
-				player.getCarriedItems().remove(new Item(toSell.getCatalogId(), 1, toSell.getNoted(), toSell.getItemId()));
+				if (player.getCarriedItems().getInventory().remove(toSell, true) == -1) break;
 
 				try {
 					sellPrice = shop.getItemSellPrice(player, catalogID, def.getDefaultPrice(), 1);
@@ -347,6 +346,7 @@ public final class InterfaceShopHandler implements PayloadProcessor<ShopStruct, 
 			}
 		}
 
+		ActionSender.sendInventory(player);
 		// attempted to sell more
 		if (originalAmount > totalSold) {
 			player.message("You don't have that many items");
