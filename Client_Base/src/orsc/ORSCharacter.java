@@ -5,6 +5,44 @@ import com.openrsc.client.entityhandling.defs.SpriteDef;
 import orsc.enumerations.ORSCharacterDirection;
 
 public final class ORSCharacter {
+	private static final int BOW_RELEASE_TICK = 8;
+	private int bowPoseTicks = -1;
+	private int bowFacing;
+	boolean incomingBowArrow;
+
+	void startBowShot(ORSCharacter target) {
+		int x = Integer.compare(target.currentX, currentX);
+		int z = Integer.compare(target.currentZ, currentZ);
+		bowFacing = direction.rsDir & 7;
+		for (int facing = 0; facing < 8; facing++) {
+			ORSCharacterDirection candidate = ORSCharacterDirection.lookup(facing);
+			if (candidate.x0 == x && candidate.z0 == z) {
+				bowFacing = facing;
+				break;
+			}
+		}
+		bowPoseTicks = 0;
+	}
+
+	int bowShotFacing() { return bowFacing; }
+
+	int bowShotFrame() {
+		if (bowPoseTicks < 0) return -1;
+		if (bowPoseTicks < 3) return 0;
+		return bowPoseTicks < BOW_RELEASE_TICK ? 1 : 2;
+	}
+
+	void tickBowShot() {
+		if (bowPoseTicks >= 0 && ++bowPoseTicks >= 15) bowPoseTicks = -1;
+	}
+
+	int visibleProjectileRange(int maximum) {
+		if (!incomingBowArrow) return projectileRange;
+		int flightTicks = maximum - BOW_RELEASE_TICK;
+		if (projectileRange > flightTicks) return -1;
+		return projectileRange * maximum / flightTicks;
+	}
+
 	private long attackPoseStarted;
 	private ORSCharacterDirection attackFacing;
 
@@ -130,6 +168,8 @@ public final class ORSCharacter {
 
 	public void clearTransientVisualState() {
 		attackFacing = null;
+		bowPoseTicks = -1;
+		incomingBowArrow = false;
 		if (clericBuffPlayback != null) clericBuffPlayback.clear();
 		if (clericCursePlayback != null) clericCursePlayback.clear();
 		bubbleItem = 0;
