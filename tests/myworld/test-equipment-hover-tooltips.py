@@ -92,7 +92,8 @@ def main() -> None:
             "equipment click gate")
     require(client, "newPacket(Opcodes.Out.ITEM_UNEQUIP_FROM_EQUIPMENT.getOpcode());",
             "direct click unequip packet")
-    require(client, "this.packetHandler.getClientStream().bufferBits.putByte(j);",
+    require(client, "sendUnequipFromEquipment(hovered);", "scaled direct click unequips hovered slot")
+    require(client, "packetHandler.getClientStream().bufferBits.putByte(slot);",
             "equipment slot packet mapping")
     require(client, 'MenuItemAction.ITEM_UNEQUIP_FROM_EQUIPMENT, "Remove"',
             "existing equipment context-menu label")

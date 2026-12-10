@@ -2017,7 +2017,7 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 						if (crumbleResources == null) {
 							return;
 						}
-                        final com.openrsc.server.model.combat.AttackCommitment crumbleAttack = com.openrsc.server.model.combat.AttackState.commitAttack(getPlayer());
+                        final com.openrsc.server.model.combat.AttackCommitment crumbleAttack = com.openrsc.server.model.combat.AttackState.commitAttack(getPlayer(), affectedMob);
                         final com.openrsc.server.model.combat.AttackRoll crumbleRoll = crumbleAttack.isSuppressed() ? com.openrsc.server.model.combat.AttackRoll.normal(0) : CombatFormula.rollMagicDamage(getPlayer(),affectedMob,Constants.CRUMBLE_UNDEAD_MAX);
                         int damaga = crumbleRoll.getDamage();
 						final int crumbleExperienceBefore = getPlayer().getSkills()
@@ -2050,7 +2050,7 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 						if (ibanResources == null) {
 							return;
 						}
-                        final com.openrsc.server.model.combat.AttackCommitment ibanAttack = com.openrsc.server.model.combat.AttackState.commitAttack(getPlayer());
+                        final com.openrsc.server.model.combat.AttackCommitment ibanAttack = com.openrsc.server.model.combat.AttackState.commitAttack(getPlayer(), affectedMob);
 						final int ibanExperienceBefore = getPlayer().getSkills()
 							.getExperience(getMagicId(getPlayer(), spell));
 						final double ibanDamageCapPercent = SpellClassification.getSpellDamageCapPercent(spellEnum);
@@ -2116,7 +2116,7 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 						if (godSpellResources == null) {
 							return;
 						}
-                        final com.openrsc.server.model.combat.AttackCommitment godAttack = com.openrsc.server.model.combat.AttackState.commitAttack(getPlayer());
+                        final com.openrsc.server.model.combat.AttackCommitment godAttack = com.openrsc.server.model.combat.AttackState.commitAttack(getPlayer(), affectedMob);
 						final int godSpellExperienceBefore = getPlayer().getSkills()
 							.getExperience(getMagicId(getPlayer(), spell));
 
@@ -2170,7 +2170,7 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 						if (boltResources == null) {
 							return;
 						}
-                        final com.openrsc.server.model.combat.AttackCommitment boltAttack = com.openrsc.server.model.combat.AttackState.commitAttack(getPlayer());
+                        final com.openrsc.server.model.combat.AttackCommitment boltAttack = com.openrsc.server.model.combat.AttackState.commitAttack(getPlayer(), affectedMob);
 						final int boltExperienceBefore = getPlayer().getSkills()
 							.getExperience(getMagicId(getPlayer(), spell));
 
@@ -2201,7 +2201,7 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 						if (defaultSpellResources == null) {
 							return;
 						}
-                        final com.openrsc.server.model.combat.AttackCommitment defaultAttack = com.openrsc.server.model.combat.AttackState.commitAttack(getPlayer());
+                        final com.openrsc.server.model.combat.AttackCommitment defaultAttack = com.openrsc.server.model.combat.AttackState.commitAttack(getPlayer(), affectedMob);
 						final int defaultSpellExperienceBefore =
 							getPlayer().getSkills().getExperience(
 								getMagicId(getPlayer(), spell));

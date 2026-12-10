@@ -618,7 +618,7 @@ public class NpcBehavior {
 			com.openrsc.server.content.monsterslayer.NagaCombat.THROW_TICKS);
 
     final com.openrsc.server.model.combat.AttackCommitment attack =
-        com.openrsc.server.model.combat.AttackState.commitAttack(npc);
+        com.openrsc.server.model.combat.AttackState.commitAttack(npc, target);
         com.openrsc.server.content.npccombat.CanonicalNpcCombat.committed(npc,interval.ticks);
 		if (profile.usesRangedProjectiles()) {
 

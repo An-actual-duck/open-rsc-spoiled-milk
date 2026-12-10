@@ -36,6 +36,7 @@ import com.openrsc.server.plugins.PluginInterruptedException;
 import com.openrsc.server.util.rsc.DataConversions;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import com.openrsc.server.model.entity.update.CombatEffect;
 
 public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, OpcodeIn> {
 
@@ -79,11 +80,12 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				if (!player.getConfig().WANT_CUSTOM_BANKS) return;
 				handleBankInsert(player, payload);
 				break;
-			case INVENTORY_INSERT:
-				handleInventoryInsert(player, payload);
-				break;
-			case INVENTORY_SWAP:
-				handleInventorySwap(player, payload);
+			case INVENTORY_INSERT: // Historical wire option 4 swaps two items.
+			case INVENTORY_SWAP:   // Wire option 5 shifts the intervening items.
+				if (player.getCarriedItems().getInventory().reorder(payload.slot, payload.to,
+						option == InterfaceOptions.INVENTORY_SWAP, payload.inventoryItem)) {
+					ActionSender.sendInventory(player);
+				}
 				break;
 			case CANCEL_BATCH:
 				if (!player.getConfig().BATCH_PROGRESSION) return;
@@ -145,6 +147,12 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				if (player.isUsingCustomClient()) {
 					player.setAttribute(ProductionSession.TABS_CLIENT_ATTRIBUTE, true);
 					player.setAttribute(ProductionTabs.STATION_CLIENT_ATTRIBUTE, payload.value == 1);
+				}
+				break;
+			case ATTACK_POSES:
+				if (player.isUsingCustomClient() && !player.getAttribute(CombatEffect.ATTACK_POSE_CLIENT, false)) {
+					player.setAttribute(CombatEffect.ATTACK_POSE_CLIENT, true);
+					player.getUpdateFlags().queueAttackPose(new CombatEffect(player, CombatEffect.ATTACK_POSES_ENABLED));
 				}
 				break;
 			case TUTORIAL_REWARD_CLOSED:
@@ -456,21 +464,6 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 		if (changed) {
 			ActionSender.showBank(player);
 		}
-	}
-
-	private void handleInventoryInsert(Player player, OptionsStruct payload) {
-		int slot = payload.slot;
-		int to = payload.to;
-
-		player.getCarriedItems().getInventory().swap(slot, to);
-	}
-
-	private void handleInventorySwap(Player player, OptionsStruct payload) {
-		int slot = payload.slot;
-		int to = payload.to;
-
-		player.getCarriedItems().getInventory().insert(slot, to);
-		ActionSender.sendInventory(player);
 	}
 
 	private void handleIronmanMode(final Player player, final OptionsStruct payload) {

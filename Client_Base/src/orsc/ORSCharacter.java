@@ -5,6 +5,24 @@ import com.openrsc.client.entityhandling.defs.SpriteDef;
 import orsc.enumerations.ORSCharacterDirection;
 
 public final class ORSCharacter {
+	private long attackPoseStarted;
+	private ORSCharacterDirection attackFacing;
+
+	void startAttackPose(int facing, long now) {
+		attackFacing = ORSCharacterDirection.lookup(8 + facing);
+		attackPoseStarted = now;
+	}
+
+	int attackFrame(long now) {
+		long elapsed = now - attackPoseStarted;
+		if (attackFacing == null || elapsed < 0 || elapsed >= 360) return 0;
+		return elapsed < 60 || elapsed >= 220 ? 1 : 2;
+	}
+
+	ORSCharacterDirection attackDirection(long now) {
+		return attackFrame(now) != 0 ? attackFacing : direction;
+	}
+
 	public long npcProjectileAttackStartedMillis;
 	public int darkBeastPose;
 	public int abyssalPoseCode;
@@ -111,6 +129,7 @@ public final class ORSCharacter {
     public void tickHitSplats() { floatingHitSplats.advance(FloatingHitSplatState.now()); }
 
 	public void clearTransientVisualState() {
+		attackFacing = null;
 		if (clericBuffPlayback != null) clericBuffPlayback.clear();
 		if (clericCursePlayback != null) clericCursePlayback.clear();
 		bubbleItem = 0;

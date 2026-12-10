@@ -4963,6 +4963,7 @@ public class PacketHandler {
 				}
 			} else if (updateType == 10) {
 				int effectType = packetsIncoming.getUnsignedByte();
+				if (mc.receiveAttackPose(npc, effectType)) continue;
 					if (npc != null) {
 						if (effectType > 0 && !ClericBlessingContract.isRecipientOnlyBuffAnimation(effectType)
 							&& !ClericBlessingContract.isNpcCurseAnimation(effectType)
@@ -5983,6 +5984,7 @@ public class PacketHandler {
 				}
 			} else if (updateType == 10) {
 				int effectType = packetsIncoming.getUnsignedByte();
+				if (mc.receiveAttackPose(player, effectType)) continue;
 					if (player != null) {
 						if (effectType > 0 && !ClericBlessingContract.isRecipientOnlyBuffAnimation(effectType)
 							&& !ClericBlessingContract.isNpcCurseAnimation(effectType)) {
