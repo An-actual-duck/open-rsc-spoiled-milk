@@ -92,6 +92,10 @@ public final class NativeHdInterfaceFixture {
 			if (tick == 8 || tick == 40) check(range == (tick == 8 ? 40 : 0), "Flight endpoints");
 			caster.tickBowShot();
 		}
+		caster.startThrowPose(2, 1500, (4 << 12) | 1200);
+		caster.layerAnimation[4] = 0;
+		check(caster.appearanceForAttack(4, 1550) == 1200, "Last thrown item stays in the hand during its swing");
+		check(caster.appearanceForAttack(4, 1720) == 0 && caster.appearanceForAttack(4, 1900) == 0, "Empty hand after final throw");
 		caster.startBowShot(target);
 		caster.clearTransientVisualState();
 		check(caster.bowShotFrame() == -1, "Despawn clears bow draw");

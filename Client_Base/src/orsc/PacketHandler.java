@@ -441,7 +441,10 @@ public class PacketHandler {
 		readyPredictionBuiltCells = 0;
 	}
 
+	private static final int SHORTBOW_ARROW = 46;
+
 	private SpriteDef getProjectileDefForUpdate(int sprite, String targetType, int targetServerIndex, int shooterServerIndex) {
+		if (sprite == SHORTBOW_ARROW) sprite = EntityHandler.PROJECTILE_TYPES.ARROW.id();
 		if (sprite < 0 || sprite >= EntityHandler.projectiles.size()) {
 			return null;
 		}
@@ -4943,7 +4946,7 @@ public class PacketHandler {
 					npc.attackingNpcServerIndex = -1;
 					npc.attackingPlayerServerIndex = shooterServerIndex;
 					npc.incomingProjectileSprite = getProjectileDefForUpdate(sprite, "npc", sender, shooterServerIndex);
-					npc.incomingBowArrow = mc.startBowShot(shooterServerIndex, npc);
+					npc.incomingBowArrow = mc.startBowShot(shooterServerIndex, npc, sprite == SHORTBOW_ARROW);
 				}
 			} else if (updateType == 5) {
 				int skull = packetsIncoming.getUnsignedByte();
@@ -5898,7 +5901,7 @@ public class PacketHandler {
 					player.attackingNpcServerIndex = -1;
 					player.attackingPlayerServerIndex = shooterServerIndex;
 					player.incomingProjectileSprite = getProjectileDefForUpdate(sprite, "player", playerServerIndex, shooterServerIndex);
-					player.incomingBowArrow = mc.startBowShot(shooterServerIndex, player);
+					player.incomingBowArrow = mc.startBowShot(shooterServerIndex, player, sprite == SHORTBOW_ARROW);
 				}
 			} else if (updateType == 5) {
 				if (player == null) {
@@ -5988,6 +5991,11 @@ public class PacketHandler {
 				}
 			} else if (updateType == 10) {
 				int effectType = packetsIncoming.getUnsignedByte();
+				if (effectType >= 129 && effectType < 137) {
+					int heldLayer = packetsIncoming.getShort() & 0xffff;
+					if (player != null) player.startThrowPose(effectType - 129, System.currentTimeMillis(), heldLayer);
+					continue;
+				}
 				if (mc.receiveAttackPose(player, effectType)) continue;
 					if (player != null) {
 						if (effectType > 0 && !ClericBlessingContract.isRecipientOnlyBuffAnimation(effectType)

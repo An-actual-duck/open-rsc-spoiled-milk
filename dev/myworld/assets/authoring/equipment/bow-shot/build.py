@@ -1,5 +1,5 @@
 """Native Classic combat-profile poses; RGB in the arm maps encodes source pixel coordinates."""
-from math import hypot
+from math import cos, hypot, radians, sin
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -46,7 +46,7 @@ def torso_map():
             layer.putpixel((x,y), (sx+1, y+1, 1, 255))
     return layer
 
-def bow(frame, blood):
+def bow(frame, blood, with_arrow=True):
     im = Image.new('RGBA', (W, H))
     draw = ImageDraw.Draw(im)
     grip, nock = KEYS[frame][0][2], KEYS[frame][1][2]
@@ -64,13 +64,66 @@ def bow(frame, blood):
         draw.line(path,fill='#9a9a9a',width=2)
         draw.line([(x+1,y) for x,y in path[1:]],fill='#e3e3e3')
     draw.line([(gx,gy-2),(gx,gy+2)],fill='#755038',width=2)
-    if frame != 2:
+    if frame != 2 and with_arrow:
         nx, ny=nock
         end=(nx+28,ny+round((gy-ny)*28/max(1,gx-nx)))
         draw.line([nock,end],fill='#aa7546')
         draw.line([(nx,ny-1),(nx+3,ny)],fill='#ecdfc3')
         draw.point(end,fill='#d8dcd4')
     return im
+
+# Trigger, elevation of the stock and forward hand under the stock, in combat-canvas pixels.
+CROSSBOW_KEYS = [
+    ((31, 43), 15, (45, 48)),
+    ((28, 32), -6, (45, 34)),
+    ((25, 31), -13, (43, 31)),
+]
+CROSSBOW_PROFILES = ("crossbow", "saradomincrossbow", "guthixcrossbow", "zamorakcrossbow")
+
+
+def crossbow(frame, name):
+    # Use the same native profile that the actual equipped item uses while walking.
+    if name == "crossbow":
+        source = Path(__file__).resolve().parents[1] / "god-crossbows/inputs/07.png"
+    else:
+        family = name.removesuffix("crossbow")
+        source = OUT.parent / "god-crossbows" / family / "07.png"
+    original = Image.open(source).convert("RGBA")
+    trigger, angle, _ = CROSSBOW_KEYS[frame]
+    # Register native stock just aft of the trigger; NEAREST preserves material masks.
+    c, s = cos(radians(angle)), sin(radians(angle))
+    tx, ty = trigger
+    im = original.transform((W,H), Image.Transform.AFFINE,
+                            (c, s, 23-c*tx-s*ty, -s, c, 52+s*tx-c*ty),
+                            Image.Resampling.NEAREST)
+    def project(x, y):
+        return round(tx+c*(x-23)-s*(y-52)), round(ty+s*(x-23)+c*(y-52))
+    if frame < 2:
+        draw=ImageDraw.Draw(im)
+        draw.line([project(24, 49), project(53, 52)],fill="#9a7749")
+        draw.line([project(24, 48), project(27, 49)],fill="#e6d9b5")
+        draw.line([project(51, 52), project(53, 52)],fill="#d4dcdf")
+    return im
+
+
+def shortbow(frame):
+    # Both hands register exactly as the larger bow; shorten the stave about the grip.
+    # Keep the nocked arrow horizontal and full length.
+    im = bow(frame, False, with_arrow=False)
+    grip, nock = KEYS[frame][0][2], KEYS[frame][1][2]
+    gx, gy = grip
+    compact = im.transform((W,H), Image.Transform.AFFINE,
+                           (1,0,0,0,1.42,gy*(1-1.42)),Image.Resampling.NEAREST)
+    if frame < 2:
+        nx, ny = nock
+        arrow_y=gy+round((ny-gy)/1.42)
+        arrow=ImageDraw.Draw(compact)
+        tip = (nx+28, arrow_y+round((gy-arrow_y)*28/max(1,gx-nx)))
+        arrow.line([(nx,arrow_y),tip], fill="#aa7546")
+        arrow.line([(nx,arrow_y-1),(nx+3,arrow_y)],fill="#ecdfc3")
+        arrow.point(tip,fill="#d8dcd4")
+    return compact
+
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
@@ -81,6 +134,17 @@ def main():
         for name,blood in [('longbow',False),('leachingbow',True)]:
             bow(i,blood).save(OUT/f'{name}-{i}.png')
     atlas.save(OUT/'arm-map.png')
+    cross_map = Image.new('RGBA',(W*3,H*3))
+    for frame,(trigger,angle,support) in enumerate(CROSSBOW_KEYS):
+        shortbow(frame).save(OUT/f'shortbow-{frame}.png')
+        for name in CROSSBOW_PROFILES:
+            crossbow(frame,name).save(OUT/f'{name}-{frame}.png')
+        elbow = ((31,47), (33,42), (32,41))[frame]
+        near_elbow = ((22,49), (13,46), (13,44))[frame]
+        maps = [torso_map(), map_arm(((23,30),elbow,support)), map_arm(((23,30),near_elbow,trigger))]
+        for row,layer in enumerate(maps):
+            cross_map.paste(layer,(frame*W,row*H))
+    cross_map.save(OUT/'crossbow-arm-map.png')
 
 if __name__=='__main__':
     main()
