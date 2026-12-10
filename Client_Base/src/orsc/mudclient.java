@@ -18468,10 +18468,10 @@ public final class mudclient implements Runnable {
 		return true;
 	}
 
-	public boolean handleWorldMapKey(int code) {
+	public boolean handleWorldMapKey(int code, char character, boolean shortcut) {
 		WorldMapWindow map = worldMapWindow;
 		if (map == null) return false;
-		if (code == java.awt.event.KeyEvent.VK_ESCAPE) map.requestClose();
+		map.key(code, character, shortcut);
 		return true;
 	}
 

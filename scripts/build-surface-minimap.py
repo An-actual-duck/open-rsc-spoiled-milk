@@ -269,7 +269,7 @@ def bake(package):
         raise ValueError("Landmark level does not exist in the installed terrain")
 
     palette = b"".join(struct.pack(">I", color) for color in colors)
-    manifest_header = b"RMAP\x03" + hashlib.sha256(manifest).digest()
+    manifest_header = b"RMAP\x04" + hashlib.sha256(manifest).digest()
     for level, records in sorted(sectors_by_level.items()):
         placements = placements_by_level.get(level, {"npcs": [], "scenery": []})
         markers = bake_landmarks(collect_landmarks(placements, featured[level], catalog))
@@ -277,8 +277,8 @@ def bake(package):
         for record in sorted(records, key=lambda item: (item["sectorX"], item["sectorY"])):
             encoded = bake_sector(read_verified(package, record), record["encoding"], overlays, palette_indices,
                                   visible_walls, level == 0)
-            if encoded:
-                blocks.append(struct.pack(">hhH", record["sectorX"], record["sectorY"], len(encoded)) + encoded)
+            # Empty artwork still represents a sector in the installed world.
+            blocks.append(struct.pack(">hhH", record["sectorX"], record["sectorY"], len(encoded)) + encoded)
         header = manifest_header + struct.pack(">hBHH", level, len(colors), len(blocks), len(markers))
         yield atlas_name(level), header + palette + b"".join(markers) + b"".join(blocks), len(markers)
 
