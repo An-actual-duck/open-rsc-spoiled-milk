@@ -20,6 +20,17 @@ PLAN = ROOT / (
 
 
 class PrivateServerLaunchersTest(unittest.TestCase):
+    def test_private_clients_enable_hd_interface(self):
+        for name in ("client.bat", "client.sh"):
+            with self.subTest(launcher=name):
+                self.assertIn("-Dspoiledmilk.nativeHdInterface=true",
+                              (PRIVATE / name).read_text(encoding="utf-8"))
+
+    def test_windows_client_prepares_opengl_before_building(self):
+        client = (PRIVATE / "client.bat").read_text(encoding="utf-8")
+        self.assertLess(client.index('download-lwjgl.ps1" -JavaHome "%JAVA_HOME%"'),
+                        client.index('call "%ANT_BIN%" compile-and-run'))
+
     def test_unix_client_delegates_to_guarded_dev_target(self):
         client = (PRIVATE / "client.sh").read_text(encoding="utf-8")
         self.assertIn(

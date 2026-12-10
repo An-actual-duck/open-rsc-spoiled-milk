@@ -8,4 +8,5 @@ echo "Spoiled Milk local client"
 echo "This points the repo client at the private development server."
 echo
 
-exec "$ROOT_DIR/scripts/run-client.sh" --dev
+CLIENT_JVM_ARGS="-Dspoiledmilk.nativeHdInterface=true ${CLIENT_JVM_ARGS:-}" \
+  exec "$ROOT_DIR/scripts/run-client.sh" --dev

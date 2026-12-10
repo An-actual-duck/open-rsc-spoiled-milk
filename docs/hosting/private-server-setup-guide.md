@@ -22,6 +22,12 @@ The standard release connects to a public server that anyone is welcome to join.
 6. Run the client file for your system.
 7. Register or log in from the client.
 
+The private desktop clients enable the same HD interface as the player
+download. On Windows, `client.bat` downloads the OpenGL libraries if they are
+missing. On Linux, run `scripts/download-lwjgl.sh` to install the libraries
+before starting the client. If you see the basic Scaling controls in the
+Graphics tab, check the launcher for an OpenGL error.
+
 On Windows, closing the private server window also stops the local server.
 
 The first server launch creates a local save database for you. After that, the
