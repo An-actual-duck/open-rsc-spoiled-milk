@@ -87,15 +87,14 @@ than relying on the recorded counts.
 
 ## Shipped Ant dependency and classpath inventory
 
-All 21 jars under `server/lib` are tracked repository inputs. `compile_core`
-names 20 directly; `log4j-slf4j18-impl-2.17.0.jar` is not a direct compiler
-entry. The `zipgroupfileset` still merges **all 21** into `core.jar`, and both
-runtime targets include `server/lib/*`, so every shipped jar is also supplied
-externally at runtime.
+All 20 jars under `server/lib` are tracked repository inputs. `compile_core`
+names 19 directly. The `log4j-slf4j2-impl` bridge is loaded at runtime and
+routes SLF4J 2.x messages to Log4j. The `zipgroupfileset` merges all 20 jars
+into `core.jar`, and both runtime targets also include `server/lib/*`.
 
 | Shipped jar | Direct `compile_core` entry | Included in fat jar | Included by runtime wildcard |
 | --- | --- | --- | --- |
-| `JDA-4.0.0_55-withDependencies.jar` | yes | yes | yes |
+| `JDA-6.6.0-withDependencies-no-opus.jar` | yes | yes | yes |
 | `commons-codec-1.14.jar` | yes | yes | yes |
 | `commons-compress-1.18.jar` | yes | yes | yes |
 | `commons-lang-2.6.jar` | yes | yes | yes |
@@ -106,13 +105,12 @@ externally at runtime.
 | `guava-30.1.1-jre.jar` | yes | yes | yes |
 | `guice-5.0.2-jar-with-dependencies.jar` | yes | yes | yes |
 | `json-20190722.jar` | yes | yes | yes |
-| `log4j-api-2.17.0.jar` | yes | yes | yes |
-| `log4j-core-2.17.0.jar` | yes | yes | yes |
-| `log4j-iostreams-2.17.0.jar` | yes | yes | yes |
-| `log4j-slf4j18-impl-2.17.0.jar` | no | yes | yes |
+| `log4j-api-2.25.6.jar` | yes | yes | yes |
+| `log4j-core-2.25.6.jar` | yes | yes | yes |
+| `log4j-iostreams-2.25.6.jar` | yes | yes | yes |
+| `log4j-slf4j2-impl-2.25.6.jar` | no | yes | yes |
 | `mysql-connector-j-9.4.0.jar` | yes | yes | yes |
 | `netty-all-4.1.33.Final.jar` | yes | yes | yes |
-| `slf4j-nop-2.0.0-alpha5.jar` | yes | yes | yes |
 | `sqlite-jdbc-3.34.0.jar` | yes | yes | yes |
 | `xpp3-1.1.4c.jar` | yes | yes | yes |
 | `xstream-1.4.18.jar` | yes | yes | yes |
@@ -169,9 +167,7 @@ Known declaration differences include:
 | XStream | 1.4.18 | 1.4.9 | version drift |
 | Guice | filename identifies 5.0.2 fat jar | 5.0.1 | version and packaging drift |
 | Netty All | 4.1.33.Final | 4.1.107.Final | version drift |
-| Log4j SLF4J binding | `log4j-slf4j18-impl` 2.17.0 | `log4j-slf4j-impl` 2.17.0 | artifact drift |
 | Commons Collections 4 | no standalone shipped jar (bundled transitively in fat inputs) | 4.0 | graph/packaging drift |
-| SLF4J NOP | explicit 2.0.0-alpha5 shipped jar | no direct declaration | graph drift |
 
 JDA's local jar, GitLab4J, MySQL connector, SQLite JDBC, Disruptor,
 Commons Lang/Compress/Codec, Log4j API/core/iostreams, JSON, XPP3, and Guava have

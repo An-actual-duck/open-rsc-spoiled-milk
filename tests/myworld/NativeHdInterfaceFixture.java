@@ -11,6 +11,7 @@ public final class NativeHdInterfaceFixture {
 	public static void main(String[] args) throws IOException {
 		boolean preview = Boolean.getBoolean("spoiledmilk.nativeHdInterface");
 		RenderSurfaceSettings.Mode expected = preview ? RenderSurfaceSettings.Mode.FULL_HD : RenderSurfaceSettings.Mode.WIDE;
+		check(RenderSurfaceSettings.Mode.from("") == expected, "Default surface follows HD interface selection");
 		check(RenderSurfaceSettings.getMode() == expected, "Explicit 1080p selection");
 		check(RenderSurfaceSettings.getWidth() == (preview ? 1920 : 960), "Framebuffer width");
 		check(RenderSurfaceSettings.getHeight() == (preview ? 1080 : 540), "Framebuffer height");

@@ -7,9 +7,9 @@ The standard release connects to a public server that anyone is welcome to join.
 
 ## First Time Setup
 
-1. Install Java if you do not already have it.
-   - Windows: search for `Adoptium Temurin Java 17`, download the Windows
-     installer, and run it.
+1. Install a Java Development Kit (JDK) if you do not already have one.
+   - Windows: install the `Adoptium Temurin JDK 17`. The launchers look for a
+     JDK in `JAVA_HOME`, standard installation folders and on `PATH`.
    - Linux: install Java from your distro app store or package manager. Java 17
      is a good choice.
 2. Download this repo.
@@ -22,6 +22,17 @@ The standard release connects to a public server that anyone is welcome to join.
 6. To play with the released interface, extract the [private client ZIP](https://github.com/An-actual-duck/spoiled-milk-private-server/releases/latest/download/spoiled-milk-private-client.zip). Open its `client` folder and start **Play Spoiled Milk.cmd** (Windows), **Play Spoiled Milk.command** (macOS), or `sh ./play-spoiled-milk.sh` (Linux). Its defaults connect to the Core server on this PC at `127.0.0.1:43615`. Developers can also use the repo client launcher.
 7. Register or log in from the client.
 
+The private desktop clients enable the same HD interface as the player
+download. On Windows, `client.bat` repairs missing or damaged cached OpenGL
+libraries. If a download fails, the launcher can build and start the software
+client. On Linux, run `scripts/download-lwjgl.sh` to install the libraries
+before starting the client.
+
+On Windows, closing the private server window requests a graceful shutdown
+and lets the server save players before it stops. Keep the window open until
+everyone is ready to leave. If the server hangs during shutdown, the launcher
+forces its processes to stop after 90 seconds.
+
 The first server launch creates a local save database for you. After that, the
 same database is reused so characters and progress remain.
 
@@ -31,7 +42,8 @@ The server launcher does these steps for you:
 
 - Checks that Java is available.
 - Creates `server/inc/sqlite/myworld_dev.db` if it does not exist yet.
-- Points the repo client to `localhost` and port `43615`.
+- Points the repo client to `localhost` and the `server_port` in
+  `server/myworld.conf`. The default is `43615`.
 - Builds the server.
 - Starts the server.
 
@@ -64,18 +76,8 @@ If your friends are on the same home network:
    - Windows: open Command Prompt, type `ipconfig`, and look for `IPv4 Address`.
    - Linux: open Network settings and check connection details, or open Terminal
      and type `hostname -I`.
-3. Give your friends that local IP address and the port `43615`.
-4. Their client needs to use your local IP address instead of `localhost`.
-
-Example:
-
-```text
-192.168.1.50
-43615
-```
-
-`localhost` only means "this same computer", so your friends cannot use
-`localhost` unless the server is running on their own machine.
+3. Give your friends that address and the `server_port` from `server/myworld.conf` (default `43615`).
+4. On each friend's computer, follow **Changing the client address** below.
 
 ## Playing Over The Internet
 
@@ -83,9 +85,9 @@ Hosting over the internet usually requires port forwarding.
 
 1. Find your public IP address by searching the web for `what is my IP`.
 2. Log in to your router.
-3. Forward TCP port `43615` to the computer running the server.
-4. Allow TCP port `43615` through your computer firewall if it asks.
-5. Give your friends your public IP address and port `43615`.
+3. Forward the configured TCP port to the computer running the server.
+4. Allow incoming connections on that port through the host firewall.
+5. Give your friends your public address and forwarded port. They enter those in the private client as described below.
 
 Every router is different. The easiest search is usually:
 
@@ -95,24 +97,18 @@ your router model port forward
 
 If your public IP address changes later, your friends will need the new address.
 
-## Changing The Client Address
+## Changing the client address
 
-The repo client reads its server address from these two files:
+Download and extract the [private client ZIP](https://github.com/An-actual-duck/spoiled-milk-private-server/releases/latest/download/spoiled-milk-private-client.zip). Open the top-level `Config.txt` alongside the `client` folder. Set `ip` and `port` to the values your host gave you. For example, a friend on the same network might use:
 
-```text
-Client_Base/Cache/ip.txt
-Client_Base/Cache/port.txt
+```ini
+ip=192.168.1.50
+port=43617
 ```
 
-For playing on the same computer as the server:
+Save the file, then open the `client` folder and use the Play launcher from step 6. It reads your settings on each launch. For solo play on the host PC, the defaults are `127.0.0.1` and `43615`.
 
-```text
-ip.txt: localhost
-port.txt: 43615
-```
-
-For friends joining over LAN or internet, `ip.txt` should contain the host
-computer's LAN IP or public IP instead.
+The source launchers in `scripts/private-server` are for development on the host PC. They set the source client's cache address to `localhost` each time they run.
 
 ## Save Data And Resets
 
@@ -132,10 +128,13 @@ seed.
 
 - The server window closes right away: Java may not be installed, or the files
   may not have been extracted correctly.
-- The client says it cannot connect: make sure the server window is still open.
+- Windows says the private server is already starting or its port is in
+  use: check the first server window. Once the world is online, run the client.
+- If the client is waiting for the server, start the server and keep its window open. The client retries automatically while the connection is refused.
 - Friends cannot connect: check that they are using your IP address, not
   `localhost`.
 - Internet friends cannot connect: port forwarding or firewall settings are the
   usual cause.
-- Another app is already using the port: change `server_port` in
-  `server/myworld.conf`, then use the same number in `Client_Base/Cache/port.txt`.
+- If another app uses the port, change `server_port` in `server/myworld.conf`
+  and restart the server and local client launchers. Both read the configured
+  port.

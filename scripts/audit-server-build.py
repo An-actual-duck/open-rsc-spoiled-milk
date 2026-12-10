@@ -244,6 +244,17 @@ def artifact_inventory(require_artifacts: bool) -> tuple[dict, list[str]]:
 
     if result.get("core", {}).get("present"):
         core_classes = jar_classes(CORE_JAR)
+        provider_path = "META-INF/services/org.slf4j.spi.SLF4JServiceProvider"
+        with zipfile.ZipFile(CORE_JAR) as core:
+            descriptors = [entry for entry in core.infolist() if entry.filename == provider_path]
+            providers = [
+                provider.strip()
+                for entry in descriptors
+                for line in core.read(entry).decode("utf-8").splitlines()
+                if (provider := line.partition("#")[0]).strip()
+            ]
+        if len(descriptors) != 1 or providers != ["org.apache.logging.slf4j.SLF4JServiceProvider"]:
+            errors.append(f"core.jar must ship one Log4j SLF4J provider descriptor; found {providers}")
         for prefix in TEST_ONLY_CLASS_PREFIXES:
             if any(name.startswith(prefix) for name in core_classes):
                 errors.append(f"core.jar unexpectedly contains test fixture {prefix}")

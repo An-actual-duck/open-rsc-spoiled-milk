@@ -25,8 +25,8 @@ def main():
         raise SystemExit('Set STAGED_LOGIN_CORE_JAR to a current server/core.jar dependency')
     javac = os.environ.get('JAVAC', '/usr/lib/jvm/java-21-openjdk-amd64/bin/javac')
     java = str(Path(javac).with_name('java'))
-    classpath = os.pathsep.join([str(ROOT / 'server/lib/log4j-api-2.17.0.jar'),
-        str(ROOT / 'server/lib/log4j-core-2.17.0.jar'), str(core), str(ROOT / 'server/lib/*')])
+    classpath = os.pathsep.join([str(ROOT / 'server/lib/log4j-api-2.25.6.jar'),
+        str(ROOT / 'server/lib/log4j-core-2.25.6.jar'), str(core), str(ROOT / 'server/lib/*')])
     commands = [[javac, '-proc:none', '-source', '8', '-target', '8', '-sourcepath', '',
         '-cp', classpath, '-d', str(output)] + [str(SERVER / name) for name in FILES]
         + [str(ROOT / 'tests/myworld/StagedLoginServerFixture.java')],

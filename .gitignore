@@ -162,8 +162,9 @@ server/run/
 
 Client_Base/Cache/discord_inuse.txt
 
-# Local LWJGL bootstrap artifacts. Recreate with scripts/download-lwjgl.sh.
+# Local LWJGL bootstrap artifacts. Recreate with scripts/download-lwjgl.sh or .ps1.
 PC_Client/lib/lwjgl/*.jar
+PC_Client/lib/lwjgl/*.tmp
 
 server/create_db.log
 server/create_db_error.log

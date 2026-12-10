@@ -115,6 +115,10 @@ public final class Renderer3DSettings {
         browserPresentationAvailable = available;
     }
 
+	public static boolean isOpenGLPresentationAvailable() {
+		return openGLPresentationAvailable;
+	}
+
 	public static void setOpenGLPresentationAvailable(boolean available) {
 		openGLPresentationAvailable = available;
 	}
