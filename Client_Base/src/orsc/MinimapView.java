@@ -40,18 +40,19 @@ final class MinimapView {
 			  double worldX, double worldY, ORSCharacter ownPlayer, ORSCharacter[] players, int playerCount,
 			  ORSCharacter[] npcs, int npcCount, int tileSize, int mouseX, int mouseY) {
 		drawMap(surface, frame, atlasFor(terrain), worldX, worldY, worldX, worldY, ownPlayer, players, playerCount,
-			npcs, npcCount, tileSize, mouseX, mouseY);
+			npcs, npcCount, tileSize, mouseX, mouseY, true, null);
 	}
 
 	void drawWorld(MudClientGraphics surface, MapViewport frame, MinimapAtlas active,
-				   double cameraX, double cameraY, double playerX, double playerY, int mouseX, int mouseY) {
-		drawMap(surface, frame, active, cameraX, cameraY, playerX, playerY, null, null, 0, null, 0, 0, mouseX, mouseY);
+				   double cameraX, double cameraY, double playerX, double playerY, int mouseX, int mouseY,
+				   boolean playerOnFloor, WorldMapWindow.Location flag) {
+		drawMap(surface, frame, active, cameraX, cameraY, playerX, playerY, null, null, 0, null, 0, 0, mouseX, mouseY, playerOnFloor, flag);
 	}
 
 	private void drawMap(MudClientGraphics surface, MapViewport frame, MinimapAtlas active,
 						 double worldX, double worldY, double playerX, double playerY, ORSCharacter ownPlayer,
 						 ORSCharacter[] players, int playerCount, ORSCharacter[] npcs, int npcCount,
-						 int tileSize, int mouseX, int mouseY) {
+						 int tileSize, int mouseX, int mouseY, boolean playerOnFloor, WorldMapWindow.Location flag) {
 		this.worldX = worldX;
 		this.worldY = worldY;
 		centerX = (frame.left + frame.right) / 2;
@@ -87,20 +88,24 @@ final class MinimapView {
 			int playerScreenY = pixelY(playerY);
 			int playerRadius = frame.dotRadius + 1;
 			int border = playerRadius + 1;
-			if (frame.contains(playerScreenX - border, playerScreenY - border)
+			if (playerOnFloor && frame.contains(playerScreenX - border, playerScreenY - border)
 				&& frame.contains(playerScreenX + border, playerScreenY + border)) {
 				drawLocalPlayer(surface, playerScreenX, playerScreenY, playerRadius);
 			}
+			if (flag != null) drawFlag(surface, frame, pixelX(flag.x + 0.5), pixelY(flag.y + 0.5));
 			drawNorth(surface, frame);
-			if (hoveredLandmark != null) drawLandmarkTooltip(surface, frame);
+			if (hoveredLandmark != null) drawLandmarkTooltip(surface, frame, flag);
 		} finally {
 			surface.clearClip();
 		}
 	}
 
 	MinimapAtlas atlasFor(NativeLayeredTerrainSnapshot terrain) {
+		return terrain == null ? null : atlasFor(terrain, terrain.getLevel());
+	}
+
+	MinimapAtlas atlasFor(NativeLayeredTerrainSnapshot terrain, int level) {
 		if (terrain == null || !"global".equals(terrain.getWorldSpace())) return null;
-		int level = terrain.getLevel();
 		if (!atlases.containsKey(level)) {
 			MinimapAtlas loaded = null;
 			try {
@@ -111,7 +116,7 @@ final class MinimapView {
 			atlases.put(level, loaded);
 		}
 		MinimapAtlas loaded = atlases.get(level);
-		return loaded != null && loaded.matches(terrain) ? loaded : null;
+		return loaded != null && loaded.matchesWorld(terrain) ? loaded : null;
 	}
 
 	private void drawTerrain(MudClientGraphics surface, MapViewport frame) {
@@ -176,7 +181,7 @@ final class MinimapView {
 		}
 	}
 
-	private void drawLandmarkTooltip(MudClientGraphics surface, MapViewport frame) {
+	private void drawLandmarkTooltip(MudClientGraphics surface, MapViewport frame, WorldMapWindow.Location flag) {
 		int radius = frame.markerSize / 2;
 		String label = hoveredLandmark.label;
 		int font = frame.labelFont;
@@ -187,10 +192,36 @@ final class MinimapView {
 		int height = surface.fontHeight(font) + 4;
 		int left = Math.max(frame.left, Math.min(hoveredX - width / 2, frame.right - width));
 		int top = hoveredY - radius - height - 2;
+		if (flag != null) {
+			int flagX = pixelX(flag.x + 0.5);
+			int flagY = pixelY(flag.y + 0.5);
+			if (left < flagX + radius && left + width > flagX && top < flagY && top + height > flagY - frame.markerSize) {
+				top = flagY - frame.markerSize - height - 2;
+			}
+		}
 		if (top < frame.top) top = hoveredY + radius + 3;
 		surface.drawBoxAlpha(left, top, width, height, OUTLINE, 245);
 		surface.drawString(label, left + 5, top + height - 5, MARKER_BACKGROUND, font);
 	}
+
+	private static void drawFlag(MudClientGraphics surface, MapViewport frame, int x, int y) {
+		if (!frame.contains(x, y)) return;
+		int height = frame.markerSize;
+		int width = Math.max(4, height / 2);
+		int top = y - height + 1;
+		surface.drawBox(x - 1, top, 3, height, OUTLINE);
+		surface.drawLineVert(x, top + 1, MARKER_BACKGROUND, height - 2);
+		for (int row = 0; row < width; row++) {
+			surface.drawLineHoriz(x + 1, top + row, width - row, OUTLINE);
+			if (row > 0 && row < width - 1) {
+				surface.drawLineHoriz(x + 1, top + row, width - row - 1, 0xFF785B);
+			}
+		}
+	}
+
+	// Sector sprites own their left and top pixels. World X increases to the left.
+	int paintedTileX(int pixel) { return Math.floorDiv(pixelX(0) - pixel - 1, pixelsPerTile); }
+	int paintedTileY(int pixel) { return Math.floorDiv(pixel - pixelY(0), pixelsPerTile); }
 
 	private static void drawNorth(MudClientGraphics surface, MapViewport frame) {
 		int width = frame.labelLine + 5;

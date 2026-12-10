@@ -27,6 +27,7 @@ public final class NativeHdInterfaceFixture {
 		verifyGraphicsTuningDrag();
 		verifySessionNoticeWrapping();
 		verifyMinimapLandmarks();
+		verifyCoordinateSearch();
 		for (GameInterfaceSettings.Size size : GameInterfaceSettings.Size.values()) {
 			GameInterfaceSettings.Size fitted = size.fits(540);
 			for (GameInterfaceSettings.TextSize text : GameInterfaceSettings.TextSize.values()) {
@@ -573,6 +574,22 @@ public final class NativeHdInterfaceFixture {
 		assertLandmark(MinimapAtlas.open(10), 174, 691, MinimapMarkerIcon.BANK);
 	}
 
+	private static void verifyCoordinateSearch() throws IOException {
+		for (String query : new String[]{"392 708 -1", "392, 708, -1", "(392,708,L-1)"}) {
+			WorldMapWindow.Location target = WorldMapWindow.Location.parse(query);
+			check(target != null && target.x == 392 && target.y == 708 && target.level == -1,
+				"Accept typed coordinates and the Death altar guide format");
+			check(MinimapAtlas.open(target.level).hasTile(target.x, target.y), "Death altar exists underground");
+		}
+		for (String invalid : new String[]{"", "392 708", "392,,708,-1", "392 708 -", "999999999999 708 0"}) {
+			check(WorldMapWindow.Location.parse(invalid) == null, "Reject malformed coordinates");
+		}
+		MinimapAtlas cosmicFloor = MinimapAtlas.open(10);
+		check(cosmicFloor.hasTile(104, 724),
+			"Cosmic altar is searchable in a sector with no baked ground art");
+		check(!MinimapAtlas.open(-1).hasTile(-2000000, -2000000), "Reject a tile outside the atlas");
+	}
+
 	private static void assertLandmark(MinimapAtlas atlas, int x, int y, MinimapMarkerIcon icon) {
 		check(atlas != null, "Landmark's level atlas is packaged");
 		check(atlas.sector(Math.floorDiv(x, MinimapAtlas.SECTOR_SIZE), Math.floorDiv(y, MinimapAtlas.SECTOR_SIZE)) != null,
@@ -619,6 +636,9 @@ public final class NativeHdInterfaceFixture {
 		WorldMapWindow.Layout frame = new WorldMapWindow.Layout(width, height, size, text, fontHeight[text.labelFont]);
 		check(frame.close.x + frame.close.width < width && frame.close.y + frame.close.height <= frame.headerHeight,
 			"Fullscreen map can close from the top-right");
+		check(frame.search.x + frame.search.width <= frame.find.x && frame.find.x + frame.find.width <= width
+			&& frame.search.y >= frame.headerHeight && frame.find.y + frame.find.height <= frame.viewport.top,
+			"Coordinate controls fit above the map without taking drag or close input");
 		check(frame.viewport.right < frame.key.x && frame.viewport.bottom <= height, "Map and key fit side by side");
 		check(frame.viewport.contains(frame.viewport.left, frame.viewport.top), "Map canvas admits drag");
 		check(!frame.viewport.contains(frame.key.x, frame.key.y), "Key stays out of drag bounds");

@@ -3,6 +3,9 @@ package orsc;
 import orsc.graphics.two.MudClientGraphics;
 
 import java.awt.Rectangle;
+import java.awt.event.KeyEvent;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 final class WorldMapWindow {
 	private static final MinimapMarkerIcon[] ICONS = MinimapMarkerIcon.values();
@@ -12,6 +15,37 @@ final class WorldMapWindow {
 	private static final int GOLD = 0xFFDC82;
 	private static final int TEXT = InterfacePalette.TEXT;
 
+	static final class Location {
+		private static final String SEPARATOR = "(?:\\s*,\\s*|\\s+)";
+		private static final Pattern TRIPLE = Pattern.compile("(-?\\d+)" + SEPARATOR + "(-?\\d+)" + SEPARATOR + "[Ll]?(-?\\d+)");
+		final int x, y, level;
+
+		private Location(int x, int y, int level) {
+			this.x = x;
+			this.y = y;
+			this.level = level;
+		}
+
+		static Location parse(String input) {
+			String value = input.trim();
+			if (value.startsWith("(") && value.endsWith(")")) value = value.substring(1, value.length() - 1).trim();
+			Matcher match = TRIPLE.matcher(value);
+			if (!match.matches()) return null;
+			try {
+				return new Location(Integer.parseInt(match.group(1)), Integer.parseInt(match.group(2)),
+					Integer.parseInt(match.group(3)));
+			} catch (NumberFormatException outOfRange) {
+				return null;
+			}
+		}
+	}
+
+	private String input = "";
+	private String pendingSearch;
+	private String error = "";
+	private boolean focused = true;
+	private boolean selected;
+	private Location flag;
 	private Layout layout;
 	private MinimapAtlas atlas;
 	private double centerX;
@@ -31,7 +65,12 @@ final class WorldMapWindow {
 	synchronized void press(int x, int y, boolean primary) {
 		move(x, y);
 		if (!primary || layout == null || closeRequested) return;
-		if (layout.close.contains(x, y)) {
+		focused = layout.search.contains(x, y);
+		selected = false;
+		if (focused) return;
+		if (layout.find.contains(x, y)) {
+			pendingSearch = input;
+		} else if (layout.close.contains(x, y)) {
 			closePressed = true;
 		} else if (layout.viewport.contains(x, y)) {
 			dragging = true;
@@ -56,6 +95,8 @@ final class WorldMapWindow {
 		if (x >= 0 && y >= 0) {
 			move(x, y);
 			if (closePressed && layout.close.contains(x, y)) requestClose();
+		} else {
+			mouseX = mouseY = -1;
 		}
 		dragging = false;
 		closePressed = false;
@@ -65,6 +106,50 @@ final class WorldMapWindow {
 		if (layout != null && layout.key.contains(x, y)) {
 			keyOffset = layout.clampKeyOffset(keyOffset + amount);
 		}
+	}
+
+	synchronized void key(int code, char character, boolean shortcut) {
+		if (code == KeyEvent.VK_ESCAPE) {
+			requestClose();
+		} else if (focused && !closeRequested) {
+			if (shortcut && code == KeyEvent.VK_A) {
+				selected = !input.isEmpty();
+			} else if (code == KeyEvent.VK_ENTER) {
+				pendingSearch = input;
+			} else if (code == KeyEvent.VK_BACK_SPACE || code == KeyEvent.VK_DELETE && selected) {
+				input = selected || input.isEmpty() ? "" : input.substring(0, input.length() - 1);
+				selected = false;
+				error = "";
+			} else if (!shortcut && (character >= '0' && character <= '9' || character == ','
+					|| character == ' ' || character == '-' || character == 'L' || character == 'l'
+					|| character == '(' || character == ')') && (selected || input.length() < 36)) {
+				input = (selected ? "" : input) + character;
+				selected = false;
+				error = "";
+			}
+		}
+	}
+
+	private void search(MinimapView map, NativeLayeredTerrainSnapshot terrain) {
+		Location target = Location.parse(pendingSearch);
+		pendingSearch = null;
+		focused = true;
+		selected = !input.isEmpty();
+		if (target == null) {
+			error = "Enter X, Y, L";
+			return;
+		}
+		MinimapAtlas destination = map.atlasFor(terrain, target.level);
+		if (destination == null || !destination.hasTile(target.x, target.y)) {
+			error = destination == null ? "No map for this floor" : "Tile outside mapped area";
+			return;
+		}
+		atlas = destination;
+		flag = target;
+		centerX = target.x + 0.5;
+		centerY = target.y + 0.5;
+		dragging = false;
+		error = "";
 	}
 
 	synchronized void requestClose() {
@@ -80,7 +165,11 @@ final class WorldMapWindow {
 			  double playerX, double playerY) {
 		GameInterfaceSettings.Size size = GameInterfaceSettings.size();
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
-		MinimapAtlas current = map.atlasFor(terrain);
+		String query;
+		String hint;
+		boolean inputFocused;
+		boolean inputSelected;
+		Location marker;
 		MinimapAtlas active;
 		Layout frame;
 		double mapX;
@@ -93,12 +182,22 @@ final class WorldMapWindow {
 			if (layout == null || !layout.matches(surface.width2, surface.height2, size, text)) {
 				layout = new Layout(surface.width2, surface.height2, size, text, surface.fontHeight(text.labelFont));
 			}
-			if (current != null && atlas != current) {
-				atlas = current;
-				centerX = playerX;
-				centerY = playerY;
-				dragging = false;
+			if (flag != null && !atlas.matchesWorld(terrain)) flag = null;
+			if (flag == null) {
+				MinimapAtlas current = map.atlasFor(terrain);
+				if (atlas != current) {
+					atlas = current;
+					centerX = playerX;
+					centerY = playerY;
+					dragging = false;
+				}
 			}
+			if (pendingSearch != null) search(map, terrain);
+			marker = flag;
+			query = input;
+			hint = error;
+			inputFocused = focused;
+			inputSelected = selected;
 			active = atlas;
 			frame = layout;
 			mapX = centerX;
@@ -117,11 +216,53 @@ final class WorldMapWindow {
 		String title = "World map";
 		surface.drawString(title, frame.padding, baseline, GOLD, text.labelFont);
 		int hintX = frame.padding * 2 + surface.stringWidth(text.labelFont, title);
-		surface.drawString("Drag to pan", hintX, baseline, TEXT, text.labelFont);
+		String message = hint.isEmpty() ? "Drag to pan" : hint;
+		int hintFont = text.labelFont;
+		while (hintFont > 0 && surface.stringWidth(hintFont, message) > frame.close.x - hintX - 4) hintFont--;
+		surface.drawString(message, hintX, baseline, hint.isEmpty() ? TEXT : GOLD, hintFont);
+		drawSearch(surface, frame, query, inputFocused, inputSelected, frame.find.contains(pointerX, pointerY));
 		drawControl(surface, frame.close, frame.close.contains(pointerX, pointerY), true);
 		map.drawWorld(surface, frame.viewport, active, mapX, mapY, playerX, playerY,
-			isDragging ? -1 : pointerX, isDragging ? -1 : pointerY);
+			isDragging ? -1 : pointerX, isDragging ? -1 : pointerY,
+			active != null && terrain != null && active.level == terrain.getLevel(), marker);
+		if (active != null && frame.viewport.contains(pointerX, pointerY)) {
+			int x = map.paintedTileX(pointerX);
+			int y = map.paintedTileY(pointerY);
+			if (active.hasTile(x, y)) {
+				String coords = "X " + x + "   Y " + y + "   L " + active.level;
+				int left = frame.viewport.left + 3;
+				int bottom = frame.viewport.bottom - 3;
+				surface.drawBoxAlpha(left, bottom - frame.labelLine - 6,
+					surface.stringWidth(text.labelFont, coords) + 10, frame.labelLine + 6, InterfacePalette.INSET, 235);
+				surface.drawString(coords, left + 5, bottom - 5, TEXT, text.labelFont);
+			}
+		}
 		drawKey(surface, frame, offset);
+	}
+
+	private static void drawSearch(MudClientGraphics surface, Layout frame, String input, boolean focused,
+								   boolean selected, boolean hoverFind) {
+		Rectangle box = frame.search;
+		int font = frame.text.labelFont;
+		int baseline = box.y + (box.height + frame.labelLine) / 2 - 2;
+		int inset = Math.max(3, frame.padding / 2);
+		surface.drawBox(box.x, box.y, box.width, box.height, InterfacePalette.INSET);
+		surface.drawBoxBorder(box.x, box.width, box.y, box.height, focused ? GOLD : BORDER);
+		String value = input.isEmpty() ? "X, Y, L" : input;
+		while (value.length() > 1 && surface.stringWidth(font, value) > box.width - 2 * inset - 3) {
+			value = value.substring(1);
+		}
+		int width = surface.stringWidth(font, value);
+		if (selected) surface.drawBox(box.x + inset, box.y + 2, width, box.height - 4, BORDER);
+		surface.drawString(value, box.x + inset, baseline, TEXT, font);
+		if (focused && !selected) {
+			int caretX = box.x + inset + (input.isEmpty() ? -2 : width + 1);
+			surface.drawLineVert(caretX, box.y + inset, GOLD, box.height - 2 * inset);
+		}
+		Rectangle button = frame.find;
+		surface.drawBox(button.x, button.y, button.width, button.height, hoverFind ? BORDER : InterfacePalette.ROW);
+		surface.drawBoxBorder(button.x, button.width, button.y, button.height, BORDER);
+		surface.drawColoredStringCentered(button.x + button.width / 2, "Find", TEXT, 0, font, baseline);
 	}
 
 	private static void drawKey(MudClientGraphics surface, Layout frame, int offset) {
@@ -190,6 +331,8 @@ final class WorldMapWindow {
 		final int headerHeight;
 		final MapViewport viewport;
 		final Rectangle close;
+		final Rectangle search;
+		final Rectangle find;
 		final Rectangle key;
 		final Rectangle scrollbar;
 		final int keyRowsTop;
@@ -208,7 +351,13 @@ final class WorldMapWindow {
 			headerHeight = Math.max(size.pixels(52), labelLine + padding * 2);
 			close = new Rectangle(width - padding - closeSize, (headerHeight - closeSize) / 2, closeSize, closeSize);
 			int keyWidth = Math.min(Math.max(size.pixels(250), labelLine * 12), width / 2);
-			int top = headerHeight + padding;
+			int rowTop = headerHeight + Math.max(3, padding / 2);
+			int rowHeight = Math.max(size.pixels(30), labelLine + 8);
+			int fieldWidth = Math.min(width / 2, Math.max(size.pixels(200), labelLine * 10));
+			search = new Rectangle(padding, rowTop, fieldWidth, rowHeight);
+			find = new Rectangle(search.x + fieldWidth + padding / 2, rowTop,
+				Math.max(size.pixels(55), labelLine * 3), rowHeight);
+			int top = rowTop + rowHeight + Math.max(3, padding / 2);
 			int bottom = height - padding;
 			key = new Rectangle(width - padding - keyWidth, top, keyWidth, bottom - top);
 			viewport = new MapViewport(padding, top, key.x - padding, bottom, size, text, labelLine);
