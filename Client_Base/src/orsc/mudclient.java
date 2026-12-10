@@ -1201,6 +1201,64 @@ public final class mudclient implements Runnable {
 	private Panel panelMessageTabs;
 	private ChatPanelLayout chatLayout;
 	private InventoryEquipmentLayout inventoryEquipmentLayout;
+	private InventoryEquipmentLayout separateEquipmentLayout;
+	private volatile InventoryEquipmentLayout draggableInventory;
+	private boolean inventoryDragPanelDrawn;
+	private int draggedInventorySlot = -1;
+	private int draggedInventoryId;
+	private boolean draggedInventoryNoted;
+	private int releasedInventorySlot = -1;
+
+	public synchronized boolean beginInventoryPress(int x, int y) {
+		InventoryEquipmentLayout layout = draggableInventory;
+		if (layout == null) return false;
+		int slot = layout.inventorySlotAt(x, y);
+		if (slot < 0 || slot >= inventoryItemCount || getInventoryItem(slot) == null) return false;
+		draggedInventorySlot = slot;
+		draggedInventoryId = getInventoryItemID(slot);
+		draggedInventoryNoted = getInventoryItem(slot).getNoted();
+		releasedInventorySlot = -1;
+		lastMouseAction = 0;
+		return true;
+	}
+
+	public synchronized boolean endInventoryPress(int x, int y) {
+		if (draggedInventorySlot < 0) return false;
+		releasedInventorySlot = draggableInventory == null ? -1 : draggableInventory.inventorySlotAt(x, y);
+		if (releasedInventorySlot < 0) draggedInventorySlot = -1;
+		return true;
+	}
+
+	public synchronized boolean draggingInventory() {
+		return draggedInventorySlot >= 0;
+	}
+
+	private synchronized void clearInventoryDrag() {
+		draggableInventory = null;
+		draggedInventorySlot = -1;
+		releasedInventorySlot = -1;
+	}
+
+	private synchronized void handleInventoryDrop(int hovered) {
+		if (draggedInventorySlot < 0 || releasedInventorySlot < 0) return;
+		int from = draggedInventorySlot;
+		int target = releasedInventorySlot;
+		draggedInventorySlot = releasedInventorySlot = -1;
+		if (target >= inventoryCapacity || from >= inventoryItemCount || getInventoryItemID(from) != draggedInventoryId
+			|| getInventoryItem(from).getNoted() != draggedInventoryNoted) return;
+		if (target == from) {
+			if (hovered == from) mouseButtonClick = 1;
+			return;
+		}
+		int to = Math.min(target, inventoryItemCount - 1);
+		if (from == to) return;
+		selectedItemInventoryIndex = -1;
+		packetHandler.getClientStream().newPacket(199);
+		packetHandler.getClientStream().bufferBits.putByte(target < inventoryItemCount ? 4 : 5);
+		packetHandler.getClientStream().bufferBits.putInt(from);
+		packetHandler.getClientStream().bufferBits.putInt(to);
+		packetHandler.getClientStream().finishPacket();
+	}
 	private AccomplishmentsLayout accomplishmentsLayout;
 	private final int[] accomplishmentsScroll = new int[2];
 	private final java.util.concurrent.atomic.AtomicInteger accomplishmentsWheel = new java.util.concurrent.atomic.AtomicInteger();
@@ -12420,6 +12478,16 @@ public final class mudclient implements Runnable {
 		}
 	}
 
+	private int loginCloseSize() {
+		return 22 * accountEntryScale();
+	}
+
+	private boolean overLoginClose() {
+		int size = loginCloseSize();
+		int left = getGameWidth() - size - 4;
+		return mouseX >= left && mouseX < left + size && mouseY >= 4 && mouseY < 4 + size;
+	}
+
 	private void drawLogin() {
 		try {
 			this.getSurface().interlace = false;
@@ -12472,6 +12540,15 @@ public final class mudclient implements Runnable {
 			this.getSurface().drawSpriteClipping(spriteSelect(GUIPARTS.BLUEBAR.getDef()), 0, getGameHeight(), getGameWidth(), 10, 0, 0, 0, false, 0, 1);
 			// this.getSurface().draw(this.graphics, this.screenOffsetX, 256,
 			// this.screenOffsetY);
+			if (clientPort.canCloseWindow()) {
+				int size = loginCloseSize();
+				int left = getGameWidth() - size - 4;
+				getSurface().drawBox(left, 4, size, size, overLoginClose() ? 0x8B3028 : 0x402020);
+				getSurface().drawBoxBorder(left, size, 4, size, 0xCCCCCC);
+				int font = accountEntryScale() > 1 ? 5 : 3;
+				getSurface().drawColoredStringCentered(left + size / 2, "X", 0xFFFFFF, 0, font,
+					4 + (size + getSurface().fontHeight(font)) / 2 - 2);
+			}
 			clientPort.draw();
 
 		} catch (RuntimeException var3) {
@@ -14120,6 +14197,7 @@ public final class mudclient implements Runnable {
 	}
 
 	private void drawUi(int var1) {
+		inventoryDragPanelDrawn = false;
 		try {
 			if (hasBankPinInput()) {
 				drawBankPinWindow();
@@ -14330,6 +14408,10 @@ public final class mudclient implements Runnable {
 
 				if (visibleSideMenuTab == Config.INVENTORY_TAB && (!interfaceOpen || chatLayout == null)) {
 					long panelStart = TRACE_BROWSER_FRAME_STAGES ? System.nanoTime() : 0L;
+					if (mustDrawMenu && !interfaceOpen && tabEquipmentIndex != InventoryEquipmentLayout.EQUIPMENT) {
+						draggableInventory = inventoryEquipmentLayout();
+						inventoryDragPanelDrawn = draggableInventory != null;
+					}
 					this.drawUiTab1(-15252, acceptTabInput);
 					if (TRACE_BROWSER_FRAME_STAGES) browserInventoryDrawMs = (System.nanoTime() - panelStart) / 1_000_000f;
 				}
@@ -14396,6 +14478,8 @@ public final class mudclient implements Runnable {
 			this.mouseButtonClick = 0;
 		} catch (RuntimeException var4) {
 			throw GenUtil.makeThrowable(var4, "client.DC(" + var1 + ')');
+		} finally {
+			if (!inventoryDragPanelDrawn && draggableInventory != null) clearInventoryDrag();
 		}
 	}
 
@@ -15023,6 +15107,13 @@ public final class mudclient implements Runnable {
 			inventoryEquipmentLayout = new InventoryEquipmentLayout(width, getGameHeight(), launcherY, C_CUSTOM_UI,
 				chatRight, chatEntryTop, size, text, surface.fontHeight(text.bodyFont), surface.fontHeight(text.labelFont),
 				2 * statWidth + size.pixels(18), m_cl, S_WANT_EQUIPMENT_TAB);
+			separateEquipmentLayout = inventoryEquipmentLayout.canSplit()
+				? new InventoryEquipmentLayout(width - inventoryEquipmentLayout.width - inventoryEquipmentLayout.padding,
+					getGameHeight(), launcherY, C_CUSTOM_UI, chatRight, chatEntryTop, size, text,
+					surface.fontHeight(text.bodyFont), surface.fontHeight(text.labelFont),
+					2 * statWidth + size.pixels(18), m_cl, true) : null;
+			if (separateEquipmentLayout == null && tabEquipmentIndex == InventoryEquipmentLayout.BOTH)
+				tabEquipmentIndex = InventoryEquipmentLayout.INVENTORY;
 		}
 		return inventoryEquipmentLayout;
 	}
@@ -15034,6 +15125,13 @@ public final class mudclient implements Runnable {
 		}
 		surface.drawBoxAlpha(layout.left, layout.top, layout.width, layout.bottom() - layout.top, InterfacePalette.PANEL, 225);
 		surface.drawBoxBorder(layout.left, layout.width, layout.top, layout.bottom() - layout.top, InterfacePalette.BORDER);
+		if (splitEquipmentOpen()) {
+			InventoryEquipmentLayout gear = separateEquipmentLayout;
+			if (!C_CUSTOM_UI) drawToolbarPanelTitle("Equipment", gear.left, gear.width, GameInterfaceSettings.size(Element.INVENTORY));
+			surface.drawBoxAlpha(gear.left, gear.top, gear.width, gear.tabsTop - gear.top, InterfacePalette.PANEL, 225);
+			surface.drawBoxBorder(gear.left, gear.width, gear.top, gear.tabsTop - gear.top, InterfacePalette.BORDER);
+			drawEquipmentPreview(gear, acceptInput);
+		}
 		if (tabEquipmentIndex == InventoryEquipmentLayout.EQUIPMENT && S_WANT_EQUIPMENT_TAB) {
 			drawEquipmentPreview(layout, acceptInput);
 		} else {
@@ -15041,14 +15139,21 @@ public final class mudclient implements Runnable {
 		}
 		if (S_WANT_EQUIPMENT_TAB) {
 			int hoveredTab = acceptInput ? layout.tabAt(mouseX, mouseY) : -1;
-			int half = layout.width / 2;
+			int end = layout.canSplit() ? layout.splitTabLeft() : layout.left + layout.width;
+			int half = (end - layout.left) / 2;
 			drawInventoryPreviewTab(layout, layout.left, half, InventoryEquipmentLayout.EQUIPMENT, "Equipment", hoveredTab);
-			drawInventoryPreviewTab(layout, layout.left + half, layout.width - half, InventoryEquipmentLayout.INVENTORY, "Inventory", hoveredTab);
+			drawInventoryPreviewTab(layout, layout.left + half, end - layout.left - half, InventoryEquipmentLayout.INVENTORY, "Inventory", hoveredTab);
+			if (layout.canSplit()) drawInventoryPreviewTab(layout, end, layout.left + layout.width - end,
+				InventoryEquipmentLayout.BOTH, "Both", hoveredTab);
 			if (hoveredTab >= 0 && mouseButtonClick == 1) {
 				tabEquipmentIndex = hoveredTab;
 				mouseButtonClick = 0;
 			}
 		}
+	}
+
+	private boolean splitEquipmentOpen() {
+		return tabEquipmentIndex == InventoryEquipmentLayout.BOTH && separateEquipmentLayout != null;
 	}
 
 	private void drawInventoryPreviewTab(InventoryEquipmentLayout layout, int x, int width, int tab, String label, int hoveredTab) {
@@ -15070,6 +15175,7 @@ public final class mudclient implements Runnable {
 	private void drawInventoryPreview(InventoryEquipmentLayout layout, boolean acceptInput) {
 		MudClientGraphics surface = getSurface();
 		int hovered = acceptInput ? layout.inventorySlotAt(mouseX, mouseY) : -1;
+		if (inventoryDragPanelDrawn) handleInventoryDrop(hovered);
 		int iconHeight = Math.max(1, Math.min(layout.cellHeight - 3, (layout.cellWidth - 4) * 2 / 3));
 		int iconWidth = iconHeight * 3 / 2;
 		int countInset = Math.max(2, layout.padding / 2);
@@ -15100,7 +15206,7 @@ public final class mudclient implements Runnable {
 						layout.cellHeight, layout.bodyFont);
 				}
 			}
-			if (slot == hovered && occupied) {
+			if ((slot == hovered && occupied) || (draggingInventory() && slot == draggedInventorySlot)) {
 				surface.drawBoxBorder(x, layout.cellWidth, y, layout.cellHeight, 0xD2B873);
 			}
 		}
@@ -23160,6 +23266,11 @@ public final class mudclient implements Runnable {
 
 	private void handleLoginScreenInput(int var1) {
 		try {
+			if (clientPort.canCloseWindow() && lastMouseButtonDown == 1 && overLoginClose()) {
+				lastMouseButtonDown = 0;
+				clientPort.requestWindowClose();
+				return;
+			}
 			if (var1 != 2) {
 				this.optionsMenuShow = true;
 			}
@@ -24863,7 +24974,7 @@ public final class mudclient implements Runnable {
 				surface.drawBoxBorder(x + 1, toolbar.buttonSize - 2, toolbar.top + 1, toolbar.buttonSize - 2, border);
 			}
 			AbilityBook book = AbilityBook.forTab(tab);
-			Sprite icon = book == null ? sideToolbarArtwork.icon(strip, Config.OPTIONS_TAB - tab)
+			Sprite icon = book == null ? sideToolbarArtwork.iconForTab(strip, tab, externalAssetLoader)
 				: sideToolbarArtwork.icon(book, externalAssetLoader);
 			if (icon != null) {
 				int iconX = x + iconInset;
@@ -24976,7 +25087,7 @@ public final class mudclient implements Runnable {
 
 		if (this.getVisibleSideMenuTab() == Config.INVENTORY_TAB) {
 			InventoryEquipmentLayout preview = inventoryEquipmentLayout();
-			if (preview != null) return preview.contains(x, y);
+			if (preview != null) return preview.contains(x, y) || splitEquipmentOpen() && separateEquipmentLayout.contains(x, y);
 		}
 
 		if (this.getVisibleSideMenuTab() == Config.SKILLS_AND_QUESTS_TAB) {
@@ -25242,7 +25353,7 @@ public final class mudclient implements Runnable {
 			InventoryEquipmentLayout inventory = this.showUiTab == Config.INVENTORY_TAB ? inventoryEquipmentLayout() : null;
 			if (inventory != null) {
 				if (!this.isCurrentSideMenuHomeTab()
-					&& (this.mouseX < inventory.left || this.mouseY >= inventory.bottom())) {
+					&& (this.mouseX < (splitEquipmentOpen() ? separateEquipmentLayout.left : inventory.left) || this.mouseY >= inventory.bottom())) {
 					this.closeOrRestorePinnedSideMenu();
 				}
 			} else if (!S_WANT_EQUIPMENT_TAB) {

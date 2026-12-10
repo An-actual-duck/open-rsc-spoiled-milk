@@ -113,10 +113,38 @@ def claw_marks(draw: ImageDraw.ImageDraw) -> None:
                    (x + 6, y + 7), (x + 8, y + 5)], fill="#efaa93")
 
 
+def trophy(draw: ImageDraw.ImageDraw) -> None:
+    for x in (2, 21):
+        draw.rounded_rectangle((x, 6, x + 8, 16), 3, outline="#55361a", width=3)
+        draw.rounded_rectangle((x + 1, 7, x + 7, 15), 2, outline="#f1bb4a")
+    draw.polygon([(7, 4), (24, 4), (23, 13), (20, 18), (17, 20),
+                  (17, 23), (22, 25), (22, 28), (9, 28), (9, 25),
+                  (14, 23), (14, 20), (10, 17), (8, 13)], fill="#cc8829", outline="#55361a")
+    draw.rectangle((8, 5, 23, 7), fill="#ffda73")
+    draw.line([(10, 8), (11, 13), (13, 16)], fill="#fff0a5", width=2)
+    draw.line((10, 26, 21, 26), fill="#ffda73")
+
+
+def social(draw: ImageDraw.ImageDraw) -> None:
+    for mirrored, y, base, light in ((False, 6, "#d79459", "#ffdc99"),
+                                     (True, 12, "#72a4bd", "#c1ebf0")):
+        def face(x, dy):
+            return (31 - x if mirrored else x, y + dy)
+        contour = [(2, 4), (5, 1), (10, 0), (14, 3), (15, 6), (10, 8),
+                   (15, 10), (12, 14), (7, 15), (3, 13), (1, 9)]
+        draw.polygon([face(x, dy) for x, dy in contour], fill=base, outline="#342d32")
+        draw.line([face(3, 5), face(6, 2), face(10, 2)], fill=light)
+        draw.point(face(11, 4), fill="#251c24")
+    draw.line((18, 7, 20, 5), fill="#fff1c7")
+    draw.line((14, 22, 12, 24), fill="#def3fa")
+
+
 def main() -> None:
     destination = Path(__file__).resolve().parents[3] / "runtime" / "ui" / "toolbar"
     destination.mkdir(parents=True, exist_ok=True)
     for name, paint in (
+        ("accomplishments", trophy),
+        ("social", social),
         ("mage", wizard_hat),
         ("cleric", golden_buff),
         ("prayer", offering_bowl),

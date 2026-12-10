@@ -80,11 +80,9 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				handleBankInsert(player, payload);
 				break;
 			case INVENTORY_INSERT:
-				if (!player.getConfig().WANT_CUSTOM_BANKS) return;
 				handleInventoryInsert(player, payload);
 				break;
 			case INVENTORY_SWAP:
-				if (!player.getConfig().WANT_CUSTOM_BANKS) return;
 				handleInventorySwap(player, payload);
 				break;
 			case CANCEL_BATCH:

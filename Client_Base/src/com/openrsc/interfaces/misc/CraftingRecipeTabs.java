@@ -64,7 +64,7 @@ final class CraftingRecipeTabs {
 		if (hasWord(item, "bar", "bars")) return "Bars";
 		if (item.contains(" plate mail ") || item.contains(" chain mail ")
 				|| hasWord(item, "helm", "helmet", "shield", "kiteshield", "platebody", "platemail", "platelegs",
-				"chainskirt", "chainmail", "plateskirt", "vambraces", "chaps", "cowl", "coif", "armour", "armor")) return "Armour";
+				"gauntlets", "greaves", "chainskirt", "chainmail", "plateskirt", "vambraces", "chaps", "cowl", "coif", "armour", "armor")) return "Armour";
 		if (hasWord(item, "sword", "longsword", "shortsword", "dagger", "mace", "spear", "scimitar", "battleaxe",
 				"halberd", "claws", "blade", "warhammer", "scythe")) return "Weapons";
 		if (hasWord(item, "apron", "boots", "gloves", "hat", "cape", "scarf", "robe", "jacket", "jumper",
