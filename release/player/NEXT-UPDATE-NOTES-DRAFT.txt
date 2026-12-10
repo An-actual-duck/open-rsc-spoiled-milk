@@ -21,6 +21,9 @@ Existing neutral sigils become Grace without replacing players’ stocks. Charge
 Combat presentation and equipment
 The revised floating hit numbers and their settings are included. Cosmic robes improve combat luck by giving eligible combat rolls another chance; their old critical-hit bonus is replaced. Shared Stagger prevents attacks and provides a common immunity window.
 
+World map coordinates
+Hover over a tile on the large map to see its X, Y and floor. Enter coordinates from a skill guide and press Enter or click Find to flag the destination, including on other floors.
+
 Reliability
 Auction transactions now handle database failures and reconnects more safely. World navigation and NPC visibility have additional fixes for changing levels and reconnecting underground. The final map includes reviewed shoreline, ladder-return and isolated floor-colour repairs.
 
