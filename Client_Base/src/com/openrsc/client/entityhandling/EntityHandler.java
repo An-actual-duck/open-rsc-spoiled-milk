@@ -8365,6 +8365,7 @@ public class EntityHandler {
         WhiteEquipmentAppearances.appendAnimations(animations, Config.S_WANT_CUSTOM_SPRITES);
 		if (Config.S_WANT_CUSTOM_SPRITES) {
 			ShurikenAppearances.appendAnimations(animations, items);
+			HeldThrownAppearances.append(animations, items);
 		}
 	}
 

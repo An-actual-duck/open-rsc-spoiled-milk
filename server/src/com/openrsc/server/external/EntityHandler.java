@@ -1060,6 +1060,10 @@ public final class EntityHandler {
 		if (getServer().getConfig().WANT_MYWORLD && getServer().getConfig().WANT_CUSTOM_SPRITES) {
 			for (ItemVisualAppearances.Mapping mapping : ItemVisualAppearances.MAPPINGS)
 				setItemAppearance(mapping.itemId, mapping.appearanceId);
+			for (HeldThrownAppearance variant : HeldThrownAppearance.values()) {
+				setItemAppearance(variant.normal.id(), variant.appearance);
+				setItemAppearance(variant.poisoned.id(), variant.appearance);
+			}
 			for (int metal = 0; metal < ShurikenAppearances.METAL_COUNT; metal++) {
 				int appearance = ShurikenAppearances.FIRST_METAL_APPEARANCE + metal;
 				setItemAppearance(ItemId.TIN_SHURIKEN.id() + metal, appearance);

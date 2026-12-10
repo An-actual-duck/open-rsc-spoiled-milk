@@ -107,10 +107,17 @@ public class CombatEffect {
 	public static final int WATER_VORTEX = KRAKEN;
 	public static final int FIRE_PILLAR = PHOENIX;
 
+	public static final int THROW_POSE_BASE = 129;
+	private final int heldLayer;
 	private final Mob target;
 	private final int effectType;
 
 	public CombatEffect(final Mob target, final int effectType) {
+		this(target, effectType, 0);
+	}
+
+	public CombatEffect(final Mob target, final int effectType, final int heldLayer) {
+		this.heldLayer = heldLayer;
 		this.target = target;
 		this.effectType = effectType;
 	}
@@ -130,6 +137,10 @@ public class CombatEffect {
         }
 		return !com.openrsc.server.net.rsc.ClericBlessingContract.isRecipientOnlyBuffAnimation(effectType)
 			|| target == viewer;
+	}
+
+	public int getHeldLayer() {
+		return heldLayer;
 	}
 
 	public Mob getTarget() {

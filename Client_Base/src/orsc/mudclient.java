@@ -13337,6 +13337,7 @@ public final class mudclient implements Runnable {
 				int bowFrame = player.bowShotFrame();
 				Sprite shotBow = null;
 				int bowLayer = 4;
+				boolean crossbowShot = false;
 				if (bowFrame >= 0) {
 					// MyWorld moves bows to main hand (4); Classic definitions can use off hand (3).
 					for (int hand = 4; hand >= 3 && shotBow == null; hand--) {
@@ -13344,7 +13345,8 @@ public final class mudclient implements Runnable {
 						if (animation <= 0) continue;
 						AnimationDef weapon = EntityHandler.getAnimationDef(animation - 1);
 						if (weapon != null) {
-							shotBow = bowShotArtwork.bow(weapon.getName(), bowFrame);
+							shotBow = bowShotArtwork.bow(weapon.getName(), bowFrame, player.isShortbowShot());
+							crossbowShot = weapon.getName().endsWith("crossbow");
 							bowLayer = hand;
 						}
 					}
@@ -13374,7 +13376,7 @@ public final class mudclient implements Runnable {
 
 				for (int lay = 0; lay < 12; ++lay) {
 					int mappedLayer = this.getAnimDirLayer_To_CharLayer()[wantedAnimDir][lay];
-					int animID = player.layerAnimation[mappedLayer] - 1;
+					int animID = player.appearanceForAttack(mappedLayer, attackTime) - 1;
 					if (animID >= 0) {
 						byte spriteOffsetX = 0;
 						byte spriteOffsetY = 0;
@@ -13420,7 +13422,7 @@ public final class mudclient implements Runnable {
                             //int sprite = EntityHandler.getAnimationDef(animID).getNumber() + mySpriteOffset;
 							Sprite sprite = posedBow ? shotBow : spriteSelect(EntityHandler.getAnimationDef(animID), mySpriteOffset);
                             if (shotBow != null && (mappedLayer == 1 || mappedLayer == 6 || mappedLayer == 10)) {
-                                sprite = bowShotArtwork.poseArms(sprite, bowFrame);
+                                sprite = bowShotArtwork.poseArms(sprite, bowFrame, crossbowShot);
                             }
                             int something1 = sprite.getSomething1();
 							int something2 = sprite.getSomething2();
@@ -27029,9 +27031,9 @@ public final class mudclient implements Runnable {
 		loadExternalMainHandEquipmentSprite("fishingpole", getExternalEquipmentNumberedFolder("fishing-pole"));
 		// Shears candidate is already registered on full 64x102 native canvases.
 		loadExternalMainHandEquipmentSprite("shears", getExternalEquipmentNumberedFolder("shears"), new int[15], new int[15]);
-		int[] shurikenOffsets = new int[ShurikenAppearances.FRAME_COUNT];
-		loadExternalMainHandEquipmentSprite(ShurikenAppearances.FAMILY,
-			getExternalEquipmentNumberedFolder("held-shuriken"), shurikenOffsets, shurikenOffsets);
+		loadDirectionalThrownSprite(ShurikenAppearances.FAMILY, "held-shuriken");
+		loadDirectionalThrownSprite("heldthrowingknife", "held-throwing-knife");
+		loadDirectionalThrownSprite("heldthrowingdart", "held-throwing-dart");
 		loadExternalCombatMainHandEquipmentSprite("firesword", getExternalEquipmentNumberedFolder("fire-sword"),
 			SWORD_EQUIPMENT_OFFSET_X, SWORD_EQUIPMENT_OFFSET_Y);
 		loadExternalCombatMainHandEquipmentSprite("icesword", getExternalEquipmentNumberedFolder("ice-sword"),
@@ -27053,6 +27055,26 @@ public final class mudclient implements Runnable {
 			orsc.graphics.two.SpriteArchive.Frame.LAYER.BOOTS, BOOT_EQUIPMENT_OFFSET_X, BOOT_EQUIPMENT_OFFSET_Y, BOOT_EQUIPMENT_BOUND_WIDTH);
 		loadExternalLayeredEquipmentSprite("hood", getExternalEquipmentNumberedFolder("hood"),
 			orsc.graphics.two.SpriteArchive.Frame.LAYER.HEAD_NO_SKIN, HOOD_EQUIPMENT_OFFSET_X, HOOD_EQUIPMENT_OFFSET_Y, HOOD_EQUIPMENT_BOUND_WIDTH);
+	}
+
+	/** Three profile attacks sit between the standard and separately registered reverse walk headings. */
+	private void loadDirectionalThrownSprite(String family, String assetFolder) {
+		File folder = getExternalEquipmentNumberedFolder(assetFolder);
+		Map<String, orsc.graphics.two.SpriteArchive.Entry> equipment = getSurface().spriteTree.get("equipment");
+		if (equipment == null || !externalAssetLoader.assetDirectoryExists(folder)) return;
+		orsc.graphics.two.SpriteArchive.Entry entry = new orsc.graphics.two.SpriteArchive.Entry(family,
+			orsc.graphics.two.SpriteArchive.Entry.TYPE.PLAYER_EQUIPPABLE_HASCOMBAT,
+			orsc.graphics.two.SpriteArchive.Frame.LAYER.MAIN_HAND, ShurikenAppearances.FRAME_COUNT);
+		for (int i = 0; i < entry.getFrames().length; i++) {
+			File file = new File(folder, String.format(Locale.ENGLISH, "%02d.png", i));
+			orsc.graphics.two.SpriteArchive.Frame frame = externalAssetLoader.loadExternalEquipmentFrame(file, 0, 0);
+			if (frame == null) return;
+			int width = i >= 15 && i <= 17 ? 84 : 64;
+			frame.changeBoundWidth(width);
+			frame.getSprite().setSomething(width, 102);
+			entry.getFrames()[i] = frame;
+		}
+		equipment.put(family, entry);
 	}
 
 	private void loadExternalMainHandEquipmentSprite(String spriteName, File numberedFolder) {
@@ -31114,9 +31136,14 @@ public final class mudclient implements Runnable {
 		return this.npcsServer[i];
 	}
 
-	boolean startBowShot(int serverIndex, ORSCharacter target) {
-		if (target.incomingProjectileSprite == null || target.incomingProjectileSprite.id != PROJECTILE_TYPES.ARROW.id()
+	boolean startBowShot(int serverIndex, ORSCharacter target, boolean shortbow) {
+		if (target.incomingProjectileSprite == null) return false;
+		int id = target.incomingProjectileSprite.id;
+		boolean bolt = id == PROJECTILE_TYPES.BOLT.id()
+			|| id >= PROJECTILE_TYPES.SARADOMIN_BOLT.id() && id <= PROJECTILE_TYPES.GUTHIX_BOLT.id();
+		if ((!bolt && id != PROJECTILE_TYPES.ARROW.id())
 			|| serverIndex < 0 || serverIndex >= playerServer.length || playerServer[serverIndex] == null) return false;
+		playerServer[serverIndex].shortbowShot = shortbow;
 		playerServer[serverIndex].startBowShot(target);
 		return true;
 	}

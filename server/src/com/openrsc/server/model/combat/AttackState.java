@@ -49,12 +49,16 @@ public final class AttackState {
   }
 
   public static AttackCommitment commitAttack(Mob mob, Mob target) {
+    return commitAttack(mob, target, 0);
+  }
+
+  public static AttackCommitment commitAttack(Mob mob, Mob target, int heldLayer) {
     if (!live(mob)) return AttackCommitment.normal();
     synchronized (mob) {
       if (target != null) {
         int facing = Formulae.getDirection(mob, target.getX(), target.getY());
         if (facing < 0) facing = mob.getSprite() & 7;
-        mob.getUpdateFlags().queueAttackPose(new CombatEffect(mob, CombatEffect.ATTACK_POSE_BASE + facing));
+        mob.getUpdateFlags().queueAttackPose(new CombatEffect(mob, CombatEffect.ATTACK_POSE_BASE + facing, heldLayer));
       }
       AttackState state = state(mob);
       state.cadence.committed();

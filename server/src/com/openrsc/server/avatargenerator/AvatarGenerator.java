@@ -3,6 +3,7 @@ package com.openrsc.server.avatargenerator;
 import com.openrsc.server.avatargenerator.AvatarFormat.*;
 import com.openrsc.server.constants.Constants;
 import com.openrsc.server.external.ShurikenAppearances;
+import com.openrsc.server.external.HeldThrownAppearance;
 import com.openrsc.server.external.WhiteEquipmentAppearances;
 import com.openrsc.server.model.PlayerAppearance;
 import com.openrsc.server.model.world.World;
@@ -780,7 +781,7 @@ public final class AvatarGenerator {
 		private void drawPlayer(int x, int y, int scaleX, int scaleY, int unknown) {
 			for (int k2 = 0; k2 < 12; k2++) {
 				int l2 = Constants.npcAnimationArray[0][k2];
-				int animationIndex = wornItems[l2] - 1;
+				int animationIndex = HeldThrownAppearance.forClient(wornItems[l2], 0, false) - 1;
 				// The legacy avatar export has no external held sprite frames.
 				if (ShurikenAppearances.isHeldMetal(wornItems[l2])) continue;
 				if (animationIndex >= 0) {
@@ -1271,7 +1272,7 @@ public final class AvatarGenerator {
 			try {
 				for (int lay = 0; lay < 12; ++lay) {
 					int mappedLayer = Constants.npcAnimationArray[0][lay];
-					int animationIndex = wornItems[mappedLayer] - 1;
+					int animationIndex = HeldThrownAppearance.forClient(wornItems[mappedLayer], 0, false) - 1;
 					if (ShurikenAppearances.isHeldMetal(wornItems[mappedLayer])) continue;
 
 					if (animationIndex >= 0) {

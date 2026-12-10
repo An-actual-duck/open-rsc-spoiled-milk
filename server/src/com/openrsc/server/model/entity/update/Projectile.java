@@ -17,6 +17,12 @@ public class Projectile {
 	public static final int WATER_BALL = 11;
 	public static final int THROWING_KNIFE = 12;
 	public static final int ARROW = 13;
+	public static final int SHORTBOW_ARROW = 46;
+	public static final int RANGED_POSE_CLIENT_VERSION = 10067;
+
+	public static boolean supportsRangedPoses(int version) {
+		return version >= RANGED_POSE_CLIENT_VERSION && version < 20000;
+	}
 	public static final int THROWING_DART = 14;
 	public static final int CLAWS_OF_GUTHIX = 15;
 	public static final int THUNDER_BALL = 16;

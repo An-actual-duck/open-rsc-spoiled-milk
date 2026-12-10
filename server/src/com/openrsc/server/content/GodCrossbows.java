@@ -23,6 +23,9 @@ public final class GodCrossbows {
 
     /** Old observing clients receive the established bolt ID, including observers in PvP. */
     public static int projectileForViewer(int type, Player viewer) {
+        if (type == com.openrsc.server.model.entity.update.Projectile.SHORTBOW_ARROW
+                && !com.openrsc.server.model.entity.update.Projectile.supportsRangedPoses(viewer.getClientVersion()))
+            return com.openrsc.server.model.entity.update.Projectile.ARROW;
         if (type >= com.openrsc.server.model.entity.update.Projectile.SARADOMIN_BOLT
                 && type <= com.openrsc.server.model.entity.update.Projectile.GUTHIX_BOLT
                 && (viewer.getClientVersion() < FIRST_BOLT_VISUAL_CLIENT_VERSION || viewer.getClientVersion() >= 20000))
