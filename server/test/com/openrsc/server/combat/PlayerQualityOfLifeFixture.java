@@ -63,10 +63,10 @@ public final class PlayerQualityOfLifeFixture {
         range = new RangeEvent(h.world(), archer, 0, rangedTarget);
         archer.setRangeEvent(range);
         range.run();
-        check(attacks(archer) == 1, "draw the bow on release");
+        check(attacks(archer) == 0, "release the projectile without replacing the held bow");
         ProjectileEvent shot = SharedAttackFoundationFixture.lastLaunch(h, archer);
         shot.action();
-        check(attacks(archer) == 1, "impact does not start another pose");
+        check(attacks(archer) == 0, "impact does not start another pose");
 
         Player mage = h.player("spells", 450, 440);
         mage.setUsername("spells");

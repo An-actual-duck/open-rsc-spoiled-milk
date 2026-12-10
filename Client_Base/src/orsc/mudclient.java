@@ -25004,7 +25004,7 @@ public final class mudclient implements Runnable {
 			if (icon != null) {
 				int iconX = x + iconInset;
 				int iconY = toolbar.top + iconInset;
-				if (book != null) {
+				if (book != null || tab == Config.SKILLS_AND_QUESTS_TAB || tab == Config.FRIENDS_TAB) {
 					surface.drawBox(iconX, iconY, toolbar.iconSize, toolbar.iconSize, SideToolbarArtwork.ICON_BACKING);
 				}
 				surface.drawSprite(icon, iconX, iconY, toolbar.iconSize, toolbar.iconSize, 5924);
