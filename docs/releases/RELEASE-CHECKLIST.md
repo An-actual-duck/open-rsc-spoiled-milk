@@ -3,14 +3,6 @@
 GitHub release assets are created locally and uploaded manually. Replace
 `RELEASE_VERSION` below with the tag being published, for example `v0.2.6`.
 
-## Queued for the next update (December 10, 2026)
-
-- [ ] Include `spoiled-milk-private-server.zip` as a separate download. Build it
-  from the update's tagged universal client ZIP, run
-  `tests/myworld/test-private-server-package.py` with the private and universal
-  ZIPs, and include its checksum with the release assets. The private world
-  defaults to `127.0.0.1:43615`. [Private world build instructions](../hosting/README.md#downloadable-private-world)
-
 ## Publication Gates
 
 - Retain Pimen's confirmation permitting distribution with source code
