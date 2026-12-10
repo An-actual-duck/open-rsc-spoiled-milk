@@ -96,9 +96,14 @@ try {
         Remove-Item -Recurse -Force $extractDir
     }
     Write-Host "Downloading $assetName..."
-    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $archive -UseBasicParsing -TimeoutSec 300 `
-        -Headers @{ "User-Agent" = "Spoiled-Milk-Updater" }
-    Expand-Archive -Path $archive -DestinationPath $extractDir -Force
+    & {
+        $ProgressPreference = "SilentlyContinue"
+        Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $archive -UseBasicParsing -TimeoutSec 300 `
+            -Headers @{ "User-Agent" = "Spoiled-Milk-Updater" }
+    }
+    Write-Host "Extracting $assetName..."
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($archive, $extractDir)
 } catch {
     Stop-BeforeInstalling "Could not prepare the Spoiled Milk update. $($_.Exception.Message)"
 }
