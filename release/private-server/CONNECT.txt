@@ -1,0 +1,13 @@
+CONNECT TO A PRIVATE WORLD
+
+For a server on this PC, leave the settings as supplied.
+To join another host, close the client and open game-files/Cache inside this
+client folder. Use a plain text editor to change these two files.
+
+  ip.txt     One server address on one line, such as 192.168.1.50
+  port.txt   One TCP port number on one line, such as 43615
+
+Save both files, then start Play Spoiled Milk.cmd on Windows,
+Play Spoiled Milk.command on macOS, or play-spoiled-milk.sh on Linux.
+Use the address the host gives you. 127.0.0.1 always means your own PC.
+The client and server should come from the same private server ZIP.

@@ -1,0 +1,5 @@
+-Xmx2g
+-Djava.awt.headless=true
+-Dspoiledmilk.desktopWorldStreaming=true
+-Dslf4j.provider=org.slf4j.helpers.NOP_FallbackServiceProvider
+-Dslf4j.internal.verbosity=WARN

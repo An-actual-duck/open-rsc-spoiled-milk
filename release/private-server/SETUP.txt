@@ -1,0 +1,34 @@
+HOST A SPOILED MILK WORLD
+
+On Windows x64 open Start Server.cmd. On macOS open Start Server.command.
+On Linux run sh ./start-server.sh. Windows includes Java. On macOS and Linux
+install Java 17 or newer for your processor. The server folder can run on its
+own computer. Keep its window open while players are connected.
+
+Host settings
+  Open connections.conf in a text editor while the server is stopped.
+  server_bind_address is an IPv4 address on the host PC. The default,
+  127.0.0.1, allows play from that PC. To host on your home network, use your
+  LAN IPv4 address (for example 192.168.1.50). On Windows, ipconfig shows it.
+  server_port is the TCP port players connect to. The default is 43615.
+  server_name, server_name_welcome and welcome_text are shown to players.
+
+Playing with friends
+  Start the server and wait for "Game world is now online". Give friends a
+  copy of the client folder, your LAN IP address and your TCP port. Use that
+  same LAN address in your own client when the server listens on it.
+  Allow incoming connections for that TCP port on your private network.
+  For players outside your home network, forward the same TCP port on your
+  router to the server's LAN IP and give those players your public address.
+  The server_bind_address stays set to the host's local interface.
+
+Saves
+  On first launch the server creates inc/sqlite/private_world.db from an empty
+  seed. It stores accounts and characters there and reuses it on later starts.
+  Log out before stopping your private server. Back up the whole server folder
+  while it is stopped. Extract new downloads into a separate folder to protect
+  your existing world. Share only the client folder with other players.
+
+If startup fails
+  Check that the bind address belongs to this PC and the port is free. If you
+  change the port, also change port.txt in each client's game-files/Cache.

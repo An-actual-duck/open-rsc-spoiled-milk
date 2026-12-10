@@ -1,0 +1,13 @@
+SPOILED MILK PRIVATE SERVER
+
+1. Extract the entire ZIP to a folder you can write to.
+2. Open server. On Windows x64 double-click Start Server.cmd. On macOS double-click
+   Start Server.command. On Linux run sh ./start-server.sh from that folder.
+   Windows includes Java. Linux and macOS require Java 17 or newer.
+3. Wait for "Game world is now online" in the server window. Keep it open.
+4. Open client. On Windows double-click Play Spoiled Milk.cmd. On macOS open
+   Play Spoiled Milk.command. On Linux run sh ./play-spoiled-milk.sh.
+5. Create a character in the client. This world has its own accounts and saves.
+
+Both sides start on 127.0.0.1, TCP port 43615. You can play on one PC immediately.
+See server/SETUP.txt to host for friends and client/CONNECT.txt to join a host.
