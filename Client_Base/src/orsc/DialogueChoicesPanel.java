@@ -122,7 +122,12 @@ final class DialogueChoicesPanel {
 					offset += lineHeight;
 				}
 			}
-			for (String row : ClericTextLayout.wrap(entry.line, textWidth, measure)) {
+			List<String> rows = ClericTextLayout.wrap(entry.line, textWidth, measure);
+			if (rows.size() == 2 && measure.applyAsInt(rows.get(1)) < textWidth / 3) {
+				List<String> balanced = ClericTextLayout.wrap(entry.line, textWidth * 4 / 5, measure);
+				if (balanced.size() == rows.size()) rows = balanced;
+			}
+			for (String row : rows) {
 				speech.add(new SpeechLine(row, measure.applyAsInt(row), entry.player, false, offset));
 				offset += lineHeight;
 			}
