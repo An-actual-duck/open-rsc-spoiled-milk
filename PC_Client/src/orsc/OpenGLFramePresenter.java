@@ -2718,19 +2718,17 @@ final class OpenGLFramePresenter implements AutoCloseable {
 			float y0 = glyph.getY();
 			float x1 = glyph.getX() + glyph.getWidth();
 			float y1 = glyph.getY() + glyph.getHeight();
+			// Crop the quad within the original atlas entry so clipping does not cache extra glyph textures.
+			float du = (region.getU1() - region.getU0()) / glyph.getSourceWidth();
+			float dv = (region.getV1() - region.getV0()) / glyph.getSourceHeight();
+			float u0 = region.getU0() + glyph.getSourceX() * du;
+			float v0 = region.getV0() + glyph.getSourceY() * dv;
 
 			gl.glBindTexture(gl.GL_TEXTURE_2D, region.getTextureId());
 			applyTextTextureFilter();
 			gl.glColor4f(red, green, blue, 1.0f);
-			drawScreenTexturedQuad(
-				x0,
-				y0,
-				x1,
-				y1,
-				region.getU0(),
-				region.getV0(),
-				region.getU1(),
-				region.getV1());
+			drawScreenTexturedQuad(x0, y0, x1, y1, u0, v0,
+				u0 + glyph.getWidth() * du, v0 + glyph.getHeight() * dv);
 		}
 	}
 

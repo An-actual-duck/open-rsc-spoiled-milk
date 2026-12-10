@@ -15,10 +15,12 @@ final class DialogueChoicesPanel {
 	static final int TOGGLE_AUTO_CLOSE = -4;
 	private static final String HEADING = "Choose a response";
 	private static final String AUTO_CLOSE = "Auto close";
+	private static final int TEXT_INSET = 2;
 
 	private final int left, top, width, bottom, padding;
 	private final int speechHeight, portraitSize, historyLeft, historyRight;
-	private final int headerHeight, lineHeight, labelFont, bodyFont, scrollWidth;
+	private final int headerHeight, lineHeight, scrollWidth;
+	private final int labelFont, labelHeight, labelAscent, bodyFont, bodyBaseline;
 	private final int closeSize;
 	private final int footerHeight;
 	private final int checkSize;
@@ -31,13 +33,18 @@ final class DialogueChoicesPanel {
 	private int responseScroll;
 
 	DialogueChoicesPanel(int viewportWidth, int viewportHeight, int anchorBottom, GameInterfaceSettings.Size size,
-						 GameInterfaceSettings.TextSize text, int lineHeight, int labelHeight,
-						 boolean numbered, String[] choices, int count, ToIntFunction<String> measure,
-						 Transcript transcript, boolean finished) {
+						 GameInterfaceSettings.TextSize text, GraphicsController surface,
+						 boolean numbered, String[] choices, int count, Transcript transcript, boolean finished) {
 		padding = size.pixels(12);
-		this.lineHeight = lineHeight;
 		bodyFont = text.bodyFont;
 		labelFont = text.labelFont;
+		labelAscent = surface.fontAscent(labelFont);
+		labelHeight = labelAscent + surface.fontDescent(labelFont) + 1;
+		int bodyAscent = surface.fontAscent(bodyFont);
+		int bodyHeight = bodyAscent + surface.fontDescent(bodyFont) + 1;
+		lineHeight = Math.max(bodyHeight, labelHeight) + 2;
+		bodyBaseline = bodyAscent + (lineHeight - bodyHeight) / 2;
+		ToIntFunction<String> measure = value -> surface.stringWidth(bodyFont, value);
 		this.transcript = transcript;
 		this.finished = finished;
 		headerHeight = count == 0 ? 0 : labelHeight + padding * 2;
@@ -51,7 +58,8 @@ final class DialogueChoicesPanel {
 		int buttonHeight = Math.max(size.pixels(26), labelHeight + padding);
 		footerHeight = transcript == null ? 0 : buttonHeight + padding;
 		autoCloseButton = transcript == null ? null : new Rectangle(left + padding,
-			bottom - footerHeight, Math.min(width - 2 * padding, checkSize + measure.applyAsInt(AUTO_CLOSE) + 3 * padding),
+			bottom - footerHeight, Math.min(width - 2 * padding,
+				checkSize + surface.stringWidth(labelFont, AUTO_CLOSE) + 3 * padding),
 			buttonHeight);
 		int hardLimit = Math.max(1, anchorBottom - padding - footerHeight);
 		int responsePadding = count == 0 ? 0 : padding;
@@ -66,12 +74,13 @@ final class DialogueChoicesPanel {
 		} else {
 			int responseMinimum = count == 0 ? 0 : lineHeight + padding;
 			int responseOverhead = headerHeight + responsePadding;
-			portraitSize = Math.max(0, Math.min(Math.min(size.pixels(64), width / 5),
+			portraitSize = Math.max(0, Math.min(Math.min(size.pixels(64), width / 7),
 				hardLimit - responseOverhead - responseMinimum - padding * 2));
 			historyLeft = left + padding * 3 + portraitSize;
 			historyRight = left + width - padding * 3 - portraitSize - scrollWidth;
-			int textWidth = Math.max(1, (historyRight - historyLeft) * 4 / 5);
-			int historyHeight = layoutSpeech(textWidth, size.pixels(4), measure);
+			int textWidth = Math.max(1, historyRight - historyLeft - TEXT_INSET * 2);
+			int historyHeight = layoutSpeech(textWidth, size.pixels(4), measure,
+				value -> surface.literalStringWidth(labelFont, value));
 			int speechMinimum = Math.min(Math.max(portraitSize, lineHeight * 2) + padding * 2,
 				Math.max(0, hardLimit - responseOverhead - responseMinimum));
 			int halfScreenLimit = anchorBottom - viewportHeight / 2 - footerHeight;
@@ -101,17 +110,25 @@ final class DialogueChoicesPanel {
 		return offset;
 	}
 
-	private int layoutSpeech(int textWidth, int entryGap, ToIntFunction<String> measure) {
+	private int layoutSpeech(int textWidth, int entryGap, ToIntFunction<String> measure,
+							 ToIntFunction<String> measureLabel) {
 		Transcript.Entry previous = null;
 		int offset = 0;
 		for (Transcript.Entry entry : transcript.entries) {
 			if (previous != null) offset += entryGap;
 			if (previous == null || previous.player != entry.player || !previous.speaker.equals(entry.speaker)) {
-				speech.add(new SpeechLine(entry.speaker, entry.player, true, offset));
-				offset += lineHeight;
+				for (String row : ClericTextLayout.wrap(entry.speaker, textWidth, measureLabel)) {
+					speech.add(new SpeechLine(row, measureLabel.applyAsInt(row), entry.player, true, offset));
+					offset += lineHeight;
+				}
 			}
-			for (String row : ClericTextLayout.wrap(entry.line, textWidth, measure)) {
-				speech.add(new SpeechLine(row, entry.player, false, offset));
+			List<String> rows = ClericTextLayout.wrap(entry.line, textWidth, measure);
+			if (rows.size() == 2 && measure.applyAsInt(rows.get(1)) < textWidth / 3) {
+				List<String> balanced = ClericTextLayout.wrap(entry.line, textWidth * 4 / 5, measure);
+				if (balanced.size() == rows.size()) rows = balanced;
+			}
+			for (String row : rows) {
+				speech.add(new SpeechLine(row, measure.applyAsInt(row), entry.player, false, offset));
 				offset += lineHeight;
 			}
 			previous = entry;
@@ -194,7 +211,8 @@ final class DialogueChoicesPanel {
 		}
 		if (responses.isEmpty()) return;
 
-		surface.drawString(HEADING, left + padding * 2, visibleTop() - padding, 0xFFDC82, labelFont);
+		surface.drawString(HEADING, left + padding * 2, top + speechHeight + padding + labelAscent,
+			0xFFDC82, labelFont);
 		int highlighted = optionAt(mouseX, mouseY);
 		surface.setClip(left + 1, responseRight(), visibleBottom(), visibleTop());
 		try {
@@ -207,7 +225,7 @@ final class DialogueChoicesPanel {
 					surface.drawBoxAlpha(left + padding, y, responseRight() - left - padding,
 						response.height, InterfacePalette.CONTROL_SELECTED, 176);
 				}
-				int baseline = y + lineHeight + padding / 2 - 3;
+				int baseline = y + padding / 2 + bodyBaseline;
 				for (String line : response.lines) {
 					surface.drawString(line, left + padding * 2, baseline, color, bodyFont);
 					baseline += lineHeight;
@@ -229,7 +247,7 @@ final class DialogueChoicesPanel {
 		int checkY = button.y + (button.height - checkSize) / 2;
 		surface.drawBox(checkX, checkY, checkSize, checkSize, checked ? InterfacePalette.CONTROL_SELECTED : InterfacePalette.INSET);
 		surface.drawBoxBorder(checkX, checkSize, checkY, checkSize, InterfacePalette.BORDER);
-		int baseline = button.y + (button.height + surface.fontHeight(labelFont)) / 2 - 3;
+		int baseline = labelBaseline(button.y, button.height);
 		if (checked) {
 			surface.drawColoredStringCentered(checkX + checkSize / 2, "X", InterfacePalette.TEXT, 0, labelFont, baseline);
 		}
@@ -250,11 +268,12 @@ final class DialogueChoicesPanel {
 			for (SpeechLine row : speech) {
 				int y = portTop + row.offset - offset;
 				if (y + lineHeight <= portTop || y >= portBottom) continue;
-				int font = row.label ? labelFont : bodyFont;
-				String name = row.label ? ContextMenuLayout.fitLabel(row.text, historyRight - historyLeft,
-					value -> surface.stringWidth(font, value)) : row.text;
-				int x = row.player ? historyLeft : historyRight - surface.stringWidth(font, name);
-				surface.drawString(name, x, y + lineHeight - 3, row.label ? 0xFFDC82 : 0xFFFFFF, font);
+				int x = row.player ? historyLeft + TEXT_INSET : historyRight - TEXT_INSET - row.width;
+				if (row.label) {
+					surface.drawLiteralString(row.text, x, labelBaseline(y, lineHeight), 0xFFDC82, labelFont);
+				} else {
+					surface.drawString(row.text, x, y + bodyBaseline, 0xFFFFFF, bodyFont);
+				}
 			}
 		} finally {
 			surface.clearClip();
@@ -269,7 +288,7 @@ final class DialogueChoicesPanel {
 				&& mouseY < closeY + closeSize ? InterfacePalette.CONTROL_SELECTED : InterfacePalette.ROW;
 			surface.drawBoxAlpha(closeX, closeY, closeSize, closeSize, color, 224);
 			surface.drawColoredStringCentered(closeX + closeSize / 2, "X", 0xFFFFFF, 0, labelFont,
-				closeY + (closeSize + surface.fontHeight(labelFont)) / 2 - 3);
+				labelBaseline(closeY, closeSize));
 		}
 	}
 
@@ -282,7 +301,11 @@ final class DialogueChoicesPanel {
 	private void drawScrollControl(GraphicsController surface, int x, int y, int end, String arrow, boolean enabled) {
 		surface.drawBoxAlpha(x, y, scrollWidth, end - y, InterfacePalette.ROW, 224);
 		surface.drawColoredStringCentered(x + scrollWidth / 2, arrow,
-			enabled ? 0xFFFFFF : InterfacePalette.SCROLL_THUMB, 0, labelFont, (y + end + lineHeight / 2) / 2);
+			enabled ? 0xFFFFFF : InterfacePalette.SCROLL_THUMB, 0, labelFont, labelBaseline(y, end - y));
+	}
+
+	private int labelBaseline(int y, int height) {
+		return y + (height - labelHeight) / 2 + labelAscent;
 	}
 
 	private int responseScrollX() {
@@ -337,10 +360,11 @@ final class DialogueChoicesPanel {
 	private static final class SpeechLine {
 		final String text;
 		final boolean player, label;
-		final int offset;
+		final int width, offset;
 
-		SpeechLine(String text, boolean player, boolean label, int offset) {
+		SpeechLine(String text, int width, boolean player, boolean label, int offset) {
 			this.text = text;
+			this.width = width;
 			this.player = player;
 			this.label = label;
 			this.offset = offset;
