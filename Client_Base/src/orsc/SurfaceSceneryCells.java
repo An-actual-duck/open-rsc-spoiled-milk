@@ -18,6 +18,12 @@ final class SurfaceSceneryCells {
 	private final Map<Long, Cell> cells = new HashMap<>();
 	private int stage, context, generation;
 
+	// Authored scenery includes direction 8 (the Brimhaven cart). Keep the
+	// wire value so collision dimensions and legacy addition matching agree.
+	static boolean validDirection(boolean wall, int direction) {
+		return direction >= 0 && direction <= (wall ? 3 : 8);
+	}
+
 	void begin(int stage, int context, int generation, int x, int z, int dx, int dz) {
 		begin(stage, context, generation, x, z, dx, dz, false);
 	}

@@ -27,7 +27,7 @@ final class PreparedSurfaceSceneryAdds {
 			if (!World.isLocalTile(x, z) || World.isLocalTile(row.x - sourceX, row.z - sourceZ)
 				|| (row.type != 0 && row.type != 1) || row.id < 0 || row.id >= 0xff00
 				|| row.id == LegacyStaticSceneDeltaBatch.REMOVE_ID
-				|| row.direction < 0 || row.direction > (row.type == 0 ? 7 : 3)) return null;
+				|| !SurfaceSceneryCells.validDirection(row.type == 1, row.direction)) return null;
 			int tile = x * World.LOCAL_TILE_COUNT + z;
 			boolean wall = row.type == 1;
 			BitSet occupied = wall ? wallSides : objectTiles;
