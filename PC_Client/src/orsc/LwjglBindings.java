@@ -73,6 +73,7 @@ final class LwjglBindings {
 	private final Method glfwGetWindowAttrib;
 	private final Method glfwGetCursorPos;
 	private final Method glfwSetCursor;
+	private final Method glfwSetInputMode;
 	private final Method glfwGetMouseButton;
 	private final Method glfwGetKey;
 	private final Method createCapabilities;
@@ -154,7 +155,10 @@ final class LwjglBindings {
 	final int GLFW_RESIZABLE;
 	final int GLFW_VISIBLE;
 	final int GLFW_FOCUSED;
+	final int GLFW_HOVERED;
 	final int GLFW_ICONIFIED;
+	private final int GLFW_CURSOR;
+	private final int GLFW_CURSOR_HIDDEN;
 	final int GLFW_MAXIMIZED;
 	final int GLFW_DECORATED;
 	final int GLFW_DONT_CARE;
@@ -312,6 +316,7 @@ final class LwjglBindings {
 		glfwGetWindowAttrib = method(glfwClass, "glfwGetWindowAttrib", long.class, int.class);
 		glfwGetCursorPos = method(glfwClass, "glfwGetCursorPos", long.class, double[].class, double[].class);
 		glfwSetCursor = method(glfwClass, "glfwSetCursor", long.class, long.class);
+		glfwSetInputMode = method(glfwClass, "glfwSetInputMode", long.class, int.class, int.class);
 		glfwGetMouseButton = method(glfwClass, "glfwGetMouseButton", long.class, int.class);
 		glfwGetKey = method(glfwClass, "glfwGetKey", long.class, int.class);
 		createCapabilities = method(glClass, "createCapabilities");
@@ -450,7 +455,10 @@ final class LwjglBindings {
 		GLFW_RESIZABLE = constant(glfwClass, "GLFW_RESIZABLE");
 		GLFW_VISIBLE = constant(glfwClass, "GLFW_VISIBLE");
 		GLFW_FOCUSED = constant(glfwClass, "GLFW_FOCUSED");
+		GLFW_HOVERED = constant(glfwClass, "GLFW_HOVERED");
 		GLFW_ICONIFIED = constant(glfwClass, "GLFW_ICONIFIED");
+		GLFW_CURSOR = constant(glfwClass, "GLFW_CURSOR");
+		GLFW_CURSOR_HIDDEN = constant(glfwClass, "GLFW_CURSOR_HIDDEN");
 		GLFW_MAXIMIZED = constant(glfwClass, "GLFW_MAXIMIZED");
 		GLFW_DECORATED = constant(glfwClass, "GLFW_DECORATED");
 		GLFW_DONT_CARE = constant(glfwClass, "GLFW_DONT_CARE");
@@ -741,6 +749,10 @@ final class LwjglBindings {
 
 	void glfwGetCursorPos(long window, double[] x, double[] y) throws Exception {
 		invoke(glfwGetCursorPos, window, x, y);
+	}
+
+	void hideNativeCursor(long window) throws Exception {
+		invoke(glfwSetInputMode, window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
 	}
 
 	int glfwGetMouseButton(long window, int button) throws Exception {
