@@ -46,6 +46,7 @@ final class RendererSettingsPanel {
 	private static final int ACTION_WINDOW_MODE = 63;
 	private static final int ACTION_BROWSER_FIT = 75;
 	private static final int ACTION_BROWSER_FULLSCREEN = 76;
+	private static final int ACTION_POINTER = 79;
 	private static final int ACTION_INTERFACE_SIZE = 77;
 	private static final int ACTION_INTERFACE_TEXT_SIZE = 78;
 	private static final int ACTION_INTERFACE_ELEMENT_SIZE = 1000;
@@ -64,6 +65,7 @@ final class RendererSettingsPanel {
 		SHADOW_QUALITY,
 		GEOMETRY,
 		WINDOW_MODE,
+		POINTER,
 		TERRAIN_VARIATION,
 		REMASTERED_SPRITES,
 		BROWSER_FIT,
@@ -374,6 +376,9 @@ final class RendererSettingsPanel {
 			}
 			if (state.openGLPrimary) {
 				if (!preview) addRow(rows, "@whi@Aspect Ratio - " + state.aspectLabel, ACTION_RENDER_SURFACE);
+				if (DesktopPointerSettings.available) {
+					addRow(rows, "@whi@Pointer - @gre@" + DesktopPointerSettings.mode.label, ACTION_POINTER);
+				}
 				addRow(rows, "@whi@Window mode - " + state.windowModeLabel, ACTION_WINDOW_MODE);
 			}
 			boolean fixedBrowserPreset = BrowserPublicGraphicsPreset.isEnabled();
@@ -483,6 +488,7 @@ final class RendererSettingsPanel {
 					return Action.SHADOW_QUALITY;
 				case ACTION_GEOMETRY:
 					return Action.GEOMETRY;
+				case ACTION_POINTER: return Action.POINTER;
 				case ACTION_WINDOW_MODE:
 					return Action.WINDOW_MODE;
 				case ACTION_TERRAIN_VARIATION:

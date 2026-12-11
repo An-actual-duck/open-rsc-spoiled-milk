@@ -238,7 +238,11 @@ final class OpenGLFramePresenter implements AutoCloseable {
 	private final Object frameLock = new Object();
 	private final String title;
 	private final boolean inputEnabled;
-	private final boolean renderGameCursor;
+	private DesktopPointerSettings appliedPointer;
+	private long nativePointer;
+	private int pointerTexture;
+	private int pointerWidth;
+	private int pointerHeight;
 	private final double[] gameCursorX = new double[1];
 	private final double[] gameCursorY = new double[1];
 	private final boolean primaryWindow;
@@ -317,7 +321,6 @@ final class OpenGLFramePresenter implements AutoCloseable {
 	OpenGLFramePresenter(String title, boolean inputEnabled, boolean primaryWindow) {
 		this.title = title;
 		this.inputEnabled = inputEnabled && !OpenGLWindowController.HIDDEN_DIAGNOSTIC;
-		this.renderGameCursor = this.inputEnabled && orsc.util.Utils.isWindowsOS();
 		this.primaryWindow = primaryWindow;
 		viewportPresenter = new OpenGLViewportPresenter(primaryWindow, INITIAL_WIDTH, INITIAL_HEIGHT);
 	}
@@ -456,8 +459,8 @@ final class OpenGLFramePresenter implements AutoCloseable {
 				frameGpuTimer = new OpenGLGpuTimer(OpenGLShadowBindings.create(), "frame-render");
 			}
 			initializeInputBridge();
-			if (renderGameCursor) {
-				gl.hideNativeCursor(windowController.window());
+			if (inputEnabled && primaryWindow) {
+				initializePointer();
 			}
 			Renderer3DSettings.setOpenGLPresentationAvailable(true);
 			log("OpenGL presenter active.");
@@ -823,13 +826,24 @@ final class OpenGLFramePresenter implements AutoCloseable {
 		captureLayer(frameCapture, "06-debug-overlay");
 		finishFrameCapture(frameCapture, frame, worldReplacementComposite);
 		activeFrameCapture = null;
-		if (renderGameCursor) {
-			drawGameCursor(surface);
+		DesktopPointerSettings pointer = DesktopPointerSettings.mode;
+		boolean drewPointer = false;
+		if (pointerTexture != 0) {
+			if (pointer == DesktopPointerSettings.DRAWN) {
+				drewPointer = drawGameCursor(surface);
+			} else if (pointer != appliedPointer) {
+				gl.selectPointer(windowController.window(), pointer == DesktopPointerSettings.SYSTEM ? 0 : nativePointer, false);
+				appliedPointer = pointer;
+			}
 		}
 
 		long swapStart = RenderTelemetry.now();
 		if (frameGpuTimer != null) frameGpuTimer.end();
 		windowController.swapBuffers();
+		if (drewPointer && appliedPointer != DesktopPointerSettings.DRAWN) {
+			gl.selectPointer(windowController.window(), nativePointer, true);
+			appliedPointer = DesktopPointerSettings.DRAWN;
+		}
 		long swapNanos = RenderTelemetry.elapsedSince(swapStart);
 		windowController.pollEvents();
 		processInput();
@@ -4022,49 +4036,69 @@ final class OpenGLFramePresenter implements AutoCloseable {
 		gl.glLoadIdentity();
 	}
 
-	private void drawGameCursor(OpenGLWindowController.SurfaceSize surface) throws Exception {
+	private void initializePointer() throws Exception {
+		try (java.io.InputStream stream = OpenGLFramePresenter.class.getResourceAsStream("/myworld-assets/ui/classic-pointer.png")) {
+			if (stream == null) {
+				log("Classic pointer artwork unavailable; using the system pointer.");
+				return;
+			}
+			BufferedImage image = javax.imageio.ImageIO.read(stream);
+			if (image == null) throw new java.io.IOException("Unreadable classic pointer image");
+			pointerWidth = image.getWidth();
+			pointerHeight = image.getHeight();
+			ByteBuffer pixels = ByteBuffer.allocateDirect(pointerWidth * pointerHeight * 4);
+			for (int y = 0; y < pointerHeight; y++) {
+				for (int x = 0; x < pointerWidth; x++) {
+					int argb = image.getRGB(x, y);
+					pixels.put((byte)(argb >> 16)).put((byte)(argb >> 8)).put((byte)argb).put((byte)(argb >> 24));
+				}
+			}
+			pixels.flip();
+			// GLFW releases custom cursors on termination. Both paths use the top-left hotspot.
+			nativePointer = gl.createPointer(pointerWidth, pointerHeight, pixels);
+			pointerTexture = gl.glGenTextures();
+			gl.glBindTexture(gl.GL_TEXTURE_2D, pointerTexture);
+			applyTextureFilter(gl.GL_NEAREST);
+			gl.glTexImage2D(gl.GL_TEXTURE_2D, 0, gl.GL_RGBA, pointerWidth, pointerHeight, 0, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, pixels);
+			gl.glBindTexture(gl.GL_TEXTURE_2D, textureId);
+			appliedPointer = DesktopPointerSettings.mode == DesktopPointerSettings.SYSTEM
+				? DesktopPointerSettings.SYSTEM : DesktopPointerSettings.CLASSIC;
+			gl.selectPointer(windowController.window(), appliedPointer == DesktopPointerSettings.SYSTEM ? 0 : nativePointer, false);
+			DesktopPointerSettings.available = true;
+		} catch (java.io.IOException error) {
+			log("Using the system pointer: " + error.getMessage());
+		}
+	}
+
+	private boolean drawGameCursor(OpenGLWindowController.SurfaceSize surface) throws Exception {
 		long window = windowController.window();
 		if (gl.glfwGetWindowAttrib(window, gl.GLFW_HOVERED) != gl.GLFW_TRUE) {
-			return;
+			return false;
 		}
 		gl.glfwGetCursorPos(window, gameCursorX, gameCursorY);
 		float x = (float) gameCursorX[0];
 		float y = (float) gameCursorY[0];
 		if (x < 0 || y < 0 || x >= surface.windowWidth || y >= surface.windowHeight) {
-			return;
+			return false;
 		}
 		// Use window coordinates to keep the tip aligned with the actual click, including in letterbox areas.
 		runOpenGLPass(() -> {
 			gl.glViewport(0, 0, surface.framebufferWidth, surface.framebufferHeight);
 			useSourceProjection(surface.windowWidth, surface.windowHeight);
-			gl.glDisable(gl.GL_TEXTURE_2D);
+			gl.glEnable(gl.GL_TEXTURE_2D);
+			gl.glBindTexture(gl.GL_TEXTURE_2D, pointerTexture);
 			gl.glDisable(gl.GL_DEPTH_TEST);
 			gl.glDisable(gl.GL_SCISSOR_TEST);
-			gl.glDisable(gl.GL_BLEND);
+			gl.glEnable(gl.GL_BLEND);
+			gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA);
 			gl.glDisable(gl.GL_ALPHA_TEST);
 			gl.glDisable(gl.GL_CULL_FACE);
 			gl.glDisable(gl.GL_FOG);
 
-			gl.glBegin(gl.GL_TRIANGLES);
-			gl.glColor4f(0, 0, 0, 1);
-			drawCursorTriangle(x, y, 0, 0, 0, 23, 7, 17);
-			drawCursorTriangle(x, y, 0, 0, 7, 17, 18, 17);
-			drawCursorTriangle(x, y, 5, 15, 10, 13, 15, 24);
-			drawCursorTriangle(x, y, 5, 15, 15, 24, 10, 26);
 			gl.glColor4f(1, 1, 1, 1);
-			drawCursorTriangle(x, y, 2, 5, 2, 19, 6, 15);
-			drawCursorTriangle(x, y, 2, 5, 6, 15, 13, 15);
-			drawCursorTriangle(x, y, 7, 15, 9, 15, 12.5f, 23);
-			drawCursorTriangle(x, y, 7, 15, 12.5f, 23, 11, 23.5f);
-			gl.glEnd();
+			drawScreenTexturedQuad(x, y, x + pointerWidth, y + pointerHeight, 0, 0, 1, 1);
 		});
-	}
-
-	private void drawCursorTriangle(float x, float y, float ax, float ay,
-		float bx, float by, float cx, float cy) throws Exception {
-		gl.glVertex3f(x + ax, y + ay, 0);
-		gl.glVertex3f(x + bx, y + by, 0);
-		gl.glVertex3f(x + cx, y + cy, 0);
+		return true;
 	}
 
 	private void useWorldMeshProjection(Frame frame) throws Exception {
@@ -4198,6 +4232,8 @@ final class OpenGLFramePresenter implements AutoCloseable {
 				windowController.prepareForShutdown();
 			}
 			if (gl != null && windowController != null && windowController.hasWindow()) {
+				if (inputEnabled && primaryWindow) DesktopPointerSettings.available = false;
+				if (pointerTexture != 0) gl.glDeleteTextures(pointerTexture);
 				if (frameGpuTimer != null) { frameGpuTimer.close(); frameGpuTimer = null; }
 				if (spriteTextureCache != null) {
 					spriteTextureCache.close();

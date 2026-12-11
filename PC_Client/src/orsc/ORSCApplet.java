@@ -1557,6 +1557,10 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 					var1.consume();
 					return;
 				}
+				if (keyCode == KeyEvent.VK_F8 && var1.getModifiersEx() == 0 && mudclient.recoverLoginPointer()) {
+					var1.consume();
+					return;
+				}
 				if (ClientHotkeySettings.shouldSuppressFunctionKey(keyCode)) {
 					return;
 				}

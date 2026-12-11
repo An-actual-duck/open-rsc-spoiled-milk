@@ -80,6 +80,7 @@ public class OpenRSC extends ORSCApplet {
 				RendererToneSettings.loadFromClientSettings(props);
 				RendererExperimentalSettings.loadFromClientSettings(props);
 				DesktopMiddleMouseSettings.loadFromClientSettings(props);
+				DesktopPointerSettings.load(props.getProperty(DesktopPointerSettings.KEY));
 				LegacySoftwareScalingSettings.loadFromClientSettings(props);
 			} catch (Exception e) {
 				System.out.println("Something went wrong loading client settings");
