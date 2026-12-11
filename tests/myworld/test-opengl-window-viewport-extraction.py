@@ -284,7 +284,13 @@ def verify_window_behavior() -> None:
             int iconified = GLFW_FALSE;
             int maximized = GLFW_FALSE;
             int restores;
+            final int GLFW_AUTO_ICONIFY = 20;
             final int GLFW_RESIZABLE = 3;
+            boolean usesManagedBorderless() { return false; }
+            boolean macPresentation;
+            void setMacBorderlessPresentation(boolean enabled) { macPresentation = enabled; }
+            int resizable = GLFW_TRUE;
+            int autoIconify = GLFW_TRUE;
             final int GLFW_DECORATED = 4;
             final int GLFW_DONT_CARE = -1;
             long monitor;
@@ -313,7 +319,7 @@ def verify_window_behavior() -> None:
                 if (terminateFailure) throw new Exception("terminate marker");
             }
             void glfwDefaultWindowHints() {}
-            void glfwWindowHint(int hint, int value) {}
+            void glfwWindowHint(int hint, int value) { if (hint == GLFW_AUTO_ICONIFY) autoIconify = value; }
             long glfwCreateWindow(int width, int height, String title, long monitor, long share) {
                 this.width = width;
                 this.height = height;
@@ -357,6 +363,7 @@ def verify_window_behavior() -> None:
             }
             void glfwSetWindowAttrib(long window, int attribute, int value) {
                 if (attribute == GLFW_DECORATED) decorated = value;
+                if (attribute == GLFW_RESIZABLE) resizable = value;
             }
             void glfwSetWindowMonitor(long window, long monitor, int x, int y,
                     int width, int height, int refreshRate) {
@@ -455,6 +462,10 @@ def verify_window_behavior() -> None:
                 require(gl.x == 100 && gl.y == 50 && gl.width == 1920 && gl.height == 1080,
                     "primary monitor borderless bounds");
                 require(gl.decorated == gl.GLFW_FALSE, "borderless decorations");
+                require(surface.windowWidth == 1920 && surface.windowHeight == 1080
+                        && surface.framebufferWidth == 3840 && surface.framebufferHeight == 2160,
+                    "borderless retains native monitor size and HiDPI framebuffer");
+                require(gl.macPresentation, "request hidden Dock/menu bar in borderless");
                 require(gl.cursorRefreshes == 1, "mode switch refreshes the cursor");
                 controller.prepareFrame(960, 540);
                 require(gl.cursorRefreshes == 1, "steady frames do not refresh the cursor");
@@ -466,57 +477,26 @@ def verify_window_behavior() -> None:
                 require(gl.x == 140 && gl.y == 150 && gl.width == 900 && gl.height == 700,
                     "windowed bounds restored after borderless");
                 require(gl.decorated == gl.GLFW_TRUE, "restored decorations");
+                require(!gl.macPresentation, "restore Dock/menu bar in Windowed");
                 require(gl.cursorRefreshes == 2, "returning to windowed mode refreshes the cursor");
 
-                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.FULLSCREEN);
-                surface = controller.prepareFrame(960, 540);
-                require(gl.monitor == 99L && gl.refreshRate == 75,
-                    "fullscreen attaches the primary monitor at its desktop refresh rate");
-                require(surface.windowWidth == 1920 && surface.windowHeight == 1080
-                        && surface.framebufferWidth == 3840 && surface.framebufferHeight == 2160,
-                    "fullscreen reports monitor bounds and HiDPI framebuffer");
-                require(gl.decorated == gl.GLFW_FALSE, "fullscreen has no decorations");
-                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.WINDOWED);
-                controller.prepareFrame(960, 540);
-                require(gl.monitor == 0L && gl.x == 140 && gl.y == 150
-                        && gl.width == 900 && gl.height == 700
-                        && gl.decorated == gl.GLFW_TRUE,
-                    "leaving fullscreen detaches the monitor and restores windowed bounds");
-                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN);
-                controller.prepareFrame(960, 540);
-                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.FULLSCREEN);
-                controller.prepareFrame(960, 540);
-                require(gl.monitor == 99L, "borderless to fullscreen attaches monitor");
-                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN);
-                controller.prepareFrame(960, 540);
-                require(gl.monitor == 0L && gl.decorated == gl.GLFW_FALSE
-                        && gl.width == 1920 && gl.height == 1080,
-                    "fullscreen to borderless detaches monitor without decorations");
-                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.WINDOWED);
-                controller.prepareFrame(960, 540);
-                require(gl.x == 140 && gl.y == 150 && gl.width == 900 && gl.height == 700,
-                    "three-mode round trip preserves original window bounds");
-                require(delegate.contexts == 1,
-                    "mode transitions retain the same OpenGL context");
-                gl.monitorRefreshRate = 0;
-                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.FULLSCREEN);
-                controller.prepareFrame(960, 540);
-                require(gl.refreshRate == gl.GLFW_DONT_CARE,
-                    "unknown desktop refresh rate does not request an artificial video mode");
-                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.WINDOWED);
-                controller.prepareFrame(960, 540);
-                gl.monitorRefreshRate = 75;
+                require(gl.monitorChanges == 0 && gl.autoIconify == gl.GLFW_FALSE,
+                    "borderless keeps normal stacking and does not auto-minimize");
+                require(gl.resizable == gl.GLFW_TRUE, "windowed supports native resize and maximize");
+                require(delegate.contexts == 1, "mode transitions retain the same OpenGL context");
 
                 gl.x = 200;
                 gl.y = 210;
-                gl.width = 1000;
-                gl.height = 720;
+                gl.width = 1900;
+                gl.height = 1024;
                 controller.prepareFrame(960, 540);
                 controller.swapBuffers();
                 controller.pollEvents();
                 require(gl.swapCalls == 1 && gl.pollCalls == 1, "swap/event forwarding");
                 controller.prepareForShutdown();
-                require(delegate.saves == 2, "resized bounds persisted on shutdown");
+                require(delegate.saves == 2 && OpenGLWindowSettings.getWindowedWidth() == 1900
+                        && OpenGLWindowSettings.getWindowedHeight() == 1024,
+                    "large manually resized window persists its real restore bounds");
                 controller.shutdown(false);
                 controller.shutdown(false);
                 require(gl.destroyCalls == 1 && gl.terminateCalls == 1,
@@ -525,33 +505,16 @@ def verify_window_behavior() -> None:
 
                 verifyMinimizedAndMaximizedTransitions();
 
-                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.FULLSCREEN);
+                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.from("fullscreen"));
                 LwjglBindings startupGl = new LwjglBindings();
-                Delegate startupDelegate = new Delegate();
                 OpenGLWindowController startup =
-                    new OpenGLWindowController(startupGl, "fullscreen startup", true, startupDelegate);
-                require(startup.initializeGlfw(), "fullscreen startup GLFW init");
+                    new OpenGLWindowController(startupGl, "legacy startup", true, new Delegate());
+                require(startup.initializeGlfw(), "legacy startup GLFW init");
                 startup.createWindow(512, 346, false);
-                require(startupGl.monitor == 99L, "saved fullscreen applies at startup");
+                require(startupGl.monitor == 0L && startupGl.width == 1920 && startupGl.height == 1080
+                        && startupGl.decorated == startupGl.GLFW_FALSE && startupGl.resizable == startupGl.GLFW_FALSE,
+                    "saved fullscreen starts in monitor-sized borderless");
                 startup.shutdown(false);
-                require(startupGl.destroyCalls == 1 && startupDelegate.closes == 0,
-                    "presenter failure can tear down a primary window without closing the client");
-
-                OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.FULLSCREEN);
-                LwjglBindings unavailableGl = new LwjglBindings();
-                unavailableGl.monitorAvailable = false;
-                Delegate unavailableDelegate = new Delegate();
-                OpenGLWindowController unavailable =
-                    new OpenGLWindowController(unavailableGl, "no monitor", true, unavailableDelegate);
-                require(unavailable.initializeGlfw(), "no-monitor GLFW init");
-                unavailable.createWindow(512, 346, false);
-                require(OpenGLWindowSettings.getMode()
-                        == OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN
-                        && unavailableGl.monitorChanges == 0,
-                    "missing monitor falls back to borderless without invalid native attachment");
-                require(unavailableDelegate.saves == 1,
-                    "unavailable fullscreen fallback is saved");
-                unavailable.shutdown(false);
 
                 OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.WINDOWED);
                 LwjglBindings failingGl = new LwjglBindings();
@@ -660,9 +623,7 @@ def verify_window_mode_settings() -> None:
                     "existing borderless settings remain compatible");
                 OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.WINDOWED);
                 require(OpenGLWindowSettings.cycleMode()
-                    == OpenGLWindowSettings.Mode.FULLSCREEN, "windowed to fullscreen");
-                require(OpenGLWindowSettings.cycleMode()
-                    == OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN, "fullscreen to borderless");
+                    == OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN, "windowed to borderless");
                 require(OpenGLWindowSettings.cycleMode()
                     == OpenGLWindowSettings.Mode.WINDOWED, "borderless to windowed");
                 Properties corrupt = new Properties();
@@ -688,8 +649,8 @@ def verify_window_mode_settings() -> None:
                     require(OpenGLWindowSettings.getMode() == mode, "restored mode");
                 }
                 require(OpenGLWindowSettings.Mode.from("fullscreen")
-                    == OpenGLWindowSettings.Mode.FULLSCREEN,
-                    "fullscreen is a distinct persisted selection");
+                    == OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN,
+                    "legacy fullscreen uses borderless");
                 System.out.println("settings-ok");
             }
         }

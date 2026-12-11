@@ -22,7 +22,7 @@ benchmark = importlib.util.module_from_spec(spec); spec.loader.exec_module(bench
 
 class GuardTests(unittest.TestCase):
     def test_full_game_window_lifecycle_requires_all_real_operations_and_recovery(self):
-        actions=["windowed","resize","fullscreen","borderless","windowed-again","iconify","activate-restore","resumed"]
+        actions=["windowed","resize","maximize","borderless","windowed-again","iconify","activate-restore","resumed"]
         events=[dict(action=a,beforeFrames=i*10,afterFrames=i*10+5,gameObjects=935,flags=1,surface=dict(windowWidth=1100,windowHeight=700)) for i,a in enumerate(actions)]
         self.assertTrue(benchmark.validate_window_lifecycle(events)["worldRetained"])
         with self.assertRaises(ValueError):benchmark.validate_window_lifecycle([])

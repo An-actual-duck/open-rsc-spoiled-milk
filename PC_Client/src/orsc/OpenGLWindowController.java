@@ -88,6 +88,7 @@ final class OpenGLWindowController {
 		if (HIDDEN_DIAGNOSTIC) {
 			gl.glfwWindowHint(gl.GLFW_FOCUSED, gl.GLFW_FALSE);
 		}
+		gl.glfwWindowHint(gl.GLFW_AUTO_ICONIFY, gl.GLFW_FALSE);
 		gl.glfwWindowHint(gl.GLFW_RESIZABLE, gl.GLFW_TRUE);
 		gl.glfwWindowHint(gl.GLFW_DECORATED, gl.GLFW_TRUE);
 
@@ -247,18 +248,12 @@ final class OpenGLWindowController {
 				gl.glfwRestoreWindow(window);
 			}
 		}
-		if (desiredMode == OpenGLWindowSettings.Mode.FULLSCREEN) {
-			if (!enterFullscreen()) {
-				desiredMode = OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN;
-				OpenGLWindowSettings.setMode(desiredMode);
-				enterBorderlessFullscreen();
-				delegate.saveWindowSettings();
-			}
-		} else if (desiredMode == OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN) {
+		if (desiredMode == OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN) {
 			enterBorderlessFullscreen();
 		} else {
 			enterWindowedMode(targetWidth, targetHeight);
 		}
+		if (primaryWindow) gl.setMacBorderlessPresentation(desiredMode == OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN);
 		if (appliedWindowMode != null) {
 			gl.refreshDefaultCursor(window);
 		}
@@ -268,9 +263,16 @@ final class OpenGLWindowController {
 	private void enterBorderlessFullscreen() throws Exception {
 		MonitorMode monitorMode = gl.getPrimaryMonitorMode();
 		gl.glfwSetWindowAttrib(window, gl.GLFW_DECORATED, gl.GLFW_FALSE);
-		// Apply the monitor rectangle in one operation while keeping a windowed GLFW context.
-		gl.glfwSetWindowMonitor(window, 0L, monitorMode.x, monitorMode.y,
-			monitorMode.width, monitorMode.height, gl.GLFW_DONT_CARE);
+		gl.glfwSetWindowAttrib(window, gl.GLFW_RESIZABLE, gl.GLFW_FALSE);
+		if (gl.usesManagedBorderless() && monitorMode.monitor != 0L) {
+			gl.glfwSetWindowMonitor(window, monitorMode.monitor, 0, 0, monitorMode.width, monitorMode.height,
+				monitorMode.refreshRate > 0 ? monitorMode.refreshRate : gl.GLFW_DONT_CARE);
+		} else {
+			// Win32 treats a monitor-attached GLFW window as topmost. A monitor-sized
+			// popup covers the taskbar while allowing another app to come forward.
+			gl.glfwSetWindowMonitor(window, 0L, monitorMode.x, monitorMode.y,
+				monitorMode.width, monitorMode.height, gl.GLFW_DONT_CARE);
+		}
 		if (appliedWindowMode != null && gl.glfwGetWindowAttrib(window, gl.GLFW_VISIBLE) == gl.GLFW_FALSE) {
 			gl.glfwShowWindow(window);
 		}
@@ -284,25 +286,6 @@ final class OpenGLWindowController {
 				+ ".");
 	}
 
-	private boolean enterFullscreen() throws Exception {
-		MonitorMode monitorMode = gl.getPrimaryMonitorMode();
-		if (monitorMode.monitor == 0L) {
-			delegate.log("Fullscreen unavailable without a monitor; using Borderless.");
-			return false;
-		}
-		gl.glfwSetWindowAttrib(window, gl.GLFW_DECORATED, gl.GLFW_FALSE);
-		int refreshRate = monitorMode.refreshRate > 0 ? monitorMode.refreshRate : gl.GLFW_DONT_CARE;
-		gl.glfwSetWindowMonitor(window, monitorMode.monitor, 0, 0,
-			monitorMode.width, monitorMode.height, refreshRate);
-		windowWidth = monitorMode.width;
-		windowHeight = monitorMode.height;
-		delegate.log("OpenGL window mode: fullscreen "
-			+ windowWidth + "x" + windowHeight
-			+ (monitorMode.refreshRate > 0 ? " at " + monitorMode.refreshRate + " Hz."
-				: " using desktop refresh rate."));
-		return true;
-	}
-
 	private void enterWindowedMode(int targetWidth, int targetHeight) throws Exception {
 		int restoreWidth = hasWindowedBounds ? windowedWidth : targetWidth;
 		int restoreHeight = hasWindowedBounds ? windowedHeight : targetHeight;
@@ -310,8 +293,11 @@ final class OpenGLWindowController {
 		int restoreY = windowedY;
 		MonitorMode monitorMode = gl.getPrimaryMonitorMode();
 		if (!hasWindowedBounds || isEffectivelyFullscreen(restoreWidth, restoreHeight, monitorMode)) {
-			restoreWidth = Math.max(1, targetWidth);
-			restoreHeight = Math.max(1, targetHeight);
+			// Leave space for the title bar and desktop panels on first launch.
+			double scale = Math.min(1.0, Math.min(monitorMode.width * 0.85 / Math.max(1, targetWidth),
+				monitorMode.height * 0.85 / Math.max(1, targetHeight)));
+			restoreWidth = Math.max(1, (int) Math.round(targetWidth * scale));
+			restoreHeight = Math.max(1, (int) Math.round(targetHeight * scale));
 			restoreX = monitorMode.x + Math.max(0, (monitorMode.width - restoreWidth) / 2);
 			restoreY = monitorMode.y + Math.max(0, (monitorMode.height - restoreHeight) / 2);
 		}
@@ -322,7 +308,8 @@ final class OpenGLWindowController {
 			gl.glfwHideWindow(window);
 		}
 		gl.glfwSetWindowAttrib(window, gl.GLFW_DECORATED, gl.GLFW_TRUE);
-		if (appliedWindowMode == OpenGLWindowSettings.Mode.FULLSCREEN) {
+		gl.glfwSetWindowAttrib(window, gl.GLFW_RESIZABLE, gl.GLFW_TRUE);
+		if (leavingScreenMode && gl.usesManagedBorderless()) {
 			gl.glfwSetWindowMonitor(window, 0L, restoreX, restoreY,
 				Math.max(1, restoreWidth), Math.max(1, restoreHeight), gl.GLFW_DONT_CARE);
 		}
@@ -386,7 +373,9 @@ final class OpenGLWindowController {
 		int width,
 		int height,
 		MonitorMode monitorMode) {
-		return width >= monitorMode.width - 32 && height >= monitorMode.height - 96;
+		// Maximized and iconified states are checked separately. A manually
+		// resized window can legitimately be almost as large as the monitor.
+		return width == monitorMode.width && height == monitorMode.height;
 	}
 
 	private void logCleanupFailure(String operation, Throwable failure) {
