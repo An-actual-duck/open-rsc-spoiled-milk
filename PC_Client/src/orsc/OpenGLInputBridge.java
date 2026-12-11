@@ -35,6 +35,7 @@ final class OpenGLInputBridge implements AutoCloseable {
 	private int lastMouseX = -1;
 	private int lastMouseY = -1;
 	private boolean inputFocused;
+	private boolean cursorRefreshPending;
 	private KeyBinding[] keyBindings = new KeyBinding[0];
 	private boolean[] keyDown = new boolean[0];
 	private boolean[] keySuppressUntilRelease = new boolean[0];
@@ -85,11 +86,15 @@ final class OpenGLInputBridge implements AutoCloseable {
 	}
 
 	void process() throws Exception {
-		if (!enabled || OpenRSC.applet == null || window == 0L) {
+		if (!enabled || window == 0L) {
 			return;
 		}
 
-		if (inputFocused) {
+		if (cursorRefreshPending) {
+			cursorRefreshPending = false;
+			gl.refreshDefaultCursor(window);
+		}
+		if (inputFocused && OpenRSC.applet != null) {
 			processMouseInput();
 		}
 	}
@@ -241,6 +246,8 @@ final class OpenGLInputBridge implements AutoCloseable {
 			releaseInputState();
 		}
 		inputFocused = focused;
+		// Wait for the rest of the native focus and window events before refreshing.
+		cursorRefreshPending = focused;
 	}
 
 	private int keyBindingIndex(int glfwKey) {

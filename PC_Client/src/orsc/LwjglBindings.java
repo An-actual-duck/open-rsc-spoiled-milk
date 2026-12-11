@@ -27,6 +27,7 @@ interface WindowFocusHandler {
 }
 
 final class LwjglBindings {
+	private static final boolean WINDOWS = orsc.util.Utils.isWindowsOS();
 	private final Class<?> glfwClass;
 	private final Method glfwInit;
 	private final Method glfwTerminate;
@@ -71,6 +72,7 @@ final class LwjglBindings {
 	private final Method glfwGetFramebufferSize;
 	private final Method glfwGetWindowAttrib;
 	private final Method glfwGetCursorPos;
+	private final Method glfwSetCursor;
 	private final Method glfwGetMouseButton;
 	private final Method glfwGetKey;
 	private final Method createCapabilities;
@@ -309,6 +311,7 @@ final class LwjglBindings {
 			method(glfwClass, "glfwGetFramebufferSize", long.class, int[].class, int[].class);
 		glfwGetWindowAttrib = method(glfwClass, "glfwGetWindowAttrib", long.class, int.class);
 		glfwGetCursorPos = method(glfwClass, "glfwGetCursorPos", long.class, double[].class, double[].class);
+		glfwSetCursor = method(glfwClass, "glfwSetCursor", long.class, long.class);
 		glfwGetMouseButton = method(glfwClass, "glfwGetMouseButton", long.class, int.class);
 		glfwGetKey = method(glfwClass, "glfwGetKey", long.class, int.class);
 		createCapabilities = method(glClass, "createCapabilities");
@@ -727,6 +730,13 @@ final class LwjglBindings {
 
 	int glfwGetWindowAttrib(long window, int attribute) throws Exception {
 		return ((Integer) invoke(glfwGetWindowAttrib, window, attribute)).intValue();
+	}
+
+	/** Refreshes the Win32 cursor image even when the pointer has not moved. */
+	void refreshDefaultCursor(long window) throws Exception {
+		if (WINDOWS) {
+			invoke(glfwSetCursor, window, 0L);
+		}
 	}
 
 	void glfwGetCursorPos(long window, double[] x, double[] y) throws Exception {
