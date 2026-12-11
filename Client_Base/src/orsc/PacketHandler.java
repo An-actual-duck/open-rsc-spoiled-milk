@@ -2114,7 +2114,7 @@ public class PacketHandler {
 			long across = Math.abs(deltaX * stepZ + deltaZ * stepX);
 			boolean validBand = (type & 2) != 0 ? along == 1 && across <= 1
 				: (along == 2 && across <= 2) || (along == -2 && across <= 1);
-			if (!validBand || type > 3 || direction > ((type & 1) == 0 ? 7 : 3)) {
+			if (!validBand || type > 3 || !SurfaceSceneryCells.validDirection((type & 1) != 0, direction)) {
 				throw new IllegalArgumentException("Invalid predicted scenery placement");
 			}
 			records.add(new SceneBaselineState.Record(id, x, z, direction, type));
@@ -2159,7 +2159,7 @@ public class PacketHandler {
 			int id = packetsIncoming.getShort(), tx = packetsIncoming.get32(), tz = packetsIncoming.get32();
 			int direction = packetsIncoming.getUnsignedByte(), type = packetsIncoming.getUnsignedByte();
 			if (Math.floorDiv(tx, World.SECTION_SIZE) != x || Math.floorDiv(tz, World.SECTION_SIZE) != z
-				|| type > 1 || direction > (type == 0 ? 7 : 3)
+				|| type > 1 || !SurfaceSceneryCells.validDirection(type == 1, direction)
 				|| (type == 0 ? EntityHandler.getObjectDef(id) == null : EntityHandler.getDoorDef(id) == null)) {
 				throw new IllegalArgumentException("Invalid surface scenery placement");
 			}
