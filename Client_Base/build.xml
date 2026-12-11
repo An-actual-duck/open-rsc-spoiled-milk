@@ -29,7 +29,7 @@
         <delete file="${jar}" />
     </target>
 
-    <target name="compile">
+    <target name="compile-classes">
         <echo message="Using Java version ${ant.java.version}."/>
         <delete file="${jar}.world-builder-new"/>
         <delete dir="${build}"/>
@@ -61,6 +61,29 @@
             <classpath refid="client.classpath"/>
             <compilerarg line="${javac.lint} -Xmaxwarns ${javac.maxwarns}"/>
         </javac>
+        <tempfile property="animation.tools" destdir="${java.io.tmpdir}" prefix="rsc-spell-tools"/>
+        <mkdir dir="${animation.tools}"/>
+        <javac srcdir="../tools/spell-animations" destdir="${animation.tools}" classpath="${build}"
+               includeantruntime="false" source="${javac.source}" target="${javac.target}"/>
+    </target>
+
+    <target name="import-new-spell-sheets" depends="compile-classes" unless="release.packaging">
+        <java classname="orsc.PackageSpellAnimations" fork="true" failonerror="true">
+            <classpath><pathelement location="${build}"/><pathelement location="${animation.tools}"/></classpath>
+            <arg value="import"/>
+            <arg file="../dev/myworld/assets/runtime"/>
+            <arg file="../dev/myworld/assets/authoring/animations"/>
+        </java>
+    </target>
+
+    <target name="compile" depends="import-new-spell-sheets">
+        <java classname="orsc.PackageSpellAnimations" fork="true" failonerror="true">
+            <classpath><pathelement location="${build}"/><pathelement location="${animation.tools}"/></classpath>
+            <arg value="package"/>
+            <arg file="../dev/myworld/assets/runtime"/>
+            <arg file="${build}/myworld-assets"/>
+        </java>
+        <delete dir="${animation.tools}"/>
         <!-- LWJGL's code and native jars intentionally repeat identical archive
              metadata. Keep the first copy so the fat JAR has one record per
              path while retaining every unique class, asset, and native. -->

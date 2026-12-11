@@ -190,3 +190,50 @@ Corrosive Aura prayer's own assignment and poison gameplay rules are unchanged.
 The catalog definition exposes a runtime-relative path for this existing legacy
 source; loaders, sizing audit and packaged-only fixtures honor it. Both sprite
 modes and the poison gameplay/application fixtures pass.
+
+## Keyword assignment migration checkpoint
+
+The shared browser/desktop client can now play an ordered sequence from a projectile
+packet or an ordinary recipient combat-effect packet. Start new conversions in
+`Client_Base/src/orsc/SpellAnimationCatalog.java`. The preview binding for Acid
+Drop is an executable example. With normal settings the spell uses its existing
+visual. Launch a test JVM with `-Dorsc.previewAcidSequence=true` to use the example.
+
+1. Select artwork in `dev/myworld/assets/authoring/animations/pimen/`. This is the
+   full local Pimen delivery, preserved in its supplied directory structure.
+   Other development checkouts can populate it from the original library.
+2. Declare the sheet once using its `animation/pimen/…png` path and its columns,
+   rows, first cell (zero-based), and frame count. Cells play left to right then
+   top to bottom. Transparent frames retain their timing and canvas.
+3. Bind a projectile ID or recipient effect ID to a sequence. Add one step per
+   line in playback order. The same sheet may appear in any role. For example:
+
+   ```java
+   projectiles.put(ACID_DROP.id(), new SpellAnimation(
+       new Step(ACID_DROP_SHEET, Type.PROJECTILE, CASTER_MIDDLE, TARGET_TOP, 35, 0),
+       Step.attached(ACID_ENDING, TARGET_TOP, 75, 12)));
+   ```
+
+   The shot travels to the head over the existing flight interval. On arrival the
+   burst plays once over 12 client ticks and follows the target. A beam spans
+   both anchors simultaneously. Retain the type even when both anchors are known.
+   Each actor has top, middle and bottom anchors. Size is a percentage of projected
+   actor height (beam thickness for beams). Traveling shots interpolate size between
+   actors. The PNG canvas stays centered on the anchor and keeps its aspect ratio
+   for attached effects and projectiles. Use horizontal artwork for beams.
+4. Run `./scripts/build-client.sh`. Development builds promote newly assigned PNGs
+   into `dev/myworld/assets/runtime/animation/pimen/` with their original paths.
+   Commit those runtime PNGs with the binding. Packaged builds read the runtime
+   copies and include only registered sheets, including the two preview sheets.
+   The raw library stays local. If existing PNG bytes need revision, update the
+   runtime copy deliberately.
+5. Check the spell in the target clients before replacing the previous assignment.
+   For the first conversion, compare Acid Drop at several zooms on players and
+   different-height NPCs. Check the burst when the recipient moves.
+
+Packet timing and gameplay remain server-owned. Ordinary effect packets name only
+the recipient, so use target anchors for those. The existing dedicated Cleric
+buff/curse queues and boss pose cues retain their own dispatch. Check whether a
+spell already receives a separate server effect before authoring an impact, to
+avoid displaying it twice. An incoming shot replaces the preceding shot on that
+recipient, consistent with the current packet channel.

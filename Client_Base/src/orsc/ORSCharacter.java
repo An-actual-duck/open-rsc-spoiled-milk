@@ -25,6 +25,8 @@ public final class ORSCharacter {
 		return layerAnimation[layer];
 	}
 	boolean incomingBowArrow;
+	SpellAnimation.Playback assignedProjectile, assignedEffect;
+	boolean ownsProjectileVisual;
 
 	void startBowShot(ORSCharacter target) {
 		int x = Integer.compare(target.currentX, currentX);
@@ -189,6 +191,9 @@ public final class ORSCharacter {
 		shortbowShot = false;
 		bowPoseTicks = -1;
 		incomingBowArrow = false;
+		assignedProjectile = null;
+		assignedEffect = null;
+		ownsProjectileVisual = false;
 		if (clericBuffPlayback != null) clericBuffPlayback.clear();
 		if (clericCursePlayback != null) clericCursePlayback.clear();
 		bubbleItem = 0;
