@@ -238,6 +238,9 @@ final class OpenGLFramePresenter implements AutoCloseable {
 	private final Object frameLock = new Object();
 	private final String title;
 	private final boolean inputEnabled;
+	private final boolean renderGameCursor;
+	private final double[] gameCursorX = new double[1];
+	private final double[] gameCursorY = new double[1];
 	private final boolean primaryWindow;
 	private final FrameBufferPool frameBufferPool = new FrameBufferPool();
 	private final OpenGLViewportPresenter viewportPresenter;
@@ -314,6 +317,7 @@ final class OpenGLFramePresenter implements AutoCloseable {
 	OpenGLFramePresenter(String title, boolean inputEnabled, boolean primaryWindow) {
 		this.title = title;
 		this.inputEnabled = inputEnabled && !OpenGLWindowController.HIDDEN_DIAGNOSTIC;
+		this.renderGameCursor = this.inputEnabled && orsc.util.Utils.isWindowsOS();
 		this.primaryWindow = primaryWindow;
 		viewportPresenter = new OpenGLViewportPresenter(primaryWindow, INITIAL_WIDTH, INITIAL_HEIGHT);
 	}
@@ -452,6 +456,9 @@ final class OpenGLFramePresenter implements AutoCloseable {
 				frameGpuTimer = new OpenGLGpuTimer(OpenGLShadowBindings.create(), "frame-render");
 			}
 			initializeInputBridge();
+			if (renderGameCursor) {
+				gl.hideNativeCursor(windowController.window());
+			}
 			Renderer3DSettings.setOpenGLPresentationAvailable(true);
 			log("OpenGL presenter active.");
 			if (inputEnabled) {
@@ -816,6 +823,9 @@ final class OpenGLFramePresenter implements AutoCloseable {
 		captureLayer(frameCapture, "06-debug-overlay");
 		finishFrameCapture(frameCapture, frame, worldReplacementComposite);
 		activeFrameCapture = null;
+		if (renderGameCursor) {
+			drawGameCursor(surface);
+		}
 
 		long swapStart = RenderTelemetry.now();
 		if (frameGpuTimer != null) frameGpuTimer.end();
@@ -4010,6 +4020,51 @@ final class OpenGLFramePresenter implements AutoCloseable {
 		gl.glOrtho(0.0, sourceWidth, sourceHeight, 0.0, -1.0, 1.0);
 		gl.glMatrixMode(gl.GL_MODELVIEW);
 		gl.glLoadIdentity();
+	}
+
+	private void drawGameCursor(OpenGLWindowController.SurfaceSize surface) throws Exception {
+		long window = windowController.window();
+		if (gl.glfwGetWindowAttrib(window, gl.GLFW_HOVERED) != gl.GLFW_TRUE) {
+			return;
+		}
+		gl.glfwGetCursorPos(window, gameCursorX, gameCursorY);
+		float x = (float) gameCursorX[0];
+		float y = (float) gameCursorY[0];
+		if (x < 0 || y < 0 || x >= surface.windowWidth || y >= surface.windowHeight) {
+			return;
+		}
+		// Use window coordinates to keep the tip aligned with the actual click, including in letterbox areas.
+		runOpenGLPass(() -> {
+			gl.glViewport(0, 0, surface.framebufferWidth, surface.framebufferHeight);
+			useSourceProjection(surface.windowWidth, surface.windowHeight);
+			gl.glDisable(gl.GL_TEXTURE_2D);
+			gl.glDisable(gl.GL_DEPTH_TEST);
+			gl.glDisable(gl.GL_SCISSOR_TEST);
+			gl.glDisable(gl.GL_BLEND);
+			gl.glDisable(gl.GL_ALPHA_TEST);
+			gl.glDisable(gl.GL_CULL_FACE);
+			gl.glDisable(gl.GL_FOG);
+
+			gl.glBegin(gl.GL_TRIANGLES);
+			gl.glColor4f(0, 0, 0, 1);
+			drawCursorTriangle(x, y, 0, 0, 0, 23, 7, 17);
+			drawCursorTriangle(x, y, 0, 0, 7, 17, 18, 17);
+			drawCursorTriangle(x, y, 5, 15, 10, 13, 15, 24);
+			drawCursorTriangle(x, y, 5, 15, 15, 24, 10, 26);
+			gl.glColor4f(1, 1, 1, 1);
+			drawCursorTriangle(x, y, 2, 5, 2, 19, 6, 15);
+			drawCursorTriangle(x, y, 2, 5, 6, 15, 13, 15);
+			drawCursorTriangle(x, y, 7, 15, 9, 15, 12.5f, 23);
+			drawCursorTriangle(x, y, 7, 15, 12.5f, 23, 11, 23.5f);
+			gl.glEnd();
+		});
+	}
+
+	private void drawCursorTriangle(float x, float y, float ax, float ay,
+		float bx, float by, float cx, float cy) throws Exception {
+		gl.glVertex3f(x + ax, y + ay, 0);
+		gl.glVertex3f(x + bx, y + by, 0);
+		gl.glVertex3f(x + cx, y + cy, 0);
 	}
 
 	private void useWorldMeshProjection(Frame frame) throws Exception {
