@@ -9,7 +9,7 @@ public final class PreparedSurfaceSceneryAddsFixture {
 	private static final int PLAYER_X = 60, PLAYER_Z = 50;
 
 	public static void main(String[] args) {
-		World.SurfaceSceneryPlacement first = row(253, 137, 59, 4, 0);
+		World.SurfaceSceneryPlacement first = row(769, 137, 59, 8, 0); // Brimhaven travel cart
 		World.SurfaceSceneryPlacement second = row(709, 120, 51, 1, 0);
 		World.SurfaceSceneryPlacement north = row(0, 135, 36, 0, 1);
 		World.SurfaceSceneryPlacement east = row(1, 135, 36, 1, 1);
@@ -26,6 +26,8 @@ public final class PreparedSurfaceSceneryAddsFixture {
 		require(!match(plan, packet(new int[]{0xff00, -4, 31, 2}, legacy(first), legacy(second)), false), "retain a region clear");
 		require(!match(plan, Arrays.copyOf(exact, exact.length - 1), false), "reject a truncated packet");
 		require(!match(plan, packet(legacy(first), new int[]{second.id, 120, 51, 0}), false), "reject a direction change");
+		require(prepare(row(769, 137, 59, 9, 0)) == null, "reject an invalid scenery direction");
+		require(prepare(row(1, 135, 36, 4, 1)) == null, "reject an invalid wall direction");
 		require(prepare(first, row(10, 137, 59, 1, 0)) == null, "reject repeated object tile");
 		require(prepare(north, row(10, 135, 36, 0, 1)) == null, "reject repeated wall side");
 		require(prepare(row(10, 95, 70, 0, 0)) == null, "reject a retained tile");
@@ -33,7 +35,7 @@ public final class PreparedSurfaceSceneryAddsFixture {
 
 		LegacyStaticSceneDeltaBatch legacy = new LegacyStaticSceneDeltaBatch(false);
 		legacy.addTileUpdate(60000, -4, 31, 2);
-		legacy.addTileUpdate(first.id, 137, 59, 4);
+		legacy.addTileUpdate(first.id, 137, 59, 8);
 		legacy.addTileUpdate(second.id, 120, 51, 1);
 		List<LegacyStaticSceneDeltaBatch.Record> expected = legacy.survivingAdds();
 		List<LegacyStaticSceneDeltaBatch.Record> actual = plan.additions(false);
