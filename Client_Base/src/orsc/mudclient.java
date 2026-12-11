@@ -13243,7 +13243,8 @@ public final class mudclient implements Runnable {
 		this.getSurface().setRenderer2DPhase(Renderer2DFrame.Phase.WORLD_OVERLAY);
 		try {
 			// Keep the 64px canvas: loaded artwork already fits its 48/32/24px bound.
-			int size = orsc.graphics.two.AnimationSizing.onEntity(COMBAT_EFFECT_STANDARD_SCREEN_SIZE, height);
+			int size = orsc.graphics.two.AnimationSizing.onEntity(
+				MatchedSpellArt.displaySize(MatchedSpellArt.Role.ON_ENTITY, type, COMBAT_EFFECT_STANDARD_SCREEN_SIZE), height);
 			this.getSurface().drawSprite(effect, x + width / 2 - size / 2,
 				y + height / 2 - size / 2, size, size, 5924, 224);
 		} finally {
@@ -26732,6 +26733,10 @@ public final class mudclient implements Runnable {
 	}
 
 	private int getCombatEffectScreenSize(int effectType, int baseSize) {
+		return MatchedSpellArt.displaySize(MatchedSpellArt.Role.ON_ENTITY, effectType, getBaseCombatEffectScreenSize(effectType, baseSize));
+	}
+
+	private int getBaseCombatEffectScreenSize(int effectType, int baseSize) {
         if (effectType == COMBAT_EFFECT_BRIAR_SEED_BURST) return Math.max(1, baseSize * 6 / 7);
         if (effectType == COMBAT_EFFECT_REVELATION_GAIN) return 4 * Math.max(1, baseSize * 3 / 7);
         if (effectType == COMBAT_EFFECT_BLEED_WOUND) return 2 * Math.max(1, baseSize * 9 / 14);
@@ -28374,7 +28379,7 @@ public final class mudclient implements Runnable {
 			int length = Math.max(1, (int) Math.round(Math.sqrt((double) deltaX * deltaX + (double) deltaY * deltaY)));
 			int renderLength = length;
 			int thickness = Math.max(1, orsc.graphics.two.AnimationSizing.onEntity(
-                definition.getThickness(), caster.sceneScreenHeight));
+                MatchedSpellArt.displaySize(MatchedSpellArt.Role.BEAM, projectileId, definition.getThickness()), caster.sceneScreenHeight));
 			Sprite scaled = getScaledStaticProjectileSprite(
 				Integer.toString(projectileId), frame, source, renderLength, thickness);
 			if (scaled == null) {
@@ -28582,7 +28587,8 @@ public final class mudclient implements Runnable {
 		if (definition != null) {
 			size = ProjectileAnimationCatalog.getImpactScreenSize(definition.getKey());
 		}
-		size = orsc.graphics.two.AnimationSizing.onEntity(size, height);
+		size = orsc.graphics.two.AnimationSizing.onEntity(
+			MatchedSpellArt.displaySize(MatchedSpellArt.Role.IMPACT, character.projectileImpactId, size), height);
         queuedProjectileImpactSprite[queuedProjectileImpactCount] = sprite;
 		queuedProjectileImpactX[queuedProjectileImpactCount] = x + width / 2 - size / 2;
 		queuedProjectileImpactY[queuedProjectileImpactCount] = y + height / 2 - size / 2;
@@ -33149,9 +33155,14 @@ public final class mudclient implements Runnable {
 	}
 
 	private int getProjectileSceneSize(SpriteDef projectile, boolean enemyProjectile) {
+		int baseSize = getBaseProjectileSceneSize(projectile, enemyProjectile);
+		return projectile == null ? baseSize : MatchedSpellArt.displaySize(MatchedSpellArt.Role.PROJECTILE, projectile.id, baseSize);
+	}
+
+	private int getBaseProjectileSceneSize(SpriteDef projectile, boolean enemyProjectile) {
 		int leadInBasicProjectileId = getTierTwoLeadInBasicProjectileId(projectile);
 		if (leadInBasicProjectileId >= 0 && leadInBasicProjectileId < EntityHandler.projectilesCount()) {
-			return Math.max(1, getProjectileSceneSize(EntityHandler.projectiles.get(leadInBasicProjectileId), false) / 2);
+			return Math.max(1, getBaseProjectileSceneSize(EntityHandler.projectiles.get(leadInBasicProjectileId), false) / 2);
 		}
 		if (projectile != null && projectile.id == PROJECTILE_TYPES.THUNDER_BIRD.id()) {
 			return 192;

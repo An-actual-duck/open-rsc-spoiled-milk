@@ -2,6 +2,7 @@ package orsc;
 
 import com.openrsc.client.model.Sprite;
 import java.io.File;
+import static com.openrsc.client.entityhandling.EntityHandler.PROJECTILE_TYPES.ICICLE_SHOT;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -22,8 +23,12 @@ final class MatchedSpellArt {
 		}
 	}
 	private static final Map<Role, Map<Integer, Part[]>> assignments = new EnumMap<>(Role.class);
+	private static final Map<Role, Map<Integer, Integer>> sizeOverrides = new EnumMap<>(Role.class);
 	static {
-		for (Role role : Role.values()) assignments.put(role, new HashMap<>());
+		for (Role role : Role.values()) {
+			assignments.put(role, new HashMap<>());
+			sizeOverrides.put(role, new HashMap<>());
+		}
 		// hells-fire, lesser-demon-magic
 		bind(ON_ENTITY, new int[]{1, 42},
 			part("animation/pimen/Explosion VFX/Explosion VFX 15(32x32).png", 13, 1, 0, 13, 64));
@@ -448,6 +453,21 @@ final class MatchedSpellArt {
 		// summon_bat_vampirism
 		bind(PROJECTILE, new int[]{23},
 			part("animation/core/summon-bat-vampirism-reverse.png", 8, 1, 0, 8, 64));
+
+		sizePercent(PROJECTILE, ICICLE_SHOT.id(), 75);
+		sizePercent(IMPACT, ICICLE_SHOT.id(), 75);
+	}
+
+	private static void sizePercent(Role role, int id, int percent) {
+		if (!assignments.get(role).containsKey(id) || percent < 1 || percent > 1000)
+			throw new IllegalArgumentException("Invalid animation size for " + role + " " + id);
+		sizeOverrides.get(role).put(id, percent);
+	}
+
+	static int displaySize(Role role, int id, int baseSize) {
+		Integer percent = sizeOverrides.get(role).get(id);
+		if (percent == null || baseSize <= 0) return baseSize;
+		return Math.max(1, Math.round(baseSize * percent / 100f));
 	}
 
 	private static Part part(String path, int cols, int rows, int first, int count, int size) {

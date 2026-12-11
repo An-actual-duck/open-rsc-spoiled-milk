@@ -267,3 +267,13 @@ matched all 2,620 decoded frames, including canvas, offsets and transparency
 flags. A second run removed the old animation resource folders from a test JAR
 and verified all 2,567 migrated frames still matched. These are packaged-renderer
 input checks. In-game visual acceptance is separate.
+
+### Optional animation size
+
+Omitting size uses 100%. For migrated spells, 100% is the existing rendered
+size of that binding. Set `sizePercent(role, id, percent)` on the binding
+to scale both dimensions about its existing anchor. Beam size controls thickness.
+Icicle Shot uses 75% for its flight and impact. The tier-two ice lead-in shares
+the source art and keeps its existing size. For new choreography, the Step and
+attached constructors also accept a duration alone after the anchors and default
+to 100% of projected actor height.

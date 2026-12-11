@@ -47,6 +47,12 @@ public final class SpellSequenceFixture {
 	}
 
 	public static void main(String[] args) throws Exception {
+		check(new Step(ACID_DROP_SHEET, Type.PROJECTILE, CASTER_MIDDLE, TARGET_TOP, 0).percent == 100, "default flight size");
+		check(Step.attached(ACID_ENDING, TARGET_TOP, 12).percent == 100, "default attachment size");
+		for (MatchedSpellArt.Role role : new MatchedSpellArt.Role[]{MatchedSpellArt.Role.PROJECTILE, MatchedSpellArt.Role.IMPACT}) {
+			check(MatchedSpellArt.displaySize(role, 17, 64) == 48, "Icicle Shot at 75%");
+			check(MatchedSpellArt.displaySize(role, 36, 64) == 64, "shared ice art at normal size");
+		}
 		SpellAnimationCatalog catalog = new SpellAnimationCatalog(true);
 		check(new SpellAnimationCatalog(false).projectiles.get(18) == null, "legacy acid is default");
 		catalog.effects.put(1, new SpellAnimation(Step.attached(ACID_DROP_SHEET, TARGET_MIDDLE, 30, 3)));
