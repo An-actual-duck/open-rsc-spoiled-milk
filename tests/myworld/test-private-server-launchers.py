@@ -116,37 +116,37 @@ class PrivateServerLaunchersTest(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt", "requires the Windows batch launcher")
     def test_windows_launchers_use_configured_port_and_allow_software_fallback(self):
-        root, server, ant = self.windows_launcher_fixture(43617)
-        ant.write_text('@echo off\n>ant-called echo %*\n')
-        # Simulate a corrupt cache that the downloader could not repair offline.
-        cache = root / "PC_Client/lib/lwjgl"
-        cache.mkdir(parents=True)
-        (cache / "lwjgl-3.3.4.jar").touch()
-        (root / "scripts/download-lwjgl.ps1").write_text("exit 1\n")
-        env = {**os.environ, "SPOILED_MILK_OPENGL_PRESENTER": "true"}
-        options = dict(cwd=root, env=env, stdin=subprocess.DEVNULL,
-                       text=True, capture_output=True, timeout=25)
-        with socket.socket() as default_listener:
-            try:
-                default_listener.bind(("127.0.0.1", 43615))
-                default_listener.listen()
-            except OSError as error:
-                if error.winerror != 10048:
-                    raise
+        with socket.socket() as old_cache_listener:
+            old_cache_listener.bind(("127.0.0.1", 0))
+            old_cache_listener.listen()
+            old_cache_port = old_cache_listener.getsockname()[1]
+            with socket.socket() as probe:
+                probe.bind(("127.0.0.1", 0))
+                private_port = probe.getsockname()[1]
+            root, server, ant = self.windows_launcher_fixture(private_port)
+            ant.write_text('@echo off\n>ant-called echo %*\n')
+            # Simulate a corrupt cache that the downloader could not repair offline.
+            cache = root / "PC_Client/lib/lwjgl"
+            cache.mkdir(parents=True)
+            (cache / "lwjgl-3.3.4.jar").touch()
+            (root / "scripts/download-lwjgl.ps1").write_text("exit 1\n")
+            env = {**os.environ, "SPOILED_MILK_OPENGL_PRESENTER": "true"}
+            options = dict(cwd=root, env=env, stdin=subprocess.DEVNULL,
+                           text=True, capture_output=True, timeout=25)
             result = subprocess.run(["cmd.exe", "/d", "/c", r"scripts\private-server\server.bat"],
                                     **options)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("-Dspoiledmilk.desktopWorldStreaming=true", (server / "ant-called").read_text())
             port = root / "Client_Base/Cache/port.txt"
-            self.assertEqual("43617\n", port.read_text())
-            port.write_text("43615\n")
+            self.assertEqual(f"{private_port}\n", port.read_text())
+            port.write_text(f"{old_cache_port}\n")
             client = subprocess.run(["cmd.exe", "/d", "/c", r"scripts\private-server\client.bat"],
                                     **options)
             self.assertEqual(0, client.returncode, client.stdout + client.stderr)
-            self.assertIn("localhost:43617", client.stdout)
+            self.assertIn(f"localhost:{private_port}", client.stdout)
             self.assertIn("Starting with software graphics.", client.stdout)
             self.assertIn("-Dclient.lib.excludes=lwjgl/**", (port.parents[1] / "ant-called").read_text())
-            self.assertEqual("43617\n", port.read_text())
+            self.assertEqual(f"{private_port}\n", port.read_text())
 
     @unittest.skipUnless(os.name == "nt", "requires the Windows batch launcher")
     def test_windows_guard_refuses_busy_port_and_serializes_builds(self):
@@ -159,6 +159,8 @@ class PrivateServerLaunchersTest(unittest.TestCase):
         ant.write_text(
             '@echo off\n'
             '>> ant-called echo %*\n'
+            'echo Build output\n'
+            'echo Build warning 1>&2\n'
             'powershell.exe -NoProfile -Command "$deadline = (Get-Date).AddSeconds(25); '
             'while ((Get-Date) -lt $deadline -and -not (Test-Path -LiteralPath release-ant)) '
             '{ Start-Sleep -Milliseconds 50 }"\n'
@@ -172,20 +174,29 @@ class PrivateServerLaunchersTest(unittest.TestCase):
             self.assertFalse((server / "inc/sqlite/myworld_dev.db").exists())
 
         calls = server / "ant-called"
-        first = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **options)
+        log = root / "startup.log"
+        with log.open("wb") as output:
+            first = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT, **options)
         try:
             deadline = time.monotonic() + 15
-            while not calls.exists() and first.poll() is None and time.monotonic() < deadline:
+            while first.poll() is None and time.monotonic() < deadline:
+                startup = log.read_text(errors="replace")
+                if "Build output" in startup and "Build warning" in startup:
+                    break
                 time.sleep(0.05)
+            startup = log.read_text(errors="replace")
             self.assertTrue(calls.exists(), "The first launcher did not reach Ant")
+            self.assertIsNone(first.poll(), startup)
+            self.assertIn("Build output", startup)
+            self.assertIn("Build warning", startup)
             duplicate = subprocess.run(command, capture_output=True, timeout=15, **options)
             self.assertEqual(1, duplicate.returncode, duplicate.stdout + duplicate.stderr)
             self.assertIn("already starting or running", duplicate.stdout)
             self.assertEqual(1, len(calls.read_text().splitlines()))
         finally:
             (server / "release-ant").touch()
-            output, _ = first.communicate(timeout=35)
-        self.assertEqual(0, first.returncode, output)
+            first.wait(timeout=35)
+        self.assertEqual(0, first.returncode, log.read_text(errors="replace"))
 
         retry = subprocess.run(command, capture_output=True, timeout=15, **options)
         self.assertEqual(0, retry.returncode, retry.stdout + retry.stderr)
@@ -210,6 +221,9 @@ class PrivateServerLaunchersTest(unittest.TestCase):
             '    while not stop.exists() and time.monotonic() < until:\n'
             '        time.sleep(0.05)\n'
             '    if stop.exists():\n'
+            '        for stream in (sys.stdout, sys.stderr):\n'
+            '            stream.write("saving\\n" * 16384)\n'
+            '            stream.flush()\n'
             '        time.sleep(0.4)\n'
             '        Path("saved").write_text("latest progress")\n'
         )
