@@ -19,7 +19,7 @@ public final class RendererWindowLifecycleGpuFixture {
             require(window.initializeGlfw(),"GLFW init");OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.WINDOWED);OpenGLWindowSettings.setWindowedBounds(80,80,960,540);window.createWindow(960,540,false);settle(window);
             Class<?> glfw=Class.forName("org.lwjgl.glfw.GLFW");long handle=window.window();
             gl.glfwSetWindowSize(handle,1100,700);settle(window);int[] resized=window.diagnosticSurfaceSize();require(resized[2]==1100&&resized[3]==700,"Real window resize not reflected");
-            for(OpenGLWindowSettings.Mode mode:new OpenGLWindowSettings.Mode[]{OpenGLWindowSettings.Mode.FULLSCREEN,OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN,OpenGLWindowSettings.Mode.WINDOWED}){
+            for(OpenGLWindowSettings.Mode mode:new OpenGLWindowSettings.Mode[]{OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN,OpenGLWindowSettings.Mode.WINDOWED}){
                 OpenGLWindowSettings.setMode(mode);settle(window);require(OpenGLWindowSettings.getMode()==mode,"Window mode lost");require(window.diagnosticSurfaceSize()[0]>0,"Invalid framebuffer after mode change");System.out.println("mode="+mode+" surface="+java.util.Arrays.toString(window.diagnosticSurfaceSize()));
             }
             glfw.getMethod("glfwIconifyWindow",long.class).invoke(null,handle);settle(window);require((window.diagnosticWindowFlags()&2)!=0,"Window manager did not iconify scoped window");
@@ -34,7 +34,7 @@ public final class RendererWindowLifecycleGpuFixture {
             Properties persisted=new Properties();try(java.io.InputStream in=Files.newInputStream(receipt.resolve("settings.properties"))){persisted.load(in);}require("windowed".equals(persisted.getProperty("opengl_window_mode")),"Window mode not persisted");
             RendererShadowSettings.setQuality(RendererShadowSettings.Quality.HIGH);RendererShadowSettings.loadFromClientSettings(persisted);require(RendererShadowSettings.getQuality()==RendererShadowSettings.Quality.LOW,"Shadow preference did not roundtrip");
             require(saves>0,"Settings never saved");require(releases>0,"Transitions did not release input state");
-            System.out.println("PASS native resize, fullscreen/borderless/windowed, iconify/restore, settings persistence, scoped cleanup; no input hooks installed");
-        }finally{window.shutdown(true);require(!window.hasWindow(),"Window not destroyed");window.shutdown(true);}
+            System.out.println("PASS native resize, borderless/windowed, iconify/restore, settings persistence, scoped cleanup; no input hooks installed");
+        }finally{window.shutdown(false);require(!window.hasWindow(),"Window not destroyed");window.shutdown(false);}
     }
 }

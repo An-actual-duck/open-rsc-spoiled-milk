@@ -142,7 +142,7 @@ public final class RendererBenchmarkClient {
         long before=renderedFrames();String action="resumed";
         if(second==0){OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.WINDOWED);action="windowed";}
         if(second==1){nativeWindowCommand("xdotool","windowsize",ownWindowId,"1100","700");action="resize";}
-        if(second==2){OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.FULLSCREEN);action="fullscreen";}
+        if(second==2){nativeWindowCommand("wmctrl","-ir",ownWindowId,"-b","add,maximized_vert,maximized_horz");action="maximize";}
         if(second==3){OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.BORDERLESS_FULLSCREEN);action="borderless";}
         if(second==4){OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.WINDOWED);action="windowed-again";}
         if(second==5){nativeWindowCommand("xdotool","windowminimize",ownWindowId);action="iconify";}

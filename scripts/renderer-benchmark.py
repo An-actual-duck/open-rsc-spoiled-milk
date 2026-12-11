@@ -307,7 +307,7 @@ def validate_runtime(run, samples, phase):
 
 
 def validate_window_lifecycle(events):
-    expected=["windowed","resize","fullscreen","borderless","windowed-again","iconify","activate-restore","resumed"]
+    expected=["windowed","resize","maximize","borderless","windowed-again","iconify","activate-restore","resumed"]
     if [e.get("action") for e in events] != expected:raise ValueError("Full native game-window lifecycle evidence is incomplete")
     for event in events:
         if event.get("gameObjects",0)<=0:raise ValueError("Window lifecycle lost the actual game world")

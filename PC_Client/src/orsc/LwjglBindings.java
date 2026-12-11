@@ -73,6 +73,7 @@ final class LwjglBindings {
 	private final Method glfwGetWindowAttrib;
 	private final Method glfwGetCursorPos;
 	private long selectedCursor;
+	private Long previousMacPresentation;
 	private final Method glfwSetCursor;
 	private final Method glfwSetInputMode;
 	private final Method glfwGetMouseButton;
@@ -155,6 +156,7 @@ final class LwjglBindings {
 	final int GLFW_FALSE;
 	final int GLFW_TRUE;
 	final int GLFW_RESIZABLE;
+	final int GLFW_AUTO_ICONIFY;
 	final int GLFW_VISIBLE;
 	final int GLFW_FOCUSED;
 	final int GLFW_HOVERED;
@@ -455,6 +457,7 @@ final class LwjglBindings {
 
 		GLFW_FALSE = constant(glfwClass, "GLFW_FALSE");
 		GLFW_TRUE = constant(glfwClass, "GLFW_TRUE");
+		GLFW_AUTO_ICONIFY = constant(glfwClass, "GLFW_AUTO_ICONIFY");
 		GLFW_RESIZABLE = constant(glfwClass, "GLFW_RESIZABLE");
 		GLFW_VISIBLE = constant(glfwClass, "GLFW_VISIBLE");
 		GLFW_FOCUSED = constant(glfwClass, "GLFW_FOCUSED");
@@ -544,7 +547,11 @@ final class LwjglBindings {
 	}
 
 	void glfwTerminate() throws Exception {
-		invoke(glfwTerminate);
+		try {
+			setMacBorderlessPresentation(false);
+		} finally {
+			invoke(glfwTerminate);
+		}
 	}
 
 	void glfwDefaultWindowHints() throws Exception {
@@ -618,6 +625,38 @@ final class LwjglBindings {
 	void glfwSetWindowMonitor(long window, long monitor, int x, int y,
 							  int width, int height, int refreshRate) throws Exception {
 		invoke(glfwSetWindowMonitor, window, monitor, x, y, width, height, refreshRate);
+	}
+
+	// Keep the Cocoa window at normal stacking level. AppKit applies these
+	// options while our app is active and restores the desktop on app switch.
+	void setMacBorderlessPresentation(boolean enabled) throws Exception {
+		if (!orsc.util.Utils.isMacOS() || enabled == (previousMacPresentation != null)) return;
+		Class<?> objc = Class.forName("org.lwjgl.system.macosx.ObjCRuntime");
+		Class<?> jni = Class.forName("org.lwjgl.system.JNI");
+		Object library = invoke(method(objc, "getLibrary"));
+		long send = (Long) method(Class.forName("org.lwjgl.system.FunctionProvider"),
+			"getFunctionAddress", CharSequence.class).invoke(library, "objc_msgSend");
+		if (send == 0) throw new IllegalStateException("Cocoa messaging unavailable");
+		Method selector = method(objc, "sel_registerName", CharSequence.class);
+		Method get = method(jni, "invokePPP", long.class, long.class, long.class);
+		long appClass = (Long) invoke(method(objc, "objc_getClass", CharSequence.class), "NSApplication");
+		long app = (Long) invoke(get, appClass, invoke(selector, "sharedApplication"), send);
+		long previous = enabled
+			? (Long) invoke(get, app, invoke(selector, "presentationOptions"), send)
+			: previousMacPresentation;
+		// NSApplicationPresentationHideDock and HideMenuBar exclude their AutoHide variants.
+		final long autoHideDockAndMenu = (1L << 0) | (1L << 2);
+		final long hideDockAndMenu = (1L << 1) | (1L << 3);
+		long options = enabled ? (previous & ~autoHideDockAndMenu) | hideDockAndMenu : previous;
+		invoke(method(jni, "invokePPPV", long.class, long.class, long.class, long.class),
+			app, invoke(selector, "setPresentationOptions:"), options, send);
+		previousMacPresentation = enabled ? Long.valueOf(previous) : null;
+	}
+
+	// Linux window managers reserve panels even for undecorated windows. Ask
+	// them for fullscreen at the existing desktop resolution and refresh rate.
+	boolean usesManagedBorderless() {
+		return System.getProperty("os.name", "").startsWith("Linux");
 	}
 
 	MonitorMode getPrimaryMonitorMode() throws Exception {
