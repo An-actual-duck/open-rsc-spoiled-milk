@@ -259,6 +259,9 @@ final class OpenGLWindowController {
 		} else {
 			enterWindowedMode(targetWidth, targetHeight);
 		}
+		if (appliedWindowMode != null) {
+			gl.refreshDefaultCursor(window);
+		}
 		appliedWindowMode = desiredMode;
 	}
 
