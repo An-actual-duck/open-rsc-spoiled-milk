@@ -72,6 +72,7 @@ final class LwjglBindings {
 	private final Method glfwGetFramebufferSize;
 	private final Method glfwGetWindowAttrib;
 	private final Method glfwGetCursorPos;
+	private long selectedCursor;
 	private final Method glfwSetCursor;
 	private final Method glfwSetInputMode;
 	private final Method glfwGetMouseButton;
@@ -745,7 +746,7 @@ final class LwjglBindings {
 	/** Refreshes the Win32 cursor image even when the pointer has not moved. */
 	void refreshDefaultCursor(long window) throws Exception {
 		if (WINDOWS) {
-			invoke(glfwSetCursor, window, 0L);
+			invoke(glfwSetCursor, window, selectedCursor);
 		}
 	}
 
@@ -753,8 +754,17 @@ final class LwjglBindings {
 		invoke(glfwGetCursorPos, window, x, y);
 	}
 
-	void hideNativeCursor(long window) throws Exception {
-		invoke(glfwSetInputMode, window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+	long createPointer(int width, int height, ByteBuffer pixels) throws Exception {
+		Class<?> type = Class.forName("org.lwjgl.glfw.GLFWImage");
+		Object image = invoke(method(type, "create"));
+		method(type, "set", int.class, int.class, ByteBuffer.class).invoke(image, width, height, pixels);
+		return (Long) invoke(method(glfwClass, "glfwCreateCursor", type, int.class, int.class), image, 0, 0);
+	}
+
+	void selectPointer(long window, long cursor, boolean hidden) throws Exception {
+		selectedCursor = cursor;
+		invoke(glfwSetCursor, window, cursor);
+		invoke(glfwSetInputMode, window, GLFW_CURSOR, hidden ? GLFW_CURSOR_HIDDEN : constant(glfwClass, "GLFW_CURSOR_NORMAL"));
 	}
 
 	int glfwGetMouseButton(long window, int button) throws Exception {
