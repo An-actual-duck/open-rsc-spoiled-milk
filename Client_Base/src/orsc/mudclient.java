@@ -12442,6 +12442,19 @@ public final class mudclient implements Runnable {
 		return mouseX >= left && mouseX < left + size && mouseY >= 4 && mouseY < 4 + size;
 	}
 
+	boolean recoverLoginPointer() {
+		if (currentViewMode != GameMode.LOGIN || !DesktopPointerSettings.offersRecovery()) return false;
+		setDesktopPointer(DesktopPointerSettings.DRAWN);
+		return true;
+	}
+
+	private void setDesktopPointer(DesktopPointerSettings choice) {
+		if (DesktopPointerSettings.mode != choice) {
+			DesktopPointerSettings.mode = choice;
+			saveClientSetting(DesktopPointerSettings.KEY, choice.name());
+		}
+	}
+
 	private void drawLogin() {
 		try {
 			this.getSurface().interlace = false;
@@ -12494,6 +12507,10 @@ public final class mudclient implements Runnable {
 			this.getSurface().drawSpriteClipping(spriteSelect(GUIPARTS.BLUEBAR.getDef()), 0, getGameHeight(), getGameWidth(), 10, 0, 0, 0, false, 0, 1);
 			// this.getSurface().draw(this.graphics, this.screenOffsetX, 256,
 			// this.screenOffsetY);
+			if (DesktopPointerSettings.offersRecovery()) {
+				getSurface().drawColoredStringCentered(halfGameWidth(), "Pointer missing? Press F8",
+					0xFFFFFF, 0, accountEntryScale() > 1 ? 4 : 1, getGameHeight() - 12);
+			}
 			if (clientPort.canCloseWindow()) {
 				int size = loginCloseSize();
 				int left = getGameWidth() - size - 4;
@@ -20055,6 +20072,9 @@ public final class mudclient implements Runnable {
 				break;
 			case GEOMETRY:
 				this.cycleOpenGLGeometryMode();
+				break;
+			case POINTER:
+				setDesktopPointer(DesktopPointerSettings.mode.next());
 				break;
 			case WINDOW_MODE:
 				this.cycleOpenGLWindowMode();
