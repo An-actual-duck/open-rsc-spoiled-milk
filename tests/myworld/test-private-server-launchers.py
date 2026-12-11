@@ -203,6 +203,32 @@ class PrivateServerLaunchersTest(unittest.TestCase):
         self.assertEqual(2, len(calls.read_text().splitlines()))
 
     @unittest.skipUnless(os.name == "nt", "requires Windows process lifetime management")
+    def test_windows_guard_exits_with_inherited_output_pipe(self):
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        root, server, ant = self.windows_launcher_fixture(port)
+        ant.write_text(f'@"{sys.executable}" leave_pipe_open.py\n')
+        (server / "leave_pipe_open.py").write_text(
+            'import subprocess, sys\n'
+            'subprocess.Popen([sys.executable, "-c", "import time; time.sleep(45)"],\n'
+            '                 stdin=subprocess.DEVNULL, stdout=sys.stdout, stderr=subprocess.DEVNULL)\n'
+            'print("Batch finished")\n'
+        )
+        command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                   "-File", r"scripts\private-server\server-launcher.ps1"]
+        options = dict(cwd=root, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)
+        first = subprocess.run(command, **options)
+        self.assertEqual(0, first.returncode, first.stdout + first.stderr)
+        self.assertIn("Batch finished", first.stdout)
+        self.assertIn("output pipe still open", first.stdout + first.stderr)
+
+        ant.write_text('@echo Restarted on the same port\n')
+        retry = subprocess.run(command, **options)
+        self.assertEqual(0, retry.returncode, retry.stdout + retry.stderr)
+        self.assertIn("Restarted on the same port", retry.stdout)
+
+    @unittest.skipUnless(os.name == "nt", "requires Windows process lifetime management")
     def test_windows_guard_requests_save_after_console_process_exits(self):
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))

@@ -191,7 +191,11 @@ public static class PrivateServerJob
         }
         break
     }
-    [Threading.Tasks.Task]::WaitAll($outputRelays)
+    # A descendant can keep a pipe open after cmd exits. Allow final output to
+    # drain, then let supervisor exit clean up the job and release the port lock.
+    if (-not [Threading.Tasks.Task]::WaitAll($outputRelays, 2000)) {
+        Write-Warning 'Server exited with an output pipe still open. Finishing launcher cleanup.'
+    }
     exit $server.ExitCode
 } finally {
     if ($ownsLock) {
