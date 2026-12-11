@@ -92,7 +92,7 @@ public final class SpellSequenceFixture {
 		draw.invoke(client, target);
 		int initial = paintedCenter(surface);
 		for (int i = 0; i < 39; i++) tick.invoke(client, target);
-		check(target.assignedProjectile.frame() == 7 && target.projectileRange == 1, "last flight frame");
+		check(target.assignedProjectile.frame() == 9 && target.projectileRange == 1, "last flight frame");
 		Arrays.fill(surface.pixelData, 0);
 		draw.invoke(client, target);
 		check(paintedCenter(surface) > initial + 110, "shot travels across scene");

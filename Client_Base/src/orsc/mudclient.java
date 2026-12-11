@@ -27368,6 +27368,12 @@ public final class mudclient implements Runnable {
 
 	private void loadExternalCombatEffectSprites() {
 		for (int effectType = 1; effectType <= COMBAT_EFFECT_COUNT; effectType++) {
+			int assigned = MatchedSpellArt.load(MatchedSpellArt.Role.ON_ENTITY, effectType,
+				externalAssetLoader, combatEffectSprites[effectType]);
+			if (assigned > 0) {
+				combatEffectFrameCounts[effectType] = assigned;
+				continue;
+			}
 			CombatEffectAnimationCatalog.Definition[] sequence =
 				CombatEffectAnimationCatalog.getSequence(effectType);
 			if (sequence != null) {
@@ -27436,8 +27442,26 @@ public final class mudclient implements Runnable {
 		for (int i = 0; i < CUSTOM_PROJECTILE_COUNT; i++) {
 			Arrays.fill(this.projectileImpactSprites[i], null);
 			Arrays.fill(this.projectileImpactMirrorSprites[i], null);
-			this.projectileImpactFrameCounts[i] = 0;
+
 			int projectileId = CUSTOM_PROJECTILE_FIRST + i;
+			ProjectileAnimationCatalog.Definition definition =
+				ProjectileAnimationCatalog.getProjectileFallback(projectileId);
+			int impact = MatchedSpellArt.load(MatchedSpellArt.Role.IMPACT, projectileId,
+				externalAssetLoader, projectileImpactSprites[i]);
+			if (impact < 0 && definition != null) {
+				impact = loadProjectileImpactAnimationSheets(definition, projectileImpactSprites[i]);
+			}
+			projectileImpactFrameCounts[i] = Math.max(0, impact);
+			int assigned = MatchedSpellArt.load(MatchedSpellArt.Role.PROJECTILE, projectileId,
+				externalAssetLoader, projectileEffectSprites[i]);
+			if (assigned < 0) {
+				assigned = MatchedSpellArt.load(MatchedSpellArt.Role.BEAM, projectileId,
+					externalAssetLoader, projectileEffectSprites[i]);
+			}
+			if (assigned > 0) {
+				projectileEffectFrameCounts[i] = assigned;
+				continue;
+			}
 			if (projectileId == PROJECTILE_TYPES.NAGA_SCIMITAR.id()) {
 				ItemDef scimitar = EntityHandler.getItemDef(83); // Iron scimitar, same source as inventory/ground.
 				this.projectileEffectFrameCounts[i] = orsc.graphics.two.SpinningItemProjectile.fill(
@@ -27454,13 +27478,9 @@ public final class mudclient implements Runnable {
 					staticDefinition, this.projectileEffectSprites[i]);
 				continue;
 			}
-			ProjectileAnimationCatalog.Definition definition =
-				ProjectileAnimationCatalog.getProjectileFallback(projectileId);
 			if (definition != null) {
 				this.projectileEffectFrameCounts[i] = loadProjectileAnimationSheet(
 					definition, this.projectileEffectSprites[i]);
-				this.projectileImpactFrameCounts[i] = loadProjectileImpactAnimationSheets(
-					definition, this.projectileImpactSprites[i]);
 				continue;
 			}
 			String legacyEffectName = this.legacyProjectileEffectNames[i];

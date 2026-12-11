@@ -12,9 +12,9 @@ final class SpellAnimationCatalog {
 	final Map<Integer, SpellAnimation> effects = new LinkedHashMap<>();
 
 	static final Sheet ACID_DROP_SHEET = new Sheet(
-		"animation/pimen/Acid VFX 01 - 15/Acid VFX 15/Acid VFX 15(16x16).png", 1, 8, 0, 8);
+		"animation/pimen/Acid VFX 01 - 15/Acid VFX 1/Acid VFX 01.png", 16, 1, 0, 10);
 	static final Sheet ACID_ENDING = new Sheet(
-		"animation/pimen/Acid VFX 01 - 15/Acid VFX 2/Acid VFX 02Ending.png", 1, 6, 0, 6);
+		"animation/pimen/Acid VFX 01 - 15/Acid VFX 1/Acid VFX 01.png", 16, 1, 10, 6);
 
 	SpellAnimationCatalog(boolean previewAcid) {
 		if (previewAcid) {

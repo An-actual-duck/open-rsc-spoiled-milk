@@ -237,3 +237,33 @@ buff/curse queues and boss pose cues retain their own dispatch. Check whether a
 spell already receives a separate server effect before authoring an impact, to
 avoid displaying it twice. An incoming shot replaces the preceding shot on that
 recipient, consistent with the current packet channel.
+
+### Existing spell assignments matched to source artwork
+
+The first migration covers the 110 recipient effects, 30 projectile/beam bindings,
+and 23 impact bindings with active spell visuals in the reference client. Their
+source assignments are in `Client_Base/src/orsc/MatchedSpellArt.java`. Each binds
+a role and packet ID to an ordered list of source paths and frame ranges. Size in
+these declarations is the established decoder canvas cap. The existing renderer
+still owns spell-specific timing, return flight, camera mirroring, attachment,
+Cleric queues and recipient visibility. For deliberately new choreography use
+`SpellAnimationCatalog` and its explicit start/end anchors.
+
+The migration compared decoded pixels and frame order. A shared name alone was
+insufficient. For example, Acid Drop uses cells 0–9 and 10–15 of the same atlas.
+Earth Impale uses 17 individual exports because the supplied atlas is empty.
+Wind Arrow, the shared enemy air shot and the returning bat drain use three
+preserved Core PNGs for which an identical Pimen source was not established.
+Physical weapon projectiles retain their item-specific visuals. Effect 62
+(Elder Dragon Fireshot) already loaded zero frames through the old lookup and
+has no baseline image to identify. Choosing its intended visual is a separate
+content correction.
+
+To verify a conversion, compile `tests/myworld/java/SpellArtSnapshot.java`
+against the client JAR. Run it from an empty working directory with the classes
+and one JAR on the classpath, passing the absolute client cache directory.
+Compare the `DIGEST` lines across client versions. The December 11 comparison
+matched all 2,620 decoded frames, including canvas, offsets and transparency
+flags. A second run removed the old animation resource folders from a test JAR
+and verified all 2,567 migrated frames still matched. These are packaged-renderer
+input checks. In-game visual acceptance is separate.
