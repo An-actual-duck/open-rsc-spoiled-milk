@@ -73,7 +73,9 @@ try {
     Add-Type -TypeDefinition @'
 using System;
 using System.ComponentModel;
+using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 public static class PrivateServerJob
 {
@@ -121,6 +123,20 @@ public static class PrivateServerJob
     [DllImport("kernel32.dll")]
     private static extern bool CloseHandle(IntPtr handle);
 
+    public static async Task RelayOutput(Stream input, Stream output)
+    {
+        try
+        {
+            await input.CopyToAsync(output);
+            return;
+        }
+        catch (IOException)
+        {
+            // The visible console can close while the server is saving and still writing.
+        }
+        await input.CopyToAsync(Stream.Null);
+    }
+
     public static void BindToSupervisorLifetime()
     {
         IntPtr job = CreateJobObjectW(IntPtr.Zero, IntPtr.Zero);
@@ -154,17 +170,28 @@ public static class PrivateServerJob
     $startInfo.Arguments = '/d /s /c ""{0}" --start-locked {1}"' -f (Join-Path $PSScriptRoot 'server.bat'), $Port
     $startInfo.UseShellExecute = $false
     $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
     $server = [Diagnostics.Process]::Start($startInfo)
-    do {
-        if ($server.WaitForExit(150)) { exit $server.ExitCode }
-    } until ($console.HasExited)
+    # A console-less child does not inherit the supervisor's redirected output.
+    # Drain both pipes while watching the launcher window and the server.
+    [Threading.Tasks.Task[]] $outputRelays = @(
+        [PrivateServerJob]::RelayOutput($server.StandardOutput.BaseStream, [Console]::OpenStandardOutput())
+        [PrivateServerJob]::RelayOutput($server.StandardError.BaseStream, [Console]::OpenStandardError())
+    )
 
-    Write-Host 'The server window closed. Requesting a clean shutdown.'
-    [IO.File]::WriteAllText($env:SPOILED_MILK_PRIVATE_SHUTDOWN_FILE, '')
-    if (-not $server.WaitForExit($shutdownTimeoutSeconds * 1000)) {
-        Write-Warning 'The server did not finish shutting down. Forcing cleanup.'
-        exit 1
+    while (-not $server.WaitForExit(150)) {
+        if (-not $console.HasExited) { continue }
+
+        Write-Host 'The server window closed. Requesting a clean shutdown.'
+        [IO.File]::WriteAllText($env:SPOILED_MILK_PRIVATE_SHUTDOWN_FILE, '')
+        if (-not $server.WaitForExit($shutdownTimeoutSeconds * 1000)) {
+            Write-Warning 'The server did not finish shutting down. Forcing cleanup.'
+            exit 1
+        }
+        break
     }
+    [Threading.Tasks.Task]::WaitAll($outputRelays)
     exit $server.ExitCode
 } finally {
     if ($ownsLock) {
