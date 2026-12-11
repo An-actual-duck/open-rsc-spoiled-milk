@@ -755,19 +755,24 @@ final class ClientExternalAssetLoader {
 
 	int appendExternalAnimationNativeGridSheetFrames(File sourceFile, Sprite[] targetFrames,
 			int columns, int rows, int firstFrameIndex, int frameCount) {
+		return appendExternalAnimationNativeGridSheetFrames(sourceFile, targetFrames, columns, rows,
+			firstFrameIndex, frameCount, 0);
+	}
+
+	int appendExternalAnimationNativeGridSheetFrames(File sourceFile, Sprite[] targetFrames,
+			int columns, int rows, int firstFrameIndex, int frameCount, int loadedFrames) {
 		try {
 			BufferedImage source = readAssetImage(sourceFile);
 			if (source == null || columns <= 0 || rows <= 0 || firstFrameIndex < 0 || frameCount <= 0
 				|| firstFrameIndex + frameCount > columns * rows) {
-				return 0;
+				return loadedFrames;
 			}
 			int frameWidth = source.getWidth() / columns;
 			int frameHeight = source.getHeight() / rows;
 			if (frameWidth <= 0 || frameHeight <= 0 || frameWidth * columns != source.getWidth()
 				|| frameHeight * rows != source.getHeight()) {
-				return 0;
+				return loadedFrames;
 			}
-			int loadedFrames = 0;
 			for (int frameIndex = 0; frameIndex < frameCount && loadedFrames < targetFrames.length; frameIndex++) {
 				int sheetFrameIndex = firstFrameIndex + frameIndex;
 				BufferedImage frame = source.getSubimage(
@@ -786,7 +791,7 @@ final class ClientExternalAssetLoader {
 		} catch (IOException failure) {
 			System.out.println("Failed to load static projectile sheet " + sourceFile.getPath()
 				+ ": " + failure.getMessage());
-			return 0;
+			return loadedFrames;
 		}
 	}
 
