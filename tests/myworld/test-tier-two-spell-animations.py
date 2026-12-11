@@ -162,7 +162,7 @@ def main() -> int:
         "drawQueuedStaticProjectiles()",
         "getScaledStaticProjectileSprite",
         "getTierTwoLeadInBasicProjectileId",
-        "getProjectileSceneSize(EntityHandler.projectiles.get(leadInBasicProjectileId), false) / 2",
+        "getBaseProjectileSceneSize(EntityHandler.projectiles.get(leadInBasicProjectileId), false) / 2",
         'if ("Thunder Bird".equalsIgnoreCase(spellName))',
         'if ("Ice Slash".equalsIgnoreCase(spellName))',
         'if ("Acid Splash".equalsIgnoreCase(spellName))',

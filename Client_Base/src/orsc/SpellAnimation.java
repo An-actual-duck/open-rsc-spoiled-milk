@@ -39,6 +39,9 @@ final class SpellAnimation {
 		final Anchor start, end;
 		final int percent, ticks;
 		/** Zero ticks uses the projectile packet's flight duration. Positive durations are client ticks. */
+		Step(Sheet sheet, Type type, Anchor start, Anchor end, int ticks) {
+			this(sheet, type, start, end, 100, ticks);
+		}
 		Step(Sheet sheet, Type type, Anchor start, Anchor end, int percent, int ticks) {
 			if (sheet == null || type == null || start == null || end == null
 					|| percent <= 0 || percent > 1000 || ticks < 0
@@ -50,6 +53,9 @@ final class SpellAnimation {
 			this.end = end;
 			this.percent = percent;
 			this.ticks = ticks;
+		}
+		static Step attached(Sheet sheet, Anchor anchor, int ticks) {
+			return attached(sheet, anchor, 100, ticks);
 		}
 		static Step attached(Sheet sheet, Anchor anchor, int percent, int ticks) {
 			return new Step(sheet, Type.ON_ENTITY, anchor, anchor, percent, ticks);

@@ -290,7 +290,7 @@ def main() -> None:
     for snippet in (
         "int renderLength = length;",
         "int thickness = Math.max(1, orsc.graphics.two.AnimationSizing.onEntity(",
-        "definition.getThickness(), caster.sceneScreenHeight));",
+        "MatchedSpellArt.displaySize(MatchedSpellArt.Role.BEAM, projectileId, definition.getThickness()), caster.sceneScreenHeight));",
         "int centerX = (caster.sceneScreenCenterX + victim.sceneScreenCenterX) / 2;",
     ):
         if snippet not in client:
