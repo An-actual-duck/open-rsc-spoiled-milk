@@ -25,7 +25,7 @@ if [[ "${SPOILED_MILK_RELEASE_BUILD:-0}" == 1 ]]; then
   RELEASE_MARKER_FILE="$RELEASE_MARKER_DIR/spoiled-milk-release-build.marker"
   mkdir -p "$RELEASE_MARKER_DIR"
   printf 'release-build=true\n' > "$RELEASE_MARKER_FILE"
-  ANT_ARGS=("-Drelease.marker.file=$RELEASE_MARKER_FILE" "${ANT_ARGS[@]}")
+  ANT_ARGS=("-Drelease.packaging=true" "-Drelease.marker.file=$RELEASE_MARKER_FILE" "${ANT_ARGS[@]}")
 fi
 
 if [[ ! -f "$ANT_BIN" ]]; then

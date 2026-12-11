@@ -4935,6 +4935,7 @@ public class PacketHandler {
 					npc.attackingPlayerServerIndex = -1;
 					npc.incomingProjectileSprite = getProjectileDefForUpdate(sprite, "npc", sender, shooterServerIndex);
 					npc.incomingBowArrow = false;
+					mc.startAssignedProjectile(npc);
 				}
 			} else if (updateType == 4) {
 				int sprite = packetsIncoming.getShort();
@@ -4947,6 +4948,7 @@ public class PacketHandler {
 					npc.attackingPlayerServerIndex = shooterServerIndex;
 					npc.incomingProjectileSprite = getProjectileDefForUpdate(sprite, "npc", sender, shooterServerIndex);
 					npc.incomingBowArrow = mc.startBowShot(shooterServerIndex, npc, sprite == SHORTBOW_ARROW);
+					mc.startAssignedProjectile(npc);
 				}
 			} else if (updateType == 5) {
 				int skull = packetsIncoming.getUnsignedByte();
@@ -5890,6 +5892,7 @@ public class PacketHandler {
 					player.attackingPlayerServerIndex = -1;
 					player.incomingProjectileSprite = getProjectileDefForUpdate(sprite, "player", playerServerIndex, shooterServerIndex);
 					player.incomingBowArrow = false;
+					mc.startAssignedProjectile(player);
 				}
 			} else if (updateType == 4) {
 				int sprite = packetsIncoming.getShort();
@@ -5902,6 +5905,7 @@ public class PacketHandler {
 					player.attackingPlayerServerIndex = shooterServerIndex;
 					player.incomingProjectileSprite = getProjectileDefForUpdate(sprite, "player", playerServerIndex, shooterServerIndex);
 					player.incomingBowArrow = mc.startBowShot(shooterServerIndex, player, sprite == SHORTBOW_ARROW);
+					mc.startAssignedProjectile(player);
 				}
 			} else if (updateType == 5) {
 				if (player == null) {

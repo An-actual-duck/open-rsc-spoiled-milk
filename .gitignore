@@ -192,3 +192,6 @@ server/ipbans.temp
 /RSC Development Toolkit/
 /RSC Sprite Baker/
 /rsc-development-toolkit-*.zip
+
+# Local original vendor library. Assigned PNGs are promoted into runtime.
+/dev/myworld/assets/authoring/animations/pimen/

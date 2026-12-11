@@ -1439,6 +1439,8 @@ public final class mudclient implements Runnable {
 	private final Sprite[] prayerIconSprites = new Sprite[MAX_PRAYER_ICONS];
 	private final HashMap<String, Sprite> guidePrayerIcons = new HashMap<>();
 	private final Sprite[] summoningIconSprites = new Sprite[SUMMONING_NAMES.length];
+	private final SpellAnimationCatalog spellCatalog = new SpellAnimationCatalog(Boolean.getBoolean("orsc.previewAcidSequence"));
+	private final SpellAnimationFrames spellFrames = new SpellAnimationFrames();
 	private final ClientExternalAssetLoader externalAssetLoader = new ClientExternalAssetLoader();
 	private Sprite wristEquipmentSlotSprite;
 	private boolean wristEquipmentSlotSpriteLoadAttempted;
@@ -10803,7 +10805,7 @@ public final class mudclient implements Runnable {
 					this.queuedStaticProjectileCount = 0;
 					for (centerX = 0; centerX < this.playerCount; ++centerX) {
 						ORSCharacter var3 = this.players[centerX];
-						if (var3.projectileRange > 0) {
+						if (var3.projectileRange > 0 && !var3.ownsProjectileVisual) {
 							ORSCharacter var16 = null;
 							boolean shooterIsNpc = false;
 							boolean enemyProjectile = true;
@@ -10852,7 +10854,7 @@ public final class mudclient implements Runnable {
 
 					for (centerX = 0; centerX < this.npcCount; ++centerX) {
 						ORSCharacter var3 = this.npcs[centerX];
-						if (var3.projectileRange > 0) {
+						if (var3.projectileRange > 0 && !var3.ownsProjectileVisual) {
 							ORSCharacter var16 = null;
 							boolean shooterIsNpc = false;
 							boolean enemyProjectile = true;
@@ -11170,6 +11172,7 @@ public final class mudclient implements Runnable {
 						this.drawQueuedProjectileEffectOverlays();
 						this.drawQueuedProjectileImpactOverlays();
 						this.drawQueuedCombatEffectOverlays();
+						this.drawAssignedSpells();
 						this.drawDetachedScreenCombatEffects();
 
 					// Only draw ground item names if the feature is enabled
@@ -27428,6 +27431,7 @@ public final class mudclient implements Runnable {
 	}
 
 	private void loadExternalProjectileEffectSprites() {
+		spellFrames.load(spellCatalog, externalAssetLoader);
 		scaledStaticProjectileSprites.clear();
 		for (int i = 0; i < CUSTOM_PROJECTILE_COUNT; i++) {
 			Arrays.fill(this.projectileImpactSprites[i], null);
@@ -28352,7 +28356,7 @@ public final class mudclient implements Runnable {
 			int thickness = Math.max(1, orsc.graphics.two.AnimationSizing.onEntity(
                 definition.getThickness(), caster.sceneScreenHeight));
 			Sprite scaled = getScaledStaticProjectileSprite(
-				projectileId, frame, source, renderLength, thickness);
+				Integer.toString(projectileId), frame, source, renderLength, thickness);
 			if (scaled == null) {
 				continue;
 			}
@@ -28393,7 +28397,7 @@ public final class mudclient implements Runnable {
         getSurface().drawMinimapSprite(sprite, boltTravelProjection[1], boltTravelProjection[0], 0, scale, angle);
     }
 
-	private Sprite getScaledStaticProjectileSprite(int projectileId, int frame, Sprite source,
+	private Sprite getScaledStaticProjectileSprite(String projectileId, int frame, Sprite source,
 			int length, int thickness) {
 		int bucketedLength = Math.max(8, Math.min(1024, ((length + 3) / 4) * 4));
 		String cacheKey = projectileId + ":" + frame + ":" + bucketedLength + ":" + thickness;
@@ -32876,7 +32880,80 @@ public final class mudclient implements Runnable {
 		startCombatEffect(character, effectType);
 	}
 
+	/** Capture the caster at receipt; arrival stages can continue on the target alone. */
+	void startAssignedProjectile(ORSCharacter target) {
+		target.assignedProjectile = null;
+		target.ownsProjectileVisual = false;
+		if (spellCatalog.projectiles.isEmpty() || target.incomingProjectileSprite == null) return;
+		SpellAnimation sequence = spellCatalog.projectiles.get(target.incomingProjectileSprite.id);
+		if (!spellFrames.containsSequence(sequence)) return;
+		ORSCharacter caster = target.attackingNpcServerIndex >= 0
+			? getNpcFromServer(target.attackingNpcServerIndex) : getPlayerFromServer(target.attackingPlayerServerIndex);
+		if (caster == null) return;
+		target.assignedProjectile = new SpellAnimation.Playback(sequence, caster, target.projectileRange);
+		target.ownsProjectileVisual = true;
+	}
+
+	private void drawAssignedSpells() {
+		if (spellCatalog.projectiles.isEmpty() && spellCatalog.effects.isEmpty()) return;
+		for (int i = 0; i < playerCount; i++) drawAssignedSpells(players[i]);
+		for (int i = 0; i < npcCount; i++) drawAssignedSpells(npcs[i]);
+	}
+
+	private void drawAssignedSpells(ORSCharacter target) {
+		if (target.assignedProjectile != null) drawAssignedStep(target, target.assignedProjectile);
+		if (target.assignedEffect != null) drawAssignedStep(target, target.assignedEffect);
+	}
+
+	private int spellActorHeight(ORSCharacter actor) {
+		return getNpcFromServer(actor.serverIndex) == actor
+			? EntityHandler.getNpcDef(actor.npcId).getCamera2() : PLAYER_PROJECTILE_SCENE_HEIGHT;
+	}
+
+	private int spellAnchorY(ORSCharacter actor, SpellAnimation.Anchor anchor, int height) {
+		return -world.getElevation(actor.currentX, actor.currentZ) - height * (1 - anchor.zone) / 2;
+	}
+
+	private void drawAssignedStep(ORSCharacter target, SpellAnimation.Playback playback) {
+		SpellAnimation.Step step = playback.step();
+		ORSCharacter start = step.start.caster ? playback.caster : target;
+		ORSCharacter end = step.end.caster ? playback.caster : target;
+		int h1 = spellActorHeight(start), h2 = spellActorHeight(end);
+		int y1 = spellAnchorY(start, step.start, h1), y2 = spellAnchorY(end, step.end, h2);
+		Sprite sprite = spellFrames.frame(step.sheet, playback.frame());
+		double t = step.type == SpellAnimation.Type.BEAM ? 0.5 : playback.fraction();
+		int x = interpolateSpell(start.currentX, end.currentX, t);
+		int z = interpolateSpell(start.currentZ, end.currentZ, t);
+		if (!scene.projectWorldPoint(x, interpolateSpell(y1, y2, t), z, boltTravelProjection)
+				|| boltTravelProjection[2] >= scene.fogEntityDistance) return;
+		int size = Math.max(1, (int)Math.round(interpolateSpell(h1, h2, t) * (double)step.percent
+			* (1 << scene.getPerspectiveShift()) / (100.0 * boltTravelProjection[2])));
+		if (step.type == SpellAnimation.Type.BEAM) {
+			if (!scene.projectWorldPoint(start.currentX, y1, start.currentZ, boltCasterProjection)
+					|| !scene.projectWorldPoint(end.currentX, y2, end.currentZ, boltVictimProjection)) return;
+			int dx = boltVictimProjection[0] - boltCasterProjection[0];
+			int dy = boltVictimProjection[1] - boltCasterProjection[1];
+			Sprite beam = getScaledStaticProjectileSprite(step.sheet.path + ":" + step.sheet.columns + ":"
+				+ step.sheet.rows, step.sheet.first + playback.frame(), sprite,
+				(int)Math.round(Math.hypot(dx, dy)), Math.min(512, size));
+			if (beam != null) getSurface().drawMinimapSprite(beam,
+				(boltCasterProjection[1] + boltVictimProjection[1]) / 2,
+				(boltCasterProjection[0] + boltVictimProjection[0]) / 2, 0, 128,
+				(int)Math.round(Math.atan2(dy, dx) * 128 / Math.PI) & 255);
+			return;
+		}
+		int width = Math.max(1, size * sprite.getWidth() / sprite.getHeight());
+		getSurface().drawSprite(sprite, boltTravelProjection[0] - width / 2,
+			boltTravelProjection[1] - size / 2, width, size, 5924);
+	}
+
+	private static int interpolateSpell(int a, int b, double fraction) {
+		return a + (int)Math.round((b - a) * fraction);
+	}
+
 	private void tickProjectileVisual(ORSCharacter character) {
+		if (character.assignedProjectile != null && !character.assignedProjectile.advance()) character.assignedProjectile = null;
+		if (character.assignedEffect != null && !character.assignedEffect.advance()) character.assignedEffect = null;
 		if (character.projectileImpactTime > 0 && --character.projectileImpactTime <= 0) {
 			character.projectileImpactId = -1;
 		}
@@ -32889,7 +32966,7 @@ public final class mudclient implements Runnable {
 			startCombatEffect(character, effectType);
 			return;
 		}
-		startGenericProjectileImpact(character);
+		if (!character.ownsProjectileVisual) startGenericProjectileImpact(character);
 	}
 
 	private void startGenericProjectileImpact(ORSCharacter character) {
@@ -32908,6 +32985,14 @@ public final class mudclient implements Runnable {
 	}
 
 	private void startCombatEffect(ORSCharacter character, int effectType) {
+		character.assignedEffect = null;
+		SpellAnimation sequence = spellCatalog.effects.get(effectType);
+		if (spellFrames.containsSequence(sequence)) {
+			character.assignedEffect = new SpellAnimation.Playback(sequence, character, projectileMaxRange);
+			character.combatEffectType = 0;
+			character.combatEffectTime = 0;
+			return;
+		}
 		character.combatEffectType = effectType;
 		character.combatEffectTime = getCombatEffectDuration(effectType);
 		character.hasCombatEffectScreenAnchor = false;
