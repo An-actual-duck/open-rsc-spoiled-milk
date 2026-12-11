@@ -728,11 +728,9 @@ renderer-v2 layer:
     OpenGL-primary ignores this setting and always uses automatic aspect-fit
     presentation with black bars when the window and selected resolution do not
     match.
-- `SPOILED_MILK_OPENGL_WINDOW_MODE=windowed|fullscreen|borderless-fullscreen`
-  - Selects Windowed, Fullscreen, or Borderless. Borderless remains the default
-    and keeps the existing undecorated desktop-window behavior. Fullscreen
-    attaches to the primary monitor at its current resolution and refresh rate
-    to cover the desktop taskbar. Windowed restores its saved size and position.
+- `SPOILED_MILK_OPENGL_WINDOW_MODE=windowed|borderless-fullscreen`
+  - Borderless fills the primary monitor and stays open when another app takes focus.
+    Windowed supports normal resizing and maximizing. Older `fullscreen` values select Borderless.
 - `SPOILED_MILK_OPENGL_UI_FONT=legacy|h11p|h12p|h13b|h14b`
   - Selects the OpenGL-primary UI body-font policy. `legacy` keeps the old
     `h12b.jf` body font. The other modes remap legacy body text to the named
