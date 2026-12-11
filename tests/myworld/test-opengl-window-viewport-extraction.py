@@ -303,6 +303,7 @@ def verify_window_behavior() -> None:
             int terminateCalls;
             int pollCalls;
             int swapCalls;
+            int cursorRefreshes;
             boolean destroyFailure;
             boolean terminateFailure;
 
@@ -337,6 +338,7 @@ def verify_window_behavior() -> None:
             boolean glfwWindowShouldClose(long window) { return false; }
             void glfwPollEvents() { pollCalls++; }
             void glfwSwapBuffers(long window) { swapCalls++; }
+            void refreshDefaultCursor(long window) { cursorRefreshes++; }
             void glfwDestroyWindow(long window) throws Exception {
                 destroyCalls++;
                 if (destroyFailure) throw new Exception("destroy marker");
@@ -453,6 +455,9 @@ def verify_window_behavior() -> None:
                 require(gl.x == 100 && gl.y == 50 && gl.width == 1920 && gl.height == 1080,
                     "primary monitor borderless bounds");
                 require(gl.decorated == gl.GLFW_FALSE, "borderless decorations");
+                require(gl.cursorRefreshes == 1, "mode switch refreshes the cursor");
+                controller.prepareFrame(960, 540);
+                require(gl.cursorRefreshes == 1, "steady frames do not refresh the cursor");
                 require(delegate.saves == 1, "moved window bounds persisted before borderless");
                 require(gl.primaryMonitorQueries > 0, "primary monitor selection queried");
 
@@ -461,6 +466,7 @@ def verify_window_behavior() -> None:
                 require(gl.x == 140 && gl.y == 150 && gl.width == 900 && gl.height == 700,
                     "windowed bounds restored after borderless");
                 require(gl.decorated == gl.GLFW_TRUE, "restored decorations");
+                require(gl.cursorRefreshes == 2, "returning to windowed mode refreshes the cursor");
 
                 OpenGLWindowSettings.setMode(OpenGLWindowSettings.Mode.FULLSCREEN);
                 surface = controller.prepareFrame(960, 540);
