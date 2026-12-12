@@ -9,12 +9,20 @@ import com.openrsc.server.event.rsc.GameTickEvent;
 import com.openrsc.server.event.rsc.PluginTask;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.PathValidation;
+import com.openrsc.server.model.Point;
+import com.openrsc.server.model.container.Equipment;
+import com.openrsc.server.plugins.authentic.quests.members.undergroundpass.obstacles.UndergroundPassObstaclesMap2;
+import com.openrsc.server.plugins.authentic.quests.members.undergroundpass.obstacles.UndergroundPassObstaclesMap3;
+import com.openrsc.server.plugins.authentic.quests.members.undergroundpass.mechanism.UndergroundPassMechanismMap2;
 import com.openrsc.server.model.entity.GameObject;
 import com.openrsc.server.model.entity.npc.Npc;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.model.world.coordinate.WorldCoordinate;
 import com.openrsc.server.model.world.coordinate.WorldLocation;
 import com.openrsc.server.net.rsc.ClientLimitations;
+import com.openrsc.server.net.rsc.enums.OpcodeIn;
+import com.openrsc.server.net.rsc.handlers.GameObjectAction;
+import com.openrsc.server.net.rsc.struct.incoming.TargetObjectStruct;
 import com.openrsc.server.plugins.authentic.quests.members.undergroundpass.mechanism.UndergroundPassMechanismMap1;
 import com.openrsc.server.plugins.authentic.quests.members.undergroundpass.obstacles.UndergroundPassObstaclesMap1;
 import com.openrsc.server.plugins.authentic.quests.members.undergroundpass.obstacles.UndergroundPassPuzzle;
@@ -254,6 +262,12 @@ public final class UndergroundPassLayerIntegrationTest {
         stand(player, 782, 717);
         plugin.onOpLoc(player, find(server, 783, 717, -1), "walk down");
         check(player.getWorldLocation().equals(at(739, 667, 0)), "south stone steps descend to original plane-zero cave floor");
+        UndergroundPassDungeonFloor floor = new UndergroundPassDungeonFloor();
+        floor.onOpLoc(player, find(server, 739, 668, 0), "climb");
+        check(at(782, 717, -1).equals(player.getWorldLocation()), "southern ladder returns to catwalk");
+        player.teleport(766, 586, 0, false);
+        floor.onOpLoc(player, find(server, 766, 585, 0), "climb");
+        check(at(773, 585, -1).equals(player.getWorldLocation()), "northern mud pile returns to catwalk");
         // Below the level-one requirement, every actual agility callback takes its failure branch.
         player.getSkills().setTemporaryLevelAndMaxStat(Skill.AGILITY.id(), 0, 1, false);
         int[][] routes = {
@@ -275,6 +289,41 @@ public final class UndergroundPassLayerIntegrationTest {
                 "fall reaches original plane-zero cave floor for obstacle " + obstacle.getID());
             check(player.getSkills().getLevel(Skill.HITS.id()) == 75, "fall retains its original damage");
         }
+        player.getSkills().setTemporaryLevelAndMaxStat(Skill.AGILITY.id(), 99, 99, false);
+        for (int[] route : routes) {
+            GameObject bridge = find(server, route[0], route[1], -1);
+            Point[] bounds = bridge.getObjectBoundary();
+            boolean eastWest = bounds[0].getX() != bounds[1].getX();
+            int dx = eastWest ? 1 : 0;
+            int dy = eastWest ? 0 : 1;
+            int x1 = bounds[0].getX()-dx, y1 = bounds[0].getY()-dy;
+            int x2 = bounds[1].getX()+dx, y2 = bounds[1].getY()+dy;
+            stand(player, x1, y1);
+            for (int[] end : new int[][]{{x2, y2},{x1, y1}}) {
+                check(player.atObject(bridge), "endpoint can interact with bridge " + bridge);
+                DataConversions.getRandom().setSeed(1);
+                plugin.onOpLoc(player, bridge, "cross");
+                check(at(end[0], end[1], -1).equals(player.getWorldLocation()), "bridge lands beyond its footprint " + bridge);
+                check((player.getTileAtCurrentLevel(end[0], end[1]).traversalMask & (CollisionFlag.FULL_BLOCK | CollisionFlag.OBJECT)) == 0,
+                    "walkable bridge endpoint " + player.getWorldLocation());
+            }
+        }
+        int[][] ledges = {{733, 664, 730, 730, 662},{750, 664, 730, 730, 662},{732, 662, 734, 751, 664},
+            {749, 665, 763, 763, 610},{766, 665, 763, 763, 610},{765, 607, 748, 765, 665},
+            {739, 670, 728, 728, 667},{756, 670, 728, 728, 667},{728, 666, 738, 755, 669}};
+        for (int[] ledge : ledges) {
+            GameObject object = find(server, ledge[0], ledge[1], -1);
+            for (int stage : new int[]{3, 4, -1}) {
+                stand(player, ledge[0]+1, ledge[1]);
+                player.setQuestStage(Quests.UNDERGROUND_PASS, stage);
+                DataConversions.getRandom().setSeed(1);
+                plugin.onOpLoc(player, object, "climb");
+                int x = stage == 3 ? ledge[2] : ledge[3];
+                check(at(x, ledge[4], -1).equals(player.getWorldLocation()), "ledge routes by quest stage " + object);
+                check((player.getTileAtCurrentLevel(x, ledge[4]).traversalMask & (CollisionFlag.FULL_BLOCK | CollisionFlag.OBJECT)) == 0,
+                    "walkable ledge landing " + player.getWorldLocation());
+            }
+        }
         // The quest's forced first failure remains a stage-four to stage-five transition.
         stand(player, 772, 586);
         player.setQuestStage(Quests.UNDERGROUND_PASS, 4);
@@ -282,6 +331,126 @@ public final class UndergroundPassLayerIntegrationTest {
         plugin.onOpLoc(player, find(server, 773, 586, -1), "walk down");
         check(player.getWorldLocation().equals(at(738, 584, 0)), "forced first failure lands on the correct cave floor");
         check(player.getQuestStage(Quests.UNDERGROUND_PASS) == 5, "forced first failure preserves quest progression");
+    }
+
+    private static void climb(Player player, GameObject rock, int x, int y) {
+        UndergroundPassObstaclesMap1 plugin = new UndergroundPassObstaclesMap1();
+        check(rock != null && player.atObject(rock) && plugin.blockOpLoc(player, rock, "climb over"),
+            "rock reachable from " + player.getWorldLocation());
+        DataConversions.getRandom().setSeed(1);
+        plugin.onOpLoc(player, rock, "climb over");
+        check(at(x, y, -1).equals(player.getWorldLocation()), "climb over " + rock + " landed at " + player.getWorldLocation());
+    }
+
+    private static void swampEscape(Server server, Player player) throws Exception {
+        UndergroundPassObstaclesMap1 plugin = new UndergroundPassObstaclesMap1();
+        stand(player, 689, 590);
+        plugin.onOpLoc(player, find(server, 689, 591, -1), "step over");
+        check(at(690, 629, -1).equals(player.getWorldLocation()), "reported swamp lands in the recovery maze");
+        player.getSkills().setTemporaryLevelAndMaxStat(Skill.AGILITY.id(), 99, 99, false);
+        TargetObjectStruct click = new TargetObjectStruct();
+        click.setOpcode(OpcodeIn.OBJECT_COMMAND);
+        click.coordObject = Point.location(689, 628);
+        new GameObjectAction().process(click, player);
+        check(player.getWalkToAction() != null && player.getWalkToAction().shouldExecute(),
+            "normal scenery click accepts the first rock from the diagonal landing");
+        player.setWalkToAction(null);
+        climb(player, find(server, 689, 628, -1), 688, 628); // diagonal click directly from the swamp landing
+
+        stand(player, 688, 638);
+        // Start at the rescue tile. Each pair is an ordinary step; four numbers are a clicked rock and its landing.
+        int[][] escape = {{687, 637},{686, 636},{685, 635},{684, 634},{683, 635},{682, 634},{682, 633},{682, 632},
+            {682, 631, 682, 630},{682, 629},{682, 628},{681, 628, 680, 628},{680, 629},{680, 630, 680, 631},{680, 632},
+            {679, 632, 678, 632},{678, 633},{677, 634},{676, 635},{675, 635, 674, 635},{674, 634},{673, 633},{674, 632},{673, 631}};
+        for (int[] step : escape) {
+            if (step.length == 4) {
+                climb(player, find(server, step[0], step[1], -1), step[2], step[3]);
+            } else {
+                check(PathValidation.checkAdjacent(player, player.getX(), player.getY(), step[0], step[1]), "walk to " + at(step[0], step[1], -1));
+                player.setLayeredLocation(at(step[0], step[1], -1), false);
+            }
+        }
+        GameObject mud = find(server, 672, 630, -1);
+        check(player.atObject(mud) && plugin.blockOpLoc(player, mud, "climb"), "mud pile reachable after rock maze");
+        plugin.onOpLoc(player, mud, "climb");
+        check(at(685, 588, -1).equals(player.getWorldLocation()), "mud pile returns player to main pass");
+
+        stand(player, 695, 604);
+        int beforeTrap = player.getSkills().getLevel(Skill.HITS.id());
+        plugin.onOpLoc(player, find(server, 696, 603, -1), "clear");
+        check(at(695, 603, -1).equals(player.getWorldLocation()) && player.getSkills().getLevel(Skill.HITS.id()) == beforeTrap,
+            "clear-rock side passage keeps its original safe tile");
+
+        UndergroundPassMechanismMap2 grill = new UndergroundPassMechanismMap2();
+        GameObject grate = find(server, 762, 631, -1);
+        Item rope = new Item(ItemId.ROPE.id());
+        stand(player, 763, 631);
+        grill.onUseLoc(player, grate, rope);
+        check(!player.getCache().hasKey("rope_wall_grill"), "grill rejects rope from wrong side underground");
+        stand(player, 761, 631);
+        grill.onUseLoc(player, grate, rope);
+        check(player.getCache().hasKey("rope_wall_grill"), "grill accepts rope from other side");
+
+        stand(player, 750, 614);
+        UndergroundPassOrbs traps = new UndergroundPassOrbs();
+        traps.onOpLoc(player, find(server, 751, 614, -1), "clear");
+        check(at(735, 614, -1).equals(player.getWorldLocation()), "six-trap cascade returns to start");
+        for (int n = 0; n < 5; n++) {
+            GameObject rock = find(server, 736 + 3 * n, 614, -1);
+            check(rock.getID() == 819 + n && rock.getLoc().getNativeLayeredGameObjectIdentity() != null, "cascade keeps authored underground trap " + n);
+        }
+        restore(server, 3000);
+        check(find(server, 751, 614, -1).getID() == 824, "last trap resets after cascade");
+        check(Point.inIbansChamberLogOutZone(at(795, 637, -1)) && !Point.inIbansChamberLogOutZone(at(795, 637, 0)),
+            "chamber logout distinguishes overlapping floors");
+    }
+
+    private static void chamber(Server server, Player player) throws ReflectiveOperationException {
+        UndergroundPassObstaclesMap3 temple = new UndergroundPassObstaclesMap3();
+        UndergroundPassObstaclesMap2 gates = new UndergroundPassObstaclesMap2();
+        stand(player, 763, 585);
+        GameObject gate = find(server, 764, 585, -1);
+        gates.onOpLoc(player, gate, "open");
+        check(at(763, 585, -1).equals(player.getWorldLocation()), "quest gate refuses unfinished offerings");
+        player.setQuestStage(Quests.UNDERGROUND_PASS, 7);
+        gates.onOpLoc(player, gate, "open");
+        check(at(770, 585, -1).equals(player.getWorldLocation()), "qualified player walks through Iban gate");
+        gates.onOpLoc(player, find(server, 768, 584, -1), "open");
+        check(at(763, 585, -1).equals(player.getWorldLocation()), "Zamorak gate returns on original walking row");
+        stand(player, 792, 637);
+        GameObject door = find(server, 793, 637, -1);
+        player.setQuestStage(Quests.UNDERGROUND_PASS, 7);
+        temple.onOpLoc(player, door, "open");
+        check(at(792, 637, -1).equals(player.getWorldLocation()), "temple refuses entry without robes");
+        // Seed the already-worn quest outfit in this account-free fixture.
+        Field slots = Equipment.class.getDeclaredField("list");
+        slots.setAccessible(true);
+        Item[] equipped = (Item[]) slots.get(player.getCarriedItems().getEquipment());
+        for (ItemId robe : new ItemId[]{ItemId.ZAMORAK_WOOL_ROBE_TOP, ItemId.ZAMORAK_WOOL_ROBE_BOTTOM}) {
+            Item item = new Item(robe.id());
+            item.setWielded(true);
+            equipped[item.getDef(server.getWorld()).getWieldPosition()] = item;
+        }
+        temple.onOpLoc(player, door, "open");
+        check(at(795, 637, -1).equals(player.getWorldLocation()), "temple doorway enters underground encounter");
+        GameTickEvent encounter = null;
+        for (GameTickEvent event : server.getGameEventHandler().getEvents()) {
+            if (event.getDescriptor().equals("Iban's chamber event")) encounter = event;
+        }
+        check(encounter != null, "encounter scheduled");
+        // With this seed the blast is inside the authored room. Stand on the targeted tile.
+        java.util.Random oracle = new java.util.Random(1);
+        int x = 796 + oracle.nextInt(4), y = 635 + oracle.nextInt(5);
+        stand(player, x, y);
+        int hp = player.getSkills().getLevel(Skill.HITS.id());
+        DataConversions.getRandom().setSeed(1);
+        encounter.run();
+        check(player.getSkills().getLevel(Skill.HITS.id()) < hp && at(795, 637, -1).equals(player.getWorldLocation()),
+            "blast reaches the underground tile and knocks player back");
+        player.teleport(x, y, 0, false);
+        hp = player.getSkills().getLevel(Skill.HITS.id());
+        encounter.run();
+        check(encounter.shouldRemove() && player.getSkills().getLevel(Skill.HITS.id()) == hp, "event ends on another floor");
     }
 
     @SuppressWarnings("unchecked")
@@ -313,7 +482,11 @@ public final class UndergroundPassLayerIntegrationTest {
                 }
             });
             String scenario = args.length == 0 ? "all" : args[0];
-            if ("planks".equals(scenario)) {
+            if ("swamp".equals(scenario)) {
+                swampEscape(server, player);
+            } else if ("chamber".equals(scenario)) {
+                chamber(server, player);
+            } else if ("planks".equals(scenario)) {
                 planks(server, player);
             } else if ("tomb".equals(scenario)) {
                 tomb(server, player);

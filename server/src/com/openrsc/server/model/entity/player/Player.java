@@ -5077,8 +5077,8 @@ public final class Player extends Mob {
 		if (getLocation().inMageArenaLogOutZone()) {
 			teleport(228, 109); // see note in Point.java (Goto declaration of inMageArenaLogOutZone())
 		}
-		if (getLocation().inIbansChamberLogOutZone()) {
-			teleport(791, 3469); // see [Logg/Tylerbeg/07-19-2018 11.11.46 log back in outside iban's chamber]
+		if (Point.inIbansChamberLogOutZone(getWorldLocation())) {
+			teleport(791, 637, -1, false); // see [Logg/Tylerbeg/07-19-2018 11.11.46 log back in outside iban's chamber]
 		}
 
 		clearTransientEffectsAndRefreshStatus();
