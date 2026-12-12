@@ -37,10 +37,25 @@ public final class FrostSpecterFixture {
 		NpcDrops drops = h.world().getNpcDrops();
 		DropTable supplies = drops.getDropTable(894);
 		check(supplies.getTotalWeight() == 128 && supplies.hasItemDrop(ItemId.COINS.id(), 80, 20, false)
-			&& supplies.hasItemDrop(ItemId.TITAN_STEEL_SHURIKEN.id(), 25, 16, false)
-			&& supplies.hasItemDrop(ItemId.ADAMANTITE_SHURIKEN.id(), 15, 8, false)
-			&& supplies.hasItemDrop(ItemId.COSMIC_RUNE.id(), 12, 12, false)
-			&& supplies.hasItemDrop(ItemId.DEATH_RUNE.id(), 10, 12, false), "supplies");
+			&& supplies.hasItemDrop(ItemId.TITAN_STEEL_SHURIKEN.id(), 25, 10, false)
+			&& supplies.hasItemDrop(ItemId.ADAMANTITE_SHURIKEN.id(), 15, 6, false)
+			&& supplies.hasItemDrop(ItemId.COSMIC_RUNE.id(), 12, 8, false)
+			&& supplies.hasItemDrop(ItemId.DEATH_RUNE.id(), 10, 8, false), "supplies");
+		check(supplies.hasItemDrop(ItemId.UNIDENTIFIED_CADANTINE.id(), 2, 10, true)
+			&& supplies.hasItemDrop(ItemId.UNIDENTIFIED_DWARF_WEED.id(), 2, 10, true)
+			&& supplies.hasItemDrop(ItemId.UNIDENTIFIED_TORSTOL.id(), 1, 4, true), "noted high herbs");
+		// Force each key half on the nested roll and count how many base rolls reach it.
+		for (int half = 0; half < 2; half++) {
+			int key = (half == 0 ? ItemId.TOOTH_KEY_HALF : ItemId.LOOP_KEY_HALF).id();
+			int hits = 0;
+			for (int roll = 0; roll < 128; roll++) {
+				h.random().reset(1);
+				h.random().scriptInts(roll, 59 + half);
+				for (Item item : supplies.rollPersonalLoot(player, 1.0))
+					if (item.getCatalogId() == key) hits++;
+			}
+			check(hits == 16, "key half " + key + " accessible on " + hits + " of 128 rolls");
+		}
 		check(drops.getSlayerBaselineDrop(894) == null && drops.rollSlayerComponentDrops(894, player, 1).isEmpty(),
 			"no hide or unique component");
 		for (int id : new int[]{NpcId.ICE_GIANT.id(), FrostSpecter.ID}) {

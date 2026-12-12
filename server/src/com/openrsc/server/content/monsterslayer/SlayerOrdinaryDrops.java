@@ -70,14 +70,18 @@ public final class SlayerOrdinaryDrops {
 
 		table = new DropTable("Frost Specter supplies");
 		addCoins(table, 80);
-		table.addItemDrop(ItemId.AIR_RUNE.id(), 60, 16);
-		table.addItemDrop(ItemId.WATER_RUNE.id(), 60, 16);
-		table.addItemDrop(ItemId.COSMIC_RUNE.id(), 12, 12);
-		table.addItemDrop(ItemId.CHAOS_RUNE.id(), 20, 12);
-		table.addItemDrop(ItemId.DEATH_RUNE.id(), 10, 12);
-		table.addItemDrop(ItemId.TITAN_STEEL_SHURIKEN.id(), 25, 16);
-		table.addItemDrop(ItemId.ADAMANTITE_SHURIKEN.id(), 15, 8);
-		finish(target, FrostSpecter.ID, table, rare);
+		table.addItemDrop(ItemId.AIR_RUNE.id(), 60, 8);
+		table.addItemDrop(ItemId.WATER_RUNE.id(), 60, 8);
+		table.addItemDrop(ItemId.COSMIC_RUNE.id(), 12, 8);
+		table.addItemDrop(ItemId.CHAOS_RUNE.id(), 20, 8);
+		table.addItemDrop(ItemId.DEATH_RUNE.id(), 10, 8);
+		table.addItemDrop(ItemId.TITAN_STEEL_SHURIKEN.id(), 25, 10);
+		table.addItemDrop(ItemId.ADAMANTITE_SHURIKEN.id(), 15, 6);
+		table.addItemDrop(ItemId.UNIDENTIFIED_CADANTINE.id(), 2, 10, true);
+		table.addItemDrop(ItemId.UNIDENTIFIED_DWARF_WEED.id(), 2, 10, true);
+		table.addItemDrop(ItemId.UNIDENTIFIED_TORSTOL.id(), 1, 4, true);
+		// Four times the usual Slayer chance to reach the shared key-half table.
+		finish(target, FrostSpecter.ID, table, rare, 16);
 
 		// Stirge: modest supplies, independent of its rare gland.
         table = new DropTable("Stirge supplies");
@@ -231,7 +235,11 @@ public final class SlayerOrdinaryDrops {
 	}
 
 	private static void finish(Map<Integer, DropTable> target, int npcId, DropTable table, DropTable rare) {
-		table.addTableDrop(rare, 4);
+		finish(target, npcId, table, rare, 4);
+	}
+
+	private static void finish(Map<Integer, DropTable> target, int npcId, DropTable table, DropTable rare, int rareWeight) {
+		table.addTableDrop(rare, rareWeight);
 		if (table.getTotalWeight() != 128) throw new IllegalStateException("Slayer loot budget: " + npcId);
 		target.put(npcId, table);
 	}
