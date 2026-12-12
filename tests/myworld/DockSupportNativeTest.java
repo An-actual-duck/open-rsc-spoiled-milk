@@ -37,7 +37,7 @@ public final class DockSupportNativeTest {
         if (!condition) throw new AssertionError(message);
     }
 
-    private static com.openrsc.server.external.GameObjectDef[] loadServerDefinitions(Path root) throws Exception {
+    static com.openrsc.server.external.GameObjectDef[] loadServerDefinitions(Path root) throws Exception {
         Server server = blank(Server.class);
         ServerConfiguration configuration = new ServerConfiguration();
         configuration.CONFIG_DIR = root.resolve("server/conf/server").toString();
@@ -45,7 +45,7 @@ public final class DockSupportNativeTest {
         return (com.openrsc.server.external.GameObjectDef[]) new PersistenceManager(server).load("defs/GameObjectDef.xml");
     }
 
-    private static RSModel[] loadClientModels(Path root) throws Exception {
+    static RSModel[] loadClientModels(Path root) throws Exception {
         String cache = root.resolve("Client_Base/Cache").toString() + File.separator;
         mudclient.clientPort = (ClientPort) Proxy.newProxyInstance(ClientPort.class.getClassLoader(),
             new Class<?>[]{ClientPort.class}, (proxy, method, args) -> "getCacheLocation".equals(method.getName()) ? cache : null);

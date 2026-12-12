@@ -10599,6 +10599,8 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Mountain handholds (upper)", "Handholds leading off the log ledge.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_holds_upper", ++i));
 		objects.add(new GameObjectDef("Mountain handholds (long)", "A long climb above the upper ledge.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_holds_long", ++i));
 		objects.add(new GameObjectDef("Mountain climbing rope", "A rope hanging from a wooden support.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_rope", ++i));
+		objects.add(new GameObjectDef("Ice Crystal Tree", "A tree of blue crystal covered in frost.", "Chop", "Examine", 1, 2, 2, 0, "sm_ice_crystal_tree", ++i));
+		objects.add(new GameObjectDef("Ice Crystal Stump", "The fractured stump of an ice crystal tree.", "WalkTo", "Examine", 1, 2, 2, 0, "sm_ice_crystal_stump", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
@@ -10660,6 +10662,8 @@ public class EntityHandler {
 			56250, 590, "items:590", false, true, 128, 0x61b9ec, false, false, true, 3492));
 		setCustomItemDefinition(3493, new ItemDef("Mystic Blue Dragon hide cuirass", mysticSet, "",
 			75000, 7, "items:7", false, true, 64, 0x61b9ec, false, false, true, 3493));
+		setCustomItemDefinition(3494, new ItemDef("Ice Crystal Logs", "Logs cut from an ice crystal tree.", "",
+			1600, -1, "external-png:log-wood-base@44x30", false, false, 0, 0x72D6FA, true, false, true, 3494));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

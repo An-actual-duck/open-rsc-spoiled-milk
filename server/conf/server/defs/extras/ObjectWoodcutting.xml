@@ -401,4 +401,31 @@
 			<highDragon>28</highDragon>
 		</ObjectWoodcuttingDef>
 	</entry>
+	<!-- Tier 12: Ice Crystal Tree (level 90) -->
+	<entry>
+		<int>1364</int>
+		<ObjectWoodcuttingDef>
+			<requiredLevel>90</requiredLevel>
+			<logId>3494</logId>
+			<exp>1800</exp>
+			<fell>25</fell>
+			<respawnTime>240</respawnTime>
+			<lowBronze>2</lowBronze>
+			<highBronze>6</highBronze>
+			<lowIron>3</lowIron>
+			<highIron>9</highIron>
+			<lowSteel>4</lowSteel>
+			<highSteel>13</highSteel>
+			<lowBlack>5</lowBlack>
+			<highBlack>16</highBlack>
+			<lowMithril>6</lowMithril>
+			<highMithril>18</highMithril>
+			<lowAdamantite>7</lowAdamantite>
+			<highAdamantite>22</highAdamantite>
+			<lowRune>8</lowRune>
+			<highRune>26</highRune>
+			<lowDragon>9</lowDragon>
+			<highDragon>28</highDragon>
+		</ObjectWoodcuttingDef>
+	</entry>
 </map>
