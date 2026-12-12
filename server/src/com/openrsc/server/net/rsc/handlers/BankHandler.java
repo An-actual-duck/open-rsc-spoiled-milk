@@ -4,7 +4,6 @@ import com.openrsc.server.constants.IronmanMode;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.model.container.BankPreset;
 import com.openrsc.server.model.container.Equipment;
-import com.openrsc.server.model.container.Inventory;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.net.rsc.PayloadProcessor;
@@ -13,6 +12,11 @@ import com.openrsc.server.net.rsc.struct.incoming.BankStruct;
 import com.openrsc.server.util.rsc.MessageType;
 
 public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn> {
+
+	static boolean bankInteractionBlocked(Player player) {
+		return player.isBusy() || player.isRanging() || player.getTrade().isTradeActive()
+			|| player.getDuel().isDuelActive() || player.inCombat();
+	}
 
 	public void process(BankStruct payload, Player player) throws Exception {
 
@@ -23,9 +27,7 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 			return;
 		}
 
-		//Make sure they can't access the bank while busy
-		if (player.isBusy() || player.isRanging() || player.getTrade().isTradeActive()
-			|| player.getDuel().isDuelActive() || player.inCombat()) {
+		if (bankInteractionBlocked(player)) {
 			player.resetBank();
 			return;
 		}
@@ -75,7 +77,7 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 					}
 				}
 
-				player.getBank().withdrawItemToInventory(catalogID, amount, wantsNotes);
+				player.getBank().withdrawItemToInventory(catalogID, amount, wantsNotes, true, payload.sourceSlot);
 				break;
 			case BANK_DEPOSIT:
 				catalogID = payload.catalogID;
@@ -87,7 +89,12 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 					return;
 				}
 
-				player.getBank().depositItemFromInventory(catalogID, amount, true);
+				if (payload.sourceSlot >= 0) {
+					player.getBank().depositItemFromInventorySlot(payload.sourceSlot, catalogID, payload.noted, amount,
+						player.getBank().supportsItemTabs() ? payload.depositTab : -1);
+				} else {
+					player.getBank().depositItemFromInventory(catalogID, amount, true);
+				}
 				break;
 			case BANK_DEPOSIT_ALL_FROM_INVENTORY:
 				if (!player.getConfig().WANT_CUSTOM_BANKS) {
@@ -149,16 +156,7 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 					player.setSuspiciousPlayer(true, "packet six bank preset slot < 0 or preset slot >= preset count");
 					return;
 				}
-				for (int k = 0; k < Inventory.MAX_SUPPORTED_SIZE; k++) {
-					if (k < player.getCarriedItems().getInventory().size()) {
-						Item inventoryItem = player.getCarriedItems().getInventory().get(k);
-						player.getBank().getBankPreset(presetSlot).getInventory()[k] = new Item(
-							inventoryItem.getCatalogId(), inventoryItem.getAmount(), inventoryItem.getNoted()
-						);
-					}
-					else
-						player.getBank().getBankPreset(presetSlot).getInventory()[k] = new Item(ItemId.NOTHING.id(),0);
-				}
+				player.getBank().getBankPreset(presetSlot).captureInventory();
 				for (int k = 0; k < Equipment.SLOT_COUNT; k++) {
 					Item equipmentItem = player.getCarriedItems().getEquipment().get(k);
 					if (equipmentItem != null) {

@@ -23,7 +23,9 @@ import com.openrsc.server.content.cleric.ClericSpellDefinition;
 import com.openrsc.server.content.cleric.runtime.ClericSupportCasting;
 import com.openrsc.server.event.rsc.PluginTask;
 import com.openrsc.server.event.rsc.PluginTickEvent;
+import com.openrsc.server.model.container.Bank;
 import com.openrsc.server.model.container.BankFilterTabs;
+import com.openrsc.server.model.container.Inventory;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.GroundItem;
 import com.openrsc.server.model.entity.npc.Npc;
@@ -73,17 +75,23 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				player.setAttribute("swap_note", payload.value == 1);
 				break;
 			case BANK_SWAP:
-				if (!player.getConfig().WANT_CUSTOM_BANKS) return;
-				handleBankSwap(player, payload);
-				break;
 			case BANK_INSERT:
 				if (!player.getConfig().WANT_CUSTOM_BANKS) return;
-				handleBankInsert(player, payload);
+				handleBankReorder(player, payload, option == InterfaceOptions.BANK_INSERT);
 				break;
 			case INVENTORY_INSERT: // Historical wire option 4 swaps two items.
 			case INVENTORY_SWAP:   // Wire option 5 shifts the intervening items.
-				if (player.getCarriedItems().getInventory().reorder(payload.slot, payload.to,
-						option == InterfaceOptions.INVENTORY_SWAP, payload.inventoryItem)) {
+				Inventory inventory = player.getCarriedItems().getInventory();
+				boolean insert = option == InterfaceOptions.INVENTORY_SWAP;
+				boolean moved = payload.value == 1
+					? player.getAttribute(Inventory.SLOT_LAYOUT_CLIENT_ATTRIBUTE, false)
+						&& inventory.reorderDisplaySlots(payload.slot, payload.to, insert, payload.inventoryItem)
+					: inventory.reorder(payload.slot, payload.to, insert, payload.inventoryItem);
+				if (moved) ActionSender.sendInventory(player);
+				break;
+			case INVENTORY_SLOT_LAYOUT:
+				if (player.isUsingCustomClient() && !player.getAttribute(Inventory.SLOT_LAYOUT_CLIENT_ATTRIBUTE, false)) {
+					player.setAttribute(Inventory.SLOT_LAYOUT_CLIENT_ATTRIBUTE, true);
 					ActionSender.sendInventory(player);
 				}
 				break;
@@ -162,6 +170,20 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				if (QuestCompletionPresentation.enabled() && player.isUsingCustomClient()) {
 					player.setAttribute(QuestCompletionPresentation.CLIENT_ATTRIBUTE, true);
 				}
+				break;
+			case BANK_ITEM_TABS:
+				if (player.isUsingCustomClient() && player.getConfig().WANT_CUSTOM_BANKS) {
+					player.setAttribute(Bank.ITEM_TABS_CLIENT_ATTRIBUTE, true);
+					if (player.accessingBank()) ActionSender.showBank(player);
+				}
+				break;
+			case BANK_MOVE_CATEGORY:
+			case BANK_SORT_TAB:
+			case BANK_SELECT_ITEM_TAB:
+			case BANK_MOVE_ITEM_TO_TAB:
+			case BANK_COLLAPSE_ITEM_TAB:
+			case BANK_SWAP_ITEM_TABS:
+				handleBankItemTab(player, option, payload);
 				break;
 			case BANK_FILTER_TABS:
 				if (player.isUsingCustomClient() && player.getConfig().WANT_CUSTOM_BANKS) {
@@ -426,25 +448,38 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 		ActionSender.hideProductionInterface(player, session.getType());
 	}
 
-	private void handleBankSwap(Player player, OptionsStruct payload) {
-		if (!player.accessingBank()) {
-			return;
+	private void handleBankItemTab(Player player, InterfaceOptions option, OptionsStruct payload) {
+		Bank bank = player.getBank();
+		if (!bank.supportsItemTabs() || !player.accessingBank() || BankHandler.bankInteractionBlocked(player)) return;
+		boolean changed;
+		switch (option) {
+			case BANK_SELECT_ITEM_TAB:
+				changed = bank.selectItemTab(payload.to);
+				break;
+			case BANK_SORT_TAB:
+				changed = bank.sortTab(payload.slot, payload.to);
+				break;
+			case BANK_MOVE_CATEGORY:
+				changed = bank.moveCategory(payload.slot, payload.to, payload.id, payload.bankSelection);
+				break;
+			case BANK_MOVE_ITEM_TO_TAB:
+				changed = bank.moveItemToTab(payload.slot, payload.id, payload.to);
+				break;
+			case BANK_COLLAPSE_ITEM_TAB:
+				changed = bank.collapseItemTab(payload.to);
+				break;
+			case BANK_SWAP_ITEM_TABS:
+				changed = bank.swapItemTabs(payload.slot, payload.to);
+				break;
+			default:
+				return;
 		}
-		int slot = payload.slot;
-		int to = payload.to;
-
-		if (player.getBank().swap(slot, to)) {
-			ActionSender.showBank(player);
-		}
+		if (changed) ActionSender.showBank(player);
 	}
 
-	private void handleBankInsert(Player player, OptionsStruct payload) {
-		if (!player.accessingBank()) {
-			return;
-		}
-		int slot = payload.slot;
-		int to = payload.to;
-		if (player.getBank().insert(slot, to)) {
+	private void handleBankReorder(Player player, OptionsStruct payload, boolean insert) {
+		if (!player.accessingBank() || BankHandler.bankInteractionBlocked(player)) return;
+		if (player.getBank().reorder(payload.slot, payload.to, insert, payload.bankItem)) {
 			ActionSender.showBank(player);
 		}
 	}

@@ -81,8 +81,8 @@ def main() -> None:
         'drawString("Search"',
         "private ArrayList<BankItem> filteredBankItems()",
         "filters.matches(item.getItem().getItemDef())",
-        "selectedBankSlot = bankItem.bankID;",
-        "if (filtersActive())",
+        "hoveredBankSlot = bankItem.bankID;",
+        "!filtersActive() && itemTabs.manual()",
         "filterPanelDocked",
         "filterDrawerOpen",
     ):

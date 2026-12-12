@@ -648,6 +648,16 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 					if (opcode == OpcodeIn.BANK_WITHDRAW && player.getConfig().WANT_BANK_NOTES) {
 						b.noted = packet.readByte() == 1;
 					}
+					if (player.getConfig().WANT_CUSTOM_BANKS) {
+						if (opcode == OpcodeIn.BANK_WITHDRAW && packet.getReadableBytes() == 2) {
+							b.sourceSlot = packet.readUnsignedShort();
+						} else if (opcode == OpcodeIn.BANK_DEPOSIT
+							&& (packet.getReadableBytes() == 3 || packet.getReadableBytes() == 4)) {
+							b.sourceSlot = packet.readUnsignedShort();
+							b.noted = packet.readByte() == 1;
+							if (packet.getReadableBytes() == 1) b.depositTab = packet.readUnsignedByte();
+						}
+					}
 				} else if (opcode == OpcodeIn.BANK_LOAD_PRESET || opcode == OpcodeIn.BANK_SAVE_PRESET) {
 					b.presetSlot = packet.readShort();
 				}
@@ -1005,8 +1015,14 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 						case INVENTORY_SWAP:
 							os.slot = packet.readInt();
 							os.to = packet.readInt();
-							if ((option == InterfaceOptions.INVENTORY_INSERT || option == InterfaceOptions.INVENTORY_SWAP)
-									&& packet.getReadableBytes() >= 2) os.inventoryItem = packet.readUnsignedShort();
+							if (packet.getReadableBytes() >= 2) {
+								if (option == InterfaceOptions.BANK_SWAP || option == InterfaceOptions.BANK_INSERT) {
+									os.bankItem = packet.readUnsignedShort();
+								} else {
+									os.inventoryItem = packet.readUnsignedShort();
+									if (packet.getReadableBytes() == 1) os.value = packet.readByte();
+								}
+							}
 							break;
 						case BANK_ITEM_PIN:
 							os.value = packet.readByte();
@@ -1021,6 +1037,32 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 						os.slot = packet.readUnsignedByte();
 						os.name = packet.readString();
 						break;
+					case BANK_SELECT_ITEM_TAB:
+					case BANK_COLLAPSE_ITEM_TAB:
+						os.to = packet.readUnsignedByte();
+						break;
+					case BANK_MOVE_CATEGORY:
+						os.slot = packet.readUnsignedByte();
+						os.to = packet.readUnsignedByte();
+						os.id = packet.readInt();
+						int bytes = packet.getReadableBytes();
+						if (bytes > 0 && bytes <= (player.getWorld().getMaxBankSize() + 7) / 8) {
+							os.bankSelection = new byte[bytes];
+							for (int i = 0; i < bytes; i++) os.bankSelection[i] = packet.readByte();
+						}
+						break;
+					case BANK_SORT_TAB:
+					case BANK_SWAP_ITEM_TABS:
+						os.slot = packet.readUnsignedByte();
+						os.to = packet.readUnsignedByte();
+						break;
+					case BANK_MOVE_ITEM_TO_TAB:
+						os.slot = packet.readUnsignedShort();
+						os.id = packet.readUnsignedShort();
+						os.to = packet.readUnsignedByte();
+						break;
+					case BANK_ITEM_TABS:
+					case INVENTORY_SLOT_LAYOUT:
 					case ATTACK_POSES:
 					case TUTORIAL_REWARD_CLOSED:
 					case QUEST_COMPLETION_PRESENTATION:

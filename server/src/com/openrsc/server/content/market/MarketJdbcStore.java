@@ -206,7 +206,8 @@ public class MarketJdbcStore {
         return equipmentTable ? Arrays.asList("invitems", "bank", "equipped") : Arrays.asList("invitems", "bank");
     }
 
-    public void saveContainers(Connection c, int actor, List<Item> inventory, List<Item> bank, List<Item> equipped) throws SQLException {
+    public void saveContainers(Connection c, int actor, List<Item> inventory, List<Item> bank, List<Item> equipped, int[] cells) throws SQLException {
+        if (cells.length != inventory.size()) throw new SQLException("Incomplete inventory layout");
         if (!equipmentTable && !equipped.isEmpty()) throw new SQLException("Unexpected equipment in a legacy inventory world");
         Set<Long> previousIds = new HashSet<>();
         for (String container : containers()) {
@@ -227,9 +228,9 @@ public class MarketJdbcStore {
         for (String container : containers()) {
             try (PreparedStatement s = c.prepareStatement("DELETE FROM " + table(container) + " WHERE playerID=?")) { s.setInt(1, actor); s.executeUpdate(); }
         }
-        writeContainer(c, actor, "invitems", inventory); checkpoint("inventory-save");
-        writeContainer(c, actor, "bank", bank); checkpoint("bank-save");
-        if (equipmentTable) writeContainer(c, actor, "equipped", equipped);
+        writeContainer(c, actor, "invitems", inventory, cells); checkpoint("inventory-save");
+        writeContainer(c, actor, "bank", bank, null); checkpoint("bank-save");
+        if (equipmentTable) writeContainer(c, actor, "equipped", equipped, null);
         checkpoint("equipment-save");
         previousIds.removeAll(ids);
         for (Long removed : previousIds) {
@@ -242,7 +243,7 @@ public class MarketJdbcStore {
         }
     }
 
-    private void writeContainer(Connection c, int actor, String name, List<Item> items) throws SQLException {
+    private void writeContainer(Connection c, int actor, String name, List<Item> items, int[] cells) throws SQLException {
         for (int slot = 0; slot < items.size(); slot++) {
             Item item = items.get(slot);
             try (PreparedStatement s = c.prepareStatement("UPDATE " + table("itemstatuses")
@@ -252,7 +253,7 @@ public class MarketJdbcStore {
                         + " (catalogID,amount,noted,wielded,durability,itemID) VALUES(?,?,?,?,?,?)")) { bindStatus(add, item); add.executeUpdate(); }
             }
             try (PreparedStatement s = c.prepareStatement("INSERT INTO " + table(name) +  (name.equals("equipped") ? " (playerID,itemID) VALUES(?,?)" : " (playerID,itemID,slot) VALUES(?,?,?)"))) {
-                s.setInt(1, actor); s.setLong(2, item.getItemId()); if (!name.equals("equipped")) s.setInt(3, slot); s.executeUpdate();
+                s.setInt(1, actor); s.setLong(2, item.getItemId()); if (!name.equals("equipped")) s.setInt(3, cells == null ? slot : cells[slot]); s.executeUpdate();
             }
         }
     }

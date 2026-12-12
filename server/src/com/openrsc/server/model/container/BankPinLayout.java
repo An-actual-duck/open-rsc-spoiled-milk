@@ -102,6 +102,31 @@ public final class BankPinLayout {
 			Collections.swap(slots, from, to);
 		}
 
+		return displayOrder(slots);
+	}
+
+	static Rearrangement insertGrouped(Layout layout, java.util.function.IntUnaryOperator tabs, int from, int to) {
+		List<Slot> grouped = new ArrayList<>(layout.getSlots());
+		Slot source = grouped.get(from);
+		Slot target = grouped.get(to);
+		grouped.sort(java.util.Comparator.comparingInt(slot -> tabs.applyAsInt(slot.getCatalogId())));
+		int position = grouped.indexOf(target);
+		grouped.remove(source);
+		grouped.add(position, source);
+		return displayOrder(grouped);
+	}
+
+	static Rearrangement moveToEnd(Layout layout, Set<Integer> catalogIds) {
+		final List<Slot> retained = new ArrayList<>();
+		final List<Slot> moved = new ArrayList<>();
+		for (Slot slot : layout.getSlots()) {
+			(catalogIds.contains(slot.getCatalogId()) ? moved : retained).add(slot);
+		}
+		retained.addAll(moved);
+		return displayOrder(retained);
+	}
+
+	private static Rearrangement displayOrder(List<Slot> slots) {
 		final List<Integer> sourceOrder = new ArrayList<>();
 		final NavigableMap<Integer, Integer> reorderedPins = new TreeMap<>();
 		for (int slotIndex = 0; slotIndex < slots.size(); slotIndex++) {

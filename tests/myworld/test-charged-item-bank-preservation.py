@@ -38,7 +38,7 @@ def main() -> None:
             "existingStack.getItemStatus().setDurability(itemToAdd.getItemStatus().getDurability());",
             "Inventory stack durability merge")
     require(database,
-            "inventory[i].durability = player.getCarriedItems().getInventory().get(i).getItemStatus().getDurability();",
+            "entry.durability = item.getItemStatus().getDurability();",
             "Inventory save durability persistence")
     forbid(database, "inventory[i].durability = 100;", "Inventory save durability reset")
 
