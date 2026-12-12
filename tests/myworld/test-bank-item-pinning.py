@@ -20,6 +20,7 @@ INTERFACE_HANDLER = ROOT / "server/src/com/openrsc/server/net/rsc/handlers/Inter
 CLIENT_BANK = ROOT / "Client_Base/src/com/openrsc/interfaces/misc/BankInterface.java"
 CUSTOM_BANK = ROOT / "Client_Base/src/com/openrsc/interfaces/misc/CustomBankInterface.java"
 PACKET_HANDLER = ROOT / "Client_Base/src/orsc/PacketHandler.java"
+ITEM_DRAG = ROOT / "Client_Base/src/orsc/ItemDrag.java"
 
 
 def require(text: str, snippet: str, label: str) -> None:
@@ -32,6 +33,7 @@ def run_layout_harness() -> None:
         """
         import com.openrsc.server.model.container.BankPinLayout;
         import java.util.*;
+        import orsc.ItemDrag;
 
         public final class BankPinLayoutHarness {
             private static void check(boolean condition, String message) {
@@ -96,7 +98,11 @@ def run_layout_harness() -> None:
                 check(normalized.getPins().equals(pins(0, 10)),
                     "invalid, sparse, and duplicate pins normalize");
 
-                System.out.println("PASS: BankPinLayout deterministic lifecycle");
+                long pressedAt = 2_000_000_000L;
+                check(!ItemDrag.hasHeld(pressedAt, pressedAt + 90_000_000L), "quick clicks do not pick up a ghost");
+                check(ItemDrag.hasHeld(pressedAt, pressedAt + 180_000_000L), "a sustained press picks up the item");
+
+                System.out.println("PASS: Bank pin layout and press delay");
             }
         }
         """
@@ -106,7 +112,7 @@ def run_layout_harness() -> None:
         harness_path = tmp_path / "BankPinLayoutHarness.java"
         harness_path.write_text(harness, encoding="utf-8")
         subprocess.run(
-            ["javac", "-d", str(tmp_path), str(LAYOUT), str(harness_path)],
+            ["javac", "-d", str(tmp_path), str(LAYOUT), str(ITEM_DRAG), str(harness_path)],
             check=True,
             cwd=ROOT,
         )
@@ -153,31 +159,22 @@ def main() -> None:
     require(packet_handler, "packetsIncoming.getUnsignedByte() == 1", "pin flag decoding")
     require(client_bank, "public boolean isPlaceholder()", "client placeholder state")
     require(custom_bank, 'bankItem.isPinned() ? "Unpin" : "Pin"', "Pin and Unpin menu")
-    require(custom_bank,
-            "mc.getMouseClick() == 1 && mc.controlPressed && !equipmentMode",
-            "Ctrl-click withdrawal precedence")
-    require(custom_bank,
-            "mc.getMouseClick() == 1 && mc.shiftPressed && !Config.isAndroid()",
-            "desktop Shift-click Pin shortcut")
-    require(custom_bank, "sendBankPinAction(bankItem);", "shared Pin action path")
-    ctrl_shortcut = custom_bank.index(
-        "mc.getMouseClick() == 1 && mc.controlPressed && !equipmentMode")
-    shift_shortcut = custom_bank.index(
-        "mc.getMouseClick() == 1 && mc.shiftPressed && !Config.isAndroid()")
-    organize_branch = custom_bank.index(
-        "} else if (organizeMode > 0", shift_shortcut)
-    if not ctrl_shortcut < shift_shortcut < organize_branch:
-        raise SystemExit("FAIL: Ctrl-click must retain priority and Shift-click must precede dragging")
-    shift_branch = custom_bank[shift_shortcut:organize_branch]
-    require(shift_branch, "&& !equipmentMode", "Shift-click normal-bank scope")
-    if "isPlaceholder()" in shift_branch:
-        raise SystemExit("FAIL: Shift-click must permit placeholder Unpin")
+    click = custom_bank[custom_bank.index("private void handleBankItemInput("):
+                        custom_bank.index("private void handlePressedItem(")]
+    require(click, "else if (mc.controlPressed && item.getAmount() > 0)", "Ctrl-click withdrawal")
+    require(click, "else if (source.bank && mc.shiftPressed && !Config.isAndroid())", "desktop Shift-click Pin")
+    require(click, "sendBankPinAction(bankItems.get(slot));", "shortcuts and menus share Pin action")
+    ctrl_shortcut = click.index("else if (mc.controlPressed")
+    shift_shortcut = click.index("else if (source.bank && mc.shiftPressed")
+    hold_start = click.index("pressedItem = source")
+    if not ctrl_shortcut < shift_shortcut < hold_start:
+        raise SystemExit("FAIL: Ctrl-click and Shift-click must take precedence over holding")
     require(custom_bank, "bankItems.get(selectedBankSlot).isPlaceholder() || i <= 0",
             "placeholder withdrawal guard")
     require(custom_bank, 'drawString("P"', "pin marker")
     require(custom_bank, 'bankItem.isPinned() ? "Pinned: " : ""', "pinned tooltip")
     require(custom_bank, "for (BankItem item : bankItems)", "filter/wealth placeholder safety")
-    require(custom_bank, "if (filtersActive())", "filtered rearrangement guard")
+    require(custom_bank, "rearrange && !filtersActive()", "filtered rearrangement guard")
 
     print("PASS: persistent bank item pinning ownership, protocol, and UI contracts")
 
