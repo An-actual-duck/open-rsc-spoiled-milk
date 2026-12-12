@@ -124,6 +124,8 @@ into one of the category folders, not directly into `docs/myworld/`.
 - [ante-risk-reward-plan.md](in-progress-work-plans/ante-risk-reward-plan.md):
   parked PvM risk/reward concept awaiting the owner's reconsideration; not a
   current release requirement or authorized implementation assignment.
+- [Dragon bosses, scale arrows and matching bows](in-progress-work-plans/dragon-boss-progression.md)
+  covers black poison, blue frost and the eventual green-to-red fire handoff.
 - [dragon-gear-crafting-plan.md](in-progress-work-plans/dragon-gear-crafting-plan.md):
   dragon gear crafting route, lava forge repair, black dragon scales, dragon
   metal drops, and purified rune forge relocation.
