@@ -17,8 +17,8 @@ import sun.misc.Unsafe;
 
 /** Exercises desktop item capture and checks the real client raster for the held sprite. */
 public final class BankItemGhostFixture {
-	private static final int WIDTH = 960;
-	private static final int HEIGHT = 540;
+	private static final int WIDTH = Integer.getInteger("fixture.width", 960);
+	private static final int HEIGHT = Integer.getInteger("fixture.height", 540);
 	private static final int BACKGROUND = 0x182634;
 	private static final int ITEM_ID = 1;
 
@@ -66,6 +66,8 @@ public final class BankItemGhostFixture {
 		field(mudclient.class, "bank").set(client, bank);
 		Method drawInventory = method(mudclient.class, "drawUiTab1", int.class, boolean.class);
 		for (boolean preview : new boolean[]{false, true}) {
+			Config.S_WANT_BANK_PRESETS = preview;
+			Config.S_WANT_BANK_NOTES = preview;
 			ChatPanelLayout chat = preview ? new ChatPanelLayout(WIDTH, HEIGHT, GameInterfaceSettings.Size.STANDARD,
 				GameInterfaceSettings.TextSize.STANDARD, 14, 14, 50) : null;
 			field(mudclient.class, "chatLayout").set(client, chat);
@@ -118,6 +120,7 @@ public final class BankItemGhostFixture {
 			"the selected tab displays the assigned bank slot");
 
 		Object tabStrip = field(CustomBankInterface.class, "itemTabs").get(bank);
+		if (bank.usesWorkspace()) checkSidebars(client, bank, tabStrip);
 		ItemSlotGrid tabs = (ItemSlotGrid) field(tabStrip.getClass(), "hitBoxes").get(tabStrip);
 		positionPointer(client, tabs, 1);
 		check(bank.beginItemPress(client.mouseX, client.mouseY), "the custom tab captures a drag");
@@ -154,6 +157,49 @@ public final class BankItemGhostFixture {
 		bank.addBank(0, ITEM_ID, 1, false);
 		bank.receiveItemTabs(null, 0, false);
 		client.setShowDialogBank(false);
+	}
+
+	private static void checkSidebars(mudclient client, CustomBankInterface bank, Object tabs) throws Exception {
+		Object workspace = field(CustomBankInterface.class, "workspace").get(bank);
+		Object layout = field(workspace.getClass(), "layout").get(workspace);
+		Object filters = field(workspace.getClass(), "filterSidebar").get(workspace);
+		java.awt.Rectangle area = (java.awt.Rectangle) field(filters.getClass(), "scrollArea").get(filters);
+		java.awt.Rectangle carried = (java.awt.Rectangle) field(layout.getClass(), "carried").get(layout);
+		java.awt.Rectangle sort = (java.awt.Rectangle) field(layout.getClass(), "sort").get(layout);
+		java.awt.Rectangle stock = (java.awt.Rectangle) field(layout.getClass(), "stock").get(layout);
+		check(sort.y + sort.height <= stock.y && sort.x + sort.width == stock.x + stock.width, "sort above grid");
+		Field first = field(filters.getClass(), "firstRow");
+		Field row = field(workspace.getClass(), "carriedRow");
+		for (java.awt.Rectangle box : new java.awt.Rectangle[]{area, carried}) {
+			Field current = box == area ? first : row;
+			Object owner = box == area ? filters : workspace;
+			client.mouseX = box.x + box.width - 6;
+			client.mouseY = box.y + 4;
+			bank.scrollWorkspace(1);
+			bank.onRender();
+			check(current.getInt(owner) == 1, "side wheel scroll " + box + " row " + current.getInt(owner));
+			bank.scrollWorkspace(-1);
+			bank.onRender();
+			client.setMouseButtonDown(1);
+			bank.onRender();
+			client.mouseY = box.y + box.height - 1;
+			bank.onRender();
+			check(current.getInt(owner) > 0, "drag sidebar thumb");
+			check((box == area ? row.getInt(workspace) : first.getInt(filters)) == 0, "other list unchanged");
+			client.mouseY = box.y + 4;
+			bank.onRender();
+			client.setMouseButtonDown(0);
+			bank.onRender();
+		}
+		client.mouseX = sort.x + 5;
+		client.mouseY = sort.y + 5;
+		client.setMouseClick(1);
+		bank.onRender();
+		check(field(tabs.getClass(), "sorting").getBoolean(tabs), "sort opens");
+		check(field(tabs.getClass(), "menuY").getInt(tabs) == sort.y + sort.height, "menu opens downward");
+		client.setMouseClick(2);
+		bank.onRender();
+		check(!field(tabs.getClass(), "sorting").getBoolean(tabs), "menu dismisses");
 	}
 
 	private static void checkSlotPackets(mudclient client) throws Exception {

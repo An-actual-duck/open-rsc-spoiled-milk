@@ -431,8 +431,8 @@ public final class CustomBankInterface extends BankInterface {
 				mc.setMouseClick(0);
 				return true;
 			}
-			workspace.drawFilters();
 			workspace.drawCatalog();
+			workspace.drawFilters();
 			drawWorkspaceActions(view);
 			if (!mc.isShowDialogBank()) return true;
 		}
@@ -1350,8 +1350,10 @@ public final class CustomBankInterface extends BankInterface {
 
 	private void drawWorkspaceStockHint(BankWorkspaceLayout view, String name) {
 		int top = view.stock.y - view.line - 3;
-		mc.getSurface().drawBoxAlpha(view.stock.x, top, view.stock.width, view.line + 2, InterfacePalette.PANEL, 245);
-		workspace.draw(workspace.fit(name, view.stock.width), view.stock.x, view.stock.y - 5, view.font, BankWorkspace.GOLD);
+		int width = hasItemTabs() ? view.sort.x - view.stock.x - view.gap : view.stock.width;
+		if (width <= 0) return;
+		mc.getSurface().drawBoxAlpha(view.stock.x, top, width, view.line + 2, InterfacePalette.PANEL, 245);
+		workspace.draw(workspace.fit(name, width), view.stock.x, view.stock.y - 5, view.font, BankWorkspace.GOLD);
 	}
 
 	private void drawWorkspaceActions(BankWorkspaceLayout view) {
@@ -1420,13 +1422,15 @@ public final class CustomBankInterface extends BankInterface {
 		Rectangle area = view.carried;
 		String title = equipmentMode ? "Worn equipment" : "Carried items";
 		workspace.draw(title, area.x, area.y - 3, view.font, BankWorkspace.MUTED);
-		int columns = Math.max(1, area.width / BankWorkspaceLayout.size(48));
-		int tileWidth = area.width / columns;
-		int gridSpace = area.height - view.actionButton - view.actionGap;
+		int width = area.width - view.scrollWidth - view.gap;
+		int columns = Math.max(1, width / BankWorkspaceLayout.size(48));
+		int tileWidth = width / columns;
+		int gridSpace = area.height;
 		int tileHeight = Math.min(Math.max(view.line + 6, gridSpace),
-			Math.max(view.line + 6, BankWorkspaceLayout.size(view.actionButton < view.button ? 30 : 35)));
+			Math.max(view.line + 6, BankWorkspaceLayout.size(view.actionButton < view.button ? 30 : 39)));
 		int count = equipmentMode ? Math.min(S_PLAYER_SLOT_COUNT, equipmentViewOrder.length) : mc.getInventoryCapacity();
 		int rows = Math.max(1, gridSpace / tileHeight);
+		tileHeight = gridSpace / rows;
 		int start = workspace.carriedStart(count, columns, rows);
 		if (!equipmentMode) {
 			carriedItemGrid = new ItemSlotGrid(area.x, area.y, tileWidth, tileHeight, columns,
@@ -1449,7 +1453,6 @@ public final class CustomBankInterface extends BankInterface {
 				}
 			}
 		}
-		workspace.carriedPages(count, columns, rows);
 	}
 
 	private void drawWorkspaceInventorySlot(BankWorkspaceLayout view, int slot, int x, int y,

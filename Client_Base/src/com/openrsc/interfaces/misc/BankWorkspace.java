@@ -29,6 +29,7 @@ final class BankWorkspace {
 	private boolean held;
 	private int active;
 	private int carriedRow;
+	private final BankScrollBar carriedBar = new BankScrollBar();
 
 	BankWorkspace(CustomBankInterface bank, mudclient client) {
 		this.bank = bank;
@@ -112,19 +113,16 @@ final class BankWorkspace {
 	int carriedStart(int count, int columns, int rows) {
 		carriedRow = clamp(carriedRow + carriedWheel.getAndSet(0), 0,
 			Math.max(0, rows(count, columns) - rows));
+		Rectangle area = layout.carried;
+		Rectangle track = new Rectangle(area.x + area.width - layout.scrollWidth, area.y, layout.scrollWidth, area.height);
+		carriedRow = carriedBar.draw(client, style, track, carriedRow, rows, rows(count, columns));
 		return carriedRow * columns;
 	}
 
 	void resetCarriedScroll() {
+		carriedBar.reset();
 		carriedRow = 0;
 		carriedWheel.set(0);
-	}
-
-	void carriedPages(int count, int columns, int visibleRows) {
-		int max = Math.max(0, rows(count, columns) - visibleRows);
-		if (max == 0) return;
-		carriedRow = pager(layout.carried.x, layout.carried.x + layout.carried.width,
-			layout.carried.y + layout.carried.height - layout.actionButton, carriedRow, visibleRows, max, layout.actionButton);
 	}
 
 	void drawStockFooter(int count, int capacity) {
@@ -181,13 +179,11 @@ final class BankWorkspace {
 	void drawFilters() {
 		Tab tab = tabs.get(active);
 		boolean showSave = !bank.hasItemTabs();
-		Rectangle area = new Rectangle(layout.filters);
-		if (!showSave) area.height -= 3 * layout.button + 4;
-		filterSidebar.draw(area, style, bank.bank, bank.bankSearch, bank.currentBankFilters(),
+		filterSidebar.draw(layout.filters, style, bank.bank, bank.bankSearch, bank.currentBankFilters(),
 			bank::updateWorkspaceFilters, showSave, showSave && tab.saved != null, showSave && supported ? () -> {
 				tab.saved = tab.saved == null ? bank.currentBankFilters() : null;
 				send(active, tab.saved);
-			} : null);
+			} : null, showSave ? 0 : layout.scrollWidth);
 		if (!showSave) bank.drawOrganization(layout);
 	}
 

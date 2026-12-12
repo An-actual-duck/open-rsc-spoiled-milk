@@ -65,12 +65,12 @@ final class BankTabStrip {
 		int x = view.filters.x + view.gap, w = view.filters.width - 2 * view.gap;
 		int h = view.button, y = view.filters.y + view.filters.height - h - view.gap;
 		prepareSelection(items, filter, revision);
-		drawControls(x, y, w, h, false, false);
+		drawControls(x, y, w, h, false, false, view.sort);
 	}
 
 	void legacyControls(int x, int y, List<BankInterface.BankItem> items, BankFilterSettings filter, long revision, boolean canClick) {
 		prepareSelection(items, filter, revision);
-		drawControls(x, y + 17, 180, 15, true, canClick);
+		drawControls(x, y + 17, 180, 15, true, canClick, new Rectangle(x, y, 180, 15));
 	}
 
 	private void prepareSelection(List<BankInterface.BankItem> items, BankFilterSettings filter, long revision) {
@@ -107,23 +107,44 @@ final class BankTabStrip {
 		return true;
 	}
 
-	private void drawControls(int x, int y, int w, int h, boolean legacy, boolean canClick) {
+	private void drawControls(int x, int y, int w, int h, boolean legacy, boolean canClick, Rectangle sort) {
 		boolean custom = active > 0;
 		if (control(legacy ? x + w / 2 : x, y, legacy ? w / 2 : w, h, "Remove All (" + (custom ? removes : 0) + ")", custom && removes > 0, legacy, canClick))
 			moveSelection(0, remove);
 		if (!legacy) y -= h + 2;
 		if (control(x, y, legacy ? w / 2 - 2 : w, h, "Add All (" + (custom ? adds : 0) + ")", custom && adds > 0, legacy, canClick))
 			moveSelection(active, add);
-		y -= h + 2;
+		x = sort.x;
+		y = sort.y;
+		w = sort.width;
 		int mode = sorts[active];
-		if (control(x, y, w - h - 2, h, "Sort: " + MODES[mode & 3], true, legacy, canClick)) {
+		int field = w - h - 2;
+		String label = "Sort: " + MODES[mode & 3];
+		if (control(x, y, field, h, legacy ? label : "", true, legacy, canClick)) {
 			sorting = true;
 			menuX = x;
-			menuY = legacy ? y + h : y - 4 * h;
+			menuY = y + h;
 			menuWidth = w;
 			menuHeight = h;
 		}
-		if (control(x + w - h, y, h, h, mode > 3 ? "v" : "^", mode != 0, legacy, canClick)) send(42, active, mode ^ 4);
+		if (control(x + w - h, y, h, h, legacy ? (mode > 3 ? "v" : "^") : "", mode != 0, legacy, canClick))
+			send(42, active, mode ^ 4);
+		if (!legacy) {
+			int font = orsc.GameInterfaceSettings.textSize().labelFont;
+			int inset = Math.max(3, h / 4);
+			workspace.draw(workspace.fit(label, field - h - inset), x + inset,
+				y + (h + client.getSurface().fontHeight(font)) / 2 - 2, font, BankWorkspace.TEXT);
+			triangle(x + field - h / 2, y + h / 2, h, true, BankWorkspace.TEXT);
+			triangle(x + w - h / 2, y + h / 2, h, mode > 3, mode == 0 ? InterfacePalette.BORDER : BankWorkspace.TEXT);
+		}
+	}
+
+	private void triangle(int x, int y, int height, boolean down, int colour) {
+		int radius = Math.max(2, height / 5);
+		for (int row = 0; row < radius; row++) {
+			int half = down ? radius - row - 1 : row;
+			client.getSurface().drawLineHoriz(x - half, y - radius / 2 + row, half * 2 + 1, colour);
+		}
 	}
 
 	private void moveSelection(int target, byte[] mask) {
