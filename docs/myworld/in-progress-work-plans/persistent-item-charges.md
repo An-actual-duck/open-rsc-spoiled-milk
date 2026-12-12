@@ -151,7 +151,7 @@ No player needs to log in during the update to receive it.
 ## Implementation and acceptance gates
 
 - [x] Trace current state ownership and known reconstruction paths.
-- [ ] Centralize persistent state copying. Prove copies are independent and
+- [x] Centralize persistent state copying. Prove copies are independent and
   changing identity or quantity does not change unrelated properties.
 - [ ] Implement grouped split and merge, both database adapters, persistence,
   migration rehearsal and failure recovery.
@@ -165,6 +165,36 @@ No player needs to log in during the update to receive it.
 - [ ] Provide a private two-character test with duplicate jewelry, runes, a
   nearby altar, a bank and a usable auction house. Obtain owner feedback
   before release. Keep public deployment separate.
+
+### Foundation checkpoint
+
+Run from the worker root with a Java development kit available.
+
+```sh
+./scripts/build-server.sh
+python3 tests/myworld/test-persistent-item-charges.py
+```
+
+The first build adds immutable balance groups in `ItemCharges`, detached
+`ItemStatus` copies, validated stack splits and merges, and a versioned
+`ItemChargeCodec`. For example, `1/1662/0=1/38=2` describes version 1, catalog
+1662, one empty necklace and two with 38 charges each. The codec rejects
+mismatched catalog, quantity, capacity, duplicate groups and missing balances.
+It does not assign state during normal gameplay yet.
+
+The isolated fixture passed capacity checks for all 20 eligible definitions,
+2,000 deterministic mixed-stack round trips, re-identification, exact selection,
+independent durability, invalid state rejection and a disposable SQLite
+rehearsal. The rehearsal rolls back an interrupted backfill and retries it,
+then spends all charges and verifies a second run preserves zero. It uses a
+sample table. Production SQL, persistent escrow, legacy cache retirement and
+real account restarts remain unverified.
+
+The existing bank organization fixture and 261 market SQLite assertions also
+passed with legacy gameplay active. These are regression checks only. Next,
+wire the database paths and exercise real transfers before enabling charge
+spending. In particular, ordinary saves currently delete and recreate item
+status rows, so a side table keyed only by a transient item ID would be unsafe.
 
 ### Test matrix
 

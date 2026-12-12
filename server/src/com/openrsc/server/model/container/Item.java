@@ -88,10 +88,7 @@ public class Item implements Comparable<Item> {
 	}
 
 	public Item copyWithItemId(long newItemId) {
-		Item copy = new Item(getCatalogId(), getAmount(), getNoted(), newItemId);
-		copy.getItemStatus().setWielded(isWielded());
-		copy.getItemStatus().setDurability(getItemStatus().getDurability());
-		return copy;
+		return new Item(newItemId, itemStatus.copy());
 	}
 	//--------------------------------------------------------------
 	//Class member modifiers----------------------------------------
