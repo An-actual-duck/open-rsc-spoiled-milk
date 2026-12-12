@@ -266,6 +266,9 @@ public class RangeEvent extends GameTickEvent {
 		final Inventory inventory = player.getCarriedItems().getInventory();
 
 		for (final int ammoId : ammoIds) {
+			// Do not block ordinary bows when carrying both kinds of ammunition.
+			if (ammoId == com.openrsc.server.constants.custom.MyWorldItemId.ICE_SCALE_ARROWS
+					&& !RangeUtils.canFire(weaponId, ammoId)) continue;
 			final int slot = inventory.getLastIndexById(ammoId);
 
 			if (slot == -1) {

@@ -1938,6 +1938,8 @@ public final class SkillGuideInterface {
 			addAmmoMouldGuide("Adamantite", 54, 2190, 673, 644, 1069, 1079, 3215);
 			addAmmoMouldGuide("Orichalcum", 62, 2192, 2037, 2042, 2046, 2029, 3216);
 			addAmmoMouldGuide("Rune", 70, 2194, 674, 646, 1070, 1080, 3217);
+			addGuideRecipe("Arrows", 3498, 90, "Chisel one Frozen scale into 10 Ice Scale Arrowheads");
+			addGuideRecipe("Arrows", 3497, 90, "Attach Ice Scale Arrowheads to headless arrows");
 		} else if (curTab == 5) {
 			addWoodcraftGuide("Basic", 10, 1, 277, 5, 276, 8, 60, 9, 100, 1, 377, 1);
 			addWoodcraftGuide("Pine", 15, 8, 2116, 12, 2115, 15, 59, 16, 2131, 8, 2682, 8);

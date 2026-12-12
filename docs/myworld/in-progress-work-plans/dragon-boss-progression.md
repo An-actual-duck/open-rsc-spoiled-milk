@@ -4,13 +4,13 @@ Active design, December 12, 2026. This plan covers the four color-themed boss li
 
 ## What players will be able to make
 
-Collect a dragon's scales, use a chisel to cut matching arrowheads, then fletch high-tier arrows. Keep the color identifiable through each step so players can tell which ammunition they are making. Each arrow family carries a status effect and has a chance to deal an additional elemental magic hit alongside the ranged attack.
+Collect a dragon's scales, use a chisel to cut matching arrowheads, then fletch high-tier arrows. Keep the color identifiable through each step so players can tell which ammunition they are making. Ice Scale Arrows apply Slow I on damaging hits. Other planned arrow families may also deal an additional elemental magic hit.
 
 | Source | Guaranteed scales per kill | Arrow status before the red boss | Additional magic hit | Proposed matching bow |
 | --- | --- | --- | --- | --- |
 | Black Dragon | 1 Black dragon scale | Poison | Acid | Toxic Bow |
 | King Black Dragon | 2 of the same Black dragon scale | Poison | Acid | Toxic Bow |
-| Mystic Blue Dragon | 1–3 Frozen scales | Slow | Ice | Ice Crystal Bow |
+| Mystic Blue Dragon | 1–3 Frozen scales | Slow I | None | Ice Crystal Bow |
 | Elder Green Dragon | 1–3 green scales, new drop | Player Burn, temporary | Fire, temporary | Ember Bow during the fire phase |
 
 The two black drops are existing base amounts. Preserve both and their current bonus rules. The Black Dragon is the highest-level standard dragon and remains an alternate source for the same ammunition. Keep the existing Black dragon scale (item 1347) and its use in repairing the Lava Forge for 100 scales and 1,000,000 coins. Its untradeable status matters when deciding whether its products can be traded.
@@ -44,11 +44,11 @@ The five-piece set uses 12 Mystic Blue Dragon hides. Tan at Crafting 70 and sew 
 | Boss | Theme | Arrow status | Magic hit | Bow |
 | --- | --- | --- | --- | --- |
 | King Black | Poison | Poison | Acid | Toxic |
-| Mystic Blue | Frost | Slow | Ice | Ice Crystal |
+| Mystic Blue | Frost | Slow I | None | Ice Crystal |
 | Elder Green | Earth | Open | Earth | Terra |
 | Future red boss | Fire | Player Burn | Fire | Ember |
 
-Ice Crystal Logs (3494) make an Unstrung Ice Crystal Bow (3495) with a knife. Add a bowstring for the tier-12 Ice Crystal Bow (3496). Both steps require 90 Crafting. The bow requires 90 Ranged and fires the Dragon Longbow ammunition list plus the reserved ice scale arrows (3497). Only the Ice Crystal Bow accepts those arrows. Keep existing Ice Arrows (723) separate. The scale recipe and arrow effects are pending.
+Ice Crystal Logs (3494) make an Unstrung Ice Crystal Bow (3495) with a knife. Add a bowstring for the tier-12 Ice Crystal Bow (3496). Both steps require 90 Crafting. The bow requires 90 Ranged and fires the Dragon Longbow ammunition list plus Ice Scale Arrows (3497). Only the Ice Crystal Bow accepts those arrows. Keep existing Ice Arrows (723) separate. At 90 Crafting a chisel converts one Frozen scale (3487) into ten Ice Scale Arrowheads (3498). Attach one tip per headless arrow. The finished arrows add 28 ranged offense, compared with 26 for Dragon arrows. Damaging hits top up the shared Slow pool to the Slow I cap and respect its ordinary decay and immunities. They do not add a separate magic hit.
 
 Other bow names are proposals. Matching bows for other scales may eventually be required. Decide whether they are mandatory, grant a bonus or simply complement the arrows before enforcing any restriction. In particular, avoid locking green ammunition behind a bow that players cannot yet make.
 
@@ -57,7 +57,7 @@ Other bow names are proposals. Matching bows for other scales may eventually be 
 - Resolve the ranged hit, status application and bonus magic hit as distinct outcomes. Decide whether the status is guaranteed, whether the magic roll depends on the status, and which rolls require a successful damaging hit. Give the bonus hit its own element, resistance handling and damage credit. Prevent bonus damage and periodic ticks from triggering another arrow proc.
 - **Player Burn** should deal rapid periodic damage and have a mechanic that distinguishes it from faster poison. One option to test is a short burn that intensifies on repeat hits and then expires, with a cap so sustained fire cannot stack indefinitely. This is a proposal. Decide mitigation, duration, refresh, stacking, cleansing and interaction with poison before tuning damage.
 - **Elder boss burn** is a separate breath-style true damage source. Never copy its defense bypass into player Burn. The fire magic hit is also separate from the periodic damage.
-- Set arrow Slow strength and duration independently of Mystic breath. Set poison strength and duration independently of the acid hit. Test both against existing effects, immunity and refresh rules.
+- Set poison strength and duration independently of the acid hit. Test both against existing effects, immunity and refresh rules.
 
 ## Implementation checkpoints
 

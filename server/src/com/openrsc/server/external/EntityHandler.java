@@ -766,6 +766,7 @@ public final class EntityHandler {
 		if (getServer().getConfig().WANT_EQUIPMENT_TAB) {
 			// Make arrows wieldable.
 			int[] wieldableArrows = new int[] {
+				MyWorldItemId.ICE_SCALE_ARROWS,
 				ItemId.BRONZE_ARROWS.id(), ItemId.POISON_BRONZE_ARROWS.id(),
 				ItemId.IRON_ARROWS.id(), ItemId.POISON_IRON_ARROWS.id(),
 				ItemId.STEEL_ARROWS.id(), ItemId.POISON_STEEL_ARROWS.id(),

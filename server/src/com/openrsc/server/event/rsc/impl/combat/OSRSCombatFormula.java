@@ -302,6 +302,7 @@ public class OSRSCombatFormula {
 		 * Returns a power to associate with each arrow
 		 */
 		private static int rangedPower(final int arrowId) {
+			if (arrowId == com.openrsc.server.constants.custom.MyWorldItemId.ICE_SCALE_ARROWS) return 65;
 			// Spears had to be guessed
 			switch (ItemId.getById(arrowId)) {
 				case BRONZE_THROWING_DART:

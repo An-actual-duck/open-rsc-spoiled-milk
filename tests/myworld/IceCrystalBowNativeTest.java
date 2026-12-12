@@ -15,6 +15,12 @@ public final class IceCrystalBowNativeTest {
         if (!"longbow".equals(EntityHandler.getAnimationDef(1259).getName())
                 || EntityHandler.getAnimationDef(1259).getCharColour() != 0x72D6FA)
             throw new AssertionError("Ice Crystal Bow held animation");
-        output.println("PASS Ice Crystal Bow icons and worn animation");
+        for (int id : new int[]{3497, 3498}) {
+            if (EntityHandler.getItemDef(id).getPictureMask() != 0x72D6FA
+                    || EntityHandler.getItemDef(id).getSpriteID() != (id == 3497 ? 11 : 207)
+                    || !EntityHandler.getItemDef(id).isStackable())
+                throw new AssertionError("Ice Scale Arrow sprites " + id);
+        }
+        output.println("PASS Ice Crystal Bow icons, worn animation and ice scale arrow sprites");
     }
 }
