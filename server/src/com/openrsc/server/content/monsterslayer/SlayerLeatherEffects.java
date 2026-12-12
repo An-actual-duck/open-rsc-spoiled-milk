@@ -30,9 +30,23 @@ public final class SlayerLeatherEffects {
 	public static boolean hasSet(Player player, int coif) {
 		if (player == null || !player.getConfig().WANT_MYWORLD
 			|| !player.getConfig().WANT_CUSTOM_LEATHER) return false;
-		for (int id = coif; id < coif + 5; id++)
+		for (int id = coif; id < coif + 5; id++) {
+			if (coif == MyWorldItemId.ICE_FIEND_COIF && id == MyWorldItemId.ICE_FIEND_GLOVES
+				&& player.getCarriedItems().getEquipment().hasEquipped(MyWorldItemId.ICE_FIEND_CLAW)) continue;
 			if (!player.getCarriedItems().getEquipment().hasEquipped(id)) return false;
+		}
 		return true;
+	}
+
+	/** Direct attacks only. Read Slow before the current hit can apply on-hit effects. */
+	public static DamageRequest frostbite(DamageRequest hit) {
+		int damage = hit.getResolvedDamage();
+		if (damage <= 0 || hit.getSourceCategory() != DamageRequest.SourceCategory.ACTOR
+			|| hit.getStyle() == null || !(hit.getSource() instanceof Player) || hit.getSource() == hit.getTarget()
+			|| !hasSet((Player) hit.getSource(), MyWorldItemId.ICE_FIEND_COIF)
+			|| com.openrsc.server.content.Slow.tier(hit.getTarget()) < 1) return hit;
+		int boosted = (int) Math.min(Integer.MAX_VALUE, (damage * 11L + 5) / 10);
+		return boosted == damage ? hit : hit.withResolvedDamage(boosted);
 	}
 
 	public static boolean ferocious(Player player) {

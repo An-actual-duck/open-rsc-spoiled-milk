@@ -23,10 +23,24 @@ public final class IceFiendVisualFixture {
 		check(EntityHandler.getNpcDef(893).getName().equals("Ice Fiend"), "definition");
 		check(EntityHandler.getNpcDef(893).sprites[0] == EntityHandler.getSlayerPreviewAnimationId(fiend), "sprite index");
 		ClientExternalAssetLoader loader = new ClientExternalAssetLoader(Files.createTempDirectory("fiend-packaged-"), mudclient.class);
-		for (int id=3476; id<=3479; id++) {
+		for (int id=3476; id<=3485; id++) {
 			Sprite item = loader.getExternalItemSprite(EntityHandler.getItemDef(id));
 			check(item != null && item.getWidth() == 48 && item.getHeight() == 32, "inventory icon " + id);
 		}
+		if (Config.S_WANT_CUSTOM_SPRITES) {
+			String[] families = {"mediumhelm", "hidegloves", "hideboots", "chainmaillegs", "chainmail"};
+			for (int i=0; i<families.length; i++)
+				check(EntityHandler.getAnimationDef(1247+i).getName().equals(families[i])
+					&& EntityHandler.getAnimationDef(1247+i).getCharColour() == 0x75dced, "worn leather " + i);
+		}
+		java.util.Map<String, java.util.List<SkillGuideWindow.Article>> topics = new java.util.LinkedHashMap<>();
+		topics.put("More info", new java.util.ArrayList<>());
+		java.lang.reflect.Method guide = Class.forName("com.openrsc.interfaces.misc.LeatherGuideTopics")
+			.getDeclaredMethod("append", java.util.Map.class);
+		guide.setAccessible(true);
+		guide.invoke(null, topics);
+		check(topics.get("Set bonuses").stream().anyMatch(a -> "Ice Fiend hide".equals(a.title)
+			&& a.paragraphs.get(0).contains("10%") && a.paragraphs.get(0).contains("Claw")), "Frostbite guide");
 		File sheet = loader.findFirstFile(new String[]{"dev/myworld/assets/runtime/sprites/npcs/slayer-monsters"}, "ice-fiend.png");
 		check(loader.loadExternalNpcDirectionSheet(sheet, fiend.animationName(), fiend.columnWidths(), 3)
 			.getFrames().length == 21, "direction sheet");

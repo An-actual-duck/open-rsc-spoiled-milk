@@ -1641,6 +1641,11 @@ public class Crafting implements UseInvTrigger,
 				MyWorldItemId.TERROR_DOG_COIF, MyWorldItemId.TERROR_DOG_GLOVES,
 				MyWorldItemId.TERROR_DOG_BOOTS, MyWorldItemId.TERROR_DOG_CHAPS, MyWorldItemId.TERROR_DOG_CUIRASS);
 		}
+		if (materialId == MyWorldItemId.ICE_FIEND_LEATHER) {
+			return new HideArmorRecipe(materialId, "Ice Fiend hide", 6, 38,
+				MyWorldItemId.ICE_FIEND_COIF, MyWorldItemId.ICE_FIEND_GLOVES,
+				MyWorldItemId.ICE_FIEND_BOOTS, MyWorldItemId.ICE_FIEND_CHAPS, MyWorldItemId.ICE_FIEND_CUIRASS);
+		}
 		if (materialId == MyWorldItemId.BLOODVELD_LEATHER) {
 			return new HideArmorRecipe(materialId, "Bloodveld hide", 6, 38,
 				MyWorldItemId.BLOODVELD_COIF, MyWorldItemId.BLOODVELD_GLOVES,

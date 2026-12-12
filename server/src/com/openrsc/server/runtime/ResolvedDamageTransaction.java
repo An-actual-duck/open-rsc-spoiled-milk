@@ -12,8 +12,8 @@ import java.util.Objects;
  * Applies one already-resolved legacy damage request to the current Hits and presentation fields.
  *
  * <p>The legacy boundary owns no formula, mitigation, contribution, XP or death policy. Callers
- * retain their existing effects and packet ordering. New opt-in Slayer leather effects receive one
- * explicit post-settlement callback (not an observation callback). Otherwise callers retain those
+ * retain their existing effects and packet ordering. Frostbite adjusts direct hits before settlement.
+ * Other Slayer leather effects receive one explicit post-settlement callback. Otherwise callers retain those
  * responsibilities and their existing order around this transaction. The request also selects
  * whether settlement emits both the damage update and hitsplat or only the damage update; the
  * latter preserves sparse legacy presentation such as Salarin's delayed strike.
@@ -40,6 +40,7 @@ public final class ResolvedDamageTransaction {
       return blocked;
     }
 
+    checkedRequest = com.openrsc.server.content.monsterslayer.SlayerLeatherEffects.frostbite(checkedRequest);
     checkedRequest =
         com.openrsc.server.content.cleric.runtime.ClericHostileRuntime.amplify(checkedRequest);
     checkedRequest =

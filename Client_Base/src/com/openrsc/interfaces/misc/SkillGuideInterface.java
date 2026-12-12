@@ -1860,6 +1860,7 @@ public final class SkillGuideInterface {
 			addLeatherGuide(3369, "30", "Naga hide armor");
 			addLeatherGuide(1909, "38", "Demon hide armor");
 			addLeatherGuide(3375, "38", "Terror dog hide armor");
+			addLeatherGuide(3481, "38", "Ice Fiend hide armor");
 			addLeatherGuide(3381, "38", "Bloodveld hide armor");
 			addLeatherGuide(1914, "46", "Hellhound hide armor");
 			addLeatherGuide(3387, "46", "Dark beast hide armor");
