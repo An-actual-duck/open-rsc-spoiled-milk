@@ -1060,7 +1060,7 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 						os.slot = packet.readUnsignedShort();
 						os.id = packet.readUnsignedShort();
 						os.to = packet.readUnsignedByte();
-						os.index = packet.readUnsignedShort();
+						os.bankCell = packet.readUnsignedShort();
 						break;
 					case BANK_MOVE_ITEM_TO_TAB:
 						os.slot = packet.readUnsignedShort();

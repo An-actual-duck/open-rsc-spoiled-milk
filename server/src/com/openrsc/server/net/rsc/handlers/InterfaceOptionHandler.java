@@ -455,7 +455,7 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 		boolean changed;
 		switch (option) {
 			case BANK_PLACE_ITEM:
-				changed = bank.placeInGap(payload.slot, payload.id, payload.to, payload.index);
+				changed = bank.placeInGap(payload.slot, payload.id, payload.to, payload.bankCell);
 				break;
 			case BANK_SELECT_ITEM_TAB:
 				changed = bank.selectItemTab(payload.to);
