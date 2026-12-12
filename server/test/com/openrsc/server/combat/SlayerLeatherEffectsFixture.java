@@ -151,7 +151,8 @@ public final class SlayerLeatherEffectsFixture {
 		com.openrsc.server.event.rsc.impl.combat.PvmMeleeEvent event =
 			new com.openrsc.server.event.rsc.impl.combat.PvmMeleeEvent(h.world(), naga, frog);
 		naga.setPvmMeleeEvent(event);
-		h.random().reset(1); h.random().scriptInts(0);
+		// Force Sticky Skin, then a melee roll for the hybrid Naga (a thrown attack has no melee swing).
+		h.random().reset(1); h.random().scriptInts(0, 0);
 		damage(naga, frog, DamageRequest.SourceCategory.ACTOR, 1);
 		com.openrsc.server.content.monsterslayer.NagaCombat.recordAttack(naga, 2);
 		int swings = naga.getHitsMade();

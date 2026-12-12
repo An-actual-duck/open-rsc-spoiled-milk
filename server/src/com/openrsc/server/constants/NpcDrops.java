@@ -87,6 +87,7 @@ public class NpcDrops {
 			com.openrsc.server.content.gemdragons.GemDragons.register(npcDrops);
 			for (int id=877; id<=881; id++) dragonNpcs.add(id);
 			ashesNpcs.add(AbyssalDemonCombat.NPC_ID);
+			ashesNpcs.add(com.openrsc.server.content.npccombat.ColdNpcCombat.ICE_FIEND);
 		}
 	}
 

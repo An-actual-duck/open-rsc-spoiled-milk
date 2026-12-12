@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "additions": [
+    {
+      "contactKey": "champions",
+      "beforeTaskKey": "champions.lesser_demons",
+      "family": {
+        "key": "ice_fiend",
+        "displayName": "Ice Fiends",
+        "npcIds": [
+          893
+        ]
+      },
+      "task": {
+        "key": "champions.ice_fiends",
+        "familyKey": "ice_fiend",
+        "requiredKills": 25,
+        "pointReward": 14,
+        "hazards": []
+      }
+    }
+  ]
+}

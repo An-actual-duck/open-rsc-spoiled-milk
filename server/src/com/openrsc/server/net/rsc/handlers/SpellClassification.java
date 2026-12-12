@@ -106,6 +106,13 @@ final class SpellClassification {
 			|| spellEnum == Spells.ICE_CRYSTAL;
 	}
 
+	static com.openrsc.server.model.entity.npc.NpcMagicElement getResistanceElement(final Spells spell, boolean npcTarget) {
+		// Preserve the existing player robe and armour interactions in PvP.
+		if (npcTarget && isWaterSpell(spell)) return com.openrsc.server.model.entity.npc.NpcMagicElement.WATER;
+		if (npcTarget && isThunderSpell(spell)) return com.openrsc.server.model.entity.npc.NpcMagicElement.THUNDER;
+		return getResistanceElement(spell);
+	}
+
 	static com.openrsc.server.model.entity.npc.NpcMagicElement getResistanceElement(final Spells spell) {
 		if (isIceSpell(spell)) return com.openrsc.server.model.entity.npc.NpcMagicElement.ICE;
 		if (isFireSpell(spell)) return com.openrsc.server.model.entity.npc.NpcMagicElement.FIRE;

@@ -441,10 +441,9 @@ public class PacketHandler {
 		readyPredictionBuiltCells = 0;
 	}
 
-	private static final int SHORTBOW_ARROW = 46;
+	private static final int SHORTBOW_ARROW = EntityHandler.PROJECTILE_TYPES.SHORTBOW_ARROW.id();
 
 	private SpriteDef getProjectileDefForUpdate(int sprite, String targetType, int targetServerIndex, int shooterServerIndex) {
-		if (sprite == SHORTBOW_ARROW) sprite = EntityHandler.PROJECTILE_TYPES.ARROW.id();
 		if (sprite < 0 || sprite >= EntityHandler.projectiles.size()) {
 			return null;
 		}
