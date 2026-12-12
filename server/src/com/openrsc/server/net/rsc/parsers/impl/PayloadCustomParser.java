@@ -1018,6 +1018,7 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 									os.bankItem = packet.readUnsignedShort();
 								} else {
 									os.inventoryItem = packet.readUnsignedShort();
+									if (packet.getReadableBytes() == 1) os.value = packet.readByte();
 								}
 							}
 							break;
@@ -1034,6 +1035,7 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 						os.slot = packet.readUnsignedByte();
 						os.name = packet.readString();
 						break;
+					case INVENTORY_SLOT_LAYOUT:
 					case ATTACK_POSES:
 					case TUTORIAL_REWARD_CLOSED:
 					case QUEST_COMPLETION_PRESENTATION:

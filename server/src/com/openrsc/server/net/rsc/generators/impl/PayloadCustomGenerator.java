@@ -807,7 +807,11 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 				case SEND_INVENTORY:
 					InventoryStruct is = (InventoryStruct) payload;
 					int inventorySize = is.inventorySize;
-					builder.writeByte((byte) inventorySize);
+					// The high bit indicates display cells precede the packed item entries.
+					builder.writeByte((byte) (inventorySize | (is.displaySlots == null ? 0 : 0x80)));
+					if (is.displaySlots != null) {
+						for (int cell : is.displaySlots) builder.writeByte((byte) cell);
+					}
 					for (int i = 0; i < inventorySize; i++) {
 						builder.writeShort(is.catalogIDs[i]);
 						builder.writeByte((byte) is.wielded[i]);
@@ -831,8 +835,9 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 
 				case SEND_INVENTORY_UPDATEITEM:
 					InventoryUpdateStruct iup = (InventoryUpdateStruct) payload;
-					builder.writeByte((byte) iup.slot);
-					boolean isItemNull = iup.catalogID == 0 && iup.amount == 0;
+					builder.writeByte((byte) (iup.slot | (iup.displaySlot < 0 ? 0 : 0x80)));
+					if (iup.displaySlot >= 0) builder.writeByte((byte) iup.displaySlot);
+					boolean isItemNull = iup.displaySlot < 0 && iup.catalogID == 0 && iup.amount == 0;
 					if (!isItemNull) {
 						builder.writeShort(iup.catalogID + (iup.wielded == 1 ? 32768 : 0));
 						builder.writeByte((byte) iup.noted);

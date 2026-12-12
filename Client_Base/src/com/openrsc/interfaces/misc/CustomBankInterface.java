@@ -732,12 +732,11 @@ public final class CustomBankInterface extends BankInterface {
 
 					if (mouseOverSlot) hoveredCarriedSlot = inventorySlot;
 
-					// Draw inventory-only items
-					if (slotAvailable && !isDraggingItem(false, inventorySlot) && inventorySlot < mc.getInventoryItemCount()
-						&& mc.getInventoryItemID(inventorySlot) != -1) {
-						ItemDef def = mc.getInventoryItem(inventorySlot).getItemDef();
+					int index = mc.inventoryIndexAtCell(inventorySlot);
+					if (index >= 0 && !isDraggingItem(false, inventorySlot)) {
+						ItemDef def = mc.getInventoryItem(index).getItemDef();
 
-						if (mc.getInventoryItem(inventorySlot).getNoted()) { // Noted items
+						if (mc.getInventoryItem(index).getNoted()) { // Noted items
 							def = ItemDef.asNote(def);
 							if (S_WANT_CERT_AS_NOTES) {
 								mc.getSurface().drawSpriteClipping(mc.spriteSelect(EntityHandler.noteDef), drawX, drawY, 48, 32,
@@ -761,21 +760,15 @@ public final class CustomBankInterface extends BankInterface {
 						if (def.isStackable()) { // Stack items
 							// If we hover over the stack, display the full amount
 							if (mouseOverSlot) {
-								drawString("" + mc.getInventoryItemAmount(inventorySlot), drawX + 1, drawY + 10, 1, 0x00ff00);
+								drawString("" + mc.getInventoryItemAmount(index), drawX + 1, drawY + 10, 1, 0x00ff00);
 							} else {
-								drawString(mudclient.formatStackAmount(mc.getInventoryItemAmount(inventorySlot)),
+								drawString(mudclient.formatStackAmount(mc.getInventoryItemAmount(index)),
 									drawX + 1, drawY + 10, 1, '\uffff');
 							}
 						}
 					}
 
-					// Draw item name on hover
-					if (mouseOverSlot && inventorySlot < mc.getInventoryItemCount()) {
-						if (mc.getInventoryItemID(inventorySlot) != -1) {
-							hoveredInventorySlot = inventorySlot;
-						}
-
-					}
+					if (mouseOverSlot) hoveredInventorySlot = index;
 					inventorySlot++;
 				}
 			}
@@ -1393,8 +1386,9 @@ public final class CustomBankInterface extends BankInterface {
 				drawWorkspaceEquipmentSlot(view, equipmentViewOrder[slot], x, y, tileWidth, tileHeight, hovered);
 			} else {
 				if (hovered) hoveredCarriedSlot = slot;
-				if (slot < mc.getInventoryItemCount() && mc.getInventoryItemID(slot) >= 0) {
-					drawWorkspaceInventorySlot(view, slot, x, y, tileWidth, tileHeight, hovered);
+				int index = mc.inventoryIndexAtCell(slot);
+				if (index >= 0 && !isDraggingItem(false, slot)) {
+					drawWorkspaceInventorySlot(view, index, x, y, tileWidth, tileHeight, hovered);
 				}
 			}
 		}
@@ -1405,7 +1399,6 @@ public final class CustomBankInterface extends BankInterface {
 		int width, int height, boolean hovered) {
 		Item item = mc.getInventoryItem(slot);
 		ItemDef def = item.getItemDef();
-		if (isDraggingItem(false, slot)) return;
 		workspace.drawItem(item, x + 2, y + 2, width - 5, height - 5, 0xFFFFFFFF);
 		if (def.isStackable() || item.getNoted()) {
 			workspace.draw(mudclient.formatStackAmount(item.getAmount()), x + 3, y + view.line, view.font, BankWorkspace.TEXT);
@@ -1544,7 +1537,8 @@ public final class CustomBankInterface extends BankInterface {
 	private Item workspaceItem(boolean fromBank, int slot) {
 		if (slot < 0) return null;
 		if (fromBank) return slot < bankItems.size() ? bankItems.get(slot).getItem() : null;
-		return slot < mc.getInventoryItemCount() ? mc.getInventoryItem(slot) : null;
+		int index = mc.inventoryIndexAtCell(slot);
+		return index >= 0 ? mc.getInventoryItem(index) : null;
 	}
 
 	private void dropBankItem(boolean workspaceLayout, WorkspaceItem source, Item item) {
@@ -1552,25 +1546,21 @@ public final class CustomBankInterface extends BankInterface {
 		if (source.bank) {
 			boolean insert = workspaceLayout ? insertBankItems : organizeMode == 2;
 			if (rearrange && !filtersActive() && hoveredBankSlot >= 0 && source.slot != hoveredBankSlot) {
-				sendWorkspaceReorder(insert ? 3 : 2, source, hoveredBankSlot);
+				sendBankReorder(insert ? 3 : 2, source, hoveredBankSlot);
 			}
 		} else if (hoveredCarriedSlot >= 0) {
-			int target = Math.min(hoveredCarriedSlot, mc.getInventoryItemCount() - 1);
-			if (rearrange && source.slot != target) {
-				boolean insert = hoveredCarriedSlot > target || (!workspaceLayout && organizeMode == 2);
-				sendWorkspaceReorder(insert ? 5 : 4, source, target);
-			}
+			if (rearrange) mc.sendInventoryReorder(source.slot, hoveredCarriedSlot, !workspaceLayout && organizeMode == 2);
 		} else if (pointerOverBankStock) {
 			workspaceTransfer(source, item.getAmount(), false);
 		}
 	}
 
-	private void sendWorkspaceReorder(int option, WorkspaceItem source, int target) {
+	private void sendBankReorder(int option, WorkspaceItem source, int target) {
 		mc.packetHandler.getClientStream().newPacket(199);
 		mc.packetHandler.getClientStream().bufferBits.putByte(option);
 		mc.packetHandler.getClientStream().bufferBits.putInt(source.slot);
 		mc.packetHandler.getClientStream().bufferBits.putInt(target);
-		mc.packetHandler.getClientStream().bufferBits.putShort(source.id | (!source.bank && source.noted ? 0x8000 : 0));
+		mc.packetHandler.getClientStream().bufferBits.putShort(source.id);
 		mc.packetHandler.getClientStream().finishPacket();
 	}
 
@@ -1583,7 +1573,7 @@ public final class CustomBankInterface extends BankInterface {
 	private void selectWorkspaceItem(WorkspaceItem source) {
 		workspaceSelection = source;
 		selectedBankSlot = source.bank ? source.slot : -1;
-		selectedInventorySlot = source.bank ? -1 : source.slot;
+		selectedInventorySlot = source.bank ? -1 : mc.inventoryIndexAtCell(source.slot);
 	}
 
 	private void workspaceTransfer(WorkspaceItem source, int amount, boolean uncert) {
@@ -1936,13 +1926,14 @@ public final class CustomBankInterface extends BankInterface {
 		}
 		tryChangeCertMode(uncertMode);
 		if (Config.S_WANT_CUSTOM_BANKS) {
+			if (source != null) selectedInventorySlot = mc.inventoryIndexAtCell(source.slot);
 			mc.packetHandler.getClientStream().newPacket(23);
 			int catalogId = mc.getInventoryItemID(selectedInventorySlot);
 			mc.packetHandler.getClientStream().bufferBits.putShort(catalogId);
 			if (source == null) i = Math.min(i, mc.getInventoryCount(catalogId));
 			mc.packetHandler.getClientStream().bufferBits.putInt(i);
 			if (source != null) {
-				mc.packetHandler.getClientStream().bufferBits.putShort(source.slot);
+				mc.packetHandler.getClientStream().bufferBits.putShort(selectedInventorySlot);
 				mc.packetHandler.getClientStream().bufferBits.putByte(source.noted ? 1 : 0);
 				workspaceSelection = null;
 			}

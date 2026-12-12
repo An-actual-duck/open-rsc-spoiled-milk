@@ -519,6 +519,7 @@ public final class mudclient implements Runnable {
 	private int[] characterBubbleY = new int[CHARACTER_OVERLAY_INITIAL_CAPACITY];
 	private boolean actionProgressActive = false;
 	private boolean craftingTabsRegistered;
+	private boolean inventorySlotLayoutRequested;
 	private boolean attackPoseRequested;
 	private boolean attackPosesEnabled;
 	private int actionProgressItemId = -1;
@@ -563,6 +564,7 @@ public final class mudclient implements Runnable {
 	private int[] groundItemRenderStackIndex = new int[GROUND_ITEM_INITIAL_CAPACITY];
 	private final Item[] inventory = new Item[S_PLAYER_INVENTORY_SLOTS];
 	private int inventoryCapacity = S_PLAYER_INVENTORY_BASE_SLOTS;
+	private int[] inventoryDisplaySlots;
 	private ORSCharacter[] knownPlayers = new ORSCharacter[500];
 	private final String[] optionsMenuText = new String[20];
 	private int[] groundItemHeight = new int[GROUND_ITEM_INITIAL_CAPACITY];
@@ -14249,6 +14251,12 @@ public final class mudclient implements Runnable {
 				packetHandler.getClientStream().finishPacket();
 				attackPoseRequested = true;
 			}
+			if (!inventorySlotLayoutRequested && !authenticSettings) {
+				packetHandler.getClientStream().newPacket(199);
+				packetHandler.getClientStream().bufferBits.putByte(36);
+				packetHandler.getClientStream().finishPacket();
+				inventorySlotLayoutRequested = true;
+			}
 			if (!craftingTabsRegistered && usesCraftingInterfacePreview()) {
 				packetHandler.getClientStream().newPacket(199);
 				packetHandler.getClientStream().bufferBits.putByte(28);
@@ -15219,9 +15227,10 @@ public final class mudclient implements Runnable {
 	public synchronized boolean beginInventoryPress(int x, int y) {
 		ItemSlotGrid layout = draggableInventory;
 		if (layout == null || isShowDialogBank()) return false;
-		int slot = layout.slotAt(x, y);
-		if (slot < 0 || slot >= inventoryCapacity || slot >= inventoryItemCount || getInventoryItem(slot) == null) return false;
-		draggedInventorySlot = slot;
+		int cell = layout.slotAt(x, y);
+		int slot = inventoryIndexAtCell(cell);
+		if (slot < 0 || getInventoryItemID(slot) < 0) return false;
+		draggedInventorySlot = cell;
 		draggedInventoryId = getInventoryItemID(slot);
 		draggedInventoryNoted = getInventoryItem(slot).getNoted();
 		inventoryPressedAt = System.nanoTime();
@@ -15254,20 +15263,29 @@ public final class mudclient implements Runnable {
 		int target = releasedInventorySlot;
 		boolean dragged = inventoryReleasedAfterHold;
 		draggedInventorySlot = releasedInventorySlot = -1;
-		if (target >= inventoryCapacity || from >= inventoryItemCount || getInventoryItemID(from) != draggedInventoryId
-			|| getInventoryItem(from).getNoted() != draggedInventoryNoted) return;
+		if (target >= inventoryCapacity || draggedInventoryIndex(from) < 0) return;
 		if (!dragged || target == from) {
 			if (!dragged && hovered == from && target == from) mouseButtonClick = 1;
 			return;
 		}
-		int to = Math.min(target, inventoryItemCount - 1);
-		if (from == to) return;
+		sendInventoryReorder(from, target, false);
+	}
+
+	public void sendInventoryReorder(int fromCell, int toCell, boolean insert) {
+		int fromIndex = inventoryIndexAtCell(fromCell);
+		if (fromIndex < 0 || toCell < 0 || toCell >= inventoryCapacity || fromCell == toCell) return;
+		Item source = getInventoryItem(fromIndex);
+		boolean placed = inventoryDisplaySlots != null;
+		int to = placed ? toCell : Math.min(toCell, inventoryItemCount - 1);
+		if (!placed && fromIndex == to) return;
+
 		selectedItemInventoryIndex = -1;
 		packetHandler.getClientStream().newPacket(199);
-		packetHandler.getClientStream().bufferBits.putByte(target < inventoryItemCount ? 4 : 5);
-		packetHandler.getClientStream().bufferBits.putInt(from);
+		packetHandler.getClientStream().bufferBits.putByte(insert || (!placed && toCell != to) ? 5 : 4);
+		packetHandler.getClientStream().bufferBits.putInt(placed ? fromCell : fromIndex);
 		packetHandler.getClientStream().bufferBits.putInt(to);
-		packetHandler.getClientStream().bufferBits.putShort(draggedInventoryId | (draggedInventoryNoted ? 0x8000 : 0));
+		packetHandler.getClientStream().bufferBits.putShort(source.getCatalogID() | (source.getNoted() ? 0x8000 : 0));
+		if (placed) packetHandler.getClientStream().bufferBits.putByte(1);
 		packetHandler.getClientStream().finishPacket();
 	}
 
@@ -15282,9 +15300,10 @@ public final class mudclient implements Runnable {
 			int x = layout.cellX(slot);
 			int y = layout.cellY(slot);
 			boolean unlocked = slot < inventoryCapacity;
-			boolean occupied = unlocked && slot < inventoryItemCount;
+			int index = inventoryIndexAtCell(slot);
+			boolean occupied = index >= 0;
 			int color = !unlocked ? InterfacePalette.INSET : occupied ? InterfacePalette.ROW : InterfacePalette.ROW_ALTERNATE;
-			if (occupied && !S_WANT_EQUIPMENT_TAB && getInventoryItemEquippedID(slot) == 1) {
+			if (occupied && !S_WANT_EQUIPMENT_TAB && getInventoryItemEquippedID(index) == 1) {
 				color = 0x64444B;
 			}
 			surface.drawBoxAlpha(x, y, layout.cellWidth - 1, layout.cellHeight - 1, color, 204);
@@ -15294,14 +15313,14 @@ public final class mudclient implements Runnable {
 			if (slot + InventoryEquipmentLayout.COLUMNS < m_cl) {
 				surface.drawLineHoriz(x, y + layout.cellHeight - 1, layout.cellWidth, 0x000000);
 			}
-			if (occupied && slot != ghostSlot) {
-				Item item = getInventoryItem(slot);
+			if (occupied && index != ghostSlot) {
+				Item item = getInventoryItem(index);
 				ItemDef def = item.getNoted() ? ItemDef.asNote(item.getItemDef()) : item.getItemDef();
 				drawInventoryPreviewIcon(def, item.getNoted(),
 					x + (layout.cellWidth - iconWidth) / 2, y + (layout.cellHeight - iconHeight) / 2,
 					iconWidth, iconHeight);
 				if (def.isStackable()) {
-					drawInventoryPreviewCount(getInventoryItemSize(slot), x + countInset, y, layout.cellWidth - 2 * countInset,
+					drawInventoryPreviewCount(getInventoryItemSize(index), x + countInset, y, layout.cellWidth - 2 * countInset,
 						layout.cellHeight, layout.bodyFont);
 				}
 			}
@@ -15311,17 +15330,25 @@ public final class mudclient implements Runnable {
 		}
 		if (ghostSlot >= 0) {
 			drawItemDragGhost(getInventoryItem(ghostSlot), iconWidth, iconHeight);
-		} else if (hovered >= 0 && hovered < inventoryCapacity && hovered < inventoryItemCount) {
-			addInventorySlotMenu(hovered);
+		} else {
+			addInventoryCellMenu(hovered);
 		}
 	}
 
 	private synchronized int updateInventoryDrag(int hovered) {
 		handleInventoryDrop(hovered);
-		return draggedInventorySlot >= 0 && draggedInventorySlot < inventoryItemCount
-			&& ItemDrag.hasHeld(inventoryPressedAt, System.nanoTime())
-			&& getInventoryItemID(draggedInventorySlot) == draggedInventoryId
-			&& getInventoryItem(draggedInventorySlot).getNoted() == draggedInventoryNoted ? draggedInventorySlot : -1;
+		return ItemDrag.hasHeld(inventoryPressedAt, System.nanoTime()) ? draggedInventoryIndex(draggedInventorySlot) : -1;
+	}
+
+	private int draggedInventoryIndex(int cell) {
+		int index = inventoryIndexAtCell(cell);
+		return index >= 0 && getInventoryItemID(index) == draggedInventoryId
+			&& getInventoryItem(index).getNoted() == draggedInventoryNoted ? index : -1;
+	}
+
+	private void addInventoryCellMenu(int cell) {
+		int index = inventoryIndexAtCell(cell);
+		if (index >= 0) addInventorySlotMenu(index);
 	}
 
 	public void drawItemDragGhost(Item item, int width, int height) {
@@ -15573,16 +15600,17 @@ public final class mudclient implements Runnable {
 				for (var4 = 0; this.m_cl > var4; ++var4) {
 					var5 = var3 + var4 % INVENTORY_COLUMNS * INVENTORY_SLOT_WIDTH;
 					id = var4 / INVENTORY_COLUMNS * INVENTORY_SLOT_HEIGHT + yOffset;
+					int index = inventoryIndexAtCell(var4);
 					if (var4 >= this.inventoryCapacity) {
 						this.getSurface().drawBoxAlpha(var5, id, 49, 34, GenUtil.buildColor(74, 74, 74), 170);
-					} else if (!S_WANT_EQUIPMENT_TAB && this.inventoryItemCount > var4 && getInventoryItemEquippedID(var4) == 1) {
+					} else if (!S_WANT_EQUIPMENT_TAB && index >= 0 && getInventoryItemEquippedID(index) == 1) {
 						this.getSurface().drawBoxAlpha(var5, id, 49, 34, 0xFF0000, 128);
 					} else {
 						this.getSurface().drawBoxAlpha(var5, id, 49, 34, GenUtil.buildColor(181, 181, 181), 128);
 					}
 
-					if (var4 != ghostSlot && var4 < this.inventoryCapacity && var4 < this.inventoryItemCount) {
-						Item item = getInventoryItem(var4);
+					if (index >= 0 && index != ghostSlot) {
+						Item item = getInventoryItem(index);
 						ItemDef def = item.getItemDef();
 
 						if (item.getNoted()) {
@@ -15609,7 +15637,7 @@ public final class mudclient implements Runnable {
 						}
 
 						if (def.isStackable()) {
-							this.getSurface().drawString("" + getInventoryItemSize(var4), 1 + var5,
+							this.getSurface().drawString("" + getInventoryItemSize(index), 1 + var5,
 								id + 10, 0xFFFF00, 1);
 						}
 					}
@@ -15629,9 +15657,7 @@ public final class mudclient implements Runnable {
 					var4 = this.mouseY - yOffset;
 					if (var3 >= 0 && var4 >= 0 && var3 < 248 && inventoryGridHeight > var4) {
 						var5 = var4 / INVENTORY_SLOT_HEIGHT * INVENTORY_COLUMNS + var3 / INVENTORY_SLOT_WIDTH;
-						if (var5 < this.inventoryCapacity && this.inventoryItemCount > var5) {
-							addInventorySlotMenu(var5);
-						}
+						addInventoryCellMenu(var5);
 					}
 
 				}
@@ -29275,6 +29301,8 @@ public final class mudclient implements Runnable {
 				doSkillInterface.closeProductionInterface();
 			}
 			craftingTabsRegistered = false;
+			inventorySlotLayoutRequested = false;
+			inventoryDisplaySlots = null;
 			attackPoseRequested = false;
 			attackPosesEnabled = false;
 			clearInventoryDrag();
@@ -34298,6 +34326,31 @@ public final class mudclient implements Runnable {
 
 	public int[] getBankItemsCount() {
 		return bankItemSize;
+	}
+
+	/** Translates a backpack cell into the packed slot used by gameplay actions. */
+	public int inventoryIndexAtCell(int cell) {
+		if (cell < 0 || cell >= inventoryCapacity) return -1;
+		int[] positions = inventoryDisplaySlots;
+		if (positions == null) return cell < inventoryItemCount ? cell : -1;
+		for (int index = 0; index < inventoryItemCount; index++) {
+			if (positions[index] == cell) return index;
+		}
+		return -1;
+	}
+
+	void setInventoryDisplaySlots(int[] positions) {
+		inventoryDisplaySlots = positions;
+	}
+
+	void setInventoryDisplaySlot(int index, int cell) {
+		if (inventoryDisplaySlots != null) inventoryDisplaySlots[index] = cell;
+	}
+
+	void removeInventoryDisplaySlot(int index, int oldCount) {
+		if (inventoryDisplaySlots != null) {
+			System.arraycopy(inventoryDisplaySlots, index + 1, inventoryDisplaySlots, index, oldCount - index - 1);
+		}
 	}
 
 	public int getInventoryItemCount() {

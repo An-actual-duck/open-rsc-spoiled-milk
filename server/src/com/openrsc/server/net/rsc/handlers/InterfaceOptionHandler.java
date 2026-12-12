@@ -24,6 +24,7 @@ import com.openrsc.server.content.cleric.runtime.ClericSupportCasting;
 import com.openrsc.server.event.rsc.PluginTask;
 import com.openrsc.server.event.rsc.PluginTickEvent;
 import com.openrsc.server.model.container.BankFilterTabs;
+import com.openrsc.server.model.container.Inventory;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.GroundItem;
 import com.openrsc.server.model.entity.npc.Npc;
@@ -79,8 +80,17 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				break;
 			case INVENTORY_INSERT: // Historical wire option 4 swaps two items.
 			case INVENTORY_SWAP:   // Wire option 5 shifts the intervening items.
-				if (player.getCarriedItems().getInventory().reorder(payload.slot, payload.to,
-						option == InterfaceOptions.INVENTORY_SWAP, payload.inventoryItem)) {
+				Inventory inventory = player.getCarriedItems().getInventory();
+				boolean insert = option == InterfaceOptions.INVENTORY_SWAP;
+				boolean moved = payload.value == 1
+					? player.getAttribute(Inventory.SLOT_LAYOUT_CLIENT_ATTRIBUTE, false)
+						&& inventory.reorderDisplaySlots(payload.slot, payload.to, insert, payload.inventoryItem)
+					: inventory.reorder(payload.slot, payload.to, insert, payload.inventoryItem);
+				if (moved) ActionSender.sendInventory(player);
+				break;
+			case INVENTORY_SLOT_LAYOUT:
+				if (player.isUsingCustomClient() && !player.getAttribute(Inventory.SLOT_LAYOUT_CLIENT_ATTRIBUTE, false)) {
+					player.setAttribute(Inventory.SLOT_LAYOUT_CLIENT_ATTRIBUTE, true);
 					ActionSender.sendInventory(player);
 				}
 				break;

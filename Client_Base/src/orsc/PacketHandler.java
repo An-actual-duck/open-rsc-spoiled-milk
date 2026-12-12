@@ -4599,7 +4599,9 @@ public class PacketHandler {
 	}
 
 	private void updateInventoryItem() {
-		int slot = packetsIncoming.getUnsignedByte();
+		int encodedSlot = packetsIncoming.getUnsignedByte();
+		int slot = encodedSlot & 0x7F;
+		int cell = (encodedSlot & 0x80) != 0 ? packetsIncoming.getUnsignedByte() : slot;
 		if (slot >= mc.getInventoryCapacity()) {
 			throw new IllegalStateException("Inventory slot update exceeds negotiated capacity");
 		}
@@ -4614,6 +4616,7 @@ public class PacketHandler {
 		mc.getInventoryItem(slot).setNoted(noted);
 		mc.setInventoryItemSize(slot, stackSize);
 		logThrownAmmoAmount("inventory_slot", slot, itemID, noted, stackSize);
+		mc.setInventoryDisplaySlot(slot, cell);
 		if (slot >= mc.getInventoryItemCount()) {
 			mc.setInventoryItemCount(1 + slot);
 		}
@@ -4629,9 +4632,15 @@ public class PacketHandler {
 			item.setCharges(0);
 			item.setDurability(0);
 		}
-		int count = packetsIncoming.getUnsignedByte();
+		int encodedCount = packetsIncoming.getUnsignedByte();
+		int count = encodedCount & 0x7F;
 		if (count > mc.getInventoryCapacity()) {
 			throw new IllegalStateException("Inventory packet exceeds negotiated capacity");
+		}
+		int[] positions = null;
+		if ((encodedCount & 0x80) != 0) {
+			positions = new int[Config.S_PLAYER_INVENTORY_SLOTS];
+			for (int i = 0; i < count; i++) positions[i] = packetsIncoming.getUnsignedByte();
 		}
 		mc.setInventoryItemCount(count);
 		for (int i = 0; i < mc.getInventoryItemCount(); ++i) {
@@ -4650,6 +4659,7 @@ public class PacketHandler {
 			}
 			logThrownAmmoAmount("inventory_full", i, itemID, noted, mc.getInventoryItemSize(i));
 		}
+		mc.setInventoryDisplaySlots(positions);
 	}
 
 	private void updateInventoryCapacity() {
@@ -4672,6 +4682,7 @@ public class PacketHandler {
 		lastItem.setNoted(false);
 		lastItem.setCharges(0);
 		lastItem.setDurability(0);
+		mc.removeInventoryDisplaySlot(slot, inventoryCount);
 		mc.setInventoryItemCount(inventoryCount - 1);
 	}
 
