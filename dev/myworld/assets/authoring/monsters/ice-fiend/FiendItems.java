@@ -39,20 +39,20 @@ public class FiendItems {
         r(6,33,8,2,1);r(7,26,8,2,1);
         save(root,"resources/fiend-talon");
         start();
-        // Folded hide with a scalloped hem and bands of small scales.
-        p(0,5,18,8,11,16,6,34,4,41,8,43,14,41,21,36,25,30,24,25,27,15,28,10,26,6,27,7,22);
-        p(2,6,17,9,12,16,8,34,5,40,9,42,15,40,20,36,23,30,23,25,25,16,27,11,25,8,25,9,22);
-        p(3,7,17,10,12,17,7,33,5,39,9,29,13,23,18,12,20);
-        p(4,9,15,17,8,32,6,36,8,23,10,15,15);
-        p(5,10,13,17,8,27,7,19,10);
-        p(1,8,21,16,17,26,16,32,12,27,19,17,21,11,24);
-        p(3,14,23,23,21,28,21,36,15,40,13,37,19,30,22,17,25);
-        for(int i=0;i<5;i++){
-            int x=13+5*i,y=16-i;
-            p(4,x,y,x+2,y+1,x+4,y-2,x+2,y-1);
-            r(5,x+1,y-1,2,1);r(4,x+2,y+6,2,1);
+        // Same items:69 mask and tint calculation as slayer-items/recolor-hide-leathers.cjs.
+        BufferedImage hide = ImageIO.read(new File(
+            "dev/myworld/assets/authoring/slayer-items/hide-leather-bases/hide-leather.png"));
+        int tint = ice[5];
+        for (int y = 0; y < 32; y++) for (int x = 0; x < 48; x++) {
+            int pixel = hide.getRGB(x, y);
+            int value = pixel & 255;
+            if ((pixel >>> 24) != 0 && (pixel & 0xffffff) == value * 0x010101) {
+                pixel &= 0xff000000;
+                for (int shift = 0; shift <= 16; shift += 8)
+                    pixel |= (value * ((tint >>> shift) & 255) >> 8) << shift;
+            }
+            image.setRGB(x, y, pixel);
         }
-        r(6,16,9,3,1);r(6,24,7,4,1);
         save(root,"resources/ice-fiend-hide");
         start();
         // Ceramic mug, cocoa, two marshmallows and wisps of steam.
