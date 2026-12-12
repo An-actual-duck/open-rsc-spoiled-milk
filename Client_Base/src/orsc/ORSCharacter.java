@@ -70,9 +70,14 @@ public final class ORSCharacter {
 		attackPoseStarted = now;
 	}
 
+	boolean specterSwingActive(long now) {
+		return attackFacing != null && now >= attackPoseStarted && now - attackPoseStarted < 360;
+	}
+
 	int attackFrame(long now) {
 		long elapsed = now - attackPoseStarted;
 		if (attackFacing == null || elapsed < 0 || elapsed >= 360) return 0;
+		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER.npcId) return (int) (elapsed / 120);
 		// The fiend's claw trail has a one-way follow-through, never rewind the rake.
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.ICE_FIEND.npcId)
 			return elapsed < 160 ? 1 : 2;
@@ -80,6 +85,8 @@ public final class ORSCharacter {
 	}
 
 	ORSCharacterDirection attackDirection(long now) {
+		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER.npcId)
+			return specterSwingActive(now) ? attackFacing : direction;
 		return attackFrame(now) != 0 ? attackFacing : direction;
 	}
 

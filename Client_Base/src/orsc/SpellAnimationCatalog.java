@@ -17,6 +17,11 @@ final class SpellAnimationCatalog {
 		"animation/pimen/Acid VFX 01 - 15/Acid VFX 1/Acid VFX 01.png", 16, 1, 10, 6);
 
 	SpellAnimationCatalog(boolean previewAcid) {
+		String ice = "animation/pimen/Ice Effect 02 (01 - 10)/";
+		projectiles.put(com.openrsc.client.entityhandling.EntityHandler.PROJECTILE_TYPES.FROST_SPECTER.id(),
+			new SpellAnimation(
+				Step.attached(new Sheet(ice + "Ice VFX 7/Ice VFX 7(48x64).png", 21, 1, 0, 21), TARGET_TOP, 0),
+				Step.attached(new Sheet(ice + "Ice VFX 1/Ice VFX 1 Hit(64x64).png", 26, 1, 0, 26), TARGET_TOP, 52)));
 		if (previewAcid) {
 			projectiles.put(ACID_DROP.id(), new SpellAnimation(
 				new Step(ACID_DROP_SHEET, Type.PROJECTILE, CASTER_MIDDLE, TARGET_TOP, 35, 0),

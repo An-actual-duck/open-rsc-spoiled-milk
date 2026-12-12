@@ -30,7 +30,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject data = new JSONObject(new String(Files.readAllBytes(
                 Paths.get("conf/server/defs/NpcCombatMyWorld.json")), StandardCharsets.UTF_8));
             NpcCombatCatalog catalog = h.server().getNpcCombatCatalog();
-            check(catalog.canonicalCount() == 277, "277 canonical definitions");
+            check(catalog.canonicalCount() == 278, "278 canonical definitions");
             for (int i = 0; i < data.getJSONArray("npcs").length(); i++) {
                 JSONObject row = data.getJSONArray("npcs").getJSONObject(i);
                 Npc n = new Npc(h.world(), i, 440, 440, 5);
@@ -166,6 +166,7 @@ public final class CanonicalNpcCombatFixture {
         h.openCombatProjectileRectangle(450,456,450,452);
         verifyMixedAttacks(h, 104);
         verifyMixedAttacks(h, 893);
+        verifyMixedAttacks(h, 894);
     }
     private static void verifyMixedAttacks(CurrentCombatHarness h, int npcId) throws Exception {
         Npc mixed=h.npc(npcId,450,450); Player p=h.player("mixed stance",451,450);

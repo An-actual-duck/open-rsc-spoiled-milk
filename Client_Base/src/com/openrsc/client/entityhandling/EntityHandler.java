@@ -526,7 +526,8 @@ public class EntityHandler {
         ZAMORAK_BOLT(44),
         GUTHIX_BOLT(45),
         SHORTBOW_ARROW(46),
-        ICE_FIEND(47);
+        ICE_FIEND(47),
+        FROST_SPECTER(48);
 
 		private final int value;
 
@@ -597,6 +598,7 @@ public class EntityHandler {
         // The shortbow wire alias shares the existing arrow artwork.
         projectiles.add(projectiles.get(PROJECTILE_TYPES.ARROW.id()));
         projectiles.add(new SpriteDef("ice fiend frost", mudclient.spriteProjectile + 1, "projectiles:1", 47));
+        projectiles.add(new SpriteDef("specter icefall", mudclient.spriteProjectile + 1, "projectiles:1", 48));
 
 	}
 
@@ -7152,6 +7154,13 @@ public class EntityHandler {
 		setCustomNpcDefinition(880, new NPCDef("Diamond Dragon", "A dragon slowly turning to diamond from within.", "", 174, 153, 166, 173, true, new int[]{144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, 0,0,0,0,452,326,10,7,70,880));
 		setCustomNpcDefinition(881, new NPCDef("Dragonstone Dragon", "A dragon slowly turning to dragonstone from within.", "", 202, 178, 190, 198, true, new int[]{144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, 0,0,0,0,452,326,10,7,70,881));
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
+			if (preview == SlayerMovementPreview.FROST_SPECTER) {
+				setCustomNpcDefinition(preview.npcId, new NPCDef(preview.displayName,
+					"A restless spirit trailing wisps of frost.", "", 80, 80, 95, 64, true,
+					new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+					0, 0, 0, 0, preview.cameraWidth(), preview.cameraHeight(), 10, 7, 5, preview.npcId));
+				continue;
+			}
 			if (preview == SlayerMovementPreview.ICE_FIEND) {
 				setCustomNpcDefinition(preview.npcId, new NPCDef(preview.displayName,
 					"A frost-covered demon with razor-sharp claws.", "", 70, 70, 75, 42, true,
@@ -8371,7 +8380,7 @@ public class EntityHandler {
 		animations.add(new AnimationDef("gorak", "npc", 0, 0, true, false, 0));
 		slayerPreviewAnimations.clear();
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
-            if(preview == SlayerMovementPreview.STIRGE || preview == SlayerMovementPreview.ICE_FIEND) continue; // Append after all published equipment IDs.
+            if(preview == SlayerMovementPreview.STIRGE || preview == SlayerMovementPreview.ICE_FIEND || preview == SlayerMovementPreview.FROST_SPECTER) continue; // Append after all published equipment IDs.
 			slayerPreviewAnimations.put(preview, animations.size());
 			animations.add(new AnimationDef(preview.animationName(), "npc", 0, 0,
 				preview.combatEnabled(), false, 0));
@@ -8426,6 +8435,9 @@ public class EntityHandler {
 			for (String family : new String[]{"mediumhelm", "hidegloves", "hideboots", "chainmaillegs", "chainmail"})
 				animations.add(new AnimationDef(family, "equipment", 0x75dced, 0, true, false, 0));
 		}
+		SlayerMovementPreview specter = SlayerMovementPreview.FROST_SPECTER;
+		slayerPreviewAnimations.put(specter, animations.size());
+		animations.add(new AnimationDef(specter.animationName(), "npc", 0, 0, true, false, 0));
 	}
 
 	private static void verifyAnimationDefinition(int appearanceId, String expectedName, int expectedColour) {

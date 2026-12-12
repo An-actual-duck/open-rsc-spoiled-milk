@@ -63,7 +63,7 @@ public final class Constants {
 	/**
 	 * ID's of all Undead-type of NPC's. (Used for undead sounds)
 	 */
-	public static final int[] UNDEAD_NPCS = {15, 53, 80, 178, 664, 41, 52, 68, 180, 214, 319, 40, 45, 46, 50, 179, 195, 516, 542};
+	public static final int[] UNDEAD_NPCS = {15, 53, 80, 178, 664, 41, 52, 68, 180, 214, 319, 40, 45, 46, 50, 179, 195, 516, 542, 894};
 	/**
 	 * ID's of all ARMOR type NPC's. (Used for armor hitting sounds)
 	 */
