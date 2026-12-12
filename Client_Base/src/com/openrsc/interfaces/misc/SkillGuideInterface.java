@@ -1078,6 +1078,7 @@ public final class SkillGuideInterface {
 				skillMenuEntries.add(new SkillMenuItem(2113, "54", "Ebony trees"));
 				skillMenuEntries.add(new SkillMenuItem(636, "62", "Magic trees"));
 				skillMenuEntries.add(new SkillMenuItem(2114, "70", "Blood trees"));
+				skillMenuEntries.add(new SkillMenuItem(3494, "90", "Ice crystal trees"));
 			} else if (curTab == 1) {
 				skillMenuEntries.add(new SkillMenuItem(2001, "1", "Tin hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(2012, "8", "Copper hatchet"));
