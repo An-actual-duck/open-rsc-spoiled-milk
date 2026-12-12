@@ -70,6 +70,11 @@ public final class ORSCharacter {
 		attackPoseStarted = now;
 	}
 
+	int dragonBreathFrame(long now) {
+		long elapsed = now - attackPoseStarted;
+		return attackFacing != null && elapsed >= 0 && elapsed < 600 ? 15 + (int)(elapsed / 200) : -1;
+	}
+
 	boolean specterSwingActive(long now) {
 		return attackFacing != null && now >= attackPoseStarted && now - attackPoseStarted < 360;
 	}
@@ -85,6 +90,8 @@ public final class ORSCharacter {
 	}
 
 	ORSCharacterDirection attackDirection(long now) {
+		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.MYSTIC_BLUE_DRAGON.npcId)
+			return dragonBreathFrame(now) >= 0 ? attackFacing : direction;
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER.npcId)
 			return specterSwingActive(now) ? attackFacing : direction;
 		return attackFrame(now) != 0 ? attackFacing : direction;

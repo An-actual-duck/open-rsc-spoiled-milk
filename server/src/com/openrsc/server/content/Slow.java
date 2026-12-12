@@ -88,30 +88,40 @@ public final class Slow {
   // Fixed encounter Slow overlays ordinary decaying Slow without adding tiers or consuming its power.
   private static final String CHILL = "ice_fiend_chill_until";
 
-  private static long chillRemaining(Mob mob) {
+  private static final String FROST_BREATH = "mystic_frost_breath_until";
+
+  private static long remaining(Mob mob, String key) {
     if (!(mob instanceof Player)) return 0;
-    Long until = mob.getAttribute(CHILL, null);
+    Long until = mob.getAttribute(key, null);
     if (until == null) return 0;
     return Math.max(0, until - mob.getWorld().getServer().getGameClock().currentTimeMillis());
   }
 
   public static void chill(Player player) {
+    timedSlow(player, CHILL);
+  }
+
+  public static void frostBreath(Player player) {
+    timedSlow(player, FROST_BREATH);
+  }
+
+  private static void timedSlow(Player player, String key) {
     if (!live(player)) return;
     long now = player.getWorld().getServer().getGameClock().currentTimeMillis();
     long until = now + 30_000L;
-    if (player.<Long>getAttribute(CHILL, 0L) == until) return;
-    boolean first = chillRemaining(player) == 0;
-    player.setAttribute(CHILL, until);
-    if (first) player.message("The Ice Fiend chills you! Drink hot cocoa to prevent Slow 5.");
+    if (player.<Long>getAttribute(key, 0L) == until) return;
+    boolean first = remaining(player, key) == 0;
+    player.setAttribute(key, until);
+    if (first && key.equals(CHILL)) player.message("The Ice Fiend chills you! Drink hot cocoa to prevent Slow 5.");
     notifyPlayer(player);
     if (!first) return;
     // A refresh extends the existing timer. Reveal any underlying Slow when the chill ends.
     player.getWorld().getServer().getGameEventHandler().add(new GameTickEvent(
-        player.getWorld(), player, 1, "Ice Fiend chill", DuplicationStrategy.ALLOW_MULTIPLE) {
+        player.getWorld(), player, 1, "Timed Slow: " + key, DuplicationStrategy.ALLOW_MULTIPLE) {
       @Override public void run() {
-        if (player.getAttribute(CHILL, null) == null) { stop(); return; }
-        if (!live(player) || chillRemaining(player) == 0) {
-          clearChill(player);
+        if (player.getAttribute(key, null) == null) { stop(); return; }
+        if (!live(player) || remaining(player, key) == 0) {
+          player.removeAttribute(key);
           stop();
           notifyPlayer(player);
         }
@@ -124,8 +134,8 @@ public final class Slow {
   }
 
   public static int tier(Mob mob) {
-    if (chillRemaining(mob) > 0) return 5;
-    return power(mob) / POWER_PER_TIER;
+    if (remaining(mob, CHILL) > 0) return 5;
+    return Math.max(power(mob) / POWER_PER_TIER, remaining(mob, FROST_BREATH) > 0 ? 1 : 0);
   }
 
   /** Call once at commitment, never to move a deadline during readiness polling. */
@@ -254,10 +264,12 @@ public final class Slow {
     if (mob == null) return;
     boolean chilled = mob instanceof Player && mob.getAttribute(CHILL, null) != null;
     if (chilled) clearChill((Player) mob);
+    boolean frosted = mob instanceof Player && mob.getAttribute(FROST_BREATH, null) != null;
+    if (frosted) mob.removeAttribute(FROST_BREATH);
     State previous = mob.getAttribute(KEY, null);
     if (previous != null) discard(mob, previous);
     // Death can already have marked the actor killed; read raw state to clear its visible HUD.
-    if (chilled || (previous != null && previous.power >= POWER_PER_TIER)) notifyPlayer(mob);
+    if (chilled || frosted || (previous != null && previous.power >= POWER_PER_TIER)) notifyPlayer(mob);
   }
 
   /** The published projectile envelope transports elemental rank * 3, not Slow power. */
@@ -268,17 +280,22 @@ public final class Slow {
   }
 
   public static void appendStatus(Player player, List<ActiveStatusEntry> statuses) {
-    long remaining = chillRemaining(player);
-    if (remaining > 0) {
-      statuses.add(ActiveStatusEntry.slow(5, (int) ((remaining + 999) / 1000)));
+    long chill = remaining(player, CHILL);
+    if (chill > 0) {
+      statuses.add(ActiveStatusEntry.slow(5, (int) ((chill + 999) / 1000)));
       return;
     }
     State s = state(player);
     int tier = s == null ? 0 : s.power / POWER_PER_TIER;
-    if (tier == 0) return;
+    long frostSeconds = (remaining(player, FROST_BREATH) + 999) / 1000;
+    if (tier == 0) {
+      if (frostSeconds > 0) statuses.add(ActiveStatusEntry.slow(1, (int) frostSeconds));
+      return;
+    }
     long pulses = (s.power - tier * POWER_PER_TIER) / DECAY_POWER + 1;
     long ticks = Math.max(1, s.nextDecay - tick(player) + (pulses - 1) * DECAY_TICKS);
     long seconds = (ticks * player.getConfig().GAME_TICK + 999) / 1000;
+    if (tier == 1) seconds = Math.max(seconds, frostSeconds);
     statuses.add(
         ActiveStatusEntry.slow(tier, (int) Math.max(1, Math.min(Integer.MAX_VALUE, seconds))));
   }

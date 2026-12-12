@@ -7,6 +7,7 @@ import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.npccombat.FrostSpecter;
+import com.openrsc.server.content.npccombat.MysticBlueDragon;
 import com.openrsc.server.content.Devotion;
 import com.openrsc.server.content.Summoning;
 import com.openrsc.server.event.rsc.impl.combat.AggroEvent;
@@ -575,15 +576,21 @@ public class NpcBehavior {
         final boolean clearShot=npc.withinRange(target,profile.getProjectileRange())
             &&PathValidation.checkEnemyCombatProjectilePath(npc.getWorld(),npc.getWorldLocation(),target.getWorldLocation());
         if(!clearShot)return false;
+        boolean frostBreath = false;
         if(canonical){
             if(!com.openrsc.server.content.npccombat.CanonicalNpcCombat.ready(npc)
                 ||!com.openrsc.server.content.Slow.ready(npc,com.openrsc.server.content.Slow.Cadence.RANGED))return holdProjectilePosition();
             final boolean same=npc.getX()==target.getX()&&npc.getY()==target.getY();
             final boolean adjacent=!same&&npc.withinRange(target,1)
                 &&PathValidation.checkAdjacentDistance(npc,target,true,false);
-            com.openrsc.server.model.combat.CombatStyle selected=
-                com.openrsc.server.content.npccombat.CanonicalNpcCombat.select(npc,target,adjacent || FrostSpecter.outerReach(npc, target),true);
-            if(selected==com.openrsc.server.model.combat.CombatStyle.MELEE)return false;
+            boolean closeAttack = MysticBlueDragon.matches(npc) ? MysticBlueDragon.canBreathe(npc, target)
+                : adjacent || FrostSpecter.outerReach(npc, target);
+            com.openrsc.server.model.combat.CombatStyle selected =
+                com.openrsc.server.content.npccombat.CanonicalNpcCombat.select(npc, target, closeAttack, true);
+            if (selected == com.openrsc.server.model.combat.CombatStyle.MELEE) {
+                if (!MysticBlueDragon.matches(npc)) return false;
+                frostBreath = true;
+            }
             if(selected==null)return holdProjectilePosition();
         }
 		final boolean banshee = com.openrsc.server.content.monsterslayer.BansheeCombat.isBanshee(npc);
@@ -654,6 +661,11 @@ public class NpcBehavior {
 		}
 
 		if (profile.usesMagicProjectiles()) {
+			if (MysticBlueDragon.matches(npc)) {
+				npc.setKillType(frostBreath ? KillType.COMBAT : KillType.MAGIC);
+				MysticBlueDragon.attack(npc, target, frostBreath, profile.getMagicSpellPower(), attack);
+				return true;
+			}
 			if (FrostSpecter.isSpecter(npc)) {
 				npc.setKillType(KillType.MAGIC);
 				FrostSpecter.cast(npc, target, profile.getMagicSpellPower(), attack);

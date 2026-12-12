@@ -527,7 +527,8 @@ public class EntityHandler {
         GUTHIX_BOLT(45),
         SHORTBOW_ARROW(46),
         ICE_FIEND(47),
-        FROST_SPECTER(48);
+        FROST_SPECTER(48),
+        MYSTIC_BLUE_ICE(49);
 
 		private final int value;
 
@@ -599,6 +600,7 @@ public class EntityHandler {
         projectiles.add(projectiles.get(PROJECTILE_TYPES.ARROW.id()));
         projectiles.add(new SpriteDef("ice fiend frost", mudclient.spriteProjectile + 1, "projectiles:1", 47));
         projectiles.add(new SpriteDef("specter icefall", mudclient.spriteProjectile + 1, "projectiles:1", 48));
+        projectiles.add(new SpriteDef("mystic blue ice", mudclient.spriteProjectile + 1, "projectiles:1", 49));
 
 	}
 
@@ -7154,6 +7156,13 @@ public class EntityHandler {
 		setCustomNpcDefinition(880, new NPCDef("Diamond Dragon", "A dragon slowly turning to diamond from within.", "", 174, 153, 166, 173, true, new int[]{144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, 0,0,0,0,452,326,10,7,70,880));
 		setCustomNpcDefinition(881, new NPCDef("Dragonstone Dragon", "A dragon slowly turning to dragonstone from within.", "", 202, 178, 190, 198, true, new int[]{144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, 0,0,0,0,452,326,10,7,70,881));
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
+			if (preview == SlayerMovementPreview.MYSTIC_BLUE_DRAGON) {
+				setCustomNpcDefinition(preview.npcId, new NPCDef(preview.displayName,
+					"An ancient dragon wreathed in glacial mist.", "", 270, 260, 260, 250, true,
+					new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+					0, 0, 0, 0, preview.cameraWidth(), preview.cameraHeight(), 10, 7, 70, preview.npcId));
+				continue;
+			}
 			if (preview == SlayerMovementPreview.FROST_SPECTER) {
 				setCustomNpcDefinition(preview.npcId, new NPCDef(preview.displayName,
 					"A restless spirit trailing wisps of frost.", "", 80, 80, 95, 64, true,
@@ -8380,7 +8389,8 @@ public class EntityHandler {
 		animations.add(new AnimationDef("gorak", "npc", 0, 0, true, false, 0));
 		slayerPreviewAnimations.clear();
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
-            if(preview == SlayerMovementPreview.STIRGE || preview == SlayerMovementPreview.ICE_FIEND || preview == SlayerMovementPreview.FROST_SPECTER) continue; // Append after all published equipment IDs.
+            if(preview == SlayerMovementPreview.STIRGE || preview == SlayerMovementPreview.ICE_FIEND || preview == SlayerMovementPreview.FROST_SPECTER
+                || preview == SlayerMovementPreview.MYSTIC_BLUE_DRAGON) continue; // Append after all published equipment IDs.
 			slayerPreviewAnimations.put(preview, animations.size());
 			animations.add(new AnimationDef(preview.animationName(), "npc", 0, 0,
 				preview.combatEnabled(), false, 0));
@@ -8438,6 +8448,9 @@ public class EntityHandler {
 		SlayerMovementPreview specter = SlayerMovementPreview.FROST_SPECTER;
 		slayerPreviewAnimations.put(specter, animations.size());
 		animations.add(new AnimationDef(specter.animationName(), "npc", 0, 0, true, false, 0));
+		SlayerMovementPreview dragon = SlayerMovementPreview.MYSTIC_BLUE_DRAGON;
+		slayerPreviewAnimations.put(dragon, animations.size());
+		animations.add(new AnimationDef(dragon.animationName(), "npc", 0, 0, true, false, 0));
 	}
 
 	private static void verifyAnimationDefinition(int appearanceId, String expectedName, int expectedColour) {

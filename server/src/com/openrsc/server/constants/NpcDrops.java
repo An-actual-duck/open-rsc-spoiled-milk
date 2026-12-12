@@ -89,6 +89,7 @@ public class NpcDrops {
 			ashesNpcs.add(AbyssalDemonCombat.NPC_ID);
 			ashesNpcs.add(com.openrsc.server.content.npccombat.ColdNpcCombat.ICE_FIEND);
 			bonelessNpcs.add(com.openrsc.server.content.npccombat.FrostSpecter.ID);
+			dragonNpcs.add(com.openrsc.server.content.npccombat.MysticBlueDragon.ID);
 		}
 	}
 
