@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "additions": [
+    {
+      "contactKey": "champions",
+      "beforeTaskKey": "champions.death_wings",
+      "family": {
+        "key": "frost_specter",
+        "displayName": "Frost Specters",
+        "npcIds": [894]
+      },
+      "task": {
+        "key": "champions.frost_specters",
+        "familyKey": "frost_specter",
+        "requiredKills": 20,
+        "pointReward": 17
+      }
+    }
+  ]
+}

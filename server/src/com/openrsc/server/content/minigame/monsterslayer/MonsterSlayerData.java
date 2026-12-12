@@ -176,44 +176,51 @@ public final class MonsterSlayerData {
 			MonsterSlayerData releaseRoster = new MonsterSlayerData(released.families, released.contacts,
                 released.tasks, released.shops, towerRetired);
             // Keep existing assignments reachable while owner-authored placements are pending.
-			boolean stirgesPlaced = catalog.npcSpawned(com.openrsc.server.content.monsterslayer.StirgeCombat.NPC_ID);
-			boolean fiendsPlaced = catalog.npcSpawned(com.openrsc.server.content.npccombat.ColdNpcCombat.ICE_FIEND);
-			if (!stirgesPlaced && !fiendsPlaced) return releaseRoster;
-
-			// Maps may place either species first. Each combination needs a stable save identity.
-			// v6 = Stirges, v7 = Fiends, v8 = both. Retain both upgrade paths.
-			JSONObject fiendBase = fiendsPlaced ? new JSONObject(base.toString()) : null;
+			// v5 + placement bits preserves v6-v8 and gives each new combination a stable identity.
+			int placed = 0;
+			if (catalog.npcSpawned(com.openrsc.server.content.monsterslayer.StirgeCombat.NPC_ID)) placed |= STIRGES;
+			if (catalog.npcSpawned(com.openrsc.server.content.npccombat.ColdNpcCombat.ICE_FIEND)) placed |= FIENDS;
+			if (catalog.npcSpawned(com.openrsc.server.content.npccombat.FrostSpecter.ID)) placed |= SPECTERS;
+			if (placed == 0) return releaseRoster;
+			JSONObject stirges = placementFile(path, placed, STIRGES, "MonsterSlayerStirge.json");
+			JSONObject fiends = placementFile(path, placed, FIENDS, "MonsterSlayerIceFiend.json");
+			JSONObject specters = placementFile(path, placed, SPECTERS, "MonsterSlayerFrostSpecter.json");
 			MonsterSlayerData previous = releaseRoster;
-			if (stirgesPlaced) {
-                JSONObject stirges = new JSONObject(new String(Files.readAllBytes(
-                    path.resolveSibling("MonsterSlayerStirge.json")), StandardCharsets.UTF_8));
-                applyTowerAdditions(base, stirges);
-                for (int shop=0;shop<base.getJSONArray("shops").length();shop++) {
-                    JSONObject row=base.getJSONArray("shops").getJSONObject(shop);
-                    JSONObject category=row.getJSONArray("categories").getJSONObject(0);
-                    category.getJSONArray("rewards").put(new JSONObject().put("key",row.getString("key")+".bug_off")
-                        .put("itemId",3462).put("amount",1).put("stock",20).put("restockAmount",2)
-                        .put("cost",new JSONObject().put("VETERAN",1)));
-                }
-                MonsterSlayerData stirgeRoster=parse(base,catalog);
-				previous = new MonsterSlayerData(stirgeRoster.families, stirgeRoster.contacts,
-					stirgeRoster.tasks, stirgeRoster.shops, releaseRoster);
+			// Any subset can be an earlier save. Removing a placed family remains a rollback.
+			for (int mask = 1; mask <= placed; mask++) {
+				if ((mask & placed) != mask) continue;
+				JSONObject roster = new JSONObject(base.toString());
+				if ((mask & STIRGES) != 0) applyStirges(roster, stirges);
+				if ((mask & FIENDS) != 0) applyIceFiends(roster, fiends);
+				if ((mask & SPECTERS) != 0) applyTowerAdditions(roster, specters);
+				MonsterSlayerData parsed = parse(roster, catalog);
+				previous = new MonsterSlayerData(parsed.families, parsed.contacts, parsed.tasks,
+					parsed.shops, previous, releaseRoster.rosterVersion + mask);
 			}
-			if (!fiendsPlaced) return previous;
-			JSONObject fiends = new JSONObject(new String(Files.readAllBytes(
-				path.resolveSibling("MonsterSlayerIceFiend.json")), StandardCharsets.UTF_8));
-			applyIceFiends(fiendBase, fiends);
-			MonsterSlayerData alone = parse(fiendBase, catalog);
-			previous = new MonsterSlayerData(alone.families, alone.contacts, alone.tasks, alone.shops, previous, 7);
-			if (!stirgesPlaced) return previous;
-			applyIceFiends(base, fiends);
-			MonsterSlayerData both = parse(base, catalog);
-			return new MonsterSlayerData(both.families, both.contacts, both.tasks, both.shops, previous);
+			return previous;
 		} catch (RuntimeException ex) {
 			throw new IllegalArgumentException("Invalid Monster Slayer definitions at " + path + ": "
 				+ ex.getMessage(), ex);
 		} catch (Exception ex) {
 			throw new IllegalArgumentException("Unable to load Monster Slayer definitions at " + path, ex);
+		}
+	}
+
+	private static final int STIRGES = 1, FIENDS = 2, SPECTERS = 4;
+
+	private static JSONObject placementFile(Path path, int placed, int flag, String file) throws java.io.IOException {
+		if ((placed & flag) == 0) return null;
+		return new JSONObject(new String(Files.readAllBytes(path.resolveSibling(file)), StandardCharsets.UTF_8));
+	}
+
+	private static void applyStirges(JSONObject base, JSONObject stirges) {
+		applyTowerAdditions(base, stirges);
+		for (int shop=0;shop<base.getJSONArray("shops").length();shop++) {
+			JSONObject row=base.getJSONArray("shops").getJSONObject(shop);
+			JSONObject category=row.getJSONArray("categories").getJSONObject(0);
+			category.getJSONArray("rewards").put(new JSONObject().put("key",row.getString("key")+".bug_off")
+				.put("itemId",3462).put("amount",1).put("stock",20).put("restockAmount",2)
+				.put("cost",new JSONObject().put("VETERAN",1)));
 		}
 	}
 

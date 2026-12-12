@@ -21,18 +21,19 @@ public final class MonsterSlayerReleaseCharacterization {
 
     public static void run() {
         MonsterSlayerData current = MonsterSlayerData.load(Paths.get("conf/server/defs/extras/MonsterSlayer.json"), CATALOG, true);
-        check(current.getRosterVersion() == 8, "release is a new roster version");
+        check(current.getRosterVersion() == 12, "release is a new roster version");
         MonsterSlayerData disabled = MonsterSlayerData.load(Paths.get("conf/server/defs/extras/MonsterSlayer.json"), CATALOG, false);
         check(disabled.getRosterVersion() == 3 && disabled.getTask("champions.death_wings") == null,
             "disabled profile retains v3 and excludes release additions");
-        for (int version = 1; version <= 7; version++) {
+        for (int version = 1; version <= 11; version++) {
             MonsterSlayerData old = current.historicalRoster(version);
             check(old != null && old.getRosterVersion() == version, "historical roster identity " + version);
             check((old.getTask("champions.death_wings") != null) == (version >= 5), "historical task lists unchanged " + version);
             check((old.getTask("falador.giant_frog") != null) == (version == 2 || version == 4 || version >= 5), "historical rollout identity");
             check((old.getTask("falador.bears") != null) == (version <= 2), "historical retirement identity");
-            check((old.getTask("brimhaven.stirges") != null) == (version == 6), "Stirge-only roster");
-            check((old.getTask("champions.ice_fiends") != null) == (version == 7), "Fiend-only roster");
+            check((old.getTask("brimhaven.stirges") != null) == (version >= 5 && ((version - 5) & 1) != 0), "Stirge placement");
+            check((old.getTask("champions.ice_fiends") != null) == (version >= 5 && ((version - 5) & 2) != 0), "Fiend placement");
+            check((old.getTask("champions.frost_specters") != null) == (version >= 9), "Specter placement");
             int tier = 0;
             for (Contact contact : old.getContactsInChallengeOrder()) {
                 for (int cursor = 0; cursor < contact.getMandatoryTasks().size(); cursor++) {
@@ -54,7 +55,7 @@ public final class MonsterSlayerReleaseCharacterization {
         deathWingBoundary(current);
         rollbackFailsClosed(current, disabled);
         System.out.println("Monster Slayer release migration: PASS " + checks + " assertions, " + migrations
-            + " synthetic v1-v7 migrations; ranks, pending identities, balances, retired tasks, relog and rollback");
+            + " synthetic v1-v11 migrations; ranks, pending identities, balances, retired tasks, relog and rollback");
     }
 
     private static MonsterSlayerState.Snapshot seed(MonsterSlayerData data, int tier, int cursor, String active, int kills) {
@@ -148,6 +149,14 @@ public final class MonsterSlayerReleaseCharacterization {
             done = MonsterSlayerState.assignMandatory(done, current, "champions").getSnapshot();
             for (int i = 0; i < 25; i++)
                 done = MonsterSlayerState.recordEligibleKill(done, current, 893).getSnapshot();
+        }
+        if (current.getTask("champions.frost_specters") != null) {
+            Task specter = done.nextMandatoryTask(current.getContact("champions"));
+            check("champions.frost_specters".equals(specter.getKey()) && specter.getRequiredKills() == 20
+                && specter.getPointReward() == 17 && specter.getHazards().isEmpty(), "ordinary Specter task");
+            done = MonsterSlayerState.assignMandatory(done, current, "champions").getSnapshot();
+            for (int i = 0; i < 20; i++)
+                done = MonsterSlayerState.recordEligibleKill(done, current, 894).getSnapshot();
         }
         check("champions.death_wings".equals(done.nextMandatoryTask(current.getContact("champions")).getKey()), "new task is next after in-flight completion");
         MonsterSlayerState.Snapshot assigned = MonsterSlayerState.assignMandatory(done, current, "champions").getSnapshot();

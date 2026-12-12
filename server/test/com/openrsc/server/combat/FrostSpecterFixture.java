@@ -1,6 +1,12 @@
 package com.openrsc.server.combat;
 
 import com.openrsc.server.constants.Skill;
+import com.openrsc.server.constants.ItemId;
+import com.openrsc.server.constants.NpcDrops;
+import com.openrsc.server.content.DropTable;
+import com.openrsc.server.content.EnchantingItemEffects;
+import java.util.HashSet;
+import java.util.Set;
 import com.openrsc.server.content.cleric.UndeadClassification;
 import com.openrsc.server.content.npccombat.*;
 import com.openrsc.server.event.rsc.impl.combat.PvmMeleeEvent;
@@ -25,6 +31,35 @@ public final class FrostSpecterFixture {
 		return p.getUpdateFlags().getProjectiles().stream().anyMatch(v -> v.getType() == Projectile.FROST_SPECTER);
 	}
 
+	private static void loot(CurrentCombatHarness h, Player player) {
+		NpcDrops drops = h.world().getNpcDrops();
+		DropTable supplies = drops.getDropTable(894);
+		check(supplies.getTotalWeight() == 128 && supplies.hasItemDrop(ItemId.COINS.id(), 80, 20, false)
+			&& supplies.hasItemDrop(ItemId.TITAN_STEEL_SHURIKEN.id(), 25, 16, false)
+			&& supplies.hasItemDrop(ItemId.ADAMANTITE_SHURIKEN.id(), 15, 8, false)
+			&& supplies.hasItemDrop(ItemId.COSMIC_RUNE.id(), 12, 12, false)
+			&& supplies.hasItemDrop(ItemId.DEATH_RUNE.id(), 10, 12, false), "supplies");
+		check(drops.getSlayerBaselineDrop(894) == null && drops.rollSlayerComponentDrops(894, player, 1).isEmpty(),
+			"no hide or unique component");
+		for (int roll : new int[]{0, 399, 400, 499}) {
+			Set<Integer> gear = new HashSet<>();
+			for (int index = 0; index < (roll < 400 ? 18 : 12); index++) {
+				h.random().reset(1);
+				h.random().scriptInts(roll, index);
+				gear.add(drops.rollSlayerEquipmentDrops(894, player, 1).get(0).getCatalogId());
+			}
+			boolean master = roll < 400;
+			int altar = master ? EnchantingItemEffects.COSMIC_ALTAR : EnchantingItemEffects.DEATH_ALTAR;
+			check(gear.size() == (master ? 18 : 12)
+				&& gear.contains((master ? ItemId.COSMIC_YEW_STAFF : ItemId.DEATH_EBONY_STAFF).id())
+				&& gear.contains(EnchantingItemEffects.getWoolRobeProduct(altar, ItemId.WOOL_ROBE_TOP.id(), master ? 6 : 7)),
+				"equipment pool " + roll);
+		}
+		h.random().reset(1);
+		h.random().scriptInts(500);
+		check(drops.rollSlayerEquipmentDrops(894, player, 1).isEmpty(), "equipment cutoff");
+	}
+
 	public static void main(String[] args) throws Exception {
 		for (int x=-1; x<=1; x++) for (int y=-1; y<=1; y++) {
 			if (x==0 && y==0) continue;
@@ -44,6 +79,7 @@ public final class FrostSpecterFixture {
 			Player front = player(h,"front",452,450), left = player(h,"left",450,448);
 			Player corner = player(h,"corner",452,452), rear = player(h,"rear",449,450);
 			Player distant = player(h,"distant",453,450);
+			loot(h, front);
 			List<Player> sweep = FrostSpecter.secondaries(n,front,false);
 			check(sweep.size()==2 && sweep.contains(left) && sweep.contains(corner), "side and corner " + sweep.size());
 			h.random().reset(42); h.random().scriptInts(0);
@@ -73,7 +109,7 @@ public final class FrostSpecterFixture {
 			check(FrostSpecter.secondaries(mage,primary,true).isEmpty(),"both miss");
 			h.random().reset(23); h.random().scriptInts(0,0);
 			check(FrostSpecter.secondaries(mage,primary,true).size()==2,"both selected");
-			System.out.println("PASS Frost Specter eight facings, reach, actual melee, primary and independent area magic");
+			System.out.println("PASS Frost Specter loot, eight facings, reach, actual melee, primary and independent area magic");
 		}
 	}
 }
