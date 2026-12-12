@@ -94,7 +94,7 @@ public final class ActiveStatusEntry {
 	}
 
 	public static ActiveStatusEntry slow(int tier, int remainingSeconds) {
-		if (tier < 1 || tier > 2) throw new IllegalArgumentException("Unknown Slow tier");
+		if (tier != 5 && (tier < 1 || tier > 2)) throw new IllegalArgumentException("Unknown Slow tier");
 		return new ActiveStatusEntry("combat:slow", IdentityKind.SLAYER, 3 + tier,
 			33, remainingSeconds, 0, CounterKind.NONE, 0);
 	}

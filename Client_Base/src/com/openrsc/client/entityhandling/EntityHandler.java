@@ -10585,6 +10585,14 @@ public class EntityHandler {
             addAgilityUtilityDefinitions();
 			setCustomItemDefinition(3475, new ItemDef("Rat's tail", "A tail from a sickly rat on Tutorial Island.",
 				"", 0, 117, "external-png:tutorial-rat-tail@35x22", false, false, 0, 0, false, true, false, 3475));
+			setCustomItemDefinition(3476, new ItemDef("Ice Fiend Hide", "A cold, blue hide from an Ice Fiend.",
+				"", 0, -1, "external-png:ice-fiend-hide@39x25", false, false, 0, 0, false, false, true, 3476));
+			setCustomItemDefinition(3477, new ItemDef("Fiend's Talon", "Trade five talons and 85 Elite points to Doran for an Ice Fiend's Claw.",
+				"", 0, -1, "external-png:fiend-talon@34x22", false, false, 0, 0, false, false, true, 3477));
+			setCustomItemDefinition(3478, new ItemDef("Cup of Hot Cocoa", "Removes Ice Fiend Slow and prevents it for 10 minutes.",
+				"Drink", 0, -1, "external-png:hot-cocoa@29x29", false, false, 0, 0, false, true, false, 3478));
+			setCustomItemDefinition(3479, new ItemDef("Ice Fiend's Claw", "+8 melee power, no defense. Melee hits have a 10% chance to inflict Slow I.",
+				"", 0, -1, "external-png:ice-fiend-claw@38x28", false, true, 256, 0, false, false, true, 3479));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

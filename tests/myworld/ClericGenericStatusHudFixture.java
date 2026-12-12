@@ -271,6 +271,12 @@ public final class ClericGenericStatusHudFixture {
             && model.snapshot(20_000L).getRows().get(1).getRemainingCounter() == 6,
         "client decremented authoritative counter");
 
+    ActiveStatusHudModel frost = new ActiveStatusHudModel();
+    byte[] cocoaPacket = packet(new int[][] {{33, 30}, {3478, 600}}, 0,
+        new int[][] {{2, 8, 0, 0, 0}, {0, 3478, 0, 0, 0}});
+    frost.replace(ActiveStatusPacketDecoder.decode(cocoaPacket), catalog(), 1000L);
+    check("Slow 5 (Ice Fiend)".equals(frost.snapshot(1000L).getRows().get(0).getSlayerHoverText())
+        && "Hot Cocoa".equals(frost.snapshot(1000L).getRows().get(1).getSlayerHoverText()), "chill and cocoa HUD");
     byte[] legacyNoOverflow = packet(prefix, -1, null);
     ActiveStatusHudModel slowModel = new ActiveStatusHudModel();
     byte[] slowPacket =

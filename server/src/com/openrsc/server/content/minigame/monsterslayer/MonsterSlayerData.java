@@ -8,6 +8,7 @@ import com.openrsc.server.content.monsterslayer.TerrorDogCombat;
 import com.openrsc.server.content.monsterslayer.DarkBeastCombat;
 import com.openrsc.server.external.ItemDefinition;
 import com.openrsc.server.external.NPCDef;
+import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.model.entity.npc.Npc;
 import com.openrsc.server.model.world.World;
 import org.apache.logging.log4j.LogManager;
@@ -201,11 +202,11 @@ public final class MonsterSlayerData {
 			if (!fiendsPlaced) return previous;
 			JSONObject fiends = new JSONObject(new String(Files.readAllBytes(
 				path.resolveSibling("MonsterSlayerIceFiend.json")), StandardCharsets.UTF_8));
-			applyTowerAdditions(fiendBase, fiends);
+			applyIceFiends(fiendBase, fiends);
 			MonsterSlayerData alone = parse(fiendBase, catalog);
 			previous = new MonsterSlayerData(alone.families, alone.contacts, alone.tasks, alone.shops, previous, 7);
 			if (!stirgesPlaced) return previous;
-			applyTowerAdditions(base, fiends);
+			applyIceFiends(base, fiends);
 			MonsterSlayerData both = parse(base, catalog);
 			return new MonsterSlayerData(both.families, both.contacts, both.tasks, both.shops, previous);
 		} catch (RuntimeException ex) {
@@ -254,6 +255,32 @@ public final class MonsterSlayerData {
 			root.getJSONArray("contacts"), catalog, families, tasks);
 		LinkedHashMap<String, Shop> shops = parseShops(root.getJSONArray("shops"), catalog, contacts);
 		return new MonsterSlayerData(families, contacts, tasks, shops);
+	}
+
+	private static void applyIceFiends(JSONObject base, JSONObject fiends) {
+		applyTowerAdditions(base, fiends);
+		JSONArray shops = base.getJSONArray("shops");
+		for (int i = 0; i < shops.length(); i++) {
+			JSONObject shop = shops.getJSONObject(i);
+			String key = shop.getString("key");
+			JSONArray categories = shop.getJSONArray("categories");
+			for (int j = 0; j < categories.length(); j++) {
+				JSONObject category = categories.getJSONObject(j);
+				String id = category.getString("key");
+				JSONArray rewards = category.getJSONArray("rewards");
+				if (id.equals(key + ".protections")) {
+					rewards.put(new JSONObject().put("key", key + ".hot_cocoa")
+						.put("itemId", MyWorldItemId.HOT_COCOA).put("amount", 1).put("stock", 20)
+						.put("restockAmount", 2).put("cost", new JSONObject().put("ELITE", 1)));
+				} else if (id.equals("champions.equipment")) {
+					rewards.put(new JSONObject().put("key", "champions.ice_fiend_claw")
+						.put("itemId", MyWorldItemId.ICE_FIEND_CLAW).put("amount", 1).put("stock", 10)
+						.put("restockAmount", 1).put("cost", new JSONObject().put("ELITE", 85))
+						.put("ingredients", new JSONArray().put(new JSONObject()
+							.put("itemId", MyWorldItemId.FIEND_TALON).put("amount", 5))));
+				}
+			}
+		}
 	}
 
 	private static void applyTowerAdditions(JSONObject base, JSONObject expansion) {
@@ -566,6 +593,7 @@ public final class MonsterSlayerData {
 			case CockatriceCombat.EYE_DROPS_ID: return MonsterSlayerChallenge.INITIATE;
 			case BansheeCombat.EARPLUGS_ID: return MonsterSlayerChallenge.VETERAN;
             case com.openrsc.server.content.monsterslayer.StirgeCombat.BUG_OFF: return MonsterSlayerChallenge.VETERAN;
+			case MyWorldItemId.HOT_COCOA:
 			case TerrorDogCombat.TREATS_ID: return MonsterSlayerChallenge.ELITE;
 			case DarkBeastCombat.WIPE_ID: return MonsterSlayerChallenge.CHAMPION;
 			default: return null;

@@ -18,7 +18,8 @@ public enum MonsterSlayerHazard {
 	NAGA_STRATEGY,
 	BLOODVELD_STRATEGY,
 	BALROG,
-	ELDER_DRAGON;
+	ELDER_DRAGON,
+	ICE_FIEND_CHILL;
 
 	/** Short, mechanically specific preparation lines, also used on active-task reminders. */
 	public String[] getPreparationLines() {
@@ -34,6 +35,10 @@ public enum MonsterSlayerHazard {
 		case FROG_SPIT: return new String[] {
 			"Bring Slime Solvent so its sticky spit cannot stop you attacking.",
 			"Bring an antidote for its poison as well."
+		};
+		case ICE_FIEND_CHILL: return new String[] {
+			"Every attack against an Ice Fiend slows your attacks by five ticks for 30 seconds.",
+			"Drink hot cocoa to clear the chill and stay warm for 10 minutes."
 		};
 		case BLOOD_DRINKING: return new String[] {
             "Spray Bug Off before fighting. Each spray protects you for ten minutes.",

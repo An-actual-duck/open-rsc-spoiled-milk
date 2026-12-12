@@ -72,6 +72,23 @@ public final class SlayerGimmickShopFixture {
 						&& poor.getCarriedItems().getInventory().countId(ITEMS[i]) == 0, "one point short rejected");
 				}
 			}
+			h.installMonsterSlayerData(expanded);
+			service = new MonsterSlayerShopService(expanded);
+			MonsterSlayerChallenge elite = MonsterSlayerChallenge.ELITE;
+			Player buyer = buyer(h, expanded, elite, 86);
+			for (MonsterSlayerDefinitions.Shop shop : expanded.getShops()) {
+				check(reward(shop, 3478).getCost().get(elite) == 1, "cocoa at all shops");
+			}
+			check(service.redeem(buyer, "falador", "falador.hot_cocoa", 1).isSuccessful(), "cocoa purchase");
+			com.openrsc.server.model.container.Inventory inv = buyer.getCarriedItems().getInventory();
+			inv.add(new Item(3477, 4));
+			String claw = "champions.ice_fiend_claw";
+			check(!service.redeem(buyer, "champions", claw, 1).isSuccessful()
+				&& inv.countId(3477) == 4 && balance(buyer, expanded, elite) == 85, "four talons rejected");
+			inv.add(new Item(3477));
+			check(service.redeem(buyer, "champions", claw, 1).isSuccessful()
+				&& inv.countId(3477) == 0 && inv.countId(3479) == 1 && balance(buyer, expanded, elite) == 0, "Claw exchange");
+			h.installMonsterSlayerData(data);
 			validation(catalog);
 			CurrentMonsterSlayerShopRuntimeCharacterization.runtimeTransactionsAreAtomic(h);
 			System.out.println("PASS Slayer protections: all five supplies in all six shops, task-equivalent single-tier prices, full three-use items, UI cost vectors, bulk purchases, no currency substitution, inventory rejection and schema isolation");

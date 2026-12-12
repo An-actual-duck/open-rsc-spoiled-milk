@@ -23,6 +23,10 @@ public final class IceFiendVisualFixture {
 		check(EntityHandler.getNpcDef(893).getName().equals("Ice Fiend"), "definition");
 		check(EntityHandler.getNpcDef(893).sprites[0] == EntityHandler.getSlayerPreviewAnimationId(fiend), "sprite index");
 		ClientExternalAssetLoader loader = new ClientExternalAssetLoader(Files.createTempDirectory("fiend-packaged-"), mudclient.class);
+		for (int id=3476; id<=3479; id++) {
+			Sprite item = loader.getExternalItemSprite(EntityHandler.getItemDef(id));
+			check(item != null && item.getWidth() == 48 && item.getHeight() == 32, "inventory icon " + id);
+		}
 		File sheet = loader.findFirstFile(new String[]{"dev/myworld/assets/runtime/sprites/npcs/slayer-monsters"}, "ice-fiend.png");
 		check(loader.loadExternalNpcDirectionSheet(sheet, fiend.animationName(), fiend.columnWidths(), 3)
 			.getFrames().length == 21, "direction sheet");
