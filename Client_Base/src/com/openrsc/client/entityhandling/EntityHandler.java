@@ -528,7 +528,8 @@ public class EntityHandler {
         SHORTBOW_ARROW(46),
         ICE_FIEND(47),
         FROST_SPECTER(48),
-        MYSTIC_BLUE_ICE(49);
+        MYSTIC_BLUE_ICE(49),
+        KING_BLACK_ACID(50);
 
 		private final int value;
 
@@ -601,6 +602,7 @@ public class EntityHandler {
         projectiles.add(new SpriteDef("ice fiend frost", mudclient.spriteProjectile + 1, "projectiles:1", 47));
         projectiles.add(new SpriteDef("specter icefall", mudclient.spriteProjectile + 1, "projectiles:1", 48));
         projectiles.add(new SpriteDef("mystic blue ice", mudclient.spriteProjectile + 1, "projectiles:1", 49));
+        projectiles.add(new SpriteDef("king black acid", mudclient.spriteProjectile + 1, "projectiles:1", 50));
 
 	}
 
@@ -5659,7 +5661,7 @@ public class EntityHandler {
 		addSlayerLeatherDefinitions();
 		applyMyWorldLeatherArmorDescriptions();
 		final int colour = 0x2B2A1A;
-		final String setDescription = "Full KBD-hide set: 40% chance for True Dragon's Breath: up to 10 bonus damage, 20 poison (max 40), and one elemental debuff.";
+		final String setDescription = "Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.";
 		setCustomItemDefinition(3311, new ItemDef("King black dragon hide", "A heavy hide from the king black dragon", "",
 			36, 69, "items:69", false, false, 0, colour, false, false, true, 3311));
 		setCustomItemDefinition(3312, new ItemDef("King black dragon leather", "Processed king black dragon hide", "",
@@ -6934,8 +6936,8 @@ public class EntityHandler {
 		setLeatherSetDescription(1935, 1939, "Full black-demon-hide set: 20% chance for infernal fire, max hit 12.");
 		setLeatherSetDescription(1940, 1944, "Full black-dragon-hide set: 20% chance for dragon breath, max hit 30.");
 		setLeatherSetDescription(1945, 1949, "Full balrog-hide set: 40% chance for Hell's Inferno, max hit 18, with AOE splash.");
-		setLeatherSetDescription(1950, 1954, "Full elder-green-dragon-hide set: 60% Elder Breath; up to 10 true damage, half in radius 2, then five 1-damage burn pulses.");
-		setLeatherSetDescription(3313, 3317, "Full KBD-hide set: 40% chance for True Dragon's Breath: up to 10 bonus damage, 20 poison (max 40), and one elemental debuff.");
+		setLeatherSetDescription(1950, 1954, "Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.");
+		setLeatherSetDescription(3313, 3317, "Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.");
 	}
 
 	private static void setLeatherSetDescription(int firstItemId, int lastItemId, String description) {

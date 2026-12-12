@@ -24,6 +24,9 @@ final class SpellAnimationCatalog {
 				Step.attached(new Sheet(ice + "Ice VFX 1/Ice VFX 1 Hit(64x64).png", 26, 1, 0, 26), TARGET_TOP, 52)));
 		projectiles.put(com.openrsc.client.entityhandling.EntityHandler.PROJECTILE_TYPES.MYSTIC_BLUE_ICE.id(),
 			new SpellAnimation(Step.attached(new Sheet(ice + "Ice VFX 6/Ice VFX 6(48x32).png", 20, 1, 0, 20), TARGET_BOTTOM, 0)));
+		projectiles.put(com.openrsc.client.entityhandling.EntityHandler.PROJECTILE_TYPES.KING_BLACK_ACID.id(),
+			new SpellAnimation(Step.attached(new Sheet(
+				"animation/pimen/Acid VFX 01 - 15/Acid VFX 8/Acid VFX 08(48x48).png", 21, 1, 0, 21), TARGET_MIDDLE, 0)));
 		if (previewAcid) {
 			projectiles.put(ACID_DROP.id(), new SpellAnimation(
 				new Step(ACID_DROP_SHEET, Type.PROJECTILE, CASTER_MIDDLE, TARGET_TOP, 35, 0),

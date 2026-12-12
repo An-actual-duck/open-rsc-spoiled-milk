@@ -105,15 +105,15 @@ def main() -> int:
     ))
     for item_id in range(3313, 3318):
         assert custom[item_id]["description"].startswith(
-            "Full KBD-hide set: 40% chance for True Dragon's Breath"
+            "Full KBD-hide set: 40% chance to deal 0-10 acid damage"
         )
     for item_id in range(1945, 1950):
         assert "Hell's Inferno: a 40% chance" in custom[item_id]["description"]
     for item_id in range(1950, 1955):
         description = custom[item_id]["description"]
-        assert "60% chance for Elder Breath" in description
-        assert "half that actual damage within 2 tiles" in description
-        assert "1 burn damage for 5 pulses" in description
+        assert "adjacent attackers suffer Burn I" in description
+        assert "20% less damage" in description
+        assert "5% chance to combust" in description
 
     utility = read("server/src/com/openrsc/server/util/rsc/CombatEffectUtil.java")
     require_all(utility, (
@@ -148,11 +148,10 @@ def main() -> int:
             "getDragonBreathArmorProcChance()",
             "getDragonBreathArmorAppliedPoisonPower()",
             "getDragonBreathArmorProcKey()",
-            '"king_black".equals(dragonBreathProc)',
             "KingBlackDragonBreathFollowup.tryApply",
             "applyHellsInfernoSplash",
             "HellsInfernoNpcSplash.apply(",
-            "ElderGreenDragonArmorEffect.applyProc",
+            "inflictAuxiliaryMagicDamage",
         ))
     inferno_splash = read(
         "server/src/com/openrsc/server/model/combat/HellsInfernoNpcSplash.java"
@@ -165,16 +164,16 @@ def main() -> int:
     ))
     elder_armor = read("server/src/com/openrsc/server/content/ElderGreenDragonArmorEffect.java")
     require_all(elder_armor, (
-        "PROC_CHANCE = 0.60D",
-        "MAX_TRUE_DAMAGE = 10",
-        "SPLASH_RADIUS = 2",
+        "random.nextInt(100) < 5",
+        "random.nextInt(6)",
+        "withinRange(enemy, 1)",
         "BURN_DAMAGE = 1",
         "BURN_PULSES = 5",
         "findPlayerOwnedNpcSplashTargets",
         "findPlayerOwnedPvpSplashTargets",
         "PeriodicEffectProvenance.player(source.getUUID())",
         "ElderArmorBurnState.of(",
-        "existing.refresh()",
+        "existing.isRunning()",
     ))
     assert 'return "elder_green"' not in equipment
     for event_path in (
@@ -187,9 +186,9 @@ def main() -> int:
     legacy_melee = read("server/src/com/openrsc/server/event/rsc/impl/combat/CombatEvent.java")
     modern_melee = read("server/src/com/openrsc/server/event/rsc/impl/combat/PvmMeleeEvent.java")
     assert legacy_melee.index("applyWeaponPoison(hitter, target, damage);") \
-        < legacy_melee.index("inflictDamage(hitter, target, damage, attackSuppressed);")
+        < legacy_melee.index("inflictDamage(hitter, target, damage, attackSuppressed, false, primaryRoll);")
     assert modern_melee.index("applyWeaponPoison(attackerMob, targetMob, damage);") \
-        < modern_melee.index("inflictDamage(attackerMob, targetMob, damage, attackSuppressed);")
+        < modern_melee.index("final DamageResult primarySettlement=inflictDamage(")
     require_all(inferno_splash, (
         "new CombatEffect(target, CombatEffect.HELLS_INFERNO)",
         "auxiliaryMagicDamage.apply(target, splashDamage)",
@@ -227,7 +226,7 @@ def main() -> int:
         "dev/myworld/assets/runtime/animations/on-entity/explosions/Explosion VFX 1(32x32).png"
     ) == (320, 32)
 
-    print("PASS: KBD tier 10, Balrog tier 11 AOE, Elder Breath AOE/burn, and Balrog impact validated")
+    print("PASS: KBD tier 10, Balrog tier 11 AOE, Elder retaliation and combustion, and Balrog impact validated")
     return 0
 
 
