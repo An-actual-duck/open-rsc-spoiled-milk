@@ -1175,6 +1175,9 @@ public class ActionSender {
 		synchronized(player.getCarriedItems().getInventory().getItems()) {
 			inventorySize = player.getCarriedItems().getInventory().getItems().size();
 			struct.inventorySize = inventorySize;
+			if (player.getAttribute(Inventory.SLOT_LAYOUT_CLIENT_ATTRIBUTE, false)) {
+				struct.displaySlots = player.getCarriedItems().getInventory().displaySlots();
+			}
 			struct.wielded = new int[inventorySize];
 			struct.catalogIDs = new int[inventorySize];
 			struct.amount = new int[inventorySize];
@@ -2076,18 +2079,23 @@ public class ActionSender {
 			// doesn't have the ability to update per item & must send entire inventory
 			sendInventory(player);
 		} else {
+			Inventory inventory = player.getCarriedItems().getInventory();
 			InventoryUpdateStruct struct = new InventoryUpdateStruct();
 			struct.slot = slot;
-			Item item = player.getCarriedItems().getInventory().get(slot);
-			if (item != null) {
+			synchronized (inventory.getItems()) {
+				Item item = inventory.get(slot);
+				if (item == null) {
+					sendRemoveItem(player, slot);
+					return;
+				}
+				if (player.getAttribute(Inventory.SLOT_LAYOUT_CLIENT_ATTRIBUTE, false)) {
+					struct.displaySlot = inventory.displaySlots()[slot];
+				}
 				struct.catalogID = item.getSafeItemId(player);
 				struct.wielded = item.isWielded() ? 1 : 0;
 				struct.noted = item.getNoted() ? 1 : 0;
 				struct.amount = item.getDef(player.getWorld()).isStackable() || item.getNoted() ?
 					displayableStack(player, item.getAmount()) : 0;
-			} else {
-				sendRemoveItem(player, slot);
-				return;
 			}
 			tryFinalizeAndSendPacket(OpcodeOut.SEND_INVENTORY_UPDATEITEM, struct, player);
 		}
@@ -2169,7 +2177,10 @@ public class ActionSender {
 		struct.catalogIDs = new int[itemsInBank];
 		struct.amount = new int[itemsInBank];
 		struct.includesPinMetadata = includePins;
-		if (player.getAttribute(BankFilterTabs.CLIENT_ATTRIBUTE, false)) {
+		if (player.getBank().supportsItemTabs()) {
+			struct.itemTabs = player.getBank().itemTabMemberships(displaySlots);
+			struct.activeItemTab = player.getBank().activeItemTab();
+		} else if (player.getAttribute(BankFilterTabs.CLIENT_ATTRIBUTE, false)) {
 			struct.filterTabs = BankFilterTabs.load(player.getCache());
 		}
 		struct.pinned = new boolean[itemsInBank];

@@ -102,6 +102,20 @@ public final class BankPinLayout {
 			Collections.swap(slots, from, to);
 		}
 
+		return displayOrder(slots);
+	}
+
+	static Rearrangement moveToEnd(Layout layout, Set<Integer> catalogIds) {
+		final List<Slot> retained = new ArrayList<>();
+		final List<Slot> moved = new ArrayList<>();
+		for (Slot slot : layout.getSlots()) {
+			(catalogIds.contains(slot.getCatalogId()) ? moved : retained).add(slot);
+		}
+		retained.addAll(moved);
+		return displayOrder(retained);
+	}
+
+	private static Rearrangement displayOrder(List<Slot> slots) {
 		final List<Integer> sourceOrder = new ArrayList<>();
 		final NavigableMap<Integer, Integer> reorderedPins = new TreeMap<>();
 		for (int slotIndex = 0; slotIndex < slots.size(); slotIndex++) {

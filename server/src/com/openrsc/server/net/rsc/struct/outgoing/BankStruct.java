@@ -12,4 +12,6 @@ public class BankStruct extends AbstractStruct<OpcodeOut> {
 	public boolean includesPinMetadata;
 	public boolean[] pinned;
 	public String[] filterTabs;
+	public int[] itemTabs;
+	public int activeItemTab;
 }
