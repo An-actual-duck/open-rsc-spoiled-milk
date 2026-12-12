@@ -6,7 +6,7 @@ import java.util.UUID;
 
 /** One server-created request identity, retained when that queued request is retried. */
 public final class MarketOperation {
-    public enum Kind { BUY, CREATE, CANCEL, COLLECT, MODERATE, EXPIRE }
+    public enum Kind { BUY, CREATE, CANCEL, COLLECT, MODERATE, EXPIRE, TRADE }
     public final UUID id;
     public final Kind kind;
     public final Player actor;

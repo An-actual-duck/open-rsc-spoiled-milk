@@ -102,9 +102,10 @@ public class MarketJdbcStore {
             c.setAutoCommit(false);
             try {
                 if (receipt(c, op, false)) { c.rollback(); return false; }
-                if (op.actorId > 0) {
+                for (int owner : op.kind == MarketOperation.Kind.TRADE ? new int[]{op.actorId, op.auctionId} : new int[]{op.actorId}) {
+                    if (owner <= 0) continue;
                     try (PreparedStatement s = c.prepareStatement("SELECT id FROM " + table("players") + " WHERE id=?" + (isSqlite(c) ? "" : " FOR UPDATE"))) {
-                        s.setInt(1, op.actorId); try (ResultSet r = s.executeQuery()) { if (!r.next()) throw new SQLException("Auction account no longer exists"); }
+                        s.setInt(1, owner); try (ResultSet r = s.executeQuery()) { if (!r.next()) throw new SQLException("Auction account no longer exists"); }
                     }
                 }
                 bodyRan = true;

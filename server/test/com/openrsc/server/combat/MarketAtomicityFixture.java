@@ -446,6 +446,56 @@ public final class MarketAtomicityFixture {
         check(unresolved&&TimeUnit.NANOSECONDS.toSeconds(System.nanoTime()-start)<8,"blocked resolver times out and fails closed");
         holder.rollback();holder.close();
     }
+    static java.util.List<Integer> savedBalances(CurrentCombatHarness h, Player owner)throws Exception {
+        java.util.List<Integer> result=new ArrayList<>();
+        for(PlayerInventory row:h.server().getDatabase().queryLoadPlayerInvItems(owner.getDatabaseID()))
+            if(row.item.hasCharges()) result.add(row.item.getItemStatus().getCharges().singleBalance());
+        Collections.sort(result);
+        return result;
+    }
+
+    static void cooperativeRecharge(CurrentCombatHarness h, Store store)throws Exception {
+        Player a=player(h), b=player(h);
+        Inventory ia=a.getCarriedItems().getInventory(), ib=b.getCarriedItems().getInventory();
+        int catalog=1662, rune=com.openrsc.server.constants.ItemId.LAW_RUNE.id();
+        for(int balance:new int[]{38,999,742}){
+            Item item=new Item(catalog);
+            item.setRemainingCharges(balance);
+            check((balance==742?ib:ia).add(item,false),"seed duplicate");
+        }
+        persist(a); persist(b);
+        TradeSettlement.Offer stale=new TradeSettlement.Offer(a);
+        stale.select(1,catalog,false,1);
+        ia.get(1).setRemainingCharges(37);
+        check(!new TradeSettlement(stale,new TradeSettlement.Offer(b)).commit(store),"changed offer rejected");
+        ia.get(1).setRemainingCharges(38);
+        TradeSettlement.Offer give=new TradeSettlement.Offer(a);
+        check(give.select(1,catalog,false,1).getItemStatus().getCharges().singleBalance()==38,"exact offer");
+        try{give.select(1,catalog,false,1);throw new AssertionError("duplicate accepted");}
+        catch(IllegalArgumentException expected){}
+        TradeSettlement trade=new TradeSettlement(new TradeSettlement.Offer(b),give);
+        store.failure="between-traders";
+        try{trade.commit(store);throw new AssertionError("interruption missed");}
+        catch(SQLException expected){check(expected.getMessage().contains("between-traders"),expected.toString());}
+        check(ia.size()==3 && ib.size()==2 && savedBalances(h,a).equals(Arrays.asList(38,999))
+            && savedBalances(h,b).equals(Arrays.asList(742)),"two-owner rollback");
+        check(trade.commit(store) && !trade.commit(store),"retry commits exactly once");
+        check(savedBalances(h,b).equals(Arrays.asList(38,742)) && savedBalances(h,a).equals(Arrays.asList(999)),"trade saved");
+        com.openrsc.server.plugins.custom.myworld.skills.enchanting.LawJewelry altar=
+            new com.openrsc.server.plugins.custom.myworld.skills.enchanting.LawJewelry();
+        Item received=ib.get(2);
+        check(!altar.tryRecharge(b,received),"insufficient runes");
+        check(ib.add(new Item(rune,200),false),"seed runes");
+        check(!altar.tryRecharge(b,received.copy()),"stale altar target");
+        check(altar.tryRecharge(b,received) && !altar.tryRecharge(b,received),"one recharge");
+        check(ib.countId(rune)==103,"exact rune cost");
+        TradeSettlement.Offer back=new TradeSettlement.Offer(b);
+        back.select(2,catalog,false,1);
+        check(new TradeSettlement(back,new TradeSettlement.Offer(a)).commit(store),"return");
+        check(savedBalances(h,a).equals(Arrays.asList(999,1000)) && savedBalances(h,b).equals(Arrays.asList(742))
+            && persisted(b.getDatabaseID(),"invitems",rune)==103,"recharged return and unaffected duplicates after reload");
+    }
+
     static void chargeScenarios(CurrentCombatHarness h) throws Exception {
         sql("CREATE TABLE "+P+"player_cache(playerID INTEGER,`key` VARCHAR(128))");
         try(Connection db=open()){new ItemChargeMigration(db,P).run();}
@@ -483,6 +533,7 @@ public final class MarketAtomicityFixture {
         h.server().getDatabase().savePlayerInventory(seller);
         check(h.server().getDatabase().queryLoadPlayerInvItems(seller.getDatabaseID()).length==4,"regular inventory save");
         try(Connection db=open()) {check(new ItemChargeMigration(db,P).run().charges==1038,"reopening market keeps all balances");}
+        cooperativeRecharge(h,store);
     }
 
     public static void main(String[] args)throws Exception{

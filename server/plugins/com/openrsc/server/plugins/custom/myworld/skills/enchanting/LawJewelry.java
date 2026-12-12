@@ -292,28 +292,38 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 		if (item == null || normalizeLawAltarId(obj.getID()) != EnchantingItemEffects.LAW_ALTAR) {
 			return;
 		}
-		final int maxCharges = EnchantingItemEffects.getLawItemMaxCharges(item.getCatalogId());
-		if (maxCharges <= 0) {
-			return;
-		}
-		if (getRemainingCharges(player, item) >= maxCharges) {
-			player.message("That item is already fully charged.");
-			return;
-		}
-
-		if (EnchantingItemEffects.isLawAmulet(item.getCatalogId()) && !chargeLawRunesForAmuletRecharge(player, item, maxCharges)) {
-			return;
-		}
-		if (EnchantingItemEffects.isLawBankingItem(item.getCatalogId()) && !chargeLawRunesForBankingRecharge(player, item, maxCharges)) {
-			return;
-		}
-
-		setRemainingCharges(player, item, maxCharges);
+		if (!tryRecharge(player, item)) return;
 		mes("You hold the jewelry against the altar.");
 		delay();
 		mes("Law energy flows back into it.");
 		delay();
 		player.message("It is fully recharged.");
+	}
+
+	/** Resolve the exact carried copy before spending any runes. */
+	public boolean tryRecharge(final Player player, final Item item) {
+		synchronized (player.getEconomicStateLock()) {
+			if (item == null || item.getNoted() || item.getAmount() != 1
+				|| player.getCarriedItems().getInventory().getItems().stream().noneMatch(i -> i == item)) return false;
+			final int maxCharges = EnchantingItemEffects.getLawItemMaxCharges(item.getCatalogId());
+			if (maxCharges <= 0) {
+				return false;
+			}
+			if (getRemainingCharges(player, item) >= maxCharges) {
+				player.message("That item is already fully charged.");
+				return false;
+			}
+
+			if (EnchantingItemEffects.isLawAmulet(item.getCatalogId()) && !chargeLawRunesForAmuletRecharge(player, item, maxCharges)) {
+				return false;
+			}
+			if (EnchantingItemEffects.isLawBankingItem(item.getCatalogId()) && !chargeLawRunesForBankingRecharge(player, item, maxCharges)) {
+				return false;
+			}
+
+			setRemainingCharges(player, item, maxCharges);
+			return true;
+		}
 	}
 
 	private boolean chargeLawRunesForAmuletRecharge(final Player player, final Item item, final int maxCharges) {
