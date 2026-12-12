@@ -177,6 +177,7 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 					if (player.accessingBank()) ActionSender.showBank(player);
 				}
 				break;
+			case BANK_PLACE_ITEM:
 			case BANK_MOVE_CATEGORY:
 			case BANK_SORT_TAB:
 			case BANK_SELECT_ITEM_TAB:
@@ -453,6 +454,9 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 		if (!bank.supportsItemTabs() || !player.accessingBank() || BankHandler.bankInteractionBlocked(player)) return;
 		boolean changed;
 		switch (option) {
+			case BANK_PLACE_ITEM:
+				changed = bank.placeInGap(payload.slot, payload.id, payload.to, payload.bankCell);
+				break;
 			case BANK_SELECT_ITEM_TAB:
 				changed = bank.selectItemTab(payload.to);
 				break;

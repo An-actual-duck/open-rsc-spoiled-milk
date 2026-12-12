@@ -269,7 +269,8 @@ final class OpenGLInputBridge implements AutoCloseable {
 		for (int i = 0; i < mouseButtonDown.length; i++) {
 			if (mouseButtonDown[i]) {
 				mouseButtonDown[i] = false;
-				postMouseEvent(MouseEvent.MOUSE_RELEASED, x, y, mouseButtonIndexToAwtButton(i));
+				// Focus loss is a cancellation, never a drop on the last hovered item.
+				postMouseEvent(MouseEvent.MOUSE_RELEASED, i == 0 ? -1 : x, i == 0 ? -1 : y, mouseButtonIndexToAwtButton(i));
 			}
 		}
 
@@ -406,17 +407,10 @@ final class OpenGLInputBridge implements AutoCloseable {
 			false,
 			button);
 
-		EventQueue.invokeLater(() -> {
-			if (id == MouseEvent.MOUSE_PRESSED) {
-				applet.getMouseHandler().mousePressed(event);
-			} else if (id == MouseEvent.MOUSE_RELEASED) {
-				applet.getMouseHandler().mouseReleased(event);
-			} else if (id == MouseEvent.MOUSE_DRAGGED) {
-				applet.getMouseHandler().mouseDragged(event);
-			} else if (id == MouseEvent.MOUSE_MOVED) {
-				applet.getMouseHandler().mouseMoved(event);
-			}
-		});
+		// Snapshot GLFW state now. AWT modifier conversion and event queue delay
+		// must not determine which button ended an item drag.
+		boolean leftDown = mouseButtonDown[0];
+		EventQueue.invokeLater(() -> applet.getMouseHandler().nativePointer(event, button, leftDown));
 	}
 
 	private void postMouseWheelEvent(int x, int y, int wheelRotation, double preciseWheelRotation) {

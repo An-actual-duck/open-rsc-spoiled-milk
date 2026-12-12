@@ -58,6 +58,7 @@ public final class CustomBankInterface extends BankInterface {
 	private int pressedTab = -1;
 	private long itemPressedAt;
 	private boolean itemHeld;
+	private int pressX, pressY;
 	private boolean desktopItemPress;
 	private BankRelease desktopRelease;
 	private ItemSlotGrid bankItemGrid;
@@ -431,8 +432,8 @@ public final class CustomBankInterface extends BankInterface {
 				mc.setMouseClick(0);
 				return true;
 			}
-			workspace.drawFilters();
 			workspace.drawCatalog();
+			workspace.drawFilters();
 			drawWorkspaceActions(view);
 			if (!mc.isShowDialogBank()) return true;
 		}
@@ -441,7 +442,8 @@ public final class CustomBankInterface extends BankInterface {
 		hoveredBankSlot = hoveredCarriedSlot = -1;
 		if ((pressedItem != null || pressedTab >= 0) && (itemPressDown() || desktopRelease != null)) {
 			long now = desktopRelease == null ? System.nanoTime() : desktopRelease.when;
-			itemHeld = ItemDrag.hasHeld(itemPressedAt, now);
+			itemHeld = ItemDrag.hasHeld(itemPressedAt, now) || (desktopItemPress &&
+				(desktopRelease == null ? movedFromPress(mc.getMouseX(), mc.getMouseY()) : desktopRelease.moved));
 		}
 		drawStock(view);
 
@@ -469,6 +471,9 @@ public final class CustomBankInterface extends BankInterface {
 	private void drawStock(BankWorkspaceLayout view) {
 		ArrayList<BankItem> searchList = view == null ? itemsInCurrentTab(filteredBankItems(), 10) : workspace.stock();
 		boolean filtersActive = filtersActive();
+		int scrollSize = searchList.size();
+		if (itemTabs.gaps != null && !filtersActive && itemTabs.manual() && scrollSize > 0)
+			scrollSize += view == null ? 10 : view.stockColumns;
 		if (view == null && (filtersActive || hasItemTabs()) && mc.bankPage != 0) {
 			mc.bankPage = 0;
 		}
@@ -477,11 +482,11 @@ public final class CustomBankInterface extends BankInterface {
 
 		// Scrollable first page
 		if (view != null) {
-			bankSlotStart = workspace.stockStart(searchList.size());
+			bankSlotStart = workspace.stockStart(scrollSize);
 		} else if (mc.bankPage == 0) {
 			bank.clearList(bankScroll);
 			bank.show(bankScroll);
-			bankCount = BankWorkspace.rows(searchList.size(), 10);
+			bankCount = BankWorkspace.rows(scrollSize, 10);
 			for (int i = 0; i < bankCount; i++) {
 				bank.setListEntry(bankScroll, i, "", 0, (String) null, (String) null);
 			}
@@ -545,13 +550,13 @@ public final class CustomBankInterface extends BankInterface {
 				bankSlotStart++;
 			}
 			int first = bankSlotStart - columns;
-			if (first > 0 && first < searchList.size() && itemTabs.boundary(searchList.get(first), searchList.get(first - 1))) {
+			if (first > 0 && first < searchList.size() && itemTabs.boundary(first)) {
 				mc.getSurface().drawLineHoriz(stockX, stockY + verticalSlots * tileHeight - 1, columns * tileWidth, BankWorkspace.GOLD);
 			}
 		}
 		if (view != null) {
 			if (!itemTabs.hint().isEmpty()) drawWorkspaceStockHint(view, itemTabs.hint());
-			workspace.drawStockFooter(searchList.size(), mc.bankItemsMax);
+			workspace.drawStockFooter(scrollSize, mc.bankItemsMax);
 		}
 	}
 
@@ -1215,6 +1220,10 @@ public final class CustomBankInterface extends BankInterface {
 		return itemTabs.supported();
 	}
 
+	public void setTabGaps(byte[][] gaps) {
+		itemTabs.gaps = gaps;
+	}
+
 	public void setTabSorts(int[] modes) {
 		itemTabs.sorts = modes;
 		contentsRevision++;
@@ -1225,7 +1234,7 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	ArrayList<BankItem> itemsInCurrentTab(ArrayList<BankItem> items, int columns) {
-		return itemTabs.filter(items, columns);
+		return itemTabs.filter(items, columns, filtersActive());
 	}
 
 	boolean drawItemTabs(int left, int top, int width, int height, int font) {
@@ -1350,8 +1359,10 @@ public final class CustomBankInterface extends BankInterface {
 
 	private void drawWorkspaceStockHint(BankWorkspaceLayout view, String name) {
 		int top = view.stock.y - view.line - 3;
-		mc.getSurface().drawBoxAlpha(view.stock.x, top, view.stock.width, view.line + 2, InterfacePalette.PANEL, 245);
-		workspace.draw(workspace.fit(name, view.stock.width), view.stock.x, view.stock.y - 5, view.font, BankWorkspace.GOLD);
+		int width = hasItemTabs() ? view.sort.x - view.stock.x - view.gap : view.stock.width;
+		if (width <= 0) return;
+		mc.getSurface().drawBoxAlpha(view.stock.x, top, width, view.line + 2, InterfacePalette.PANEL, 245);
+		workspace.draw(workspace.fit(name, width), view.stock.x, view.stock.y - 5, view.font, BankWorkspace.GOLD);
 	}
 
 	private void drawWorkspaceActions(BankWorkspaceLayout view) {
@@ -1420,13 +1431,15 @@ public final class CustomBankInterface extends BankInterface {
 		Rectangle area = view.carried;
 		String title = equipmentMode ? "Worn equipment" : "Carried items";
 		workspace.draw(title, area.x, area.y - 3, view.font, BankWorkspace.MUTED);
-		int columns = Math.max(1, area.width / BankWorkspaceLayout.size(48));
-		int tileWidth = area.width / columns;
-		int gridSpace = area.height - view.actionButton - view.actionGap;
+		int width = area.width - view.scrollWidth - view.gap;
+		int columns = Math.max(1, width / BankWorkspaceLayout.size(48));
+		int tileWidth = width / columns;
+		int gridSpace = area.height;
 		int tileHeight = Math.min(Math.max(view.line + 6, gridSpace),
-			Math.max(view.line + 6, BankWorkspaceLayout.size(view.actionButton < view.button ? 30 : 35)));
+			Math.max(view.line + 6, BankWorkspaceLayout.size(view.actionButton < view.button ? 30 : 39)));
 		int count = equipmentMode ? Math.min(S_PLAYER_SLOT_COUNT, equipmentViewOrder.length) : mc.getInventoryCapacity();
 		int rows = Math.max(1, gridSpace / tileHeight);
+		tileHeight = gridSpace / rows;
 		int start = workspace.carriedStart(count, columns, rows);
 		if (!equipmentMode) {
 			carriedItemGrid = new ItemSlotGrid(area.x, area.y, tileWidth, tileHeight, columns,
@@ -1449,7 +1462,6 @@ public final class CustomBankInterface extends BankInterface {
 				}
 			}
 		}
-		workspace.carriedPages(count, columns, rows);
 	}
 
 	private void drawWorkspaceInventorySlot(BankWorkspaceLayout view, int slot, int x, int y,
@@ -1518,8 +1530,12 @@ public final class CustomBankInterface extends BankInterface {
 
 	/** Desktop mouse capture uses the last drawn slots and survives until the actual release event. */
 	public synchronized boolean beginItemPress(int x, int y) {
+		// A new press cannot belong to an unreleased previous gesture.
+		cancelOrphanedPress();
 		if (!mc.isShowDialogBank() || presetMode || !workspaceCanClick()
 			|| mc.controlPressed || mc.shiftPressed) return false;
+		pressX = x;
+		pressY = y;
 		int tab = itemTabs.tabAt(x, y);
 		if (itemTabs.isCustomTab(tab)) {
 			pressedTab = tab;
@@ -1544,13 +1560,22 @@ public final class CustomBankInterface extends BankInterface {
 		desktopItemPress = true;
 	}
 
+	private boolean movedFromPress(int x, int y) {
+		return Math.abs(x - pressX) >= 8 || Math.abs(y - pressY) >= 8;
+	}
+
 	public synchronized boolean endItemPress(int x, int y) {
 		if (!desktopItemPress || desktopRelease != null) return false;
 		int stockIndex = bankItemGrid == null ? -1 : bankItemGrid.slotAt(x, y);
 		int bankSlot = stockIndex >= 0 && stockIndex < visibleStock.size() && visibleStock.get(stockIndex) != null ? visibleStock.get(stockIndex).bankID : -1;
 		int carriedSlot = carriedItemGrid == null ? -1 : carriedItemGrid.slotAt(x, y);
-		desktopRelease = new BankRelease(System.nanoTime(), bankSlot, carriedSlot, itemTabs.tabAt(x, y), stockIndex >= 0);
+		desktopRelease = new BankRelease(System.nanoTime(), bankSlot, carriedSlot, itemTabs.tabAt(x, y), stockIndex, movedFromPress(x, y));
 		return true;
+	}
+
+	public synchronized void cancelOrphanedPress() {
+		// Preserve completed drops queued for the next render.
+		if (desktopItemPress && desktopRelease == null) cancelItemPress();
 	}
 
 	public synchronized boolean capturesItemPress() {
@@ -1573,14 +1598,16 @@ public final class CustomBankInterface extends BankInterface {
 		final int bankSlot;
 		final int carriedSlot;
 		final int tab;
-		final boolean overStock;
+		final int stockIndex;
+		final boolean moved;
 
-		BankRelease(long when, int bankSlot, int carriedSlot, int tab, boolean overStock) {
+		BankRelease(long when, int bankSlot, int carriedSlot, int tab, int stockIndex, boolean moved) {
+			this.moved = moved;
 			this.when = when;
 			this.bankSlot = bankSlot;
 			this.carriedSlot = carriedSlot;
 			this.tab = tab;
-			this.overStock = overStock;
+			this.stockIndex = stockIndex;
 		}
 	}
 
@@ -1609,16 +1636,18 @@ public final class CustomBankInterface extends BankInterface {
 			}
 			return;
 		}
+		int stockIndex = desktopRelease != null ? desktopRelease.stockIndex
+			: bankItemGrid == null ? -1 : bankItemGrid.slotAt(mc.getMouseX(), mc.getMouseY());
 		int targetTab = desktopRelease == null ? itemTabs.tabAt(mc.getMouseX(), mc.getMouseY()) : desktopRelease.tab;
 		if (desktopRelease != null) {
 			hoveredBankSlot = desktopRelease.bankSlot;
 			hoveredCarriedSlot = desktopRelease.carriedSlot;
-			pointerOverBankStock = desktopRelease.overStock;
+			pointerOverBankStock = stockIndex >= 0;
 		}
 		cancelItemPress();
 		mc.setMouseClick(0);
 		if (item == null) return;
-		if (itemHeld) dropBankItem(workspaceLayout, source, item, targetTab);
+		if (itemHeld) dropBankItem(workspaceLayout, source, item, targetTab, stockIndex);
 		else if (source.slot == (source.bank ? hoveredBankSlot : hoveredCarriedSlot)) {
 			transferOnClick(workspaceLayout, source, item);
 		}
@@ -1631,7 +1660,7 @@ public final class CustomBankInterface extends BankInterface {
 		return index >= 0 ? mc.getInventoryItem(index) : null;
 	}
 
-	private void dropBankItem(boolean workspaceLayout, WorkspaceItem source, Item item, int targetTab) {
+	private void dropBankItem(boolean workspaceLayout, WorkspaceItem source, Item item, int targetTab, int stockIndex) {
 		if (targetTab >= 0) {
 			if (source.bank) {
 				itemTabs.move(source.slot, source.id, targetTab);
@@ -1642,10 +1671,16 @@ public final class CustomBankInterface extends BankInterface {
 			return;
 		}
 		boolean rearrange = workspaceLayout || organizeMode != 0;
-		if (source.bank) {
+		if (source.bank && hoveredCarriedSlot >= 0) {
+			transferOnClick(workspaceLayout, source, item);
+		} else if (source.bank) {
 			boolean insert = workspaceLayout ? insertBankItems : organizeMode == 2;
-			if (rearrange && !filtersActive() && itemTabs.manual() && hoveredBankSlot >= 0 && source.slot != hoveredBankSlot) {
-				sendBankReorder(insert ? 3 : 2, source, hoveredBankSlot);
+			if (rearrange && !filtersActive() && itemTabs.manual()) {
+				if (hoveredBankSlot < 0) {
+					itemTabs.place(source.slot, source.id, stockIndex);
+				} else if (source.slot != hoveredBankSlot) {
+					sendBankReorder(insert ? 3 : 2, source, hoveredBankSlot);
+				}
 			}
 		} else if (hoveredCarriedSlot >= 0) {
 			if (rearrange) mc.sendInventoryReorder(source.slot, hoveredCarriedSlot, !workspaceLayout && organizeMode == 2);

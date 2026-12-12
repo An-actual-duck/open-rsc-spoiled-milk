@@ -5,6 +5,8 @@ import com.openrsc.client.entityhandling.defs.ItemDef;
 import com.openrsc.client.entityhandling.instances.Item;
 import com.openrsc.client.model.Sprite;
 import com.openrsc.interfaces.misc.CustomBankInterface;
+import java.awt.event.MouseEvent;
+import orsc.net.Network_Socket;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
@@ -17,8 +19,8 @@ import sun.misc.Unsafe;
 
 /** Exercises desktop item capture and checks the real client raster for the held sprite. */
 public final class BankItemGhostFixture {
-	private static final int WIDTH = 960;
-	private static final int HEIGHT = 540;
+	private static final int WIDTH = Integer.getInteger("fixture.width", 960);
+	private static final int HEIGHT = Integer.getInteger("fixture.height", 540);
 	private static final int BACKGROUND = 0x182634;
 	private static final int ITEM_ID = 1;
 
@@ -66,6 +68,8 @@ public final class BankItemGhostFixture {
 		field(mudclient.class, "bank").set(client, bank);
 		Method drawInventory = method(mudclient.class, "drawUiTab1", int.class, boolean.class);
 		for (boolean preview : new boolean[]{false, true}) {
+			Config.S_WANT_BANK_PRESETS = preview;
+			Config.S_WANT_BANK_NOTES = preview;
 			ChatPanelLayout chat = preview ? new ChatPanelLayout(WIDTH, HEIGHT, GameInterfaceSettings.Size.STANDARD,
 				GameInterfaceSettings.TextSize.STANDARD, 14, 14, 50) : null;
 			field(mudclient.class, "chatLayout").set(client, chat);
@@ -101,6 +105,7 @@ public final class BankItemGhostFixture {
 			render(surface, () -> drawInventory.invoke(client, -15252, false));
 			check(!hasGhost(surface, client), "backpack release clears ghost");
 			checkManualBankTabs(client, bank, surface);
+			if (preview) checkNativeDrag(allocator, client, bank);
 		}
 		System.out.println("PASS: held item centered on the pointer in the bank and backpack in both desktop layouts");
 	}
@@ -117,7 +122,38 @@ public final class BankItemGhostFixture {
 		check(visible.size() == 1 && field(visible.get(0).getClass(), "bankID").getInt(visible.get(0)) == 1,
 			"the selected tab displays the assigned bank slot");
 
+		PacketHandler handler = new PacketHandler(client);
+		RSBuffer_Bits packet = new RSBuffer_Bits(128);
+		packet.putShort(2);
+		packet.putShort(300);
+		for (int slot = 0; slot < 2; slot++) {
+			packet.putShort(ITEM_ID);
+			packet.putInt(1);
+			if (Config.CLIENT_VERSION >= 10047) packet.putByte(0);
+		}
+		packet.putByte(0); // filter count
+		packet.putByte(1); // selected tab
+		packet.putByte(0);
+		packet.putByte(1);
+		for (int tab = 0; tab < 10; tab++) packet.putByte(0);
+		for (int tab = 0; tab < 10; tab++) {
+			packet.putShort(tab == 1 ? 1 : 0);
+			if (tab == 1) packet.putByte(7);
+		}
+		int length = packet.packetEnd;
+		packet.packetEnd = 0;
+		field(PacketHandler.class, "packetsIncoming").set(handler, packet);
+		method(PacketHandler.class, "showBank", int.class).invoke(handler, length);
+		check(packet.packetEnd == length, "bank packet consumed including gap masks");
+		bank.onRender();
+		visible = (java.util.List<?>) displayed.get(bank);
+		check(visible.size() == 4 && visible.get(0) == null && visible.get(2) == null && visible.get(3) != null,
+			"manual gaps are visible before the first stack");
+		bank.setTabGaps(null);
+		bank.setTabSorts(new int[10]);
+		bank.onRender();
 		Object tabStrip = field(CustomBankInterface.class, "itemTabs").get(bank);
+		if (bank.usesWorkspace()) checkSidebars(client, bank, tabStrip);
 		ItemSlotGrid tabs = (ItemSlotGrid) field(tabStrip.getClass(), "hitBoxes").get(tabStrip);
 		positionPointer(client, tabs, 1);
 		check(bank.beginItemPress(client.mouseX, client.mouseY), "the custom tab captures a drag");
@@ -156,6 +192,89 @@ public final class BankItemGhostFixture {
 		client.setShowDialogBank(false);
 	}
 
+	private static void checkSidebars(mudclient client, CustomBankInterface bank, Object tabs) throws Exception {
+		Object workspace = field(CustomBankInterface.class, "workspace").get(bank);
+		Object layout = field(workspace.getClass(), "layout").get(workspace);
+		Object filters = field(workspace.getClass(), "filterSidebar").get(workspace);
+		java.awt.Rectangle area = (java.awt.Rectangle) field(filters.getClass(), "scrollArea").get(filters);
+		java.awt.Rectangle carried = (java.awt.Rectangle) field(layout.getClass(), "carried").get(layout);
+		java.awt.Rectangle sort = (java.awt.Rectangle) field(layout.getClass(), "sort").get(layout);
+		java.awt.Rectangle stock = (java.awt.Rectangle) field(layout.getClass(), "stock").get(layout);
+		check(sort.y + sort.height <= stock.y && sort.x + sort.width == stock.x + stock.width, "sort above grid");
+		Field first = field(filters.getClass(), "firstRow");
+		Field row = field(workspace.getClass(), "carriedRow");
+		for (java.awt.Rectangle box : new java.awt.Rectangle[]{area, carried}) {
+			Field current = box == area ? first : row;
+			Object owner = box == area ? filters : workspace;
+			client.mouseX = box.x + box.width - 6;
+			client.mouseY = box.y + 4;
+			bank.scrollWorkspace(1);
+			bank.onRender();
+			check(current.getInt(owner) == 1, "side wheel scroll " + box + " row " + current.getInt(owner));
+			bank.scrollWorkspace(-1);
+			bank.onRender();
+			client.setMouseButtonDown(1);
+			bank.onRender();
+			client.mouseY = box.y + box.height - 1;
+			bank.onRender();
+			check(current.getInt(owner) > 0, "drag sidebar thumb");
+			check((box == area ? row.getInt(workspace) : first.getInt(filters)) == 0, "other list unchanged");
+			client.mouseY = box.y + 4;
+			bank.onRender();
+			client.setMouseButtonDown(0);
+			bank.onRender();
+		}
+		client.mouseX = sort.x + 5;
+		client.mouseY = sort.y + 5;
+		client.setMouseClick(1);
+		bank.onRender();
+		check(field(tabs.getClass(), "sorting").getBoolean(tabs), "sort opens");
+		check(field(tabs.getClass(), "menuY").getInt(tabs) == sort.y + sort.height, "menu opens downward");
+		client.setMouseClick(2);
+		bank.onRender();
+		check(!field(tabs.getClass(), "sorting").getBoolean(tabs), "menu dismisses");
+	}
+
+	private static void checkNativeDrag(Unsafe allocator, mudclient client, CustomBankInterface bank) throws Exception {
+		ORSCApplet applet = (ORSCApplet) allocator.allocateInstance(ORSCApplet.class);
+		field(ORSCApplet.class, "mudclient").set(null, client);
+		ORSCApplet.MouseHandler mouse = applet.new MouseHandler();
+		client.packetHandler = new PacketHandler(client);
+		client.setShowDialogBank(true);
+		bank.resetBank();
+		bank.addBank(0, 1, 3, false);
+		bank.addBank(1, 2, 1, false);
+		bank.setTabGaps(new byte[10][0]);
+		bank.receiveItemTabs(new int[]{0, 0}, 0, true);
+		bank.onRender();
+		java.awt.Canvas window = new java.awt.Canvas();
+		for (int action = 0; action < 5; action++) {
+			Network_Socket stream = (Network_Socket) allocator.allocateInstance(Network_Socket.class);
+			stream.bufferBits = new RSBuffer_Bits(128);
+			client.packetHandler.setClientStream(stream);
+			ItemSlotGrid grid = (ItemSlotGrid) field(CustomBankInterface.class, "bankItemGrid").get(bank);
+			positionPointer(client, grid, 0);
+			field(CustomBankInterface.class, "insertBankItems").setBoolean(bank, action == 1);
+			mouse.nativePointer(new MouseEvent(window, MouseEvent.MOUSE_PRESSED, 0, 0, client.mouseX, client.mouseY,
+				1, false, MouseEvent.BUTTON1), MouseEvent.BUTTON1, true);
+			check(bank.capturesItemPress(), "native press without focus change");
+			mouse.mouseMoved(new MouseEvent(window, MouseEvent.MOUSE_MOVED, 0, 0, 0, 0, 0, false));
+			check(bank.capturesItemPress(), "stray Swing motion cannot steal native drag");
+			if (action == 3) grid = (ItemSlotGrid) field(CustomBankInterface.class, "carriedItemGrid").get(bank);
+			if (action == 4) {
+				Object strip = field(CustomBankInterface.class, "itemTabs").get(bank);
+				grid = (ItemSlotGrid) field(strip.getClass(), "hitBoxes").get(strip);
+			}
+			positionPointer(client, grid, action == 2 ? 5 : 1);
+			mouse.nativePointer(new MouseEvent(window, MouseEvent.MOUSE_RELEASED, 0, 0, client.mouseX, client.mouseY,
+				1, false, MouseEvent.NOBUTTON), MouseEvent.BUTTON1, false);
+			bank.onRender();
+			byte[] sent = stream.bufferBits.dataBuffer;
+			check((sent[2] & 255) == (action == 3 ? 22 : 199), "drop packet " + action);
+			if (action != 3) check(sent[3] == new int[]{2,3,44,0,39}[action], "drop operation " + action);
+		}
+	}
+
 	private static void checkSlotPackets(mudclient client) throws Exception {
 		PacketHandler packets = new PacketHandler(client);
 		applyInventoryPacket(packets, "updateInventory", 0x81, 2, 0, ITEM_ID, 0, 0);
@@ -187,6 +306,10 @@ public final class BankItemGhostFixture {
 		positionPointer(client, (ItemSlotGrid) field(CustomBankInterface.class, gridField).get(bank), cell);
 		render(surface, bank::onRender);
 		check(!hasGhost(surface, client), label + " before press");
+		check(bank.beginItemPress(client.mouseX, client.mouseY), "first press");
+		bank.cancelOrphanedPress();
+		check(!bank.capturesItemPress(), "button-up motion cancels a lost release");
+		check(bank.beginItemPress(client.mouseX, client.mouseY), "retry press");
 		check(bank.beginItemPress(client.mouseX, client.mouseY), "capture " + label + " press");
 		render(surface, bank::onRender);
 		check(!hasGhost(surface, client), label + " before hold");
@@ -197,6 +320,8 @@ public final class BankItemGhostFixture {
 		render(surface, bank::onRender);
 		check(hasGhost(surface, client), label + " ghost follows pointer outside the grid");
 		bank.endItemPress(-1, -1);
+		bank.cancelOrphanedPress();
+		check(field(CustomBankInterface.class, "desktopRelease").get(bank) != null, "queued release preserved");
 		render(surface, bank::onRender);
 		check(!hasGhost(surface, client), label + " release clears ghost");
 	}
