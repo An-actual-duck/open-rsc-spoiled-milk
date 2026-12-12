@@ -119,6 +119,36 @@ public final class BankItemGhostFixture {
 		check(visible.size() == 1 && field(visible.get(0).getClass(), "bankID").getInt(visible.get(0)) == 1,
 			"the selected tab displays the assigned bank slot");
 
+		PacketHandler handler = new PacketHandler(client);
+		RSBuffer_Bits packet = new RSBuffer_Bits(128);
+		packet.putShort(2);
+		packet.putShort(300);
+		for (int slot = 0; slot < 2; slot++) {
+			packet.putShort(ITEM_ID);
+			packet.putInt(1);
+			if (Config.CLIENT_VERSION >= 10047) packet.putByte(0);
+		}
+		packet.putByte(0); // filter count
+		packet.putByte(1); // selected tab
+		packet.putByte(0);
+		packet.putByte(1);
+		for (int tab = 0; tab < 10; tab++) packet.putByte(0);
+		for (int tab = 0; tab < 10; tab++) {
+			packet.putShort(tab == 1 ? 1 : 0);
+			if (tab == 1) packet.putByte(7);
+		}
+		int length = packet.packetEnd;
+		packet.packetEnd = 0;
+		field(PacketHandler.class, "packetsIncoming").set(handler, packet);
+		method(PacketHandler.class, "showBank", int.class).invoke(handler, length);
+		check(packet.packetEnd == length, "bank packet consumed including gap masks");
+		bank.onRender();
+		visible = (java.util.List<?>) displayed.get(bank);
+		check(visible.size() == 4 && visible.get(0) == null && visible.get(2) == null && visible.get(3) != null,
+			"manual gaps are visible before the first stack");
+		bank.setTabGaps(null);
+		bank.setTabSorts(new int[10]);
+		bank.onRender();
 		Object tabStrip = field(CustomBankInterface.class, "itemTabs").get(bank);
 		if (bank.usesWorkspace()) checkSidebars(client, bank, tabStrip);
 		ItemSlotGrid tabs = (ItemSlotGrid) field(tabStrip.getClass(), "hitBoxes").get(tabStrip);
@@ -233,6 +263,10 @@ public final class BankItemGhostFixture {
 		positionPointer(client, (ItemSlotGrid) field(CustomBankInterface.class, gridField).get(bank), cell);
 		render(surface, bank::onRender);
 		check(!hasGhost(surface, client), label + " before press");
+		check(bank.beginItemPress(client.mouseX, client.mouseY), "first press");
+		bank.cancelOrphanedPress();
+		check(!bank.capturesItemPress(), "button-up motion cancels a lost release");
+		check(bank.beginItemPress(client.mouseX, client.mouseY), "retry press");
 		check(bank.beginItemPress(client.mouseX, client.mouseY), "capture " + label + " press");
 		render(surface, bank::onRender);
 		check(!hasGhost(surface, client), label + " before hold");
@@ -243,6 +277,8 @@ public final class BankItemGhostFixture {
 		render(surface, bank::onRender);
 		check(hasGhost(surface, client), label + " ghost follows pointer outside the grid");
 		bank.endItemPress(-1, -1);
+		bank.cancelOrphanedPress();
+		check(field(CustomBankInterface.class, "desktopRelease").get(bank) != null, "queued release preserved");
 		render(surface, bank::onRender);
 		check(!hasGhost(surface, client), label + " release clears ghost");
 	}

@@ -305,7 +305,19 @@ public class Bank {
 					itemTabs.assign(catalogId, tab);
 					itemTabs.save(player.getCache());
 				}
+				boolean refill = player.getBank() == this && supportsItemTabs() && player.accessingBank()
+					&& !existingCatalog && !hasEmptyPin(catalogId);
 				list.add(itemToAdd);
+				if (refill) {
+					int group = itemTabs.tabOf(catalogId);
+					int ordinal = itemTabs.fillFirstGap(group);
+					if (ordinal >= 0) {
+						List<Integer> slots = tabSlots(getDisplaySlotsInternal(), group);
+						if (ordinal < slots.size() - 1)
+							rearrangeDisplaySlots(slots.get(slots.size() - 1), slots.get(ordinal), true);
+						itemTabs.save(player.getCache());
+					}
+				}
 
 				// Update the client bank
 				updateCustomBankOrSlot(updateClient, list.size() - 1, itemToAdd, itemToAdd.getAmount());
@@ -405,6 +417,15 @@ public class Bank {
 		final boolean removingPinnedItem = displaySlot >= 0 && getDisplaySlotInternal(displaySlot).isPinned();
 
 		if (amountToRemove == bankItem.getAmount()) {
+			if (!removingPinnedItem && displaySlot >= 0 && player.getBank() == this && supportsItemTabs()) {
+				int tab = itemTabs.tabOf(bankItem.getCatalogId());
+				List<Integer> group = tabSlots(getDisplaySlotsInternal(), tab);
+				int ordinal = group.indexOf(displaySlot);
+				if (ordinal >= 0 && ordinal < group.size() - 1) {
+					itemTabs.vacate(tab, ordinal);
+					itemTabs.save(player.getCache());
+				}
+			}
 			list.remove(bankItemIndex);
 			if (!removingPinnedItem && displaySlot >= 0) shiftPinsAfterRemovedDisplaySlot(displaySlot);
 			normalizePinnedSlots();
@@ -646,6 +667,48 @@ public class Bank {
 		}
 	}
 
+	private List<Integer> tabSlots(List<DisplaySlot> display, int tab) {
+		List<Integer> slots = new ArrayList<>();
+		for (int i = 0; i < display.size(); i++)
+			if (itemTabs.tabOf(display.get(i).getCatalogId()) == tab) slots.add(i);
+		return slots;
+	}
+
+	public byte[][] tabGaps() {
+		synchronized (list) { return itemTabs.gapMasks(); }
+	}
+
+	public boolean placeInGap(int slot, int expectedId, int tab, int cell) {
+		synchronized (list) {
+			if (!supportsItemTabs() || cell < 0 || cell >= player.getWorld().getMaxBankSize()) return false;
+			List<DisplaySlot> display = getDisplaySlotsInternal();
+			if (slot < 0 || slot >= display.size() || display.get(slot).getCatalogId() != expectedId) return false;
+			int from = itemTabs.tabOf(expectedId);
+			if (itemTabs.active() != 0 && itemTabs.active() != from) return false;
+			List<Integer> group = tabSlots(display, tab);
+			if (from != tab && display.stream().filter(entry -> entry.getCatalogId() == expectedId).count() > 1) return false;
+			int ordinal = group.indexOf(slot);
+			int to = itemTabs.place(tab, group.size(), ordinal, cell);
+			if (to < 0) return false;
+			if (from != tab) {
+				itemTabs.vacate(from, tabSlots(display, from).indexOf(slot));
+				itemTabs.assign(expectedId, tab);
+				// Insert before the next item, accounting for removal of the source.
+				if (to == group.size()) moveTabItemsToEnd(Collections.singleton(expectedId));
+				else {
+					int next = group.get(to);
+					int index = next - (slot < next ? 1 : 0);
+					if (slot != index) rearrangeDisplaySlots(slot, index, true);
+				}
+			} else if (ordinal != to) {
+				rearrangeDisplaySlots(slot, group.get(to), true);
+			}
+			refreshItemTabs();
+			itemTabs.save(player.getCache());
+			return true;
+		}
+	}
+
 	public int[] tabSorts() {
 		synchronized (list) { return itemTabs.sorts(); }
 	}
@@ -736,9 +799,17 @@ public class Bank {
 	}
 
 	private void refreshItemTabs() {
-		Set<Integer> present = new HashSet<>(pinnedSlots.values());
+		Set<Integer> present = new HashSet<>();
 		for (Item item : list) present.add(item.getCatalogId());
-		if (itemTabs.retain(present)) itemTabs.save(player.getCache());
+		Set<Integer> emptyPins = new HashSet<>(pinnedSlots.values());
+		emptyPins.removeAll(present);
+		present.addAll(emptyPins);
+		boolean changed = itemTabs.retain(present);
+		int[] counts = new int[BankItemTabs.LIMIT + 1];
+		for (Item item : list) counts[itemTabs.tabOf(item.getCatalogId())]++;
+		for (int id : emptyPins) counts[itemTabs.tabOf(id)]++;
+		for (int tab = 0; tab < counts.length; tab++) changed |= itemTabs.trim(tab, counts[tab]);
+		if (changed) itemTabs.save(player.getCache());
 	}
 
 

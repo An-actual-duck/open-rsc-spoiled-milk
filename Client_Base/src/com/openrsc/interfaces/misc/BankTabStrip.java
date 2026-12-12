@@ -217,8 +217,27 @@ final class BankTabStrip {
 		hitBoxes = null;
 	}
 
-	ArrayList<BankInterface.BankItem> filter(ArrayList<BankInterface.BankItem> items, int columns) {
+	byte[][] gaps;
+	private final int[] starts = new int[LIMIT + 1];
+
+	void place(int slot, int catalog, int index) {
+		if (gaps == null || index < 0) return;
+		for (int tab = LIMIT; tab >= 0; tab--) {
+			if (starts[tab] < 0 || starts[tab] > index) continue;
+			client.packetHandler.getClientStream().newPacket(199);
+			client.packetHandler.getClientStream().bufferBits.putByte(44);
+			client.packetHandler.getClientStream().bufferBits.putShort(slot);
+			client.packetHandler.getClientStream().bufferBits.putShort(catalog);
+			client.packetHandler.getClientStream().bufferBits.putByte(tab);
+			client.packetHandler.getClientStream().bufferBits.putShort(index - starts[tab]);
+			client.packetHandler.getClientStream().finishPacket();
+			return;
+		}
+	}
+
+	ArrayList<BankInterface.BankItem> filter(ArrayList<BankInterface.BankItem> items, int columns, boolean filtered) {
 		if (!supported()) return items;
+		java.util.Arrays.fill(starts, -1);
 		if (active > 0) {
 			items.removeIf(item -> memberships[item.bankID] != active);
 		} else {
@@ -232,7 +251,21 @@ final class BankTabStrip {
 			List<BankInterface.BankItem> section = items.subList(start, end);
 			sortGroup(section);
 			while (result.size() % columns != 0) result.add(null);
-			result.addAll(section);
+			starts[group] = result.size();
+			if (filtered || !manual() || gaps == null) {
+				result.addAll(section);
+			} else {
+				byte[] mask = gaps[group];
+				int cell = 0;
+				for (BankInterface.BankItem entry : section) {
+					while (cell / 8 < mask.length && (mask[cell / 8] & (1 << (cell % 8))) != 0) {
+						result.add(null);
+						cell++;
+					}
+					result.add(entry);
+					cell++;
+				}
+			}
 			start = end;
 		}
 		return result;
@@ -277,8 +310,9 @@ final class BankTabStrip {
 		return sorting || menuTab >= 0;
 	}
 
-	boolean boundary(BankInterface.BankItem item, BankInterface.BankItem previous) {
-		return supported() && item != null && (previous == null || memberships[item.bankID] != memberships[previous.bankID]);
+	boolean boundary(int index) {
+		if (supported() && active == 0) for (int start : starts) if (start == index) return true;
+		return false;
 	}
 
 	String hint() {

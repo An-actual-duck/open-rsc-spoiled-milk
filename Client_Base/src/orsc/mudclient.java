@@ -15260,6 +15260,10 @@ public final class mudclient implements Runnable {
 		return draggedInventorySlot >= 0;
 	}
 
+	public synchronized void cancelOrphanedInventoryPress() {
+		if (releasedInventorySlot < 0) draggedInventorySlot = -1;
+	}
+
 	private synchronized void clearInventoryDrag() {
 		draggableInventory = null;
 		draggedInventorySlot = -1;
