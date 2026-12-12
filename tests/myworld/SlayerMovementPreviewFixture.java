@@ -88,6 +88,11 @@ public final class SlayerMovementPreviewFixture {
 			&& !EntityHandler.getItemDef(3486).isStackable(), "Mystic hide uses the classic hide");
 		require(EntityHandler.getItemDef(3487).getSpriteID() == 146 && EntityHandler.getItemDef(3487).isStackable()
 			&& EntityHandler.getItemDef(3487).getName().equals("Frozen scale"), "Frozen scale stack");
+		for (int id = 3488; id <= 3493; id++) {
+			require(EntityHandler.getItemDef(id).getPictureMask() == 0x61b9ec, "Mystic leather icon " + id);
+			if (id > 3488 && Config.S_WANT_CUSTOM_SPRITES)
+				require(EntityHandler.getAnimationDef(1254 + id - 3489).getCharColour() == 0x61b9ec, "Mystic leather worn " + id);
+		}
 		java.lang.reflect.Method menuLevel = mudclient.class.getDeclaredMethod("getNpcMenuCombatLevel", int.class);
 		menuLevel.setAccessible(true);
 		require((Integer) menuLevel.invoke(client, dragon.npcId) == 260, "Mystic Blue Dragon menu level");

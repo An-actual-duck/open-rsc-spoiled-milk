@@ -25,6 +25,7 @@ import com.openrsc.server.model.combat.DamageResult;
 import com.openrsc.server.model.combat.DeathRobeOverkillSplash;
 import com.openrsc.server.model.combat.EarthDragonSlowProc;
 import com.openrsc.server.model.combat.ElderGreenDragonArmorProc;
+import com.openrsc.server.content.monsterslayer.MysticDragonArmor;
 import com.openrsc.server.model.combat.HellsInfernoNpcSplash;
 import com.openrsc.server.model.combat.InfernalFireProc;
 import com.openrsc.server.model.combat.KingBlackDragonBreathFollowup;
@@ -784,7 +785,14 @@ public class ProjectileEvent extends SingleTickEvent {
 				return;
 			}
 			if(!phaseBlocked)applyWeaponPoison();
-      if (!attackSuppressed) applyLeatherSetOnHitEffects();
+			if (!attackSuppressed && isPrimaryProjectileAttackType()) {
+				int ice = MysticDragonArmor.strike(caster, opponent, slayerActualDamage);
+				if (ice > 0) {
+					inflictAuxiliaryTrueDamage(caster, opponent, ice);
+					if (opponent.killed || opponent.getLevel(Skill.HITS.id()) <= 0) return;
+				}
+			}
+			if (!attackSuppressed) applyLeatherSetOnHitEffects();
 			if (!attackSuppressed) {
 				applyDragonWeaponBreathDamage();
 				ElderGreenDragonSpecialAttacks.maybeApplyProjectileAoe(getWorld(), caster, opponent, false);

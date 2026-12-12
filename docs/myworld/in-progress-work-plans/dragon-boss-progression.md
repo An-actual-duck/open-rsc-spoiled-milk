@@ -25,6 +25,14 @@ Frozen scale (item 3487) already drops in development. Use its guaranteed 1–3 
 4. **Introduce the red boss and move the fire role.** Give red the burn theme, fire magic arrow proc and Ember Bow pairing. Plan a red scale and arrowhead route before retiring green as the fire source. Red's name, attacks, drop quantities, armor and bow materials are undecided.
 5. **Move Elder Green to earth at the same handoff.** Align its attacks and gear with green dragons. Pair green arrows with earth magic and the proposed Terra Bow. Decide the earth status, set bonus and bow materials separately. Poison stays with black and Slow stays with blue.
 
+### Mystic Blue Dragon hide armor
+
+The five-piece set uses 12 Mystic Blue Dragon hides. Tan at Crafting 70 and sew the coif, gloves, boots, chaps and cuirass at levels 80–83. It follows the Elder set's progression and splits defense according to the Mystic dragon's stats.
+
+- The full set resists combat Slow, including Ice Fiend chill and frost breath. It also protects against immobilization, including Slayer traps, glare, sticky spit and Bloodveld pulls. Damage and poison still apply.
+- Enemies within two tiles and in line of sight suffer Slow I. Standard area-effect restrictions apply. Multiple auras do not stack or consume stronger Slow effects.
+- Each damaging direct melee, ranged or magic hit against a surviving target has a 10% chance to trigger the dragon's ice visual on that target. Roll 5–20 non-magical bonus damage before mitigation. The visual does not cast the boss's area spell.
+
 ### Final roles after the handoff
 
 | Boss | Theme | Arrow status | Magic hit | Bow |

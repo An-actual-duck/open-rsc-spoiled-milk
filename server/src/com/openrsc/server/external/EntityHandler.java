@@ -1064,6 +1064,8 @@ public final class EntityHandler {
 			// Custom appearances follow the Ice Fiend NPC. Classic mode keeps the hide fallbacks.
 			for (int offset = 0; offset < 5; offset++)
 				setItemAppearance(MyWorldItemId.ICE_FIEND_COIF + offset, 1248 + offset);
+			for (int offset = 0; offset < 5; offset++)
+				setItemAppearance(MyWorldItemId.MYSTIC_BLUE_DRAGON_COIF + offset, 1255 + offset);
 			for (ItemVisualAppearances.Mapping mapping : ItemVisualAppearances.MAPPINGS)
 				setItemAppearance(mapping.itemId, mapping.appearanceId);
 			for (HeldThrownAppearance variant : HeldThrownAppearance.values()) {

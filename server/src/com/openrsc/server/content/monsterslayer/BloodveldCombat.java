@@ -51,7 +51,7 @@ public final class BloodveldCombat {
 	}
 	/** Trace every movement edge, not merely projectile sight: fences and corners block pulls. */
 	public static WorldLocation pullDestination(Npc npc, Player player) {
-		if (!valid(npc, player) || npc.withinRange(player, 1)) return null;
+		if (!valid(npc, player) || npc.withinRange(player, 1) || MysticDragonArmor.worn(player)) return null;
 		if (!PathValidation.checkEnemyCombatProjectilePath(npc.getWorld(), npc.getWorldLocation(), player.getWorldLocation())) return null;
 		WorldLocation current = player.getWorldLocation();
 		Point point = player.getLocation();

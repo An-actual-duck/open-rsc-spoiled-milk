@@ -1656,6 +1656,12 @@ public class Crafting implements UseInvTrigger,
 				MyWorldItemId.DARK_BEAST_COIF, MyWorldItemId.DARK_BEAST_GLOVES,
 				MyWorldItemId.DARK_BEAST_BOOTS, MyWorldItemId.DARK_BEAST_CHAPS, MyWorldItemId.DARK_BEAST_CUIRASS);
 		}
+		if (materialId == MyWorldItemId.MYSTIC_BLUE_DRAGON_LEATHER) {
+			return new HideArmorRecipe(materialId, "Mystic Blue Dragon hide", 11, 80,
+				MyWorldItemId.MYSTIC_BLUE_DRAGON_COIF, MyWorldItemId.MYSTIC_BLUE_DRAGON_GLOVES,
+				MyWorldItemId.MYSTIC_BLUE_DRAGON_BOOTS, MyWorldItemId.MYSTIC_BLUE_DRAGON_CHAPS,
+				MyWorldItemId.MYSTIC_BLUE_DRAGON_CUIRASS);
+		}
 		if (materialId == MyWorldItemId.KING_BLACK_DRAGON_LEATHER) {
 			return new HideArmorRecipe(materialId, "King black dragon hide", 10, 70,
 				MyWorldItemId.KING_BLACK_DRAGON_COIF, MyWorldItemId.KING_BLACK_DRAGON_GLOVES,

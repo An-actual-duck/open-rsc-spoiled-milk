@@ -1,6 +1,7 @@
 package com.openrsc.server.content;
 
 import com.openrsc.server.constants.Skill;
+import com.openrsc.server.content.monsterslayer.MysticDragonArmor;
 import com.openrsc.server.content.status.ActiveStatusEntry;
 import com.openrsc.server.event.rsc.DuplicationStrategy;
 import com.openrsc.server.event.rsc.GameTickEvent;
@@ -86,6 +87,7 @@ public final class Slow {
   }
 
   // Fixed encounter Slow overlays ordinary decaying Slow without adding tiers or consuming its power.
+  private static final String AURA = "mystic_armor_aura_tick";
   private static final String CHILL = "ice_fiend_chill_until";
 
   private static final String FROST_BREATH = "mystic_frost_breath_until";
@@ -106,7 +108,7 @@ public final class Slow {
   }
 
   private static void timedSlow(Player player, String key) {
-    if (!live(player)) return;
+    if (!live(player) || MysticDragonArmor.worn(player)) return;
     long now = player.getWorld().getServer().getGameClock().currentTimeMillis();
     long until = now + 30_000L;
     if (player.<Long>getAttribute(key, 0L) == until) return;
@@ -133,9 +135,25 @@ public final class Slow {
     player.removeAttribute(CHILL);
   }
 
+  public static void auraPulse(Mob mob) {
+    mob.setAttribute(AURA, tick(mob));
+  }
+
+  // NPC actions can precede the wearer update. Only the current or preceding pulse counts.
+  private static int auraTier(Mob mob) {
+    if (mob == null) return 0;
+    Long last = mob.getAttribute(AURA, null);
+    if (last == null) return 0;
+    if (last >= tick(mob) - 1) return 1;
+    mob.removeAttribute(AURA);
+    return 0;
+  }
+
   public static int tier(Mob mob) {
+    if (MysticDragonArmor.worn(mob)) return 0;
     if (remaining(mob, CHILL) > 0) return 5;
-    return Math.max(power(mob) / POWER_PER_TIER, remaining(mob, FROST_BREATH) > 0 ? 1 : 0);
+    int floor = remaining(mob, FROST_BREATH) > 0 ? 1 : auraTier(mob);
+    return Math.max(power(mob) / POWER_PER_TIER, floor);
   }
 
   /** Call once at commitment, never to move a deadline during readiness polling. */
@@ -229,7 +247,7 @@ public final class Slow {
   }
 
   public static void apply(final Mob mob, int amount, int sourceCap) {
-    if (!live(mob) || amount <= 0 || (sourceCap != CAP_ONE && sourceCap != CAP_TWO)) return;
+    if (!live(mob) || MysticDragonArmor.worn(mob) || amount <= 0 || (sourceCap != CAP_ONE && sourceCap != CAP_TWO)) return;
     State existing = state(mob);
     final int oldPower = existing == null ? 0 : existing.power;
     if (existing == null) {
@@ -262,6 +280,7 @@ public final class Slow {
 
   public static void clear(Mob mob) {
     if (mob == null) return;
+    mob.removeAttribute(AURA);
     boolean chilled = mob instanceof Player && mob.getAttribute(CHILL, null) != null;
     if (chilled) clearChill((Player) mob);
     boolean frosted = mob instanceof Player && mob.getAttribute(FROST_BREATH, null) != null;
@@ -280,6 +299,7 @@ public final class Slow {
   }
 
   public static void appendStatus(Player player, List<ActiveStatusEntry> statuses) {
+    if (MysticDragonArmor.worn(player)) return;
     long chill = remaining(player, CHILL);
     if (chill > 0) {
       statuses.add(ActiveStatusEntry.slow(5, (int) ((chill + 999) / 1000)));

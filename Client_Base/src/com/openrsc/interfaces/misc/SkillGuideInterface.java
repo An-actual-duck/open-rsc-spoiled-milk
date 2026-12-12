@@ -1872,6 +1872,7 @@ public final class SkillGuideInterface {
 			addLeatherGuide(3317, "70", "King black dragon hide armor");
 			addLeatherGuide(1949, "80", "Balrog hide armor");
 			addLeatherGuide(1954, "80", "Elder green dragon hide armor");
+			addLeatherGuide(3493, "80", "Mystic Blue Dragon hide armor");
 		} else if (curTab == 1) {
 			skillMenuEntries.add(new SkillMenuItem(2050, "1", "Wool hat - 1 ball of wool"));
 			skillMenuEntries.add(new SkillMenuItem(2051, "1", "Wool robe top - 4 balls of wool"));

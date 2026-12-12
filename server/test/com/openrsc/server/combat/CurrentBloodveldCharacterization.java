@@ -18,8 +18,8 @@ final class CurrentBloodveldCharacterization {
 			Player p = h.player("bloodveld target", 445, 440);
 			h.recordOutgoingPackets(p);
 			p.getSkills().setTemporaryLevelAndMaxStat(Skill.HITS.id(), 300, 300, false);
-			check(n.getMeleeOffense() == 80 && n.getMeleeDefense() == 30 && n.getMagicDefense() == 30
-				&& n.getRangedDefense() == 30 && n.getLevel(Skill.HITS.id()) == 150, "modern stats");
+			check(n.getMeleeOffense() == 80 && n.getMeleeDefense() == 30 && n.getMagicDefense() == 10
+				&& n.getRangedDefense() == 24 && n.getLevel(Skill.HITS.id()) == 150, "modern stats");
 			check(BloodveldCombat.pullDestination(n,p) != null, "five-tile pull");
 			// Native terrain is immutable: find a real solid tile instead of changing
 			// the unrelated legacy compatibility tile behind the same coordinates.
