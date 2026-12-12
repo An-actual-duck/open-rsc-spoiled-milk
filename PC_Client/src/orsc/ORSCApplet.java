@@ -1290,7 +1290,9 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 					var1.consume();
 					return;
 				}
-				if (SwingUtilities.isLeftMouseButton(var1) && mudclient.beginInventoryPress(clientMouseX, clientMouseY)) {
+				if (SwingUtilities.isLeftMouseButton(var1) && (mudclient.isShowDialogBank()
+					? mudclient.getBank().beginItemPress(clientMouseX, clientMouseY)
+					: mudclient.beginInventoryPress(clientMouseX, clientMouseY))) {
 					mudclient.mouseX = clientMouseX;
 					mudclient.mouseY = clientMouseY;
 					var1.consume();
@@ -1331,7 +1333,9 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 			try {
 				int x = var1 == null ? -1 : getClientMouseX(var1);
 				int y = var1 == null ? -1 : getClientMouseY(var1);
-				if ((var1 == null || SwingUtilities.isLeftMouseButton(var1)) && mudclient.endInventoryPress(x, y)) {
+				if ((var1 == null || SwingUtilities.isLeftMouseButton(var1))
+					&& ((mudclient.isShowDialogBank() && mudclient.getBank().endItemPress(x, y))
+						|| mudclient.endInventoryPress(x, y))) {
 					mudclient.mouseX = x;
 					mudclient.mouseY = y;
 					mudclient.currentMouseButtonDown = 0;
@@ -1402,7 +1406,8 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 				mudclient.mouseX = getClientMouseX(var1);
 				mudclient.mouseY = getClientMouseY(var1);
 
-				if (mudclient.draggingInventory()) return;
+				if (mudclient.draggingInventory()
+					|| (mudclient.isShowDialogBank() && mudclient.getBank().capturesItemPress())) return;
 				if (middleMouseOrbit.update(mudclient.mouseX, mudclient.mouseY)) {
 					applyMiddleMouseOrbit(middleMouseOrbit.getDeltaX(), middleMouseOrbit.getDeltaY());
 					mudclient.mouseLastProcessedX = mudclient.mouseX;

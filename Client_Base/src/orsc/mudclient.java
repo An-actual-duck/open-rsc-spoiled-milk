@@ -1205,12 +1205,13 @@ public final class mudclient implements Runnable {
 	private ChatPanelLayout chatLayout;
 	private InventoryEquipmentLayout inventoryEquipmentLayout;
 	private InventoryEquipmentLayout separateEquipmentLayout;
-	private volatile InventoryEquipmentLayout draggableInventory;
+	private volatile ItemSlotGrid draggableInventory;
 	private boolean inventoryDragPanelDrawn;
 	private volatile int draggedInventorySlot = -1;
 	private int draggedInventoryId;
 	private boolean draggedInventoryNoted;
-	private ItemDrag inventoryDrag;
+	private long inventoryPressedAt;
+	private boolean inventoryReleasedAfterHold;
 	private int releasedInventorySlot = -1;
 
 	private AccomplishmentsLayout accomplishmentsLayout;
@@ -14393,7 +14394,7 @@ public final class mudclient implements Runnable {
 					this.drawDialogCombatStyle(!dialogueOwnsInput);
 				}
 
-				boolean clickedTab = this.handleTabUIClick();
+				boolean clickedTab = !draggingInventory() && this.handleTabUIClick();
 				boolean mouseInTabArea = mouseInTabArea_CUSTOM();
 				int visibleSideMenuTab = this.getVisibleSideMenuTab();
 				boolean interfaceOpen = false;
@@ -14453,10 +14454,8 @@ public final class mudclient implements Runnable {
 
 				if (visibleSideMenuTab == Config.INVENTORY_TAB && (!interfaceOpen || chatLayout == null)) {
 					long panelStart = TRACE_BROWSER_FRAME_STAGES ? System.nanoTime() : 0L;
-					if (mustDrawMenu && !interfaceOpen && tabEquipmentIndex != InventoryEquipmentLayout.EQUIPMENT) {
-						draggableInventory = inventoryEquipmentLayout();
-						inventoryDragPanelDrawn = draggableInventory != null;
-					}
+					inventoryDragPanelDrawn = mustDrawMenu && !interfaceOpen && !isShowDialogBank()
+						&& tabEquipmentIndex != InventoryEquipmentLayout.EQUIPMENT;
 					this.drawUiTab1(-15252, acceptTabInput);
 					if (TRACE_BROWSER_FRAME_STAGES) browserInventoryDrawMs = (System.nanoTime() - panelStart) / 1_000_000f;
 				}
@@ -15218,14 +15217,14 @@ public final class mudclient implements Runnable {
 	}
 
 	public synchronized boolean beginInventoryPress(int x, int y) {
-		InventoryEquipmentLayout layout = draggableInventory;
-		if (layout == null) return false;
-		int slot = layout.inventorySlotAt(x, y);
-		if (slot < 0 || slot >= inventoryItemCount || getInventoryItem(slot) == null) return false;
+		ItemSlotGrid layout = draggableInventory;
+		if (layout == null || isShowDialogBank()) return false;
+		int slot = layout.slotAt(x, y);
+		if (slot < 0 || slot >= inventoryCapacity || slot >= inventoryItemCount || getInventoryItem(slot) == null) return false;
 		draggedInventorySlot = slot;
 		draggedInventoryId = getInventoryItemID(slot);
 		draggedInventoryNoted = getInventoryItem(slot).getNoted();
-		inventoryDrag = new ItemDrag(x, y);
+		inventoryPressedAt = System.nanoTime();
 		releasedInventorySlot = -1;
 		lastMouseAction = 0;
 		return true;
@@ -15233,12 +15232,9 @@ public final class mudclient implements Runnable {
 
 	public synchronized boolean endInventoryPress(int x, int y) {
 		if (draggedInventorySlot < 0) return false;
-		inventoryDrag.move(x, y);
-		releasedInventorySlot = draggableInventory == null ? -1 : draggableInventory.inventorySlotAt(x, y);
-		if (releasedInventorySlot < 0) {
-			draggedInventorySlot = -1;
-			inventoryDrag = null;
-		}
+		inventoryReleasedAfterHold = ItemDrag.hasHeld(inventoryPressedAt, System.nanoTime());
+		releasedInventorySlot = draggableInventory == null ? -1 : draggableInventory.slotAt(x, y);
+		if (releasedInventorySlot < 0) draggedInventorySlot = -1;
 		return true;
 	}
 
@@ -15248,7 +15244,6 @@ public final class mudclient implements Runnable {
 
 	private synchronized void clearInventoryDrag() {
 		draggableInventory = null;
-		inventoryDrag = null;
 		draggedInventorySlot = -1;
 		releasedInventorySlot = -1;
 	}
@@ -15257,9 +15252,8 @@ public final class mudclient implements Runnable {
 		if (draggedInventorySlot < 0 || releasedInventorySlot < 0) return;
 		int from = draggedInventorySlot;
 		int target = releasedInventorySlot;
-		boolean dragged = inventoryDrag.isDragging();
+		boolean dragged = inventoryReleasedAfterHold;
 		draggedInventorySlot = releasedInventorySlot = -1;
-		inventoryDrag = null;
 		if (target >= inventoryCapacity || from >= inventoryItemCount || getInventoryItemID(from) != draggedInventoryId
 			|| getInventoryItem(from).getNoted() != draggedInventoryNoted) return;
 		if (!dragged || target == from) {
@@ -15316,10 +15310,7 @@ public final class mudclient implements Runnable {
 			}
 		}
 		if (ghostSlot >= 0) {
-			Item item = getInventoryItem(ghostSlot);
-			ItemDef def = item.getNoted() ? ItemDef.asNote(item.getItemDef()) : item.getItemDef();
-			drawInventoryPreviewIcon(def, item.getNoted(), mouseX - iconWidth / 2, mouseY - iconHeight / 2,
-				iconWidth, iconHeight, 0xB0FFFFFF);
+			drawItemDragGhost(getInventoryItem(ghostSlot), iconWidth, iconHeight);
 		} else if (hovered >= 0 && hovered < inventoryCapacity && hovered < inventoryItemCount) {
 			addInventorySlotMenu(hovered);
 		}
@@ -15327,11 +15318,16 @@ public final class mudclient implements Runnable {
 
 	private synchronized int updateInventoryDrag(int hovered) {
 		handleInventoryDrop(hovered);
-		if (inventoryDrag == null) return -1;
-		inventoryDrag.move(mouseX, mouseY);
-		return inventoryDrag.isDragging() && draggedInventorySlot < inventoryItemCount
+		return draggedInventorySlot >= 0 && draggedInventorySlot < inventoryItemCount
+			&& ItemDrag.hasHeld(inventoryPressedAt, System.nanoTime())
 			&& getInventoryItemID(draggedInventorySlot) == draggedInventoryId
 			&& getInventoryItem(draggedInventorySlot).getNoted() == draggedInventoryNoted ? draggedInventorySlot : -1;
+	}
+
+	public void drawItemDragGhost(Item item, int width, int height) {
+		int x = Math.max(0, Math.min(mouseX + 8, getSurface().width2 - width));
+		int y = Math.max(0, Math.min(mouseY + 6, getGameHeight() - height));
+		drawInventoryPreviewIcon(item.getItemDef(), item.getNoted(), x, y, width, height, 0xC8FFFFFF);
 	}
 
 	void drawInventoryPreviewIcon(ItemDef def, boolean noted, int x, int y, int width, int height) {
@@ -15536,6 +15532,10 @@ public final class mudclient implements Runnable {
 	private void drawUiTab1(int var1, boolean var2) {
 		InventoryEquipmentLayout preview = inventoryEquipmentLayout();
 		if (preview != null) {
+			if (inventoryDragPanelDrawn) {
+				draggableInventory = new ItemSlotGrid(preview.cellX(0), preview.cellY(0), preview.cellWidth,
+					preview.cellHeight, InventoryEquipmentLayout.COLUMNS, m_cl, 0);
+			}
 			drawInventoryEquipmentPreview(preview, var2);
 			return;
 		}
@@ -15564,6 +15564,12 @@ public final class mudclient implements Runnable {
 
 			if (this.tabEquipmentIndex == 0) //inventory tab
 			{
+				if (inventoryDragPanelDrawn) {
+					draggableInventory = new ItemSlotGrid(var3, yOffset, INVENTORY_SLOT_WIDTH,
+						INVENTORY_SLOT_HEIGHT, INVENTORY_COLUMNS, m_cl, 0);
+				}
+				int hovered = var2 && inventoryDragPanelDrawn ? draggableInventory.slotAt(mouseX, mouseY) : -1;
+				int ghostSlot = inventoryDragPanelDrawn ? updateInventoryDrag(hovered) : -1;
 				for (var4 = 0; this.m_cl > var4; ++var4) {
 					var5 = var3 + var4 % INVENTORY_COLUMNS * INVENTORY_SLOT_WIDTH;
 					id = var4 / INVENTORY_COLUMNS * INVENTORY_SLOT_HEIGHT + yOffset;
@@ -15575,7 +15581,7 @@ public final class mudclient implements Runnable {
 						this.getSurface().drawBoxAlpha(var5, id, 49, 34, GenUtil.buildColor(181, 181, 181), 128);
 					}
 
-					if (var4 < this.inventoryCapacity && var4 < this.inventoryItemCount) {
+					if (var4 != ghostSlot && var4 < this.inventoryCapacity && var4 < this.inventoryItemCount) {
 						Item item = getInventoryItem(var4);
 						ItemDef def = item.getItemDef();
 
@@ -15616,7 +15622,9 @@ public final class mudclient implements Runnable {
 				for (var4 = 1; this.m_cl / INVENTORY_COLUMNS - 1 >= var4; ++var4) {
 					this.getSurface().drawLineHoriz(var3, yOffset + var4 * INVENTORY_SLOT_HEIGHT, 245, 0);
 				}
-				if (var2) {
+				if (ghostSlot >= 0) {
+					drawItemDragGhost(getInventoryItem(ghostSlot), 48, 32);
+				} else if (var2) {
 					var3 = 248 + (this.mouseX - this.getSurface().width2);
 					var4 = this.mouseY - yOffset;
 					if (var3 >= 0 && var4 >= 0 && var3 < 248 && inventoryGridHeight > var4) {
