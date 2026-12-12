@@ -48,7 +48,8 @@ public enum InterfaceOptions {
 	BANK_COLLAPSE_ITEM_TAB(40),
 	BANK_SWAP_ITEM_TABS(41),
 	BANK_SORT_TAB(42),
-	BANK_MOVE_CATEGORY(43);
+	BANK_MOVE_CATEGORY(43),
+	BANK_PLACE_ITEM(44);
 
 	private int option;
 

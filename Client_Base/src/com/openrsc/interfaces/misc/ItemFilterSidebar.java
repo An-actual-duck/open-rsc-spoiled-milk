@@ -17,12 +17,14 @@ final class ItemFilterSidebar {
 	private final AtomicInteger wheel = new AtomicInteger();
 	private volatile Rectangle scrollArea;
 	private int firstRow;
+	private final BankScrollBar scrollBar = new BankScrollBar();
 
 	ItemFilterSidebar(mudclient client) {
 		this.client = client;
 	}
 
 	void reset() {
+		scrollBar.reset();
 		firstRow = 0;
 		wheel.set(0);
 		scrollArea = null;
@@ -38,6 +40,12 @@ final class ItemFilterSidebar {
 	void draw(Rectangle frame, ItemWorkspaceStyle style, Panel input, int search,
 			  BankFilterSettings filters, Consumer<BankFilterSettings> apply,
 			  boolean showSave, boolean saved, Runnable save) {
+		draw(frame, style, input, search, filters, apply, showSave, saved, save, 0);
+	}
+
+	void draw(Rectangle frame, ItemWorkspaceStyle style, Panel input, int search,
+			  BankFilterSettings filters, Consumer<BankFilterSettings> apply,
+			  boolean showSave, boolean saved, Runnable save, int scrollWidth) {
 		style.panel(frame, "Filters");
 		int x = frame.x + style.gap;
 		int width = frame.width - 2 * style.gap;
@@ -64,17 +72,23 @@ final class ItemFilterSidebar {
 			apply.accept(BankFilterSettings.ALL);
 		}
 		y += style.button + style.gap;
-		drawTags(style, new Rectangle(x, y, width, frame.y + frame.height - y - style.button - 2 * style.gap),
-			filters, apply);
+		int footer = scrollWidth == 0 ? style.button : 2 * style.button + 2;
+		drawTags(style, new Rectangle(x, y, width, frame.y + frame.height - y - footer - 2 * style.gap),
+			filters, apply, scrollWidth);
 	}
 
 	private void drawTags(ItemWorkspaceStyle style, Rectangle area, BankFilterSettings filters,
-						  Consumer<BankFilterSettings> apply) {
+						  Consumer<BankFilterSettings> apply, int scrollWidth) {
 		int rowHeight = Math.max(size(18), style.line + 2);
 		int visible = Math.max(1, area.height / rowHeight);
 		int max = Math.max(0, TAG_ROWS - visible);
 		scrollArea = new Rectangle(area.x, area.y, area.width, visible * rowHeight);
 		firstRow = Math.max(0, Math.min(max, firstRow + wheel.getAndSet(0)));
+		if (scrollWidth > 0) {
+			Rectangle track = new Rectangle(area.x + area.width - scrollWidth, area.y, scrollWidth, scrollArea.height);
+			firstRow = scrollBar.draw(client, style, track, firstRow, visible, TAG_ROWS);
+			if (max > 0) area.width -= scrollWidth + style.gap;
+		}
 		int index = 0;
 		for (BankItemTag.Group group : BankItemTag.Group.values()) {
 			int y = area.y + (index - firstRow) * rowHeight;
@@ -100,7 +114,7 @@ final class ItemFilterSidebar {
 				index++;
 			}
 		}
-		if (max > 0) {
+		if (max > 0 && scrollWidth == 0) {
 			int footer = area.y + visible * rowHeight + 2;
 			if (style.button(area.x, footer, style.button, style.button, "<", false, firstRow > 0)) {
 				firstRow = Math.max(0, firstRow - visible);

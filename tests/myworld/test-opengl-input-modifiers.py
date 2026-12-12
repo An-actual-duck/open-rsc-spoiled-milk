@@ -87,18 +87,10 @@ def main() -> None:
         "OpenGL backspace repeat whitelist",
     )
 
-    require(
-        bank,
-        "if (mc.getMouseClick() == 1 && mc.controlPressed && !equipmentMode",
-        "Ctrl-click bank withdraw shortcut",
-    )
-    require(bank, "sendWithdraw(Integer.MAX_VALUE);", "full bank stack withdrawal")
-    require(
-        bank,
-        "else if (mc.getMouseClick() == 1 && mc.controlPressed",
-        "Ctrl-click inventory deposit shortcut",
-    )
-    require(bank, "sendDeposit(Integer.MAX_VALUE);", "full inventory stack deposit")
+    require(bank, "else if (mc.controlPressed && item.getAmount() > 0)", "Ctrl-click transfer shortcut")
+    require(bank, "workspaceTransfer(source, Integer.MAX_VALUE, false);", "full Ctrl-click transfer")
+    require(bank, "if (source.bank) sendWithdraw(amount);", "bank withdrawal")
+    require(bank, "else sendDeposit(amount, uncert);", "inventory deposit")
 
     require(client, "item = selectCtrlClickNpcAltAction(item);", "Ctrl-click NPC alternate action hook")
     require(client, "item = selectCtrlClickObjectTravelAction(item);", "Ctrl-click object alternate action hook")

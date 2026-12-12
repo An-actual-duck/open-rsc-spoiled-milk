@@ -5402,6 +5402,18 @@ public class PacketHandler {
 			if (itemTabs != null && packetLength - packetsIncoming.packetEnd >= sorts.length) {
 				for (int i = 0; i < sorts.length; i++) sorts[i] = packetsIncoming.getUnsignedByte() & 7;
 			}
+			byte[][] gaps = null;
+			if (itemTabs != null && packetLength - packetsIncoming.packetEnd >= 20) {
+				gaps = new byte[10][];
+				for (int tab = 0; tab < gaps.length; tab++) {
+					if (packetLength - packetsIncoming.packetEnd < 2) { gaps = null; break; }
+					int length = packetsIncoming.getShort() & 65535;
+					if (length > packetLength - packetsIncoming.packetEnd) { gaps = null; break; }
+					gaps[tab] = new byte[length];
+					for (int i = 0; i < length; i++) gaps[tab][i] = (byte) packetsIncoming.getUnsignedByte();
+				}
+			}
+			mc.getBank().setTabGaps(gaps);
 			mc.getBank().setTabSorts(sorts);
 			mc.getBank().receiveItemTabs(itemTabs, selectedTab <= 9 ? selectedTab : 0, opening);
 			if (itemTabs == null) mc.getBank().receiveFilterTabs(filterTabs, opening);
