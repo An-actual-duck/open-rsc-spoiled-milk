@@ -29,6 +29,7 @@ public final class TanningRack implements OpLocTrigger, UseLocTrigger {
 		new MaterialProcess(MyWorldItemId.GIANT_FROG_HIDE, MyWorldItemId.GIANT_FROG_LEATHER, 2, 15),
 		new MaterialProcess(MyWorldItemId.NAGA_HIDE, MyWorldItemId.NAGA_LEATHER, 5, 30),
 		new MaterialProcess(MyWorldItemId.TERROR_DOG_HIDE, MyWorldItemId.TERROR_DOG_LEATHER, 6, 35),
+		new MaterialProcess(MyWorldItemId.ICE_FIEND_HIDE, MyWorldItemId.ICE_FIEND_LEATHER, 6, 35),
 		new MaterialProcess(MyWorldItemId.BLOODVELD_HIDE, MyWorldItemId.BLOODVELD_LEATHER, 6, 35),
 		new MaterialProcess(MyWorldItemId.DARK_BEAST_HIDE, MyWorldItemId.DARK_BEAST_LEATHER, 7, 40),
 		new MaterialProcess(ItemId.COW_HIDE.id(), ItemId.LEATHER.id(), 1, 10),

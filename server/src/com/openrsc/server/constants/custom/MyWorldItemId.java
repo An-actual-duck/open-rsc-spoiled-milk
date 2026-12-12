@@ -115,6 +115,12 @@ public final class MyWorldItemId {
 	public static final int GEM_CUTTERS_MONOCLE = 3409;
 
     public static final int ICE_FIEND_HIDE=3476, FIEND_TALON=3477, HOT_COCOA=3478, ICE_FIEND_CLAW=3479;
+	public static final int ICE_FIEND_LEATHER = 3480;
+	public static final int ICE_FIEND_COIF = 3481;
+	public static final int ICE_FIEND_GLOVES = 3482;
+	public static final int ICE_FIEND_BOOTS = 3483;
+	public static final int ICE_FIEND_CHAPS = 3484;
+	public static final int ICE_FIEND_CUIRASS = 3485;
     public static final int BUG_OFF=3462, BUG_OFF_TWO=3463, BUG_OFF_ONE=3464, EMPTY_BUG_OFF_CAN=3465, SANGUINARY_GLAND=3466;
     public static final int NAGA_SCALES = 3470;
     public static final int GROUND_NAGA_SCALE = 3471;

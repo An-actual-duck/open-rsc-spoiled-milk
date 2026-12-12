@@ -1,6 +1,7 @@
 package com.openrsc.server.combat;
 
 import com.openrsc.server.constants.Skill;
+import com.openrsc.server.content.Slow;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.content.monsterslayer.SlayerLeatherEffects;
@@ -81,7 +82,8 @@ public final class SlayerLeatherEffectsFixture {
 			cleanse(h);
 			food(h, hump);
 			partialSets(h);
-			System.out.println("PASS all six leather effects, full-set gates, sticky timing, charge radius/reset/PvP, elemental tags, food rounding, cleanse stacking and owned damage healing");
+			frostbite(h);
+			System.out.println("PASS seven leather effects including Frostbite, full-set gates, sticky timing, charge radius/reset/PvP, elemental tags, food rounding, cleanse stacking and owned damage healing");
 		}
 	}
 	private static void sticky(CurrentCombatHarness h) throws Exception {
@@ -225,10 +227,46 @@ public final class SlayerLeatherEffectsFixture {
 		player.getSettings().setAppearance(new com.openrsc.server.model.PlayerAppearance(0, 0, 0, 0, 1, 2));
 		for (int id = first; id < first + 5; id++) h.equip(player, id, 1);
 	}
+	private static void frostbite(CurrentCombatHarness h) throws Exception {
+		Player player = h.player("frostbite", 550, 550);
+		Npc target = h.npc(3, 551, 550);
+		target.getSkills().setTemporaryLevelAndMaxStat(Skill.HITS.id(), 500, 500, false);
+		set(h, player, MyWorldItemId.ICE_FIEND_COIF);
+		check(strike(player, target, CombatStyle.MELEE, 20) == 20, "no Slow");
+		Slow.apply(target, 8, Slow.CAP_ONE);
+		check(strike(player, target, CombatStyle.MELEE, 20) == 20, "buildup alone");
+		Slow.apply(target, 4, Slow.CAP_ONE);
+		for (CombatStyle style : CombatStyle.values())
+			check(strike(player, target, style, 20) == 22, "direct " + style);
+		check(strike(player, target, CombatStyle.MELEE, 0) == 0, "miss stays zero");
+		check(strike(player, target, CombatStyle.MELEE, 15) == 17, "nearest integer");
+		Slow.apply(target, 12, Slow.CAP_TWO);
+		check(strike(player, target, CombatStyle.MELEE, 20) == 22, "higher Slow does not multiply");
+		for (DamageRequest.SourceCategory category : DamageRequest.SourceCategory.values()) {
+			if (category == DamageRequest.SourceCategory.ACTOR) continue;
+			DamageRequest request = DamageRequest.resolvedLegacy(player, target, category, "indirect", 20)
+				.style(CombatStyle.MAGIC).build();
+			check(SlayerLeatherEffects.frostbite(request) == request, "exclude " + category);
+		}
+		com.openrsc.server.model.container.Equipment gear = player.getCarriedItems().getEquipment();
+		gear.remove(gear.get(8), 1, false);
+		check(strike(player, target, CombatStyle.MELEE, 20) == 20, "missing gloves");
+		h.equip(player, MyWorldItemId.ICE_FIEND_CLAW, 1);
+		check(strike(player, target, CombatStyle.MELEE, 20) == 22, "Claw replaces gloves");
+		gear.remove(gear.get(5), 1, false);
+		check(strike(player, target, CombatStyle.MELEE, 20) == 20, "Claw cannot replace coif");
+	}
+
+	private static int strike(Player player, Npc target, CombatStyle style, int damage) {
+		return target.getWorld().getServer().getResolvedDamageTransaction().apply(
+			DamageRequest.resolvedLegacy(player, target, DamageRequest.SourceCategory.ACTOR, "frostbite-test", damage)
+				.style(style).build()).getActualDamage();
+	}
+
 	private static void partialSets(CurrentCombatHarness h) throws Exception {
 		int[] sets = {MyWorldItemId.GIANT_FROG_COIF, MyWorldItemId.NAGA_COIF,
 			MyWorldItemId.TERROR_DOG_COIF, MyWorldItemId.BLOODVELD_COIF,
-			MyWorldItemId.DARK_BEAST_COIF, MyWorldItemId.UGTHANKI_COIF};
+			MyWorldItemId.DARK_BEAST_COIF, MyWorldItemId.UGTHANKI_COIF, MyWorldItemId.ICE_FIEND_COIF};
 		for (int i = 0; i < sets.length; i++) {
 			Player player = h.player("partial " + i, 530+i, 530);
 			set(h, player, sets[i]);

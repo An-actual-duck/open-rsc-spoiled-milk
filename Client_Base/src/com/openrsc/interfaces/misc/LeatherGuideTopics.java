@@ -40,6 +40,7 @@ final class LeatherGuideTopics {
 		add(bonuses, "Naga hide", "Cold Blooded reduces damage from fire and ice magic.");
 		add(bonuses, "Demon hide", "Hell's Fire can deal extra fire damage and weaken an enemy's defenses.");
 		add(bonuses, "Terror dog hide", "Ferocious splits melee attacks into two hits, each stronger than Bear's Maul.");
+		add(bonuses, "Ice Fiend hide", "Frostbite grants 10% more direct damage against Slowed targets. The Ice Fiend's Claw can replace the gloves.");
 		add(bonuses, "Bloodveld hide", "Restore 1 Hit each time you deal damage. Your poison and summons can also trigger this.");
 		add(bonuses, "Hellhound hide", "An invulnerable spirit hellhound attacks your target and can trigger Hell's Fire.");
 		add(bonuses, "Dark beast hide",

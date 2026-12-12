@@ -1059,6 +1059,9 @@ public final class EntityHandler {
 			}
 		}
 		if (getServer().getConfig().WANT_MYWORLD && getServer().getConfig().WANT_CUSTOM_SPRITES) {
+			// Custom appearances follow the Ice Fiend NPC. Classic mode keeps the hide fallbacks.
+			for (int offset = 0; offset < 5; offset++)
+				setItemAppearance(MyWorldItemId.ICE_FIEND_COIF + offset, 1248 + offset);
 			for (ItemVisualAppearances.Mapping mapping : ItemVisualAppearances.MAPPINGS)
 				setItemAppearance(mapping.itemId, mapping.appearanceId);
 			for (HeldThrownAppearance variant : HeldThrownAppearance.values()) {

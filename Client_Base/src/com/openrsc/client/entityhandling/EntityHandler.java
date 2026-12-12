@@ -8421,6 +8421,11 @@ public class EntityHandler {
 		SlayerMovementPreview fiend = SlayerMovementPreview.ICE_FIEND;
 		slayerPreviewAnimations.put(fiend, animations.size());
 		animations.add(new AnimationDef(fiend.animationName(), "npc", 0, 0, true, false, 0));
+		if (Config.S_WANT_CUSTOM_SPRITES) {
+			if (animations.size() != 1247) throw new IllegalStateException("Ice Fiend leather appearance IDs moved");
+			for (String family : new String[]{"mediumhelm", "hidegloves", "hideboots", "chainmaillegs", "chainmail"})
+				animations.add(new AnimationDef(family, "equipment", 0x75dced, 0, true, false, 0));
+		}
 	}
 
 	private static void verifyAnimationDefinition(int appearanceId, String expectedName, int expectedColour) {
@@ -10593,6 +10598,19 @@ public class EntityHandler {
 				"Drink", 0, -1, "external-png:hot-cocoa@29x29", false, false, 0, 0, false, true, false, 3478));
 			setCustomItemDefinition(3479, new ItemDef("Ice Fiend's Claw", "+8 melee power, no defense. Melee hits have a 10% chance to inflict Slow I.",
 				"", 0, -1, "external-png:ice-fiend-claw@38x28", false, true, 256, 0, false, false, true, 3479));
+		String frostbite = "The full set grants Frostbite, dealing 10% more direct damage to Slowed targets. The Ice Fiend's Claw can replace the gloves.";
+		setCustomItemDefinition(3480, new ItemDef("Ice Fiend leather", "Tanned Ice Fiend hide.", "",
+			1400, -1, "external-png:ice-fiend-leather@38x24", false, false, 0, 0, false, false, true, 3480));
+		setCustomItemDefinition(3481, new ItemDef("Ice Fiend-hide coif", frostbite, "",
+			1250, -1, "external-png:ice-fiend-coif@21x22", false, true, 32, 0, false, false, true, 3481));
+		setCustomItemDefinition(3482, new ItemDef("Ice Fiend-hide gloves", frostbite, "",
+			2500, -1, "external-png:ice-fiend-gloves@24x18", false, true, 256, 0, false, false, true, 3482));
+		setCustomItemDefinition(3483, new ItemDef("Ice Fiend-hide boots", frostbite, "",
+			2500, -1, "external-png:ice-fiend-boots@33x30", false, true, 512, 0, false, false, true, 3483));
+		setCustomItemDefinition(3484, new ItemDef("Ice Fiend-hide chaps", frostbite, "",
+			3750, -1, "external-png:ice-fiend-chaps@33x24", false, true, 128, 0, false, false, true, 3484));
+		setCustomItemDefinition(3485, new ItemDef("Ice Fiend-hide cuirass", frostbite, "",
+			5000, -1, "external-png:ice-fiend-cuirass@34x18", false, true, 64, 0, false, false, true, 3485));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();
