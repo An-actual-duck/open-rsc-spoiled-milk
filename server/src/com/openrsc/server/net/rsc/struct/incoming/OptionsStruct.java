@@ -5,6 +5,7 @@ import com.openrsc.server.net.rsc.struct.AbstractStruct;
 
 public class OptionsStruct extends AbstractStruct<OpcodeIn> {
 
+	public byte[] bankSelection;
 	public int index;
 	public byte value;
 	public byte value2;
@@ -12,6 +13,7 @@ public class OptionsStruct extends AbstractStruct<OpcodeIn> {
 	public int slot;
 	public int to;
 	public int inventoryItem = -1;
+	public int bankItem = -1;
 	public String pin;
 	public int id;
 	public int amount;

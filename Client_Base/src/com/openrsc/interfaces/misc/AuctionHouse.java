@@ -198,7 +198,7 @@ public final class AuctionHouse {
 		graphics.drawBoxBorder(x + 2, 130, y + 37, 68, 0x343434);
 
 
-		int inventorySlot = 0;
+		int cell = 0;
 		int i7 = 0xd0d0d0;
 		int inventoryDrawX = x + 182;
 		int inventoryDrawY = y + 40;
@@ -288,11 +288,12 @@ public final class AuctionHouse {
 					int drawX = inventoryDrawX + 7 + horizonalSlots * boxWidth;
 					int drawY = inventoryDrawY + 28 + verticalSlots * boxHeight;
 					graphics.drawBoxAlpha(drawX, drawY, boxWidth, boxHeight, i7, 160);
-					if (newAuctionInventoryIndex == inventorySlot) {
+					int inventorySlot = mc.inventoryIndexAtCell(cell++);
+					if (inventorySlot >= 0 && newAuctionInventoryIndex == inventorySlot) {
 						graphics.drawBoxAlpha(drawX, drawY, boxWidth, boxHeight, 0xff, 160);
 					}
 					graphics.drawBoxBorder(drawX, boxWidth + 1, drawY, boxHeight + 1, 0);
-					if (inventorySlot < mc.getInventoryItemCount() && mc.getInventoryItemID(inventorySlot) != -1) {
+					if (inventorySlot >= 0 && mc.getInventoryItemID(inventorySlot) != -1) {
 						Item item = mc.getInventoryItem(inventorySlot);
 						ItemDef def = item.getItemDef();
 						if (item.getNoted()) {
@@ -342,7 +343,7 @@ public final class AuctionHouse {
 							}
 						}
 					}
-					inventorySlot++;
+
 				}
 			}
 		} else if (selectItemAdd == 0) {

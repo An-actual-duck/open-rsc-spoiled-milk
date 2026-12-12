@@ -71,7 +71,7 @@ public final class MarketAtomicityFixture {
     static java.util.List<Item> equipment(Player p) {
         java.util.List<Item> result=new ArrayList<>();for(Item item:p.getCarriedItems().getEquipment().getList())if(item!=null)result.add(item.copyForTransaction());return result;
     }
-    static void persist(Player p)throws Exception {try(Connection c=open()){c.setAutoCommit(false);new Store().saveContainers(c,p.getDatabaseID(),p.getCarriedItems().getInventory().getItems(),p.getBank().getItems(),equipment(p));c.commit();}}
+    static void persist(Player p)throws Exception {try(Connection c=open()){c.setAutoCommit(false);new Store().saveContainers(c,p.getDatabaseID(),p.getCarriedItems().getInventory().getItems(),p.getBank().getItems(),equipment(p),p.getCarriedItems().getInventory().displaySlots());c.commit();}}
     static int listing(int seller,int amount,int left,int price)throws Exception {
         sql("INSERT INTO "+P+"auctions(itemID,amount,amount_left,price,seller,seller_username,buyer_info,time) VALUES(384,"+amount+","+left+","+price+","+seller+",'seller','',"+(System.currentTimeMillis()/1000)+")");
         return (int)n("SELECT MAX(auctionID) FROM "+P+"auctions");
@@ -278,7 +278,17 @@ public final class MarketAtomicityFixture {
             // Authentication alone is a synthetic fixture boundary. The actual
             // processInternal, PlayerService and economic provider reads run.
             if(redirect!=null)setUsername(redirect); // model accepted former-name redirect; initial hash remains the alias
-            if(authCode==LoginResponse.LOGIN_SUCCESSFUL[10]||authCode==LoginResponse.RECONNECT_SUCCESFUL)getServer().getPacketFilter().addLoggedInPlayer(getIpAddress(),getUsernameHash());
+            if(authCode==LoginResponse.LOGIN_SUCCESSFUL[10]||authCode==LoginResponse.RECONNECT_SUCCESFUL) {
+                // Exercise the same reservation lifecycle as a validated login.
+                int account = Integer.parseInt(getUsername().substring("auction".length()));
+                LoginAdmissionReservations.Lease lease = getServer().getLoginAdmissions().acquire(
+                    account, getIpAddress(), getChannel(), System.currentTimeMillis(), false, 1,
+                    () -> getServer().getPacketFilter().addLoggedInPlayer(getIpAddress(),getUsernameHash()),
+                    () -> getServer().getPacketFilter().removeLoggedInPlayer(getIpAddress(),getUsernameHash()));
+                check(lease != null, "test admission acquired");
+                try { set(this, LoginRequest.class, "admission", lease); }
+                catch (Exception e) { throw new AssertionError(e); }
+            }
             return new ValidatedLogin(authCode);
         }
         @Override public void loginValidated(int code){check(response==-999,"one login response only");response=code;}

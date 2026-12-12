@@ -4600,7 +4600,9 @@ public class PacketHandler {
 	}
 
 	private void updateInventoryItem() {
-		int slot = packetsIncoming.getUnsignedByte();
+		int encodedSlot = packetsIncoming.getUnsignedByte();
+		int slot = encodedSlot & 0x7F;
+		int cell = (encodedSlot & 0x80) != 0 ? packetsIncoming.getUnsignedByte() : slot;
 		if (slot >= mc.getInventoryCapacity()) {
 			throw new IllegalStateException("Inventory slot update exceeds negotiated capacity");
 		}
@@ -4615,6 +4617,7 @@ public class PacketHandler {
 		mc.getInventoryItem(slot).setNoted(noted);
 		mc.setInventoryItemSize(slot, stackSize);
 		logThrownAmmoAmount("inventory_slot", slot, itemID, noted, stackSize);
+		mc.setInventoryDisplaySlot(slot, cell);
 		if (slot >= mc.getInventoryItemCount()) {
 			mc.setInventoryItemCount(1 + slot);
 		}
@@ -4630,9 +4633,15 @@ public class PacketHandler {
 			item.setCharges(0);
 			item.setDurability(0);
 		}
-		int count = packetsIncoming.getUnsignedByte();
+		int encodedCount = packetsIncoming.getUnsignedByte();
+		int count = encodedCount & 0x7F;
 		if (count > mc.getInventoryCapacity()) {
 			throw new IllegalStateException("Inventory packet exceeds negotiated capacity");
+		}
+		int[] positions = null;
+		if ((encodedCount & 0x80) != 0) {
+			positions = new int[Config.S_PLAYER_INVENTORY_SLOTS];
+			for (int i = 0; i < count; i++) positions[i] = packetsIncoming.getUnsignedByte();
 		}
 		mc.setInventoryItemCount(count);
 		for (int i = 0; i < mc.getInventoryItemCount(); ++i) {
@@ -4651,6 +4660,7 @@ public class PacketHandler {
 			}
 			logThrownAmmoAmount("inventory_full", i, itemID, noted, mc.getInventoryItemSize(i));
 		}
+		mc.setInventoryDisplaySlots(positions);
 	}
 
 	private void updateInventoryCapacity() {
@@ -4673,6 +4683,7 @@ public class PacketHandler {
 		lastItem.setNoted(false);
 		lastItem.setCharges(0);
 		lastItem.setDurability(0);
+		mc.removeInventoryDisplaySlot(slot, inventoryCount);
 		mc.setInventoryItemCount(inventoryCount - 1);
 	}
 
@@ -5377,7 +5388,23 @@ public class PacketHandler {
 			int count = packetsIncoming.packetEnd < packetLength ? packetsIncoming.getUnsignedByte() : 0;
 			String[] filterTabs = new String[count];
 			for (int i = 0; i < count; i++) filterTabs[i] = packetsIncoming.readString();
-			mc.getBank().receiveFilterTabs(filterTabs, opening);
+			int[] itemTabs = null;
+			int selectedTab = 0;
+			if (packetsIncoming.packetEnd < packetLength) {
+				selectedTab = packetsIncoming.getUnsignedByte();
+				itemTabs = new int[mc.getNewBankItemCount()];
+				for (int slot = 0; slot < itemTabs.length; slot++) {
+					int tab = packetsIncoming.getUnsignedByte();
+					itemTabs[slot] = tab <= 9 ? tab : 0;
+				}
+			}
+			int[] sorts = new int[10];
+			if (itemTabs != null && packetLength - packetsIncoming.packetEnd >= sorts.length) {
+				for (int i = 0; i < sorts.length; i++) sorts[i] = packetsIncoming.getUnsignedByte() & 7;
+			}
+			mc.getBank().setTabSorts(sorts);
+			mc.getBank().receiveItemTabs(itemTabs, selectedTab <= 9 ? selectedTab : 0, opening);
+			if (itemTabs == null) mc.getBank().receiveFilterTabs(filterTabs, opening);
 			mc.getBank().calculateWealth();
 		}
 

@@ -47,6 +47,18 @@ public class BankPreset {
 		}
 	}
 
+	public void captureInventory() {
+		Inventory carried = player.getCarriedItems().getInventory();
+		synchronized (carried.getItems()) {
+			int[] cells = carried.displaySlots();
+			for (int i = 0; i < inventory.length; i++) inventory[i] = new Item(ItemId.NOTHING.id(), 0);
+			for (int i = 0; i < cells.length; i++) {
+				Item item = carried.get(i);
+				inventory[cells[i]] = new Item(item.getCatalogId(), item.getAmount(), item.getNoted());
+			}
+		}
+	}
+
 	public Item[] getInventory() { return this.inventory; }
 	public Item[] getEquipment() { return this.equipment; }
 
@@ -217,7 +229,10 @@ public class BankPreset {
 				continue;
 			}
 
+			Inventory carried = player.getCarriedItems().getInventory();
+			int before = carried.size();
 			player.getBank().withdrawItemToInventory(itemNeeded.getCatalogId(), itemNeeded.getAmount(), itemNeeded.getNoted(), false);
+			if (carried.size() == before + 1) carried.placePresetItem(before, slotID);
 		}
 
 		ActionSender.sendInventory(player);

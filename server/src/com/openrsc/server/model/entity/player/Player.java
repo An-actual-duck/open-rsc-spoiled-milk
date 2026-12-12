@@ -5125,6 +5125,7 @@ public final class Player extends Mob {
 	}
 
 	public void setAccessingBank(final boolean b) {
+		if (b && !inBank) getBank().selectItemTab(0);
 		inBank = b;
 	}
 

@@ -39,6 +39,7 @@ public class Inventory {
 	 */
 	/** The capacity every account has before Slayer backpack entitlements. */
 	public static final int BASE_SIZE = 30;
+	public static final String SLOT_LAYOUT_CLIENT_ATTRIBUTE = "inventory_slot_layout_client";
 	/** Fixed storage/protocol boundary. Equipment slots begin after this range. */
 	public static final int MAX_SUPPORTED_SIZE = 40;
 	/**
@@ -59,6 +60,7 @@ public class Inventory {
 	 * Holds all items in the logged-in users inventory
 	 */
 	private final List<Item> list = Collections.synchronizedList(new ArrayList<>());
+	private final InventorySlots slots = new InventorySlots();
 	private boolean transactionStaging;
 
 	/**
@@ -82,6 +84,7 @@ public class Inventory {
 				}
 			}
 			list.add(item);
+			slots.place(item, inventory[i].slot);
 		}
 	}
 	//----------------------------------------------------------------
@@ -101,7 +104,12 @@ public class Inventory {
 		synchronized (list) {
 			Inventory copy = new Inventory(player, new PlayerInventory[0]);
 			copy.transactionStaging = true;
-			for (Item item : list) copy.list.add(item.copyForTransaction());
+			int[] cells = displaySlots();
+			for (int i = 0; i < cells.length; i++) {
+				Item clone = list.get(i).copyForTransaction();
+				copy.list.add(clone);
+				copy.slots.place(clone, cells[i]);
+			}
 			return copy;
 		}
 	}
@@ -122,6 +130,8 @@ public class Inventory {
 			}
 			list.clear();
 			list.addAll(committed);
+			int[] cells = staged.displaySlots();
+			for (int i = 0; i < cells.length; i++) slots.place(list.get(i), cells[i]);
 		}
 	}
 
@@ -477,7 +487,7 @@ public class Inventory {
 					|| existing.getAmount() != itemToReplace.getAmount()) {
 					continue;
 				}
-				list.set(index, newItem.copyWithItemId(existing.getItemId()));
+				replaceInSlot(index, newItem.copyWithItemId(existing.getItemId()));
 				if (sendInventory) {
 					ActionSender.sendInventoryUpdateItem(player, index);
 				}
@@ -510,7 +520,7 @@ public class Inventory {
 				replacements.add(new Item(outputId, 1).copyWithItemId(existing.getItemId()));
 				for (int n = 1; n < count; n++) replacements.add(new Item(outputId, 1).copyWithItemId(
 					player.getWorld().getServer().getDatabase().incrementMaxItemId(player)));
-				list.set(index, replacements.get(0));
+				replaceInSlot(index, replacements.get(0));
 				list.addAll(replacements.subList(1, replacements.size()));
 				if (sendInventory) ActionSender.sendInventory(player);
 				return true;
@@ -568,7 +578,7 @@ public class Inventory {
 			} else {
 				final int firstSourceIndex = list.indexOf(firstSource);
 				final Item replacement = newItem.copyWithItemId(firstSource.getItemId());
-				list.set(firstSourceIndex, replacement);
+				replaceInSlot(firstSourceIndex, replacement);
 				list.removeIf(existing -> existing != replacement
 					&& existing.getCatalogId() == sourceItems.getCatalogId()
 					&& existing.getNoted() == sourceItems.getNoted());
@@ -621,26 +631,48 @@ public class Inventory {
 			: Integer.MAX_VALUE;
 	}
 
+	private void replaceInSlot(int index, Item replacement) {
+		slots.replace(list.set(index, replacement), replacement);
+	}
+
+	/** One display cell per packed inventory entry, in packed index order. */
+	void placePresetItem(int index, int cell) {
+		synchronized (list) {
+			if (isValidSlot(cell) && index >= 0 && index < list.size()) slots.place(list.get(index), cell);
+		}
+	}
+
+	public int[] displaySlots() {
+		synchronized (list) {
+			return slots.snapshot(list, getCapacity());
+		}
+	}
+
+	public boolean reorderDisplaySlots(int from, int to, boolean insert, int expectedItem) {
+		synchronized (list) {
+			return slots.move(list, getCapacity(), from, to, insert, expectedItem);
+		}
+	}
+
 	// Used in custom bank interface to swap items.
 	/** Move an inventory instance without discarding its equipment or item status. */
 	public boolean reorder(int from, int to, boolean insert, int expectedItem) {
 		synchronized (list) {
-			if (from < 0 || to < 0 || from >= list.size() || to >= list.size() || from == to) return false;
+			int capacity = getCapacity();
+			if (from < 0 || to < 0 || from >= capacity || to >= capacity
+				|| from >= list.size() || to >= list.size() || from == to) return false;
 			Item moving = list.get(from);
 			if (moving == null) return false;
 			int sourceItem = moving.getCatalogId() | (moving.getNoted() ? 0x8000 : 0);
 			if (expectedItem >= 0 && expectedItem != sourceItem) return false;
+			int[] originalCells = slots.snapshot(list, capacity);
 			if (insert) {
-				// Shift toward the vacated slot, stopping early if a gap already exists.
-				list.set(from, null);
-				int step = from < to ? -1 : 1;
-				for (int slot = to; moving != null; slot += step) {
-					moving = list.set(slot, moving);
-				}
+				list.remove(from);
+				list.add(to, moving);
 			} else {
-				if (list.get(to) == null) return false;
 				Collections.swap(list, from, to);
 			}
+			for (int index = 0; index < list.size(); index++) slots.place(list.get(index), originalCells[index]);
 			return true;
 		}
 	}

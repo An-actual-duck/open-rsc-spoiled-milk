@@ -66,7 +66,7 @@ public final class MarketTransactions {
         try {
             committed = store.transact(op, c -> {
                 settle(c, op, inventory, bank, receipt);
-                store.saveContainers(c, op.actorId, inventory.getItems(), bank.getItems(), equipped);
+                store.saveContainers(c, op.actorId, inventory.getItems(), bank.getItems(), equipped, inventory.displaySlots());
             });
             if (committed) {
                 store.checkpoint("before-publish");
