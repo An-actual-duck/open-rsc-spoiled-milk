@@ -1,6 +1,8 @@
 package com.openrsc.server.model.container;
 
 import com.openrsc.server.database.ItemChargeCodec;
+import com.openrsc.server.database.ItemChargeMigration;
+import com.openrsc.server.content.EnchantingItemEffects;
 import java.sql.*;
 import java.util.Collections;
 import java.util.Random;
@@ -98,57 +100,62 @@ public final class ItemChargesTest {
 		}
 		for (String bad : new String[]{null,"","2/1662/38=1","1/1661/38=1","1/1662/38=1/38=1",
 			"1/1662/1001=1","1/1662/-1=1","1/1662/1=0","1/1662/1=2"}) reject(() -> loaded(1, bad));
-		sqliteRehearsal();
+		sqliteRehearsal(args[0]);
 		System.out.println("PASS charges, copy isolation, 2000 mixed-stack round trips and SQLite rehearsal");
 	}
 
-	// Disposable model of the migration transaction. No production schema or account access.
-	private static void sqliteRehearsal() throws Exception {
-		try (Connection db = DriverManager.getConnection("jdbc:sqlite::memory:");
-			 Statement sql = db.createStatement()) {
-			sql.execute("CREATE TABLE sample (id INTEGER PRIMARY KEY, amount INTEGER, charges TEXT)");
-			sql.execute("INSERT INTO sample VALUES(1,1,NULL),(2,8,NULL)");
-			sql.execute("CREATE TABLE migrations (version INTEGER PRIMARY KEY)");
-			db.setAutoCommit(false);
-			migrate(db);
-			db.rollback();
-			check(migrate(db), "interrupted migration can retry");
-			db.commit();
-			try (ResultSet rows = sql.executeQuery("SELECT * FROM sample ORDER BY id")) {
-				while (rows.next()) {
-					int count = rows.getInt("amount");
-					Item item = loaded(count, rows.getString("charges"));
-					check(item.getItemStatus().getCharges().total() == count * 1000L, "full recharge per copy");
-				}
-			}
-			Item spent = loaded(1, ItemChargeCodec.complimentaryRecharge(NECKLACE, 1));
-			spent.getItemStatus().setCharges(spent.getItemStatus().getCharges().spend(1000));
-			try (PreparedStatement save = db.prepareStatement("UPDATE sample SET charges=? WHERE id=1")) {
-				save.setString(1, ItemChargeCodec.write(spent.getItemStatus()));
-				save.executeUpdate();
-			}
-			db.commit();
-			check(!migrate(db), "migration cannot run twice");
-			try (ResultSet row = sql.executeQuery("SELECT charges FROM sample WHERE id=1")) {
-				check(row.next() && loaded(1, row.getString(1)).getItemStatus().getCharges().singleBalance() == 0,
-					"zero survives a second migration attempt");
-			}
+	private static long value(Statement sql, String query) throws SQLException {
+		try (ResultSet rows=sql.executeQuery(query)) {
+			check(rows.next(),query);
+			return rows.getLong(1);
 		}
 	}
 
-	private static boolean migrate(Connection db) throws SQLException {
-		try (Statement sql = db.createStatement();
-			 PreparedStatement write = db.prepareStatement("UPDATE sample SET charges=? WHERE id=?")) {
-			if (sql.executeUpdate("INSERT OR IGNORE INTO migrations VALUES(1)") == 0) return false;
-			try (ResultSet rows = sql.executeQuery("SELECT id,amount FROM sample")) {
-				while (rows.next()) {
-					write.setString(1, ItemChargeCodec.complimentaryRecharge(NECKLACE, rows.getInt(2)));
-					write.setInt(2, rows.getInt(1));
-					write.addBatch();
-				}
-			}
-			write.executeBatch();
-			return true;
+	private static void sqliteRehearsal(String path) throws SQLException {
+		String url="jdbc:sqlite:" + path;
+		try (Connection db=DriverManager.getConnection(url); Statement s=db.createStatement()) {
+			s.executeUpdate("INSERT INTO itemstatuses VALUES (11,1662,1,0,0,0),(12,1662,4,1,0,23),"
+				+ "(13,1709,1,0,1,1),(14,1744,5,0,0,0),(15,10,300,0,0,71)");
+			s.executeUpdate("INSERT INTO invitems VALUES (2,11,0),(2,12,2),(3,15,1)");
+			s.executeUpdate("INSERT INTO equipped VALUES (3,13)");
+			s.executeUpdate("INSERT INTO bank VALUES (2,14,17)");
+			s.executeUpdate("INSERT INTO auctions VALUES (1,1662,6,2,251,2,'seller','',0,'111',0),"
+				+ "(2,1662,1,0,119,3,'other','',1,'123',0)");
+			s.executeUpdate("INSERT INTO expired_auctions(playerID,item_id,item_amount,time,claimed) VALUES "
+				+ "(3,1662,3,'112',0),(3,1662,1,'114',1)");
+			s.executeUpdate("INSERT INTO player_cache(playerID,type,`key`,value) VALUES "
+				+ "(2,0,'"+EnchantingItemEffects.getLawBankingChargesCacheKey(1662)+"','38'),"
+				+ "(2,0,'"+EnchantingItemEffects.getNatureAlchemyChargesCacheKey(1744)+"','1'),"
+				+ "(2,0,'myworld_death_ring_charge_14','23')");
+			ItemChargeMigration migration = new ItemChargeMigration(db,"");
+			s.executeUpdate("CREATE TRIGGER interrupt BEFORE UPDATE ON expired_auctions BEGIN SELECT RAISE(ABORT,'interrupted'); END");
+			try { migration.run(); throw new AssertionError("Expected failure during claim migration"); }
+			catch(SQLException expected) {check(expected.getMessage().contains("interrupted"),expected.toString());}
+			check(db.getAutoCommit() && value(s,"SELECT COUNT(*) FROM item_charge_version")==0,"rolled back marker");
+			check(value(s,"SELECT COUNT(charge_state) FROM itemstatuses")==0 && value(s,"SELECT COUNT(charge_state) FROM auctions")==0,"rolled back items");
+			check(value(s,"SELECT COUNT(*) FROM player_cache")==3,"kept keys");
+			s.executeUpdate("DROP TRIGGER interrupt");
+			s.executeUpdate("INSERT INTO equipped VALUES(4,11)");
+			try {migration.run();throw new AssertionError("double custody");}
+			catch(SQLException expected){check(expected.getMessage().contains("duplicate"),expected.toString());}
+			s.executeUpdate("DELETE FROM equipped WHERE playerID=4");
+			ItemChargeMigration.Audit audit=migration.run();
+			check(audit.converted && audit.charges==10503 && audit.units.size()==5,"owner totals " + audit.units);
+			check(audit.units.get("inventory/2/1662")==5 && audit.units.get("listing/2/1662")==2,"partial sale");
+			check(value(s,"SELECT COUNT(*) FROM auctions WHERE charge_state IS NOT NULL AND price=251 AND time='111'")==1,"listing retained");
+			check(value(s,"SELECT COUNT(charge_state) FROM expired_auctions")==1,"claimed excluded");
+			check(value(s,"SELECT COUNT(*) FROM player_cache")==1 && value(s,"SELECT value FROM player_cache")==23,"only retired keys removed");
+			check(value(s,"SELECT durability FROM itemstatuses WHERE itemID=12")==23,"preserve durability");
+			s.executeUpdate("UPDATE itemstatuses SET charge_state='1/1662/0=1' WHERE itemID=11");
+			s.executeUpdate("UPDATE itemstatuses SET charge_state='1/1662/0=1/38=2/742=1' WHERE itemID=12");
+		}
+		try(Connection db=DriverManager.getConnection(url); Statement s=db.createStatement()){
+			ItemChargeMigration migration=new ItemChargeMigration(db,"");
+			ItemChargeMigration.Audit audit=migration.run();
+			check(!audit.converted && audit.charges==6321,"reopen preserves spent and mixed copies " + audit.charges);
+			s.executeUpdate("UPDATE itemstatuses SET charge_state=NULL WHERE itemID=11");
+			reject(() -> {try { migration.run(); } catch(SQLException ex){throw new AssertionError(ex);}});
+			check(value(s,"SELECT COUNT(charge_state) FROM itemstatuses WHERE itemID=11")==0,"no silent refill");
 		}
 	}
 }

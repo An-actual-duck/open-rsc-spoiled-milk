@@ -912,6 +912,15 @@ public final class EnchantingItemEffects {
 		return getTierArrayValue(tier, SOUL_RING_SURVIVAL_CHANCES);
 	}
 
+	public static int[] rechargeableCatalogs() {
+		return java.util.stream.Stream.of(
+			getTieredLineItemsByAltar(LAW_ALTAR, SPECIAL_AMULET_LINES),
+			getTieredLineItemsByAltar(LAW_ALTAR, SPECIAL_RING_LINES),
+			getTieredLineItemsByAltar(LAW_ALTAR, STANDARD_NECKLACE_LINES),
+			getTieredLineItemsByAltar(NATURE_ALTAR, SPECIAL_AMULET_LINES))
+			.flatMapToInt(java.util.Arrays::stream).distinct().toArray();
+	}
+
 	public static int getLawItemMaxCharges(final int itemId) {
 		if (getTierForAltar(itemId, SPECIAL_AMULET_LINES, LAW_ALTAR) != -1) {
 			return 3;
