@@ -4,6 +4,7 @@ import com.openrsc.server.constants.Constants;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.Skill;
+import com.openrsc.server.content.npccombat.FrostSpecter;
 import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.content.CorrosiveAura;
 import com.openrsc.server.content.DivineGrace;
@@ -196,7 +197,8 @@ public class PvmMeleeEvent extends GameTickEvent {
 		boolean adjacent = !sameTile && PathValidation.checkAdjacentDistance(
 			attackerMob, targetMob, true, false);
 		boolean crowdedSummonAssistReach = Summoning.canSummonUseCrowdedAssistReach(attackerMob, targetMob);
-		if ((!attackerMob.withinRange(targetMob, 1) || !adjacent) && !crowdedSummonAssistReach) {
+		if ((!attackerMob.withinRange(targetMob, 1) || !adjacent) && !crowdedSummonAssistReach
+			&& !FrostSpecter.outerReach(attackerMob, targetMob)) {
 			// Don't force player to walk back if they're hostile and trying to run away
 			if (attackerMob.isPlayer() && attackerMob.isHostile() && !attackerMob.finishedPath()) {
 				setDelayTicks(1);
@@ -324,6 +326,8 @@ public class PvmMeleeEvent extends GameTickEvent {
 			damage = applyPlayerMeleeDamageBuff((Player) attackerMob, damage);
 		}
 		if(!com.openrsc.server.model.combat.NonCorporealState.blocks(attackerMob,targetMob,com.openrsc.server.model.combat.CombatHarmNature.NONMAGICAL)) applyWeaponPoison(attackerMob, targetMob, damage);
+		java.util.List<Player> crescent = !attackSuppressed && FrostSpecter.isSpecter(attackerMob)
+			? FrostSpecter.secondaries((Npc) attackerMob, targetMob, false) : java.util.Collections.emptyList();
     final DamageResult primarySettlement=inflictDamage(
         attackerMob,
         targetMob,
@@ -336,6 +340,11 @@ public class PvmMeleeEvent extends GameTickEvent {
             || primarySettlement!=null && primarySettlement.isPvpSafetyBlocked();
         if(primarySettlement!=null && (primarySettlement.isNonCorporealBlocked()
             || primarySettlement.isPvpSafetyBlocked())) damage=0;
+		for (Player victim : crescent) {
+			if (attackerMob.isRemoved() || attackerMob.getLevel(Skill.HITS.id()) <= 0) break;
+			com.openrsc.server.model.combat.AttackRoll swing = CombatFormula.rollMeleeDamage(attackerMob, victim);
+			inflictDamage(attackerMob, victim, swing.getDamage(), false, false, -1, swing);
+		}
 		if (com.openrsc.server.content.monsterslayer.NagaCombat.canOffhand(attackerMob, targetMob, effectsSuppressed)) {
       com.openrsc.server.model.combat.AttackRoll offhandRoll =
           CombatFormula.rollOffhandMeleeDamage(attackerMob, targetMob);
@@ -461,7 +470,8 @@ public class PvmMeleeEvent extends GameTickEvent {
 		if (!Summoning.canSummonAttack(hitter, target)) {
 			return null;
 		}
-		if (!offhand) hitter.incHitsMade();
+		boolean crescentHit = target != targetMob && FrostSpecter.isSpecter(hitter);
+		if (!offhand && !crescentHit) hitter.incHitsMade();
 		damage = Summoning.applySummonOutgoingDamage(hitter, damage);
 
 		if (target.isPlayer()) {
@@ -517,7 +527,7 @@ public class PvmMeleeEvent extends GameTickEvent {
                 hitter,
                 target,
                 DamageRequest.SourceCategory.ACTOR,
-                offhand
+                crescentHit ? "frost-specter-crescent" : offhand
                     ? (com.openrsc.server.content.monsterslayer.TerrorDogCombat.isTerrorDog(hitter)
                         ? "terror-dog-feeding-frenzy"
                         : "naga-melee-offhand")
@@ -1112,10 +1122,12 @@ public class PvmMeleeEvent extends GameTickEvent {
 
 	private void onDeath(final Mob killed, final Mob killer) {
 		killed.setLastCombatState(CombatState.LOST);
-		killer.setLastCombatState(CombatState.WON);
+		boolean secondary = killed != targetMob && FrostSpecter.isSpecter(killer);
+		if (!secondary) killer.setLastCombatState(CombatState.WON);
 		killer.setKillType(KillType.COMBAT);
         Summoning.killCredit(killer).setKillType(KillType.COMBAT);
 		killed.killedBy(killer);
+		if (secondary) return;
 		if (killer.isPlayer() && killer != attackerMob) {
 			updateParty((Player) killer);
 		}

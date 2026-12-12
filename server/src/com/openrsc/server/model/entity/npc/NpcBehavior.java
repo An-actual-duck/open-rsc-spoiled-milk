@@ -6,6 +6,7 @@ import com.openrsc.server.Server;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.Skill;
+import com.openrsc.server.content.npccombat.FrostSpecter;
 import com.openrsc.server.content.Devotion;
 import com.openrsc.server.content.Summoning;
 import com.openrsc.server.event.rsc.impl.combat.AggroEvent;
@@ -419,6 +420,11 @@ public class NpcBehavior {
 			return;
 		}
 
+		if (FrostSpecter.outerReach(npc, target)) {
+			setFighting(target);
+			return;
+		}
+
 		// If target is not waiting for "run away" timer, send them chasing
 		int numTicks = target.getCombatState() == CombatState.RUNNING ? 5 * tickFactor : (int)Math.ceil(640.0 / target.getConfig().GAME_TICK);
 		if (checkCombatTimer(now, target.getCombatTimer(), numTicks)) {
@@ -576,7 +582,7 @@ public class NpcBehavior {
             final boolean adjacent=!same&&npc.withinRange(target,1)
                 &&PathValidation.checkAdjacentDistance(npc,target,true,false);
             com.openrsc.server.model.combat.CombatStyle selected=
-                com.openrsc.server.content.npccombat.CanonicalNpcCombat.select(npc,target,adjacent,true);
+                com.openrsc.server.content.npccombat.CanonicalNpcCombat.select(npc,target,adjacent || FrostSpecter.outerReach(npc, target),true);
             if(selected==com.openrsc.server.model.combat.CombatStyle.MELEE)return false;
             if(selected==null)return holdProjectilePosition();
         }
@@ -648,6 +654,11 @@ public class NpcBehavior {
 		}
 
 		if (profile.usesMagicProjectiles()) {
+			if (FrostSpecter.isSpecter(npc)) {
+				npc.setKillType(KillType.MAGIC);
+				FrostSpecter.cast(npc, target, profile.getMagicSpellPower(), attack);
+				return true;
+			}
 			final NpcMagicAttack magicAttack = profile.selectMagicAttack();
       com.openrsc.server.model.combat.AttackRoll roll =
           attack.isSuppressed()

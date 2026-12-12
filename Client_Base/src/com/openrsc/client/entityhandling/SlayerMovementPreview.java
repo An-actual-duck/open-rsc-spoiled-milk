@@ -10,6 +10,7 @@ public enum SlayerMovementPreview {
 	BLOODVELD(868, "Bloodveld", "bloodveld", 120, 120, 120, 120, 120, 120, 220),
 	DARK_BEAST(869, "Dark beast", "dark-beast", 120, 120, 120, 120, 120, 120, 120),
 	ABYSSAL_DEMON(870, "Abyssal demon", "abyssal-demon", 100, 100, 100, 100, 100, 112, 144),
+    FROST_SPECTER(894, "Frost Specter", "frost-specter", 72, 72, 72, 72, 72, 176, 100, 100),
     ICE_FIEND(893, "Ice Fiend", "ice-fiend", 106, 106, 106, 106, 106, 106, 106),
     STIRGE(882, "Stirge", "stirge", 210, 210, 210, 210, 210, 210);
 
@@ -28,8 +29,13 @@ public enum SlayerMovementPreview {
 
 	public String animationName() { return "slayer-preview-" + assetName; }
 	public boolean combatEnabled() { return true; }
-	public int loadedFrameCount() { return this == ICE_FIEND || this == NAGA || this == BLOODVELD || this == DARK_BEAST || this == ABYSSAL_DEMON ? 21 : 18; }
-	public int projectileAttackFrame(long elapsed) { return (this == ICE_FIEND || this == NAGA || this == BLOODVELD ? 18 : 15) + (int) (elapsed / 200); }
+	public int loadedFrameCount() {
+		if (this == FROST_SPECTER) return 23;
+		return this == ICE_FIEND || this == NAGA || this == BLOODVELD || this == DARK_BEAST || this == ABYSSAL_DEMON ? 21 : 18;
+	}
+	public int projectileAttackFrame(long elapsed) {
+		if (this == FROST_SPECTER) return 18 + (int)(elapsed / 120);
+		return (this == ICE_FIEND || this == NAGA || this == BLOODVELD ? 18 : 15) + (int) (elapsed / 200); }
 	/** Banshee has fifteen approved frames: reuse its side poses for both attack modes. */
 	public orsc.graphics.two.SpriteArchive.Entry withCombatFrames(orsc.graphics.two.SpriteArchive.Entry source) {
 		if (this != BANSHEE || source == null || source.getFrames().length != 15) return source;
@@ -39,7 +45,7 @@ public enum SlayerMovementPreview {
 		return result;
 	}
 	public int[] columnWidths() { return columns.clone(); }
-	public int frameHeight() { return this == ICE_FIEND ? 101 : this == STIRGE ? 160 : this == ABYSSAL_DEMON ? 112 : this == BLOODVELD || this == DARK_BEAST ? 110 : 100; }
+	public int frameHeight() { return this == FROST_SPECTER ? 130 : this == ICE_FIEND ? 101 : this == STIRGE ? 160 : this == ABYSSAL_DEMON ? 112 : this == BLOODVELD || this == DARK_BEAST ? 110 : 100; }
 	// Uniform 2.4 world-unit scale per native pixel, including the Bloodveld's
 	// larger presentation canvas. No per-direction rescaling or pixel rewriting.
 	public int cameraWidth() { return this == STIRGE ? 315 : columns[0] * 12 / 5; }
@@ -49,6 +55,7 @@ public enum SlayerMovementPreview {
 		if (!moving) return 0;
 		int phase = Math.max(0, stepFrame) / Math.max(1, walkModel);
 		// Frog: crouch -> kick -> land. Others: idle -> left -> idle -> right.
+		if (this == FROST_SPECTER) return 1 + phase % 2;
 		if (this == GIANT_FROG) return phase % 3;
 		int beat = phase % 4;
 		return beat == 1 ? 1 : beat == 3 ? 2 : 0;

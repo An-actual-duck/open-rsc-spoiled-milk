@@ -183,14 +183,15 @@ public final class SlayerMovementPreviewFixture {
 					require(visible > 0, "empty movement frame");
 				}
 			}
-			int[] sequence = preview == SlayerMovementPreview.GIANT_FROG ? new int[]{0,1,2,0,1,2} : new int[]{0,1,0,2,0,1};
+			int[] sequence = preview == SlayerMovementPreview.FROST_SPECTER ? new int[]{1,2,1,2,1,2}
+				: preview == SlayerMovementPreview.GIANT_FROG ? new int[]{0,1,2,0,1,2} : new int[]{0,1,0,2,0,1};
 			for (int phase = 0; phase < sequence.length; phase++) {
 				require(preview.movementFrame(phase * 10, 10, true) == sequence[phase], "cadence");
 				require(preview.movementFrame(phase * 10, 10, false) == 0, "idle reset");
 			}
 			count++;
 		}
-		require(count == 10 && SlayerMovementPreview.forNpc(862) == null, "scope");
-		System.out.println("PASS ten previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
+		require(count == 11 && SlayerMovementPreview.forNpc(862) == null, "scope");
+		System.out.println("PASS eleven previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
 	}
 }

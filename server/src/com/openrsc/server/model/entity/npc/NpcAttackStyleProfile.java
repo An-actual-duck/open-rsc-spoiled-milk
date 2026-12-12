@@ -131,6 +131,7 @@ public enum NpcAttackStyleProfile {
 	}
 
 	public int getMagicProjectileVisual(final Npc npc, final NpcMagicElement element) {
+		if (com.openrsc.server.content.npccombat.FrostSpecter.isSpecter(npc)) return Projectile.FROST_SPECTER;
 		if (npc != null && npc.getID() == com.openrsc.server.content.npccombat.ColdNpcCombat.ICE_FIEND) return Projectile.ICE_FIEND;
         com.openrsc.server.content.npccombat.NpcCombatDefinition d=com.openrsc.server.content.npccombat.CanonicalNpcCombat.definition(npc);
         if(d!=null&&d.genericDispatch&&d.magicGod!=null&&element==NpcMagicElement.NONE)return Projectile.HOLY_MAGIC;
@@ -165,6 +166,7 @@ public enum NpcAttackStyleProfile {
 	}
 
 	public int getMagicImpactEffect(final Npc npc, final NpcMagicElement element) {
+		if (com.openrsc.server.content.npccombat.FrostSpecter.isSpecter(npc)) return CombatEffect.NONE;
 		if (npc != null && npc.getID() == com.openrsc.server.content.npccombat.ColdNpcCombat.ICE_FIEND) return CombatEffect.NONE;
 		final String name = npc == null || npc.getDef() == null || npc.getDef().getName() == null
 			? ""

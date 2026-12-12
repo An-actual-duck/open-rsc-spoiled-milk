@@ -16389,6 +16389,59 @@
         ]
       },
       "specialAttacks": []
+    },
+    {
+      "id": 894,
+      "name": "Frost Specter",
+      "policy": "canonical",
+      "power": {
+        "melee": 80,
+        "ranged": 0,
+        "magic": 80
+      },
+      "defense": {
+        "melee": 64,
+        "ranged": 24,
+        "magic": 52
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee",
+        "magic"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 50,
+        "magic": 50
+      },
+      "projectileRange": 5,
+      "magicElements": [
+        "ice"
+      ],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.spirits",
+        "spectral",
+        "undead",
+        "cold"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "magic": [
+          "delivery.projectile",
+          "element.ice",
+          "style.magic"
+        ],
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
     }
   ]
 }

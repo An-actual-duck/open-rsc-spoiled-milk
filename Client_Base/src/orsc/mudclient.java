@@ -291,7 +291,7 @@ public final class mudclient implements Runnable {
 	private static final int CHAIN_LIGHTNING_PROJECTILE_SCENE_SIZE = 96;
 	private static final int SUMMON_ARRIVAL_CIRCLE_Y_OFFSET_PERCENT = 34;
 	private static final int CUSTOM_PROJECTILE_FIRST = 7;
-	public static final int CUSTOM_PROJECTILE_COUNT = 41;
+	public static final int CUSTOM_PROJECTILE_COUNT = 42;
 	public static final int PROJECTILE_EFFECT_FRAME_SLOTS = 36;
 	private static final int PROJECTILE_IMPACT_FRAME_SLOTS = 36;
 	private static final int PROJECTILE_IMPACT_FRAME_TICKS = 3;
@@ -2682,6 +2682,7 @@ public final class mudclient implements Runnable {
 
 	private int getNpcMenuCombatLevel(int npcId) {
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.TERROR_DOG.npcId) return 75;
+		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER.npcId) return 80;
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.ICE_FIEND.npcId) return 70;
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.BLOODVELD.npcId) return 85;
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.DARK_BEAST.npcId) return 105;
@@ -13068,7 +13069,11 @@ public final class mudclient implements Runnable {
 			}
 			long attackTime = System.currentTimeMillis();
 			ORSCharacterDirection facing = npc.attackDirection(attackTime);
-			if (isCombatDirection(facing) && (npc.attackFrame(attackTime) != 0 || preview != com.openrsc.client.entityhandling.SlayerMovementPreview.GIANT_FROG)) {
+			long projectileElapsed = attackTime - npc.npcProjectileAttackStartedMillis;
+			boolean casting = npc.npcProjectileAttackStartedMillis > 0 && projectileElapsed >= 0 && projectileElapsed < 600;
+			boolean specter = preview == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER;
+			if (isCombatDirection(facing) && (!specter || (!casting && npc.specterSwingActive(attackTime)))
+				&& (npc.attackFrame(attackTime) != 0 || preview != com.openrsc.client.entityhandling.SlayerMovementPreview.GIANT_FROG)) {
 				var12 = shouldMirrorCombatSprite(facing);
 				var13 = 5;
 				x += getNpcCombatSpriteScreenOffset(npc.direction, def, overlayMovement);
@@ -13085,13 +13090,13 @@ public final class mudclient implements Runnable {
 
 			int var15;
 			int var16;
-			long projectileElapsed = System.currentTimeMillis() - npc.npcProjectileAttackStartedMillis;
 			if ((preview == com.openrsc.client.entityhandling.SlayerMovementPreview.GIANT_FROG
 				|| preview == com.openrsc.client.entityhandling.SlayerMovementPreview.BANSHEE
 				|| preview == com.openrsc.client.entityhandling.SlayerMovementPreview.NAGA
 				|| preview == com.openrsc.client.entityhandling.SlayerMovementPreview.BLOODVELD
+				|| preview == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER
 				|| preview == com.openrsc.client.entityhandling.SlayerMovementPreview.ICE_FIEND)
-				&& npc.npcProjectileAttackStartedMillis > 0 && projectileElapsed >= 0 && projectileElapsed < 600) {
+				&& casting) {
 				var13 = preview.projectileAttackFrame(0) / 3;
 				var11 = 2;
 				var14 = preview.projectileAttackFrame(projectileElapsed);
@@ -31210,6 +31215,7 @@ public final class mudclient implements Runnable {
 			|| shooter.npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.BANSHEE.npcId
 			|| shooter.npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.NAGA.npcId
 			|| shooter.npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.BLOODVELD.npcId
+			|| shooter.npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER.npcId
 			|| shooter.npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.ICE_FIEND.npcId)) {
 			shooter.npcProjectileAttackStartedMillis = System.currentTimeMillis();
 		}
