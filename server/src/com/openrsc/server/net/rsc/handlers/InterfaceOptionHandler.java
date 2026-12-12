@@ -73,12 +73,9 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				player.setAttribute("swap_note", payload.value == 1);
 				break;
 			case BANK_SWAP:
-				if (!player.getConfig().WANT_CUSTOM_BANKS) return;
-				handleBankSwap(player, payload);
-				break;
 			case BANK_INSERT:
 				if (!player.getConfig().WANT_CUSTOM_BANKS) return;
-				handleBankInsert(player, payload);
+				handleBankReorder(player, payload, option == InterfaceOptions.BANK_INSERT);
 				break;
 			case INVENTORY_INSERT: // Historical wire option 4 swaps two items.
 			case INVENTORY_SWAP:   // Wire option 5 shifts the intervening items.
@@ -426,25 +423,9 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 		ActionSender.hideProductionInterface(player, session.getType());
 	}
 
-	private void handleBankSwap(Player player, OptionsStruct payload) {
-		if (!player.accessingBank()) {
-			return;
-		}
-		int slot = payload.slot;
-		int to = payload.to;
-
-		if (player.getBank().swap(slot, to)) {
-			ActionSender.showBank(player);
-		}
-	}
-
-	private void handleBankInsert(Player player, OptionsStruct payload) {
-		if (!player.accessingBank()) {
-			return;
-		}
-		int slot = payload.slot;
-		int to = payload.to;
-		if (player.getBank().insert(slot, to)) {
+	private void handleBankReorder(Player player, OptionsStruct payload, boolean insert) {
+		if (!player.accessingBank() || BankHandler.bankInteractionBlocked(player)) return;
+		if (player.getBank().reorder(payload.slot, payload.to, insert, payload.bankItem)) {
 			ActionSender.showBank(player);
 		}
 	}

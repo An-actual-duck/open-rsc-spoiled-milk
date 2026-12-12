@@ -625,20 +625,17 @@ public class Inventory {
 	/** Move an inventory instance without discarding its equipment or item status. */
 	public boolean reorder(int from, int to, boolean insert, int expectedItem) {
 		synchronized (list) {
-			if (from < 0 || to < 0 || from >= list.size() || to >= list.size() || from == to) return false;
+			int capacity = getCapacity();
+			if (from < 0 || to < 0 || from >= capacity || to >= capacity
+				|| from >= list.size() || to >= list.size() || from == to) return false;
 			Item moving = list.get(from);
 			if (moving == null) return false;
 			int sourceItem = moving.getCatalogId() | (moving.getNoted() ? 0x8000 : 0);
 			if (expectedItem >= 0 && expectedItem != sourceItem) return false;
 			if (insert) {
-				// Shift toward the vacated slot, stopping early if a gap already exists.
-				list.set(from, null);
-				int step = from < to ? -1 : 1;
-				for (int slot = to; moving != null; slot += step) {
-					moving = list.set(slot, moving);
-				}
+				list.remove(from);
+				list.add(to, moving);
 			} else {
-				if (list.get(to) == null) return false;
 				Collections.swap(list, from, to);
 			}
 			return true;

@@ -1210,6 +1210,7 @@ public final class mudclient implements Runnable {
 	private volatile int draggedInventorySlot = -1;
 	private int draggedInventoryId;
 	private boolean draggedInventoryNoted;
+	private ItemDrag inventoryDrag;
 	private int releasedInventorySlot = -1;
 
 	private AccomplishmentsLayout accomplishmentsLayout;
@@ -11639,7 +11640,7 @@ public final class mudclient implements Runnable {
 							if (intOverflowCheck < Integer.MAX_VALUE) {
 								var4 = Integer.parseInt(str);
 							}
-							this.bank.lastXAmount = var4;
+							if (var4 > 0) this.bank.lastXAmount = var4;
 							bank.sendWithdraw(var4);
 						}
 					} catch (NumberFormatException var9) {
@@ -11657,6 +11658,7 @@ public final class mudclient implements Runnable {
 							if (intOverflowCheck < Integer.MAX_VALUE) {
 								var4 = Integer.parseInt(str);
 							}
+							if (var4 > 0 && bank.usesWorkspace()) bank.lastXAmount = var4;
 							bank.sendDeposit(var4, this.bank.getUncertMode());
 						}
 					} catch (NumberFormatException var9) {
@@ -15223,6 +15225,7 @@ public final class mudclient implements Runnable {
 		draggedInventorySlot = slot;
 		draggedInventoryId = getInventoryItemID(slot);
 		draggedInventoryNoted = getInventoryItem(slot).getNoted();
+		inventoryDrag = new ItemDrag(x, y);
 		releasedInventorySlot = -1;
 		lastMouseAction = 0;
 		return true;
@@ -15230,8 +15233,12 @@ public final class mudclient implements Runnable {
 
 	public synchronized boolean endInventoryPress(int x, int y) {
 		if (draggedInventorySlot < 0) return false;
+		inventoryDrag.move(x, y);
 		releasedInventorySlot = draggableInventory == null ? -1 : draggableInventory.inventorySlotAt(x, y);
-		if (releasedInventorySlot < 0) draggedInventorySlot = -1;
+		if (releasedInventorySlot < 0) {
+			draggedInventorySlot = -1;
+			inventoryDrag = null;
+		}
 		return true;
 	}
 
@@ -15241,6 +15248,7 @@ public final class mudclient implements Runnable {
 
 	private synchronized void clearInventoryDrag() {
 		draggableInventory = null;
+		inventoryDrag = null;
 		draggedInventorySlot = -1;
 		releasedInventorySlot = -1;
 	}
@@ -15249,11 +15257,13 @@ public final class mudclient implements Runnable {
 		if (draggedInventorySlot < 0 || releasedInventorySlot < 0) return;
 		int from = draggedInventorySlot;
 		int target = releasedInventorySlot;
+		boolean dragged = inventoryDrag.isDragging();
 		draggedInventorySlot = releasedInventorySlot = -1;
+		inventoryDrag = null;
 		if (target >= inventoryCapacity || from >= inventoryItemCount || getInventoryItemID(from) != draggedInventoryId
 			|| getInventoryItem(from).getNoted() != draggedInventoryNoted) return;
-		if (target == from) {
-			if (hovered == from) mouseButtonClick = 1;
+		if (!dragged || target == from) {
+			if (!dragged && hovered == from && target == from) mouseButtonClick = 1;
 			return;
 		}
 		int to = Math.min(target, inventoryItemCount - 1);
@@ -15270,7 +15280,7 @@ public final class mudclient implements Runnable {
 	private void drawInventoryPreview(InventoryEquipmentLayout layout, boolean acceptInput) {
 		MudClientGraphics surface = getSurface();
 		int hovered = acceptInput ? layout.inventorySlotAt(mouseX, mouseY) : -1;
-		if (inventoryDragPanelDrawn) handleInventoryDrop(hovered);
+		int ghostSlot = inventoryDragPanelDrawn ? updateInventoryDrag(hovered) : -1;
 		int iconHeight = Math.max(1, Math.min(layout.cellHeight - 3, (layout.cellWidth - 4) * 2 / 3));
 		int iconWidth = iconHeight * 3 / 2;
 		int countInset = Math.max(2, layout.padding / 2);
@@ -15290,7 +15300,7 @@ public final class mudclient implements Runnable {
 			if (slot + InventoryEquipmentLayout.COLUMNS < m_cl) {
 				surface.drawLineHoriz(x, y + layout.cellHeight - 1, layout.cellWidth, 0x000000);
 			}
-			if (occupied) {
+			if (occupied && slot != ghostSlot) {
 				Item item = getInventoryItem(slot);
 				ItemDef def = item.getNoted() ? ItemDef.asNote(item.getItemDef()) : item.getItemDef();
 				drawInventoryPreviewIcon(def, item.getNoted(),
@@ -15305,16 +15315,34 @@ public final class mudclient implements Runnable {
 				surface.drawBoxBorder(x, layout.cellWidth, y, layout.cellHeight, 0xD2B873);
 			}
 		}
-		if (hovered >= 0 && hovered < inventoryCapacity && hovered < inventoryItemCount) {
+		if (ghostSlot >= 0) {
+			Item item = getInventoryItem(ghostSlot);
+			ItemDef def = item.getNoted() ? ItemDef.asNote(item.getItemDef()) : item.getItemDef();
+			drawInventoryPreviewIcon(def, item.getNoted(), mouseX - iconWidth / 2, mouseY - iconHeight / 2,
+				iconWidth, iconHeight, 0xB0FFFFFF);
+		} else if (hovered >= 0 && hovered < inventoryCapacity && hovered < inventoryItemCount) {
 			addInventorySlotMenu(hovered);
 		}
 	}
 
+	private synchronized int updateInventoryDrag(int hovered) {
+		handleInventoryDrop(hovered);
+		if (inventoryDrag == null) return -1;
+		inventoryDrag.move(mouseX, mouseY);
+		return inventoryDrag.isDragging() && draggedInventorySlot < inventoryItemCount
+			&& getInventoryItemID(draggedInventorySlot) == draggedInventoryId
+			&& getInventoryItem(draggedInventorySlot).getNoted() == draggedInventoryNoted ? draggedInventorySlot : -1;
+	}
+
 	void drawInventoryPreviewIcon(ItemDef def, boolean noted, int x, int y, int width, int height) {
+		drawInventoryPreviewIcon(def, noted, x, y, width, height, 0xFFFFFFFF);
+	}
+
+	private void drawInventoryPreviewIcon(ItemDef def, boolean noted, int x, int y, int width, int height, int tint) {
 		if (noted) {
 			ItemDef paper = S_WANT_CERT_AS_NOTES ? EntityHandler.noteDef : EntityHandler.certificateDef;
 			getSurface().drawSpriteClipping(spriteSelect(paper), x, y, width, height,
-				paper.getPictureMask(), 0, paper.getBlueMask(), false, 0, 1);
+				paper.getPictureMask(), 0, paper.getBlueMask(), false, 0, 1, tint);
 			if (!S_WANT_CERT_AS_NOTES) return;
 			x += width * 7 / 48;
 			y += height / 8;
@@ -15322,7 +15350,7 @@ public final class mudclient implements Runnable {
 			height = height * 23 / 32;
 		}
 		getSurface().drawSpriteClipping(spriteSelect(def), x, y, width, height,
-			def.getPictureMask(), 0, def.getBlueMask(), false, 0, 1);
+			def.getPictureMask(), 0, def.getBlueMask(), false, 0, 1, tint);
 	}
 
 	private void drawInventoryPreviewCount(int amount, int x, int y, int width, int height, int font) {

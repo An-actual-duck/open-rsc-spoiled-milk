@@ -56,12 +56,12 @@ final class BankWorkspaceLayout {
 		stockRows = Math.max(1, (y + height - stockTop - footer) / stockCellHeight);
 		stock = new Rectangle(bank.x + gap, stockTop, stockColumns * stockCellWidth, stockRows * stockCellHeight);
 
-		int actionRows = 3 + (hasPresets ? 2 : 0) + (hasNotes ? 1 : 0);
+		int actionRows = 4 + (hasPresets ? 2 : 0) + (hasNotes ? 1 : 0);
 		actionGap = Math.min(4, gap / 2);
 		int carryTarget = 2 * Math.max(size(30), line + 6) + line + 4 + actionGap;
-		int actionHeight = (height - header - 2 * gap - 2 * line - carryTarget) / actionRows - actionGap;
+		int actionHeight = (height - header - 2 * gap - line - carryTarget) / actionRows - actionGap;
 		actionButton = Math.min(button, Math.max(line + 3, actionHeight));
-		int carryTop = y + header + 2 * gap + actionRows * (actionButton + actionGap) + 2 * line;
+		int carryTop = y + header + 2 * gap + actionRows * (actionButton + actionGap) + line;
 		carried = new Rectangle(actions.x + gap, carryTop, actionsWidth - 2 * gap, y + height - carryTop - gap);
 	}
 
