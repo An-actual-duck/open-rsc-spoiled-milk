@@ -201,6 +201,8 @@ public final class ActiveStatusHudModel {
     }
 
     public String getSlayerHoverText() {
+      if (identityKind == 2 && stableIdentity == 8) return "Slow 5 (Ice Fiend)";
+      if (identityKind == 0 && stableIdentity == 3478) return "Hot Cocoa";
       if (identityKind == 2 && stableIdentity == 4) return "Slow 1";
       if (identityKind == 2 && stableIdentity == 5) return "Slow 2";
       if (identityKind == 0 && stableIdentity == 3318) return "Slime Solvent";

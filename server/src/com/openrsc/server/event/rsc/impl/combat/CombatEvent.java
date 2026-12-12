@@ -675,6 +675,8 @@ public class CombatEvent extends GameTickEvent {
 		final int damageDealt = damageResult.getLegacyDamageDealt();
 		damage = damageResult.getRequest().getResolvedDamage();
         if(target instanceof Player)com.openrsc.server.model.combat.PlayerPvpCombat.recordPrimaryDamage(hitter,(Player)target,damageResult.getActualDamage());
+		if (!offhand && !attackSuppressed) com.openrsc.server.content.monsterslayer.IceFiendCombat.clawHit(
+			hitter, target, damageResult.getActualDamage());
 		if (!offhand && !attackSuppressed) com.openrsc.server.content.monsterslayer.SlayerRewardCombat.whipHit(
 			hitter, target, damageResult.getActualDamage());
 		if (!attackSuppressed) com.openrsc.server.content.monsterslayer.AbyssalDemonCombat.onDamage(

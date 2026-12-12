@@ -56,6 +56,7 @@ public final class AttackState {
     if (!live(mob)) return AttackCommitment.normal();
     synchronized (mob) {
       if (target != null) {
+        com.openrsc.server.content.monsterslayer.IceFiendCombat.attacked(mob, target);
         int facing = Formulae.getDirection(mob, target.getX(), target.getY());
         if (facing < 0) facing = mob.getSprite() & 7;
         mob.getUpdateFlags().queueAttackPose(new CombatEffect(mob, CombatEffect.ATTACK_POSE_BASE + facing, heldLayer));

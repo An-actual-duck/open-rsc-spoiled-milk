@@ -1087,7 +1087,7 @@ public class Equipment {
 
 		int requiredLevel = hasRequirement ? item.getDef(player.getWorld()).getRequiredLevel() : 1;
 		int requiredSkillIndex = remapLegacyMeleeRequirementSkill(item.getDef(player.getWorld()).getRequiredSkillIndex());
-		if (isArmorItem(item)) {
+		if (isArmorItem(item) && item.getCatalogId() != MyWorldItemId.ICE_FIEND_CLAW) {
 			requiredLevel = 1;
 			requiredSkillIndex = -1;
 		}
@@ -2044,6 +2044,8 @@ public class Equipment {
 	}
 
 	private boolean isOffenseItem(final Item item, final PrayerCatalog.CombatStyle combatStyle) {
+		if (item.getCatalogId() == MyWorldItemId.ICE_FIEND_CLAW)
+			return combatStyle == PrayerCatalog.CombatStyle.MELEE && isOffenseSlot(item, EquipmentSlot.SLOT_GLOVES);
 		switch (combatStyle) {
 			case MELEE:
 			case MAGIC:

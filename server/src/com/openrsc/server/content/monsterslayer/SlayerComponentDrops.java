@@ -2,6 +2,7 @@ package com.openrsc.server.content.monsterslayer;
 
 import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.content.DropTable;
+import com.openrsc.server.content.npccombat.ColdNpcCombat;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.runtime.GameRandom;
@@ -15,6 +16,7 @@ public final class SlayerComponentDrops {
 	private final Map<Integer, List<DropTable>> componentRolls = new HashMap<>();
 
 	public SlayerComponentDrops() {
+		add(ColdNpcCombat.ICE_FIEND, MyWorldItemId.FIEND_TALON, 200);
         // Same rare-table/contribution/wealth rules and base chance as the other coating ingredients.
         add(NagaCombat.NPC_ID, MyWorldItemId.NAGA_SCALES, 128);
 
@@ -57,6 +59,7 @@ public final class SlayerComponentDrops {
 	/** Base quantities, before the existing guaranteed-drop equipment bonus. */
 	public Item baseline(int npcId, GameRandom random) {
 		switch (npcId) {
+			case ColdNpcCombat.ICE_FIEND: return new Item(MyWorldItemId.ICE_FIEND_HIDE);
 			case GiantFrogCombat.NPC_ID: return new Item(MyWorldItemId.GIANT_FROG_HIDE);
 			case CockatriceCombat.NPC_ID:
 				return new Item(MyWorldItemId.COCKATRICE_FEATHERS, 1 + random.nextInt(3));

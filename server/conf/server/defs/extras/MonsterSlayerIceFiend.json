@@ -16,7 +16,7 @@
         "familyKey": "ice_fiend",
         "requiredKills": 25,
         "pointReward": 14,
-        "hazards": []
+        "hazards": ["ICE_FIEND_CHILL"]
       }
     }
   ]

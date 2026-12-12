@@ -214,6 +214,8 @@ public class ThrowingEvent extends GameTickEvent {
 
     final com.openrsc.server.model.combat.AttackCommitment attack =
         com.openrsc.server.model.combat.AttackState.commitAttack(player, throwingTargets.get(0), heldLayer);
+		for (int i = 1; i < throwingTargets.size(); i++)
+			com.openrsc.server.content.monsterslayer.IceFiendCombat.attacked(player, throwingTargets.get(i));
     final boolean isShuriken = RangeUtils.SHURIKENS.contains(throwingID);
 		for (int i = 0; i < throwingTargets.size(); i++) {
       applyThrowingHit(

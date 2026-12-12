@@ -2,6 +2,8 @@ package com.openrsc.server.content.monsterslayer;
 
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.content.DropTable;
+import com.openrsc.server.content.EnchantingItemEffects;
+import com.openrsc.server.content.npccombat.ColdNpcCombat;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.player.Player;
 import java.util.ArrayList;
@@ -14,6 +16,23 @@ public final class SlayerOrdinaryDrops {
 	private final Map<Integer, List<DropTable>> equipment = new HashMap<>();
 
 	public SlayerOrdinaryDrops() {
+		DropTable uncommon = new DropTable("Ice Fiend Expert robes and maple staves", true);
+		addRobes(uncommon, EnchantingItemEffects.AIR_ALTAR, 5);
+		addRobes(uncommon, EnchantingItemEffects.WATER_ALTAR, 5);
+		uncommon.addItemDrop(ItemId.MAPLE_STAFF_OF_AIR.id(), 1, 1);
+		uncommon.addItemDrop(ItemId.MAPLE_STAFF_OF_WATER.id(), 1, 1);
+		DropTable rare = new DropTable("Ice Fiend Master robes and yew staves", true);
+		addRobes(rare, EnchantingItemEffects.CHAOS_ALTAR, 6);
+		rare.addItemDrop(ItemId.YEW_STAFF_OF_AIR.id(), 1, 1);
+		rare.addItemDrop(ItemId.YEW_STAFF_OF_WATER.id(), 1, 1);
+		rare.addItemDrop(ItemId.CHAOS_YEW_STAFF.id(), 1, 1);
+		// One equipment roll, with base odds of 4/256 and 1/256 respectively.
+		DropTable gear = new DropTable("Ice Fiend equipment");
+		gear.addTableDrop(uncommon, 400);
+		gear.addTableDrop(rare, 100);
+		gear.addEmptyDrop(25100);
+		equipment.computeIfAbsent(ColdNpcCombat.ICE_FIEND, ignored -> new ArrayList<>()).add(gear);
+
 		addEquipment(BloodveldCombat.NPC_ID, ItemId.ORICHALCUM_LARGE_HELMET, 1000);
 		addEquipment(BloodveldCombat.NPC_ID, ItemId.ORICHALCUM_GREAVES, 1000);
 		addEquipment(BloodveldCombat.NPC_ID, ItemId.ORICHALCUM_GAUNTLETS, 1000);
@@ -29,6 +48,15 @@ public final class SlayerOrdinaryDrops {
 	/** Called after shared rare tables and existing-family adjustments have loaded. */
 	public void register(Map<Integer, DropTable> target, DropTable rare) {
 		DropTable table;
+
+		table = new DropTable("Ice Fiend supplies");
+		addCoins(table, 70);
+		table.addItemDrop(ItemId.AIR_RUNE.id(), 50, 20);
+		table.addItemDrop(ItemId.WATER_RUNE.id(), 50, 20);
+		table.addItemDrop(ItemId.CHAOS_RUNE.id(), 15, 16);
+		table.addItemDrop(ItemId.MITHRIL_SHURIKEN.id(), 25, 20);
+		table.addItemDrop(ItemId.MITHRIL_BOLTS.id(), 20, 16);
+		finish(target, ColdNpcCombat.ICE_FIEND, table, rare);
 
 		// Stirge: modest supplies, independent of its rare gland.
         table = new DropTable("Stirge supplies");
@@ -155,6 +183,15 @@ public final class SlayerOrdinaryDrops {
 		table.addItemDrop(ItemId.MITHRIL_BAR.id(), 3, 8, true);
 		table.addItemDrop(ItemId.UNCUT_DIAMOND.id(), 1, 4);
 		finish(target, AbyssalDemonCombat.NPC_ID, table, rare);
+	}
+
+	private static void addRobes(DropTable table, int altar, int tier) {
+		for (ItemId base : new ItemId[]{ItemId.WOOL_WIZARD_HAT, ItemId.WOOL_ROBE_TOP,
+				ItemId.WOOL_ROBE_SKIRT, ItemId.WOOL_GLOVES, ItemId.WOOL_BOOTS}) {
+			int id = EnchantingItemEffects.getWoolRobeProduct(altar, base.id(), tier);
+			if (id < 0) throw new IllegalStateException("Missing Ice Fiend robe " + base);
+			table.addItemDrop(id, 1, 1);
+		}
 	}
 
 	private static void addCoins(DropTable table, int combatLevel) {

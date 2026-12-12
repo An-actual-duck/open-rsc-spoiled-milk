@@ -85,7 +85,46 @@ public final class Slow {
     return s == null ? 0 : s.cap;
   }
 
+  // Fixed encounter Slow overlays ordinary decaying Slow without adding tiers or consuming its power.
+  private static final String CHILL = "ice_fiend_chill_until";
+
+  private static long chillRemaining(Mob mob) {
+    if (!(mob instanceof Player)) return 0;
+    Long until = mob.getAttribute(CHILL, null);
+    if (until == null) return 0;
+    return Math.max(0, until - mob.getWorld().getServer().getGameClock().currentTimeMillis());
+  }
+
+  public static void chill(Player player) {
+    if (!live(player)) return;
+    long now = player.getWorld().getServer().getGameClock().currentTimeMillis();
+    long until = now + 30_000L;
+    if (player.<Long>getAttribute(CHILL, 0L) == until) return;
+    boolean first = chillRemaining(player) == 0;
+    player.setAttribute(CHILL, until);
+    if (first) player.message("The Ice Fiend chills you! Drink hot cocoa to prevent Slow 5.");
+    notifyPlayer(player);
+    if (!first) return;
+    // A refresh extends the existing timer. Reveal any underlying Slow when the chill ends.
+    player.getWorld().getServer().getGameEventHandler().add(new GameTickEvent(
+        player.getWorld(), player, 1, "Ice Fiend chill", DuplicationStrategy.ALLOW_MULTIPLE) {
+      @Override public void run() {
+        if (player.getAttribute(CHILL, null) == null) { stop(); return; }
+        if (!live(player) || chillRemaining(player) == 0) {
+          clearChill(player);
+          stop();
+          notifyPlayer(player);
+        }
+      }
+    });
+  }
+
+  public static void clearChill(Player player) {
+    player.removeAttribute(CHILL);
+  }
+
   public static int tier(Mob mob) {
+    if (chillRemaining(mob) > 0) return 5;
     return power(mob) / POWER_PER_TIER;
   }
 
@@ -213,11 +252,12 @@ public final class Slow {
 
   public static void clear(Mob mob) {
     if (mob == null) return;
+    boolean chilled = mob instanceof Player && mob.getAttribute(CHILL, null) != null;
+    if (chilled) clearChill((Player) mob);
     State previous = mob.getAttribute(KEY, null);
-    if (previous == null) return;
-    discard(mob, previous);
+    if (previous != null) discard(mob, previous);
     // Death can already have marked the actor killed; read raw state to clear its visible HUD.
-    if (previous.power >= POWER_PER_TIER) notifyPlayer(mob);
+    if (chilled || (previous != null && previous.power >= POWER_PER_TIER)) notifyPlayer(mob);
   }
 
   /** The published projectile envelope transports elemental rank * 3, not Slow power. */
@@ -228,6 +268,11 @@ public final class Slow {
   }
 
   public static void appendStatus(Player player, List<ActiveStatusEntry> statuses) {
+    long remaining = chillRemaining(player);
+    if (remaining > 0) {
+      statuses.add(ActiveStatusEntry.slow(5, (int) ((remaining + 999) / 1000)));
+      return;
+    }
     State s = state(player);
     int tier = s == null ? 0 : s.power / POWER_PER_TIER;
     if (tier == 0) return;

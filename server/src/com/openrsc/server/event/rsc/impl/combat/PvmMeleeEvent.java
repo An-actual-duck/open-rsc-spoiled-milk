@@ -549,6 +549,8 @@ public class PvmMeleeEvent extends GameTickEvent {
 		final int damageDealt = damageResult.getLegacyDamageDealt();
 		damage = damageResult.getRequest().getResolvedDamage();
         if(target instanceof Player)com.openrsc.server.model.combat.PlayerPvpCombat.recordPrimaryDamage(hitter,(Player)target,damageResult.getActualDamage());
+		if (!offhand && !attackSuppressed) com.openrsc.server.content.monsterslayer.IceFiendCombat.clawHit(
+			hitter, target, damageResult.getActualDamage());
 		if (!offhand && !attackSuppressed) com.openrsc.server.content.monsterslayer.SlayerRewardCombat.whipHit(
 			hitter, target, damageResult.getActualDamage());
 		if (!attackSuppressed) com.openrsc.server.content.monsterslayer.AbyssalDemonCombat.onDamage(
@@ -881,6 +883,7 @@ public class PvmMeleeEvent extends GameTickEvent {
 				damage = CombatFormula.doSecondaryMeleeDamage(player, npc);
 			}
 			damage = applyPlayerMeleeDamageBuff(player, damage);
+			com.openrsc.server.content.monsterslayer.IceFiendCombat.attacked(player, npc);
 			inflictScytheCleaveDamage(player, npc, damage);
             if(com.openrsc.server.model.combat.NonCorporealState.blocks(player,npc,com.openrsc.server.model.combat.CombatHarmNature.NONMAGICAL))damage=0;
 			applyBearMaulSecondHit(player, npc, damage);
