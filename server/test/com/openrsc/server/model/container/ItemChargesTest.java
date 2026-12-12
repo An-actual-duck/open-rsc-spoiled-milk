@@ -145,7 +145,9 @@ public final class ItemChargesTest {
 			check(value(s,"SELECT COUNT(*) FROM auctions WHERE charge_state IS NOT NULL AND price=251 AND time='111'")==1,"listing retained");
 			check(value(s,"SELECT COUNT(charge_state) FROM expired_auctions")==1,"claimed excluded");
 			check(value(s,"SELECT COUNT(*) FROM player_cache")==1 && value(s,"SELECT value FROM player_cache")==23,"only retired keys removed");
-			check(value(s,"SELECT durability FROM itemstatuses WHERE itemID=12")==23,"preserve durability");
+			check(value(s,"SELECT COUNT(*) FROM itemstatuses WHERE itemID IN (11,12) AND durability=1000")==2,
+				"legacy jewelry counters agree after complimentary recharge");
+			check(value(s,"SELECT durability FROM itemstatuses WHERE itemID=15")==71,"unrelated durability untouched");
 			s.executeUpdate("UPDATE itemstatuses SET charge_state='1/1662/0=1' WHERE itemID=11");
 			s.executeUpdate("UPDATE itemstatuses SET charge_state='1/1662/0=1/38=2/742=1' WHERE itemID=12");
 		}

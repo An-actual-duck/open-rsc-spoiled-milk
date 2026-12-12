@@ -972,6 +972,7 @@ public final class EnchantingItemEffects {
 		final int clampedCharges = clamp(charges, 0, maxCharges);
 		if (item.hasCharges()) {
 			item.setRemainingCharges(clampedCharges);
+			com.openrsc.server.net.rsc.ActionSender.refreshChargeDisplay(player, item);
 			return;
 		}
 		player.getCache().set(getNatureAlchemyChargesCacheKey(item.getCatalogId()), clampedCharges);
@@ -1012,6 +1013,7 @@ public final class EnchantingItemEffects {
 		final int clampedCharges = clamp(charges, 0, maxCharges);
 		if (item.hasCharges()) {
 			item.setRemainingCharges(clampedCharges);
+			com.openrsc.server.net.rsc.ActionSender.refreshChargeDisplay(player, item);
 			return;
 		}
 		player.getCache().set(getLawBankingChargesCacheKey(item.getCatalogId()), clampedCharges);

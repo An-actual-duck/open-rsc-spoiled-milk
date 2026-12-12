@@ -127,8 +127,12 @@ public final class ItemChargeMigration {
     }
 
     private void scanRows(Audit audit, String name, String key, String query, boolean convert) throws SQLException {
+        // Only the migrated jewelry catalogs used durability as a legacy charge mirror.
+        // Retaining different old counters would prevent otherwise identical notes from merging.
+        boolean owned = name.equals("itemstatuses");
+        String resetMirror = owned ? ",durability=?" : "";
         try (Statement sql=db.createStatement(); ResultSet rows=sql.executeQuery(query);
-             PreparedStatement update=db.prepareStatement("UPDATE " + table(name) + " SET charge_state=? WHERE " + key + "=? AND charge_state IS NULL")) {
+             PreparedStatement update=db.prepareStatement("UPDATE " + table(name) + " SET charge_state=?" + resetMirror + " WHERE " + key + "=? AND charge_state IS NULL")) {
             Long previous=null;
             while (rows.next()) {
                 long id=rows.getLong(1);
@@ -145,7 +149,8 @@ public final class ItemChargeMigration {
                     if (data!=null) throw new SQLException("Unexpected preexisting charge data in " + name);
                     data=ItemChargeCodec.complimentaryRecharge(catalog,amount);
                     update.setString(1,data);
-                    update.setLong(2,id);
+                    if (owned) update.setInt(2,ItemCharges.capacityFor(catalog));
+                    update.setLong(owned ? 3 : 2,id);
                     if (update.executeUpdate()!=1) throw new SQLException("Changed item during conversion");
                 }
                 ItemChargeCodec.read(status,data);

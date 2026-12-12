@@ -393,7 +393,10 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 			EnchantingItemEffects.setLawBankingItemCharges(player, item, charges);
 			return;
 		}
-		if (item.hasCharges()) item.setRemainingCharges(charges);
+		if (item.hasCharges()) {
+			item.setRemainingCharges(charges);
+			ActionSender.refreshChargeDisplay(player, item);
+		}
 		else item.getItemStatus().setDurability(Math.max(charges, 0));
 	}
 

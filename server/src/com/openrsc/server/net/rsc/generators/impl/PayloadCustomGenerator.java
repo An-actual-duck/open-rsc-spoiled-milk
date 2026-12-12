@@ -650,6 +650,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 				case SEND_TRADE_WINDOW:
 					TradeShowWindowStruct tsw = (TradeShowWindowStruct) payload;
 					builder.writeShort(tsw.serverIndex);
+					if (com.openrsc.server.database.ItemChargeStorage.ENABLED) builder.writeByte((byte) 1);
 					break;
 
 				case SEND_TRADE_ACCEPTED:
@@ -681,6 +682,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						}
 						builder.writeInt(tc.myAmounts[i]);
 					}
+					if (tc.revision != 0) writeTradeDetails(builder, tc.revision, tc.theirs, tc.mine, tc.sourceSlots);
 					break;
 
 				case SEND_TRADE_OTHER_ITEMS:
@@ -705,6 +707,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						}
 						builder.writeInt(tt.myAmounts[i]);
 					}
+					if (tt.revision != 0) writeTradeDetails(builder, tt.revision, tt.theirs, tt.mine, tt.sourceSlots);
 					break;
 
 				case SEND_DUEL_WINDOW:
@@ -821,6 +824,8 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 							builder.writeInt(is.amount[i]);
 						}
 					}
+					if (com.openrsc.server.database.ItemChargeStorage.ENABLED && is.balances != null)
+						for (com.openrsc.server.model.container.ItemCharges group : is.balances) writeChargeSummary(builder, group);
 					break;
 
 				case SEND_INVENTORY_CAPACITY:
@@ -850,6 +855,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						builder.writeShort(0);
 						builder.writeInt(0);
 					}
+					if (com.openrsc.server.database.ItemChargeStorage.ENABLED) writeChargeSummary(builder, iup.balances);
 					break;
 
 				case SEND_EQUIPMENT:
@@ -862,6 +868,8 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						if (eqs.amount[i] > 0)
 							builder.writeInt(eqs.amount[i]);
 					}
+					if (com.openrsc.server.database.ItemChargeStorage.ENABLED && eqs.balances != null)
+						for (com.openrsc.server.model.container.ItemCharges group : eqs.balances) writeChargeSummary(builder, group);
 					break;
 
 				case SEND_EQUIPMENT_UPDATE:
@@ -874,6 +882,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 					} else {
 						builder.writeShort(equ.catalogID);
 					}
+					if (com.openrsc.server.database.ItemChargeStorage.ENABLED) writeChargeSummary(builder, equ.balances);
 					break;
 
 				case SEND_BANK_PIN_INTERFACE:
@@ -1535,5 +1544,34 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 		}
 
 		return builder != null ? builder.toPacket() : null;
+	}
+
+	// Fixed-size summary even for notes containing hundreds of distinct balances.
+	private static void writeChargeSummary(PacketBuilder builder, com.openrsc.server.model.container.ItemCharges group) {
+		builder.writeShort(group == null ? 0 : group.capacity());
+		if (group == null) return;
+		builder.writeShort(group.counts().firstKey());
+		builder.writeShort(group.counts().lastKey());
+	}
+
+	private static void writeTradeDetails(PacketBuilder builder, int revision,
+			com.openrsc.server.model.container.ItemCharges[] theirs,
+			com.openrsc.server.model.container.ItemCharges[] mine, int[] slots) {
+		builder.writeInt(revision);
+		for (com.openrsc.server.model.container.ItemCharges group : theirs) writeBalances(builder, group);
+		for (int i = 0; i < mine.length; i++) {
+			builder.writeByte((byte) slots[i]);
+			writeBalances(builder, mine[i]);
+		}
+	}
+
+	private static void writeBalances(PacketBuilder builder, com.openrsc.server.model.container.ItemCharges group) {
+		builder.writeShort(group == null ? 0 : group.capacity());
+		if (group == null) return;
+		builder.writeShort(group.counts().size());
+		for (java.util.Map.Entry<Integer, Integer> entry : group.counts().entrySet()) {
+			builder.writeShort(entry.getKey());
+			builder.writeInt(entry.getValue());
+		}
 	}
 }

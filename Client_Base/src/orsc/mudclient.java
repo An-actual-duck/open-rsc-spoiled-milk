@@ -1,5 +1,7 @@
 package orsc;
 
+import com.openrsc.client.entityhandling.instances.ChargeSummary;
+
 import orsc.GameInterfaceSettings.Element;
 import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.entityhandling.SlayerMovementPreview;
@@ -673,6 +675,7 @@ public final class mudclient implements Runnable {
 	//private final int[] inventoryItemSize = new int[S_PLAYER_INVENTORY_SLOTS];
 	public ItemDef[] equippedItems = new ItemDef[S_PLAYER_SLOT_COUNT];
 	public int[] equippedItemAmount = new int[S_PLAYER_SLOT_COUNT];
+	final ChargeSummary[] equippedCharges = new ChargeSummary[S_PLAYER_SLOT_COUNT];
 	public Thread clientBaseThread = null;
 	public int threadState = 0;
 	public String chatMessageInput = "";
@@ -1521,6 +1524,8 @@ public final class mudclient implements Runnable {
 	private int tradePreviewFirstRow, tradeReviewFirstRow;
 	private TradeQuantityTarget tradePreviewTarget;
 	private int tradeItemCount = 0;
+	boolean exactTrade;
+	int tradeRevision;
 	private boolean tradeRecipientAccepted = false;
 	private int tradeRecipientConfirmItemsCount = 0;
 	private String tradeRecipientConfirmName;
@@ -9472,6 +9477,8 @@ public final class mudclient implements Runnable {
 
 	private void sendTradePreviewPacket(int opcode) {
 		packetHandler.getClientStream().newPacket(opcode);
+		if (exactTrade && (opcode == 55 || opcode == 104))
+			packetHandler.getClientStream().bufferBits.putInt(tradeRevision);
 		packetHandler.getClientStream().finishPacket();
 	}
 
@@ -9530,7 +9537,8 @@ public final class mudclient implements Runnable {
 	}
 
 	private String tradeItemName(Item item) {
-		return item.getItemDef().getName() + (item.getNoted() ? " (Noted)" : "");
+		return (item.chargeSummary != null ? item.chargeSummary.label() + "  " : item.tradeBalance.isEmpty() ? "" : item.tradeBalance + "  ")
+			+ item.getItemDef().getName() + (item.getNoted() ? " (Noted)" : "");
 	}
 
 	private void drawTradeButton(Rectangle bounds, String label, int font, boolean enabled) {
@@ -9602,8 +9610,7 @@ public final class mudclient implements Runnable {
 
 							if (mouseLX >= 217 && mouseLY >= 238 && mouseLX <= 286 && mouseLY <= 259) {
 								this.tradeAccepted = true;
-								this.packetHandler.getClientStream().newPacket(55);
-								this.packetHandler.getClientStream().finishPacket();
+								sendTradePreviewPacket(55);
 							}
 
 							if (mouseLX >= 394 && mouseLY >= 238 && mouseLX < 463 && mouseLY < 259) {
@@ -14021,8 +14028,7 @@ public final class mudclient implements Runnable {
 				if (this.mouseX >= var2 + 118 - 35 && this.mouseX <= var2 + 118 + 70 && this.mouseY >= var3 + 238
 					&& this.mouseY <= 238 + var3 + 21) {
 					this.tradeConfirmAccepted = true;
-					this.packetHandler.getClientStream().newPacket(104);
-					this.packetHandler.getClientStream().finishPacket();
+					sendTradePreviewPacket(104);
 				}
 
 				if (352 + var2 - 35 <= this.mouseX && this.mouseX <= var2 + 423 && this.mouseY >= var3 + 238
@@ -15302,6 +15308,24 @@ public final class mudclient implements Runnable {
 		packetHandler.getClientStream().finishPacket();
 	}
 
+	private void drawChargeMark(ChargeSummary charges, int x, int y, int width, int height) {
+		if (charges == null) return;
+		int size = Math.max(4, Math.min(width, height) / 6);
+		getSurface().drawBoxAlpha(x + width - size - 3, y + height - size - 3, size, size, charges.color(), 255);
+		getSurface().drawBoxBorder(x + width - size - 4, size + 2, y + height - size - 4, size + 2, 0x111111);
+	}
+
+	private void drawChargeHint(ChargeSummary charges, int font) {
+		if (charges == null) return;
+		String label = charges.label();
+		int width = getSurface().stringWidth(font, label) + 12, height = getSurface().fontHeight(font) + 8;
+		int x = Math.max(0, Math.min(mouseX - width / 2, getGameWidth() - width));
+		int y = Math.max(0, mouseY - height - 12);
+		getSurface().drawBoxAlpha(x, y, width, height, 0x111111, 240);
+		getSurface().drawBoxBorder(x, width, y, height, charges.color());
+		getSurface().drawString(label, x + 6, y + height - 6, 0xFFFFFF, font);
+	}
+
 	private void drawInventoryPreview(InventoryEquipmentLayout layout, boolean acceptInput) {
 		MudClientGraphics surface = getSurface();
 		int hovered = acceptInput ? layout.inventorySlotAt(mouseX, mouseY) : -1;
@@ -15332,6 +15356,7 @@ public final class mudclient implements Runnable {
 				drawInventoryPreviewIcon(def, item.getNoted(),
 					x + (layout.cellWidth - iconWidth) / 2, y + (layout.cellHeight - iconHeight) / 2,
 					iconWidth, iconHeight);
+				drawChargeMark(item.chargeSummary, x, y, layout.cellWidth, layout.cellHeight);
 				if (def.isStackable()) {
 					drawInventoryPreviewCount(getInventoryItemSize(index), x + countInset, y, layout.cellWidth - 2 * countInset,
 						layout.cellHeight, layout.bodyFont);
@@ -15345,6 +15370,8 @@ public final class mudclient implements Runnable {
 			drawItemDragGhost(getInventoryItem(ghostSlot), iconWidth, iconHeight);
 		} else {
 			addInventoryCellMenu(hovered);
+			int index = inventoryIndexAtCell(hovered);
+			if (index >= 0) drawChargeHint(inventory[index].chargeSummary, layout.bodyFont);
 		}
 	}
 
@@ -15418,6 +15445,7 @@ public final class mudclient implements Runnable {
 					item == null ? 0xA0FFFFFF : 0xD0FFFFFF);
 				if (item != null) {
 					drawInventoryPreviewIcon(item, false, x, y, slotWidth, slotHeight);
+					drawChargeMark(equippedCharges[slot], x, y, slotWidth, slotHeight);
 					if (item.isStackable()) {
 						drawInventoryPreviewCount(equippedItemAmount[slot], x + 2, y, slotWidth - 4, slotHeight, layout.bodyFont);
 					}
@@ -15428,6 +15456,7 @@ public final class mudclient implements Runnable {
 			}
 		}
 
+		if (hovered >= 0) drawChargeHint(equippedCharges[hovered], layout.bodyFont);
 		surface.drawLineHoriz(layout.left + layout.padding, layout.statsTop - layout.padding / 2,
 			layout.width - 2 * layout.padding, InterfacePalette.BORDER);
 		for (int row = 0; row < 4; row++) {
@@ -33797,7 +33826,77 @@ public final class mudclient implements Runnable {
 		}
 	}
 
+	// Publish only acknowledged offers. The player sends slots and quantities, never charges.
+	void sendExactOffer(int[] slots, int[] counts, int size) {
+		packetHandler.getClientStream().newPacket(46);
+		packetHandler.getClientStream().bufferBits.putByte(128 | size);
+		for (int i = 0; i < size; i++) {
+			packetHandler.getClientStream().bufferBits.putShort(getInventoryItemID(slots[i]));
+			packetHandler.getClientStream().bufferBits.putInt(counts[i]);
+			packetHandler.getClientStream().bufferBits.putShort(inventory[slots[i]].getNoted() ? 1 : 0);
+			packetHandler.getClientStream().bufferBits.putByte(slots[i]);
+		}
+		packetHandler.getClientStream().finishPacket();
+		tradeRevision = 0;
+		tradeAccepted = tradeRecipientAccepted = false;
+	}
+
+	private void editExactOffer(boolean add, int slot, int count) {
+		if (tradeRevision == 0) return;
+		int[] slots = new int[12], counts = new int[12];
+		boolean[] used = new boolean[inventoryItemCount];
+		int size = 0;
+		Item chosen = add ? inventory[slot] : trade[slot];
+		int remaining = count < 0 ? Math.max(1, mouseButtonItemCountIncrement) : count;
+		// Remove the clicked copy first, even when another necklace has the same name.
+		for (int i = 0; i < tradeItemCount; i++) {
+			int source = trade[i].tradeSource;
+			if (source < 0 || source >= inventoryItemCount || getTradeItemID(i) != getInventoryItemID(source)
+					|| trade[i].getNoted() != inventory[source].getNoted()) return;
+			int amount = getTradeItemSize(i);
+			if (!add && i == slot) {
+				int taken = Math.min(remaining, amount);
+				amount -= taken;
+				remaining -= taken;
+			}
+			if (add && source == slot && (chosen.getItemDef().isStackable() || chosen.getNoted())) {
+				amount = (int)Math.min((long)amount + remaining, getInventoryItemSize(slot));
+				remaining = 0;
+			}
+			if (amount > 0) {
+				used[source] = true;
+				slots[size] = source;
+				counts[size++] = amount;
+			}
+		}
+		if (add) {
+			for (int j = 0; j < inventoryItemCount && remaining > 0 && size < 12; j++) {
+				int source = (slot + j) % inventoryItemCount;
+				if (used[source] || getInventoryItemID(source) != getInventoryItemID(slot)
+						|| inventory[source].getNoted() != chosen.getNoted()) continue;
+				slots[size] = source;
+				counts[size] = Math.min(remaining, getInventoryItemSize(source));
+				remaining -= counts[size++];
+			}
+		} else {
+			for (int j = size - 1; j >= 0 && remaining > 0; j--) {
+				if (getInventoryItemID(slots[j]) != getTradeItemID(slot)
+						|| inventory[slots[j]].getNoted() != chosen.getNoted()) continue;
+				int taken = Math.min(counts[j], remaining);
+				remaining -= taken;
+				counts[j] -= taken;
+				if (counts[j] == 0) {
+					System.arraycopy(slots, j + 1, slots, j, size - j - 1);
+					System.arraycopy(counts, j + 1, counts, j, size - j - 1);
+					size--;
+				}
+			}
+		}
+		sendExactOffer(slots, counts, size);
+	}
+
 	private void tradeOffer(int count, int slot) {
+		if (exactTrade) { editExactOffer(true, slot, count); return; }
 		try {
 
 			boolean offerSuccess = false;
@@ -33884,6 +33983,7 @@ public final class mudclient implements Runnable {
 	}
 
 	private void tradeRemove(int count, byte var2, int slot) {
+		if (exactTrade) { editExactOffer(false, slot, count); return; }
 		try {
 			Item item = getTradeItem(slot);
 			ItemDef def = item.getItemDef();

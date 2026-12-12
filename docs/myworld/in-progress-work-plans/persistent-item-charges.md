@@ -166,35 +166,51 @@ No player needs to log in during the update to receive it.
   nearby altar, a bank and a usable auction house. Obtain owner feedback
   before release. Keep public deployment separate.
 
-### Foundation checkpoint
+### Conversion checkpoint
+
+The opt-in test property `spoiledmilk.test.itemCharges` is only for disposable
+fixtures. No production startup migration or account access is enabled. The
+migration needs an exclusive offline connection before the new readers run.
+Do not open a converted save with a legacy writer.
 
 Run from the worker root with a Java development kit available.
 
 ```sh
 ./scripts/build-server.sh
+./scripts/build-client.sh
 python3 tests/myworld/test-persistent-item-charges.py
+python3 tests/myworld/test-charged-item-bank-preservation.py
+dir=$(python3 scripts/workspace-layout.py path tests persistent-charges --mkdir)
+mkdir -p "$dir/client"
+javac -proc:none -cp Client_Base/Open_RSC_Client.jar -d "$dir/client" tests/myworld/ItemChargeClientFixture.java
+java -Djava.awt.headless=true -cp "$dir/client:Client_Base/Open_RSC_Client.jar" orsc.ItemChargeClientFixture
 ```
 
-The first build adds immutable balance groups in `ItemCharges`, detached
-`ItemStatus` copies, validated stack splits and merges, and a versioned
-`ItemChargeCodec`. For example, `1/1662/0=1/38=2` describes version 1, catalog
-1662, one empty necklace and two with 38 charges each. The codec rejects
-mismatched catalog, quantity, capacity, duplicate groups and missing balances.
-It does not assign state during normal gameplay yet.
+- Immutable groups and the versioned codec cover 20 definitions and 2,000
+  randomized split/merge checks. `1/1662/0=1/38=2` represents one empty copy
+  and two at 38. Balance zero is explicit. Missing or corrupt groups fail closed.
+- Disposable SQLite using the game schema covers inventory, bank, equipment,
+  listings and pending claims. Rehearsed rollback, duplicate ownership refusal,
+  legacy cache retirement and reopening after spending. Only eligible jewelry's
+  old durability counter is reset to capacity so different old counters can
+  stack. Other durability remains intact.
+- Bank and inventory exercises include duplicate equip, partial notes, unnoting,
+  equipped deposit, ground snapshots and per-copy spending. Market rehearsals
+  include empty listings, mixed rejection, partial sale, retry, cancellation,
+  ordinary saving and reload.
+- A selected necklace went from A at 38 to B, who spent 97 Law runes at the
+  recharge handler and returned it at 1,000. Reload preserved A's 999 and B's
+  742. Injecting a failure after saving the first owner rolled back both.
+  Both accounts share a JDBC transaction and one durable operation receipt.
+- The custom trade packet handler accepted two-stage confirmation and rejected
+  stale acceptance and legacy offers. The client decoder fixture checks the
+  slot mapping, incremental charge updates, equipment, both trade screens,
+  mixed notes and color thresholds. Real rendering and clicks remain untested.
 
-The isolated fixture passed capacity checks for all 20 eligible definitions,
-2,000 deterministic mixed-stack round trips, re-identification, exact selection,
-independent durability, invalid state rejection and a disposable SQLite
-rehearsal. The rehearsal rolls back an interrupted backfill and retries it,
-then spends all charges and verifies a second run preserves zero. It uses a
-sample table. Production SQL, persistent escrow, legacy cache retirement and
-real account restarts remain unverified.
-
-The existing bank organization fixture and 261 market SQLite assertions also
-passed with legacy gameplay active. These are regression checks only. Next,
-wire the database paths and exercise real transfers before enabling charge
-spending. In particular, ordinary saves currently delete and recreate item
-status rows, so a side table keyed only by a transient item ID would be unsafe.
+Next gates include bank balance selection and auction condition UI, extended
+mixed-offer readability, actual death and pickup paths, automated effects,
+presets with duplicate balances, offline MySQL rehearsal, startup and downgrade
+guards, and a two-client private run. Keep the test property off for gameplay.
 
 ### Test matrix
 

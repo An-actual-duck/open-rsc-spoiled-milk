@@ -1,6 +1,11 @@
 package com.openrsc.server.combat;
 
 import com.openrsc.server.Server;
+import com.openrsc.server.net.PacketBuilder;
+import com.openrsc.server.net.rsc.parsers.impl.PayloadCustomParser;
+import com.openrsc.server.net.rsc.struct.incoming.PlayerTradeStruct;
+import com.openrsc.server.net.rsc.handlers.PlayerTradeHandler;
+import com.openrsc.server.net.rsc.ActionSender;
 import com.openrsc.server.content.market.*;
 import com.openrsc.server.database.*;
 import com.openrsc.server.database.struct.*;
@@ -454,6 +459,45 @@ public final class MarketAtomicityFixture {
         return result;
     }
 
+    static void tradePacket(Player p, PacketBuilder packet)throws Exception {
+        PlayerTradeStruct payload=(PlayerTradeStruct)new PayloadCustomParser().parse(packet.toPacket(),p);
+        check(payload!=null,"parse trade packet");
+        new PlayerTradeHandler().process(payload,p);
+    }
+
+    static void openTrade(Player a, Player b)throws Exception {
+        a.getTrade().setTradeRecipient(b); b.getTrade().setTradeRecipient(a);
+        a.getTrade().setTradeActive(true); b.getTrade().setTradeActive(true);
+        tradePacket(a,new PacketBuilder(46).writeByte(128));
+        tradePacket(b,new PacketBuilder(46).writeByte(128));
+    }
+
+    static void wireTrade(CurrentCombatHarness h)throws Exception {
+        Player a=player(h), b=player(h);
+        for(int balance:new int[]{38,742}) {
+            Item item=new Item(1662); item.setRemainingCharges(balance);
+            check(a.getCarriedItems().getInventory().add(item,false),"wire seed");
+        }
+        persist(a);
+        openTrade(a,b);
+        int old=a.getTrade().revision();
+        tradePacket(a,new PacketBuilder(46).writeByte(129).writeShort(1662).writeInt(1).writeShort(0).writeByte(1));
+        check(a.getTrade().revision()!=old && a.getTrade().getTradeOffer().getItems().get(0)
+            .getItemStatus().getCharges().singleBalance()==38,"wire selected first duplicate");
+        tradePacket(a,new PacketBuilder(55).writeInt(old));
+        check(!a.getTrade().isTradeActive() && savedBalances(h,a).equals(Arrays.asList(38,742)),"stale acceptance");
+        openTrade(a,b);
+        tradePacket(a,new PacketBuilder(46).writeByte(1).writeShort(1662).writeInt(1).writeShort(0));
+        check(!a.getTrade().isTradeActive(),"legacy offer rejected");
+        openTrade(a,b);
+        tradePacket(a,new PacketBuilder(46).writeByte(129).writeShort(1662).writeInt(1).writeShort(0).writeByte(1));
+        ActionSender.sendTradeItems(a); ActionSender.sendTradeItems(b);
+        h.server().getConfig().NO_CONFIRM_TRADES=false;
+        for(int opcode:new int[]{55,104}) for(Player p:new Player[]{a,b})
+            tradePacket(p,new PacketBuilder(opcode).writeInt(p.getTrade().revision()));
+        check(savedBalances(h,a).equals(Arrays.asList(742)) && savedBalances(h,b).equals(Arrays.asList(38)),"wire confirmation");
+    }
+
     static void cooperativeRecharge(CurrentCombatHarness h, Store store)throws Exception {
         Player a=player(h), b=player(h);
         Inventory ia=a.getCarriedItems().getInventory(), ib=b.getCarriedItems().getInventory();
@@ -534,6 +578,7 @@ public final class MarketAtomicityFixture {
         check(h.server().getDatabase().queryLoadPlayerInvItems(seller.getDatabaseID()).length==4,"regular inventory save");
         try(Connection db=open()) {check(new ItemChargeMigration(db,P).run().charges==1038,"reopening market keeps all balances");}
         cooperativeRecharge(h,store);
+        wireTrade(h);
     }
 
     public static void main(String[] args)throws Exception{

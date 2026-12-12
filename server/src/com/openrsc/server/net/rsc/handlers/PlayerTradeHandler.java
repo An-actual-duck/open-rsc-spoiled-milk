@@ -1,6 +1,9 @@
 package com.openrsc.server.net.rsc.handlers;
 
 import com.openrsc.server.content.SemiTutorialIsland;
+import com.openrsc.server.content.market.TradeSettlement;
+import com.openrsc.server.content.market.MarketJdbcStore;
+import com.openrsc.server.database.ItemChargeStorage;
 import com.openrsc.server.constants.IronmanMode;
 import com.openrsc.server.database.impl.mysql.queries.logging.TradeLog;
 import com.openrsc.server.event.DelayedEvent;
@@ -52,6 +55,13 @@ public class PlayerTradeHandler implements PayloadProcessor<PlayerTradeStruct, O
 		if (opcode == null)
 			return;
 
+		if (ItemChargeStorage.ENABLED && (opcode == OpcodeIn.PLAYER_ACCEPTED_INIT_TRADE_REQUEST
+				|| opcode == OpcodeIn.PLAYER_ACCEPTED_TRADE)
+				&& (payload.revision == 0 || payload.revision != player.getTrade().revision())) {
+			player.message("Trade changed. Please review the offer again with an updated client.");
+			player.getTrade().resetAll();
+			return;
+		}
 		switch (opcode) {
 			case PLAYER_INIT_TRADE_REQUEST:
 				if (player.getWorld() != null) {
@@ -246,7 +256,14 @@ public class PlayerTradeHandler implements PayloadProcessor<PlayerTradeStruct, O
 				player.getTrade().setTradeConfirmAccepted(false);
 				affectedPlayer.getTrade().setTradeConfirmAccepted(false);
 
+				if (ItemChargeStorage.ENABLED && payload.sourceSlots == null) {
+					player.message("Please update your client to trade items safely.");
+					player.getTrade().resetAll();
+					return;
+				}
 				player.getTrade().resetOffer();
+				if (ItemChargeStorage.ENABLED && affectedPlayer.getTrade().selections() != null)
+					affectedPlayer.getTrade().advanceRevision();
 
 				final int itemCount = Math.min(payload.tradeCount, 12);
 
@@ -264,6 +281,10 @@ public class PlayerTradeHandler implements PayloadProcessor<PlayerTradeStruct, O
 						player.message("You may either deposit it in the bank or sell to a shop instead.");
 						player.setRequiresOfferUpdate(true);
 						continue;
+					}
+					if (item.getDef(player.getWorld()) == null) {
+						player.getTrade().resetAll();
+						return;
 					}
 					if (item.getDef(player.getWorld()).isUntradable() && !player.getWorld().getServer().getConfig().CAN_OFFER_UNTRADEABLES) {
 						player.message("This object cannot be traded with other players");
@@ -296,7 +317,9 @@ public class PlayerTradeHandler implements PayloadProcessor<PlayerTradeStruct, O
 					}
 
 					final int invCount = player.getCarriedItems().getInventory().countId(item.getCatalogId(), Optional.of(item.getNoted()));
-					final int tradeCount = player.getTrade().getTradeOffer().countId(item.getCatalogId());
+					final int tradeCount = ItemChargeStorage.ENABLED
+						? player.getTrade().getTradeOffer().getItems().stream().filter(item::equals).mapToInt(Item::getAmount).sum()
+						: player.getTrade().getTradeOffer().countId(item.getCatalogId());
 
 					if (item.getAmount() > (invCount - tradeCount)) {
 						player.setSuspiciousPlayer(true, String.format("trading insufficient amount of itemId: %d", item.getCatalogId()));
@@ -304,7 +327,20 @@ public class PlayerTradeHandler implements PayloadProcessor<PlayerTradeStruct, O
 						return;
 					}
 
-					player.getTrade().addToOffer(item);
+					if (ItemChargeStorage.ENABLED) {
+						try {
+							Item selected = player.getTrade().selections().select(payload.sourceSlots[i],
+								item.getCatalogId(), item.getNoted(), item.getAmount());
+							if ((selected.getNoted() || selected.getDef(player.getWorld()).isStackable())
+									&& player.getTrade().getTradeOffer().getItems().stream().anyMatch(selected::equals))
+								throw new IllegalArgumentException("Repeated stack");
+							player.getTrade().addToOffer(selected);
+						} catch (IllegalArgumentException stale) {
+							player.message("Your inventory changed. Please start the trade again.");
+							player.getTrade().resetAll();
+							return;
+						}
+					} else player.getTrade().addToOffer(item);
 				}
 
 				affectedPlayer.setRequiresOfferUpdate(true);
@@ -350,10 +386,38 @@ public class PlayerTradeHandler implements PayloadProcessor<PlayerTradeStruct, O
 		return true;
 	}
 
+	private void settleExact(Player a, Player b, List<Item> mine, List<Item> theirs) {
+		boolean success = false;
+		try {
+			if (b.getTrade().getTradeRecipient() == a && a.getTrade().selections() != null && b.getTrade().selections() != null) {
+				TradeSettlement settlement = new TradeSettlement(a.getTrade().selections(), b.getTrade().selections());
+				success = settlement.commit(new MarketJdbcStore(a.getWorld().getServer()));
+			}
+			if (success) {
+				ActionSender.sendInventory(a);
+				ActionSender.sendInventory(b);
+				if (a.getWorld().getServer().getGameLogger() != null) a.getWorld().getServer().getGameLogger().addQuery(new TradeLog(a.getWorld(), a.getUsername(),
+					b.getUsername(), mine, theirs, a.getCurrentIP(), b.getCurrentIP()).build());
+			}
+		} catch (java.sql.SQLException | RuntimeException failure) {
+			org.apache.logging.log4j.LogManager.getLogger(PlayerTradeHandler.class).error("Trade settlement failed", failure);
+		} finally {
+			String message = success ? "Trade completed successfully" : "Trade interrupted. Check your items and free space.";
+			a.getTrade().resetAll();
+			b.getTrade().resetAll();
+			a.message(message);
+			b.message(message);
+		}
+	}
+
 	private void performTrade(Player player, Player affectedPlayer) {
 		if (blockIslandTrade(player, affectedPlayer)) return;
 		List<Item> myOffer = player.getTrade().getTradeOffer().getItems();
 		List<Item> theirOffer = affectedPlayer.getTrade().getTradeOffer().getItems();
+		if (ItemChargeStorage.ENABLED) {
+			settleExact(player, affectedPlayer, myOffer, theirOffer);
+			return;
+		}
 		boolean updateOwnAppearance = false, updateOtherAppearance = false;
 
 		synchronized(myOffer) {

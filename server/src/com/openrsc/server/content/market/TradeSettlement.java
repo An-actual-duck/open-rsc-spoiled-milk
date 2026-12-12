@@ -54,6 +54,8 @@ public final class TradeSettlement {
             return selection.portion.copyForTransaction();
         }
 
+        public int slot(int index) { return selections.get(index).slot; }
+
         private Inventory inventory() { return player.getCarriedItems().getInventory(); }
 
         private Inventory stage() {

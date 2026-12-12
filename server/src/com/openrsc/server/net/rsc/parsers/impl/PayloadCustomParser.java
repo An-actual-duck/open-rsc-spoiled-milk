@@ -476,6 +476,7 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 				return packet.getLength() == 4;
 			case PLAYER_ACCEPTED_INIT_TRADE_REQUEST:
 			case PLAYER_ACCEPTED_TRADE:
+				return packet.getLength() == 0 || packet.getLength() == 4;
 			case PLAYER_DECLINED_TRADE:
 			case DUEL_FIRST_ACCEPTED:
 			case DUEL_DECLINED:
@@ -907,12 +908,17 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 			case PLAYER_ACCEPTED_TRADE:
 			case PLAYER_DECLINED_TRADE:
 				pt = new PlayerTradeStruct();
+				if (packet.getReadableBytes() == 4) pt.revision = packet.readInt();
 				result = pt;
 				break;
 
 			case PLAYER_ADDED_ITEMS_TO_TRADE_OFFER:
 				pt = new PlayerTradeStruct();
-				pt.tradeCount = packet.readByte();
+				int tradeHeader = packet.readByte() & 255;
+				pt.tradeCount = tradeHeader & 127;
+				boolean exact = (tradeHeader & 128) != 0;
+				if (pt.tradeCount > 12 || packet.getReadableBytes() != pt.tradeCount * (exact ? 9 : 8)) return null;
+				if (exact) pt.sourceSlots = new int[pt.tradeCount];
 				pt.tradeCatalogIDs = new int[pt.tradeCount];
 				pt.tradeAmounts = new int[pt.tradeCount];
 				pt.tradeNoted = new boolean[pt.tradeCount];
@@ -923,6 +929,7 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 					pt.tradeCatalogIDs[slot] = packet.readShort();
 					pt.tradeAmounts[slot] = packet.readInt();
 					pt.tradeNoted[slot] = packet.readShort() == 1;
+					if (exact) pt.sourceSlots[slot] = packet.readByte() & 255;
 				}
 				result = pt;
 				break;

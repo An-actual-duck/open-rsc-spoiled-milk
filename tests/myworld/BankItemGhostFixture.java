@@ -293,7 +293,8 @@ public final class BankItemGhostFixture {
 		for (int value : values) payload.putByte(value);
 		payload.packetEnd = 0;
 		field(PacketHandler.class, "packetsIncoming").set(packets, payload);
-		method(PacketHandler.class, opcode).invoke(packets);
+		if ("removeInventoryItem".equals(opcode)) method(PacketHandler.class, opcode).invoke(packets);
+		else method(PacketHandler.class, opcode, int.class).invoke(packets, values.length);
 	}
 
 	private static void checkBankGhost(mudclient client, CustomBankInterface bank, MudClientGraphics surface,

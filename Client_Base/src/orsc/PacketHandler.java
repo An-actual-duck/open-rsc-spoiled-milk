@@ -1,5 +1,7 @@
 package orsc;
 
+import com.openrsc.client.entityhandling.instances.ChargeSummary;
+
 import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.entityhandling.defs.ClericSpellDef;
 import com.openrsc.client.entityhandling.defs.ClericEffectRankDef;
@@ -2250,13 +2252,13 @@ public class PacketHandler {
 			else if (opcode == 48) showGameObjects(length);
 
 				// Inventory items
-			else if (opcode == 53) updateInventory();
+			else if (opcode == 53) updateInventory(length);
 
 				//All Equipment sent
-			else if (opcode == 254) updateEquipment();
+			else if (opcode == 254) updateEquipment(length);
 
 				//Only update one slot
-			else if (opcode == 255) updateEquipmentSlot();
+			else if (opcode == 255) updateEquipmentSlot(length);
 
 				// Show Walls
 			else if (opcode == 91) showWalls(length);
@@ -2289,7 +2291,7 @@ public class PacketHandler {
 			else if (opcode == 59) mc.setShowAppearanceChange(true);
 
 				// Trade Request
-			else if (opcode == 92) showTradeDialog();
+			else if (opcode == 92) showTradeDialog(length);
 
 				// Confirm Trade
 			else if (opcode == 128) setTradeConfirmed();
@@ -2347,7 +2349,7 @@ public class PacketHandler {
 			else if (opcode == 249) updateBank();
 
 				// Update Inventory
-			else if (opcode == 90) updateInventoryItem();
+			else if (opcode == 90) updateInventoryItem(length);
 
 				// Experience Updates & Notification
 			else if (opcode == 159) updateExperience();
@@ -4598,7 +4600,13 @@ public class PacketHandler {
 		 */
 	}
 
-	private void updateInventoryItem() {
+	private ChargeSummary readChargeSummary(int length) {
+		if (packetsIncoming.packetEnd >= length) return null;
+		int cap = packetsIncoming.getShort();
+		return cap == 0 ? null : new ChargeSummary(cap, packetsIncoming.getShort(), packetsIncoming.getShort());
+	}
+
+	private void updateInventoryItem(int length) {
 		int encodedSlot = packetsIncoming.getUnsignedByte();
 		int slot = encodedSlot & 0x7F;
 		int cell = (encodedSlot & 0x80) != 0 ? packetsIncoming.getUnsignedByte() : slot;
@@ -4615,6 +4623,7 @@ public class PacketHandler {
 		mc.setInventoryItemEquipped(slot, itemID / '\u8000');
 		mc.getInventoryItem(slot).setNoted(noted);
 		mc.setInventoryItemSize(slot, stackSize);
+		mc.getInventoryItem(slot).chargeSummary = readChargeSummary(length);
 		logThrownAmmoAmount("inventory_slot", slot, itemID, noted, stackSize);
 		mc.setInventoryDisplaySlot(slot, cell);
 		if (slot >= mc.getInventoryItemCount()) {
@@ -4622,7 +4631,7 @@ public class PacketHandler {
 		}
 	}
 
-	private void updateInventory() {
+	private void updateInventory(int length) {
 		for (int i = 0; i < Config.S_PLAYER_INVENTORY_SLOTS; i++) {
 			Item item = mc.getInventoryItem(i);
 			item.setItemDef(null);
@@ -4630,6 +4639,7 @@ public class PacketHandler {
 			item.setEquipped(false);
 			item.setNoted(false);
 			item.setCharges(0);
+			item.chargeSummary = null;
 			item.setDurability(0);
 		}
 		int encodedCount = packetsIncoming.getUnsignedByte();
@@ -4659,6 +4669,7 @@ public class PacketHandler {
 			}
 			logThrownAmmoAmount("inventory_full", i, itemID, noted, mc.getInventoryItemSize(i));
 		}
+		for (int i = 0; i < count; i++) mc.getInventoryItem(i).chargeSummary = readChargeSummary(length);
 		mc.setInventoryDisplaySlots(positions);
 	}
 
@@ -4678,6 +4689,7 @@ public class PacketHandler {
 		Item lastItem = mc.getInventoryItem(inventoryCount - 1);
 		lastItem.setItemDef((com.openrsc.client.entityhandling.defs.ItemDef) null);
 		lastItem.setAmount(0);
+		lastItem.chargeSummary = null;
 		lastItem.setEquipped(false);
 		lastItem.setNoted(false);
 		lastItem.setCharges(0);
@@ -4686,7 +4698,7 @@ public class PacketHandler {
 		mc.setInventoryItemCount(inventoryCount - 1);
 	}
 
-	private void updateEquipmentSlot() {
+	private void updateEquipmentSlot(int length) {
 		int slot = EquipmentSlotMapping.serverToClient(packetsIncoming.getByte());
 		int id = packetsIncoming.getShort();
 		int amount = 1;
@@ -4703,11 +4715,14 @@ public class PacketHandler {
 			mc.equippedItemAmount[slot] = amount;
 			logThrownAmmoAmount("equipment_slot", slot, id, false, amount);
 		}
+		mc.equippedCharges[slot] = readChargeSummary(length);
 
 	}
 
-	private void updateEquipment() {
+	private void updateEquipment(int length) {
 		int equipCount = packetsIncoming.getUnsignedByte();
+		int[] positions = new int[equipCount];
+		java.util.Arrays.fill(mc.equippedCharges, null);
 
 		int equipslot = 0;
 		int itemID = 0;
@@ -4720,6 +4735,7 @@ public class PacketHandler {
 		for (int i = 0; i < equipCount; i++) {
 			equipslot = EquipmentSlotMapping.serverToClient(packetsIncoming.getByte());
 			itemID = packetsIncoming.getShort();
+			positions[i] = equipslot;
 			mc.equippedItems[equipslot] = EntityHandler.getItemDef(itemID);
 			if (mc.equippedItems[equipslot].isStackable())
 				mc.equippedItemAmount[equipslot] = packetsIncoming.get32();
@@ -4727,6 +4743,7 @@ public class PacketHandler {
 				mc.equippedItemAmount[equipslot] = 1;
 			logThrownAmmoAmount("equipment_full", equipslot, itemID, false, mc.equippedItemAmount[equipslot]);
 		}
+		for (int position : positions) mc.equippedCharges[position] = readChargeSummary(length);
 	}
 
 	private void showWalls(int length) {
@@ -5253,14 +5270,17 @@ public class PacketHandler {
 		}
 	}
 
-	private void showTradeDialog() {
+	private void showTradeDialog(int length) {
 		int serverIndex = packetsIncoming.getShort();
+		mc.exactTrade = length == 4 && packetsIncoming.getUnsignedByte() == 1;
+		mc.tradeRevision = 0;
 		ORSCharacter recipient = mc.getPlayerFromServer(serverIndex);
 		mc.setTradeRecipientName(recipient == null ? "" : recipient.displayName);
 
 		mc.setShowDialogTrade(true);
 		mc.setTradeRecipientItemsCount(0);
 		mc.setTradeItemCount(0);
+		if (mc.exactTrade) mc.sendExactOffer(new int[0], new int[0], 0);
 		mc.setTradeAccepted(false);
 		mc.setTradeRecipientAccepted(false);
 	}
@@ -5465,6 +5485,7 @@ public class PacketHandler {
 			mc.getTradeConfirmItem(var4).setNoted(noted);
 			mc.setTradeConfirmItemsCount(var4, packetsIncoming.get32());
 		}
+		readTradeBalances(true);
 	}
 
 	private void showDuelItems() {
@@ -5785,6 +5806,35 @@ public class PacketHandler {
 		mc.setShowPointsToGp(true);
 	}
 
+	private String readTradeBalance() {
+		int maximum = packetsIncoming.getShort();
+		if (maximum == 0) return "";
+		int groups = packetsIncoming.getShort();
+		StringBuilder label = new StringBuilder();
+		for (int i = 0; i < groups; i++) {
+			int balance = packetsIncoming.getShort(), count = packetsIncoming.get32();
+			if (i > 0) label.append(", ");
+			if (groups > 1 || count > 1) label.append(count).append(" x ");
+			label.append(balance).append('/').append(maximum);
+		}
+		return label.toString();
+	}
+
+	private void readTradeBalances(boolean confirm) {
+		if (mc.exactTrade) mc.tradeRevision = packetsIncoming.get32();
+		int theirs = confirm ? mc.getTradeRecipientConfirmItemsCount() : mc.getTradeRecipientItemsCount();
+		int mine = confirm ? mc.getTradeConfirmItemsCount() : mc.getTradeItemCount();
+		for (int i = 0; i < theirs; i++) {
+			(confirm ? mc.getTradeRecipientConfirmItem(i) : mc.getTradeRecipientItem(i)).tradeBalance =
+				mc.exactTrade ? readTradeBalance() : "";
+		}
+		for (int i = 0; i < mine; i++) {
+			com.openrsc.client.entityhandling.instances.Item item = confirm ? mc.getTradeConfirmItem(i) : mc.getTradeItem(i);
+			item.tradeSource = mc.exactTrade ? packetsIncoming.getUnsignedByte() : -1;
+			item.tradeBalance = mc.exactTrade ? readTradeBalance() : "";
+		}
+	}
+
 	private void updateTradeDialog() {
 		mc.setTradeRecipientItemsCount(packetsIncoming.getUnsignedByte());
 
@@ -5811,6 +5861,7 @@ public class PacketHandler {
 			mc.getTradeItem(var4).setNoted(noted);
 			mc.setTradeItemSize(var4, packetsIncoming.get32());
 		}
+		readTradeBalances(false);
 
 		mc.setTradeRecipientAccepted(false);
 		mc.setTradeAccepted(false);
