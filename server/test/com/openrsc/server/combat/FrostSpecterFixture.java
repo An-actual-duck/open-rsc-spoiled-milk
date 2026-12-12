@@ -3,6 +3,8 @@ package com.openrsc.server.combat;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcDrops;
+import com.openrsc.server.constants.NpcId;
+import com.openrsc.server.model.container.Item;
 import com.openrsc.server.content.DropTable;
 import com.openrsc.server.content.EnchantingItemEffects;
 import java.util.HashSet;
@@ -41,6 +43,17 @@ public final class FrostSpecterFixture {
 			&& supplies.hasItemDrop(ItemId.DEATH_RUNE.id(), 10, 12, false), "supplies");
 		check(drops.getSlayerBaselineDrop(894) == null && drops.rollSlayerComponentDrops(894, player, 1).isEmpty(),
 			"no hide or unique component");
+		for (int id : new int[]{NpcId.ICE_GIANT.id(), FrostSpecter.ID}) {
+			for (double share : new double[]{1.0, 0.5}) {
+				double chance = share / 4096;
+				h.random().reset(1);
+				h.random().scriptDoubles(Math.nextDown(chance), chance);
+				List<Item> win = drops.rollHiddenUniqueDrops(id, share);
+				check(win.size() == 1 && win.get(0).getCatalogId() == ItemId.ICE_SWORD.id()
+					&& win.get(0).getAmount() == 1, "Ice sword just below cutoff " + id);
+				check(drops.rollHiddenUniqueDrops(id, share).isEmpty(), "Ice sword cutoff " + id);
+			}
+		}
 		for (int roll : new int[]{0, 399, 400, 499}) {
 			Set<Integer> gear = new HashSet<>();
 			for (int index = 0; index < (roll < 400 ? 18 : 12); index++) {
