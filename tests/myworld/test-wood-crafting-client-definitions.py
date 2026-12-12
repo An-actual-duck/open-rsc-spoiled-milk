@@ -127,7 +127,7 @@ def main() -> None:
         helper_bow_ids.update(int(value) for value in re.findall(r"\b\d{3,4}\b", call)[:4])
     helper_bow_ids.update(
         int(value)
-        for value in re.findall(r"setCustomItemDefinition\((\d+),\s*new ItemDef\(\"(?:unstrung|Longbow|Shortbow)", client_text)
+        for value in re.findall(r"setCustomItemDefinition\((\d+),\s*new ItemDef\(\"(?:[Uu]nstrung|Longbow|Shortbow|Ice Crystal Bow)", client_text)
     )
 
     for item_id in sorted((log_cut_bow_ids | stringed_bow_ids) - helper_bow_ids):

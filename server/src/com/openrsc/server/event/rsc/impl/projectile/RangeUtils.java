@@ -5,6 +5,7 @@ import static com.openrsc.server.plugins.Functions.getCurrentLevel;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.openrsc.server.constants.ItemId;
+import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.DropTable;
@@ -38,7 +39,7 @@ public class RangeUtils {
 	private static final int THROWING_DART_RANGE = 4;
 
     private final static Set<Integer> BOWS = ImmutableSet.of(
-			com.openrsc.server.constants.custom.MyWorldItemId.LEACHING_BOW,
+			MyWorldItemId.LEACHING_BOW, MyWorldItemId.ICE_CRYSTAL_BOW,
             ItemId.LONGBOW.id(), ItemId.SHORTBOW.id(),
             ItemId.PINE_LONGBOW.id(), ItemId.PINE_SHORTBOW.id(),
             ItemId.OAK_LONGBOW.id(), ItemId.OAK_SHORTBOW.id(),
@@ -137,7 +138,9 @@ public class RangeUtils {
         allowedProjectilesMap.put(ItemId.BLOOD_CROSSBOW.id(), combine(TIN_BOLTS, COPPER_BOLTS, BRONZE_BOLTS, IRON_BOLTS, STEEL_BOLTS, MITHRIL_BOLTS, TITAN_BOLTS, ADDY_BOLTS, ORICHALCUM_BOLTS, RUNE_BOLTS));
         allowedProjectilesMap.put(ItemId.DRAGON_CROSSBOW.id(), combine(TIN_BOLTS, COPPER_BOLTS, BRONZE_BOLTS, IRON_BOLTS, STEEL_BOLTS, MITHRIL_BOLTS, TITAN_BOLTS, ADDY_BOLTS, ORICHALCUM_BOLTS, RUNE_BOLTS, DRAGON_BOLTS));
 
-        allowedProjectilesMap.put(com.openrsc.server.constants.custom.MyWorldItemId.LEACHING_BOW,
+        allowedProjectilesMap.put(MyWorldItemId.ICE_CRYSTAL_BOW,
+            combine(allowedProjectilesMap.get(ItemId.DRAGON_LONGBOW.id()), ImmutableSet.of(MyWorldItemId.ICE_SCALE_ARROWS)));
+        allowedProjectilesMap.put(MyWorldItemId.LEACHING_BOW,
             allowedProjectilesMap.get(ItemId.MAGIC_LONGBOW.id()));
         for (int id : new int[]{ItemId.SARADOMIN_CROSSBOW.id(), ItemId.ZAMORAK_CROSSBOW.id(), ItemId.GUTHIX_CROSSBOW.id()})
             allowedProjectilesMap.put(id, allowedProjectilesMap.get(ItemId.DRAGON_CROSSBOW.id()));

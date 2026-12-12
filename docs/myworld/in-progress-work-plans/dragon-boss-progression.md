@@ -48,7 +48,9 @@ The five-piece set uses 12 Mystic Blue Dragon hides. Tan at Crafting 70 and sew 
 | Elder Green | Earth | Open | Earth | Terra |
 | Future red boss | Fire | Player Burn | Fire | Ember |
 
-Bow names apart from Ice Crystal are proposals. Matching bows may eventually be required. Decide whether they are mandatory, grant a bonus or simply complement the arrows before enforcing any restriction. In particular, avoid locking green ammunition behind a bow that players cannot yet make.
+Ice Crystal Logs (3494) make an Unstrung Ice Crystal Bow (3495) with a knife. Add a bowstring for the tier-12 Ice Crystal Bow (3496). Both steps require 90 Crafting. The bow requires 90 Ranged and fires the Dragon Longbow ammunition list plus the reserved ice scale arrows (3497). Only the Ice Crystal Bow accepts those arrows. Keep existing Ice Arrows (723) separate. The scale recipe and arrow effects are pending.
+
+Other bow names are proposals. Matching bows for other scales may eventually be required. Decide whether they are mandatory, grant a bonus or simply complement the arrows before enforcing any restriction. In particular, avoid locking green ammunition behind a bow that players cannot yet make.
 
 ## Damage rules to settle before combat implementation
 

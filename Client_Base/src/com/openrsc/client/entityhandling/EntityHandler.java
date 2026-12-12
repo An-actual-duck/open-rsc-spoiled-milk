@@ -8457,6 +8457,7 @@ public class EntityHandler {
 			if (animations.size() != 1254) throw new IllegalStateException("Mystic leather appearance IDs moved");
 			for (String family : new String[]{"mediumhelm", "hidegloves", "hideboots", "chainmaillegs", "chainmail"})
 				animations.add(new AnimationDef(family, "equipment", 0x61b9ec, 0, true, false, 0));
+			animations.add(new AnimationDef("longbow", "equipment", 0x72D6FA, 0, false, false, 0)); // appearance 1260
 		}
 	}
 
@@ -10664,6 +10665,10 @@ public class EntityHandler {
 			75000, 7, "items:7", false, true, 64, 0x61b9ec, false, false, true, 3493));
 		setCustomItemDefinition(3494, new ItemDef("Ice Crystal Logs", "Logs cut from an ice crystal tree.", "",
 			1600, -1, "external-png:log-wood-base@44x30", false, false, 0, 0x72D6FA, true, false, true, 3494));
+		setCustomItemDefinition(3495, new ItemDef("Unstrung Ice Crystal Bow", "This ice crystal bow needs a bowstring.", "",
+			3200, 119, "items:119", false, false, 0, 0x72D6FA, 0x378ABF, true, false, true, 3495));
+		setCustomItemDefinition(3496, new ItemDef("Ice Crystal Bow", "The only bow that can fire ice scale-tipped arrows.", "",
+			6400, 54, "items:54", false, true, 24, 0x72D6FA, 0x378ABF, true, false, true, 3496));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();
