@@ -59,16 +59,18 @@ public final class IceFiendFixture {
 				int loss = hp - fiend.getLevel(Skill.HITS.id());
 				check(loss == (element == NONE ? 10 : element == FIRE || element == THUNDER ? 11 : 9), element + " loss " + loss);
 			}
-			for (int mask = 0; mask < 4; mask++) {
-				final boolean stirge = (mask & 1) != 0, ice = (mask & 2) != 0;
+			for (int mask = 0; mask < 8; mask++) {
+				final boolean stirge = (mask & 1) != 0, ice = (mask & 2) != 0, specter = (mask & 4) != 0;
 				MonsterSlayerData roster = MonsterSlayerData.load(Paths.get("conf/server/defs/extras/MonsterSlayer.json"),
 					new MonsterSlayerData.ReferenceCatalog() {
 						public boolean npcExists(int id) { return true; }
 						public boolean npcAttackable(int id) { return true; }
 						public boolean itemExists(int id) { return true; }
-						public boolean npcSpawned(int id) { return id == 893 ? ice : id != 882 || stirge; }
+						public boolean npcSpawned(int id) { return id == 894 ? specter : id == 893 ? ice : id != 882 || stirge; }
 					}, true);
 				check(roster.getRosterVersion() == 5 + mask, "placement version");
+				check((roster.getTask("champions.frost_specters") != null) == specter, "Specter mandatory");
+				check((roster.getTask("champions.frost_specters.repeatable") != null) == specter, "Specter repeatable");
 				check((roster.getTask("champions.ice_fiends") != null) == ice, "mandatory");
 				check((roster.getTask("champions.ice_fiends.repeatable") != null) == ice, "rotation");
 			}

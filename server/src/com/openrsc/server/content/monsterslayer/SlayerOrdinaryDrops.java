@@ -4,6 +4,7 @@ import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.content.DropTable;
 import com.openrsc.server.content.EnchantingItemEffects;
 import com.openrsc.server.content.npccombat.ColdNpcCombat;
+import com.openrsc.server.content.npccombat.FrostSpecter;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.player.Player;
 import java.util.ArrayList;
@@ -26,12 +27,21 @@ public final class SlayerOrdinaryDrops {
 		rare.addItemDrop(ItemId.YEW_STAFF_OF_AIR.id(), 1, 1);
 		rare.addItemDrop(ItemId.YEW_STAFF_OF_WATER.id(), 1, 1);
 		rare.addItemDrop(ItemId.CHAOS_YEW_STAFF.id(), 1, 1);
-		// One equipment roll, with base odds of 4/256 and 1/256 respectively.
-		DropTable gear = new DropTable("Ice Fiend equipment");
-		gear.addTableDrop(uncommon, 400);
-		gear.addTableDrop(rare, 100);
-		gear.addEmptyDrop(25100);
-		equipment.computeIfAbsent(ColdNpcCombat.ICE_FIEND, ignored -> new ArrayList<>()).add(gear);
+		addMagicEquipment(ColdNpcCombat.ICE_FIEND, "Ice Fiend", uncommon, rare);
+
+		DropTable master = new DropTable("Frost Specter Master robes and yew staves", true);
+		addRobes(master, EnchantingItemEffects.AIR_ALTAR, 6);
+		addRobes(master, EnchantingItemEffects.WATER_ALTAR, 6);
+		addRobes(master, EnchantingItemEffects.COSMIC_ALTAR, 6);
+		master.addItemDrop(ItemId.YEW_STAFF_OF_AIR.id(), 1, 1);
+		master.addItemDrop(ItemId.YEW_STAFF_OF_WATER.id(), 1, 1);
+		master.addItemDrop(ItemId.COSMIC_YEW_STAFF.id(), 1, 1);
+		DropTable mystic = new DropTable("Frost Specter Mystic robes and ebony staves", true);
+		addRobes(mystic, EnchantingItemEffects.CHAOS_ALTAR, 7);
+		addRobes(mystic, EnchantingItemEffects.DEATH_ALTAR, 7);
+		mystic.addItemDrop(ItemId.CHAOS_EBONY_STAFF.id(), 1, 1);
+		mystic.addItemDrop(ItemId.DEATH_EBONY_STAFF.id(), 1, 1);
+		addMagicEquipment(FrostSpecter.ID, "Frost Specter", master, mystic);
 
 		addEquipment(BloodveldCombat.NPC_ID, ItemId.ORICHALCUM_LARGE_HELMET, 1000);
 		addEquipment(BloodveldCombat.NPC_ID, ItemId.ORICHALCUM_GREAVES, 1000);
@@ -57,6 +67,17 @@ public final class SlayerOrdinaryDrops {
 		table.addItemDrop(ItemId.MITHRIL_SHURIKEN.id(), 25, 20);
 		table.addItemDrop(ItemId.MITHRIL_BOLTS.id(), 20, 16);
 		finish(target, ColdNpcCombat.ICE_FIEND, table, rare);
+
+		table = new DropTable("Frost Specter supplies");
+		addCoins(table, 80);
+		table.addItemDrop(ItemId.AIR_RUNE.id(), 60, 16);
+		table.addItemDrop(ItemId.WATER_RUNE.id(), 60, 16);
+		table.addItemDrop(ItemId.COSMIC_RUNE.id(), 12, 12);
+		table.addItemDrop(ItemId.CHAOS_RUNE.id(), 20, 12);
+		table.addItemDrop(ItemId.DEATH_RUNE.id(), 10, 12);
+		table.addItemDrop(ItemId.TITAN_STEEL_SHURIKEN.id(), 25, 16);
+		table.addItemDrop(ItemId.ADAMANTITE_SHURIKEN.id(), 15, 8);
+		finish(target, FrostSpecter.ID, table, rare);
 
 		// Stirge: modest supplies, independent of its rare gland.
         table = new DropTable("Stirge supplies");
@@ -185,11 +206,20 @@ public final class SlayerOrdinaryDrops {
 		finish(target, AbyssalDemonCombat.NPC_ID, table, rare);
 	}
 
+	private void addMagicEquipment(int npcId, String name, DropTable uncommon, DropTable rare) {
+		// One equipment roll, with base odds of 4/256 and 1/256 respectively.
+		DropTable gear = new DropTable(name + " equipment");
+		gear.addTableDrop(uncommon, 400);
+		gear.addTableDrop(rare, 100);
+		gear.addEmptyDrop(25100);
+		equipment.computeIfAbsent(npcId, ignored -> new ArrayList<>()).add(gear);
+	}
+
 	private static void addRobes(DropTable table, int altar, int tier) {
 		for (ItemId base : new ItemId[]{ItemId.WOOL_WIZARD_HAT, ItemId.WOOL_ROBE_TOP,
 				ItemId.WOOL_ROBE_SKIRT, ItemId.WOOL_GLOVES, ItemId.WOOL_BOOTS}) {
 			int id = EnchantingItemEffects.getWoolRobeProduct(altar, base.id(), tier);
-			if (id < 0) throw new IllegalStateException("Missing Ice Fiend robe " + base);
+			if (id < 0) throw new IllegalStateException("Missing robe " + base + " at altar " + altar + " tier " + tier);
 			table.addItemDrop(id, 1, 1);
 		}
 	}

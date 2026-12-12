@@ -169,6 +169,7 @@ public final class SlayerTaskSupplyFixture {
         Files.copy(DEFINITIONS.resolveSibling("MonsterSlayerRelease.json"),output.resolve("MonsterSlayerRelease.json"),StandardCopyOption.REPLACE_EXISTING);
         Files.copy(DEFINITIONS.resolveSibling("MonsterSlayerStirge.json"),output.resolve("MonsterSlayerStirge.json"),StandardCopyOption.REPLACE_EXISTING);
         Files.copy(DEFINITIONS.resolveSibling("MonsterSlayerIceFiend.json"),output.resolve("MonsterSlayerIceFiend.json"),StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(DEFINITIONS.resolveSibling("MonsterSlayerFrostSpecter.json"),output.resolve("MonsterSlayerFrostSpecter.json"),StandardCopyOption.REPLACE_EXISTING);
         JSONObject tower=new JSONObject(new String(Files.readAllBytes(DEFINITIONS.resolveSibling("MonsterSlayerTower.json")),StandardCharsets.UTF_8));
         tower.getJSONArray("additions").getJSONObject(0).getJSONObject("task").put("hazards",new JSONArray().put("FROG_SPIT").put("STICKY_FLESH").put("STONY_GLARE"));
         Files.write(output.resolve("MonsterSlayerTower.json"),tower.toString().getBytes(StandardCharsets.UTF_8));MonsterSlayerData data=MonsterSlayerData.load(output.resolve("MonsterSlayer.json"),catalog,true);h.installMonsterSlayerData(data);
