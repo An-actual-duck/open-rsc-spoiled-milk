@@ -1542,6 +1542,7 @@ public final class SkillGuideInterface {
 			addRangedBowGuide("Ebony", 54, 2126, 2125);
 			addRangedBowGuide("Magic", 62, 657, 656);
 			addRangedBowGuide("Blood", 70, 2130, 2129);
+			skillMenuEntries.add(new SkillMenuItem(3496, "90", "Ice Crystal Bow - exclusive use of ice scale-tipped arrows"));
 		} else if (curTab == 1) {
 			addRangedCrossbowGuide("Logs", 1, 60, "Tin bolts");
 			addRangedCrossbowGuide("Pine", 8, 59, "Copper bolts");
@@ -1948,6 +1949,7 @@ public final class SkillGuideInterface {
 			addWoodcraftGuide("Ebony", 45, 54, 2124, 54, 2123, 57, 2174, 58, 2141, 54, 2688, 54);
 			addWoodcraftGuide("Magic", 50, 62, 667, 61, 666, 64, 2175, 65, 1784, 62, 2689, 62);
 			addWoodcraftGuide("Blood", 55, 70, 2128, 67, 2127, 70, 2176, 72, 2146, 70, 2690, 70);
+			addGuideRecipe("Bows", 3495, 90, "Shape an Ice Crystal Log with a knife, then add a bowstring");
 		} else if (curTab == 6) {
 			addContextNote("Leather", "More info", new SkillMenuItem(1839, "", "Leather armor has set effects if all five pieces are worn"));
 			addContextNote("Leather", "More info", new SkillMenuItem(1839, "", "Leather armor mimics the defenses of its creature"));

@@ -130,6 +130,10 @@ public final class MyWorldItemId {
 	public static final int MYSTIC_BLUE_DRAGON_CHAPS = 3492;
 	public static final int MYSTIC_BLUE_DRAGON_CUIRASS = 3493;
 	public static final int ICE_CRYSTAL_LOGS = 3494;
+	public static final int UNSTRUNG_ICE_CRYSTAL_BOW = 3495;
+	public static final int ICE_CRYSTAL_BOW = 3496;
+	// Reserved for the Frozen scale recipe. Classic quest Ice Arrows are a separate item.
+	public static final int ICE_SCALE_ARROWS = 3497;
     public static final int BUG_OFF=3462, BUG_OFF_TWO=3463, BUG_OFF_ONE=3464, EMPTY_BUG_OFF_CAN=3465, SANGUINARY_GLAND=3466;
     public static final int NAGA_SCALES = 3470;
     public static final int GROUND_NAGA_SCALE = 3471;

@@ -159,4 +159,12 @@
 			<exp>400</exp>
 		</ItemBowStringDef>
 	</entry>
+	<entry>
+		<int>3495</int>
+		<ItemBowStringDef>
+			<bowID>3496</bowID>
+			<requiredLvl>90</requiredLvl>
+			<exp>600</exp>
+		</ItemBowStringDef>
+	</entry>
 </map>
