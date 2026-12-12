@@ -58,6 +58,7 @@ public final class CustomBankInterface extends BankInterface {
 	private int pressedTab = -1;
 	private long itemPressedAt;
 	private boolean itemHeld;
+	private int pressX, pressY;
 	private boolean desktopItemPress;
 	private BankRelease desktopRelease;
 	private ItemSlotGrid bankItemGrid;
@@ -441,7 +442,8 @@ public final class CustomBankInterface extends BankInterface {
 		hoveredBankSlot = hoveredCarriedSlot = -1;
 		if ((pressedItem != null || pressedTab >= 0) && (itemPressDown() || desktopRelease != null)) {
 			long now = desktopRelease == null ? System.nanoTime() : desktopRelease.when;
-			itemHeld = ItemDrag.hasHeld(itemPressedAt, now);
+			itemHeld = ItemDrag.hasHeld(itemPressedAt, now) || (desktopItemPress &&
+				(desktopRelease == null ? movedFromPress(mc.getMouseX(), mc.getMouseY()) : desktopRelease.moved));
 		}
 		drawStock(view);
 
@@ -1532,6 +1534,8 @@ public final class CustomBankInterface extends BankInterface {
 		cancelOrphanedPress();
 		if (!mc.isShowDialogBank() || presetMode || !workspaceCanClick()
 			|| mc.controlPressed || mc.shiftPressed) return false;
+		pressX = x;
+		pressY = y;
 		int tab = itemTabs.tabAt(x, y);
 		if (itemTabs.isCustomTab(tab)) {
 			pressedTab = tab;
@@ -1556,12 +1560,16 @@ public final class CustomBankInterface extends BankInterface {
 		desktopItemPress = true;
 	}
 
+	private boolean movedFromPress(int x, int y) {
+		return Math.abs(x - pressX) >= 8 || Math.abs(y - pressY) >= 8;
+	}
+
 	public synchronized boolean endItemPress(int x, int y) {
 		if (!desktopItemPress || desktopRelease != null) return false;
 		int stockIndex = bankItemGrid == null ? -1 : bankItemGrid.slotAt(x, y);
 		int bankSlot = stockIndex >= 0 && stockIndex < visibleStock.size() && visibleStock.get(stockIndex) != null ? visibleStock.get(stockIndex).bankID : -1;
 		int carriedSlot = carriedItemGrid == null ? -1 : carriedItemGrid.slotAt(x, y);
-		desktopRelease = new BankRelease(System.nanoTime(), bankSlot, carriedSlot, itemTabs.tabAt(x, y), stockIndex);
+		desktopRelease = new BankRelease(System.nanoTime(), bankSlot, carriedSlot, itemTabs.tabAt(x, y), stockIndex, movedFromPress(x, y));
 		return true;
 	}
 
@@ -1591,8 +1599,10 @@ public final class CustomBankInterface extends BankInterface {
 		final int carriedSlot;
 		final int tab;
 		final int stockIndex;
+		final boolean moved;
 
-		BankRelease(long when, int bankSlot, int carriedSlot, int tab, int stockIndex) {
+		BankRelease(long when, int bankSlot, int carriedSlot, int tab, int stockIndex, boolean moved) {
+			this.moved = moved;
 			this.when = when;
 			this.bankSlot = bankSlot;
 			this.carriedSlot = carriedSlot;
@@ -1661,7 +1671,9 @@ public final class CustomBankInterface extends BankInterface {
 			return;
 		}
 		boolean rearrange = workspaceLayout || organizeMode != 0;
-		if (source.bank) {
+		if (source.bank && hoveredCarriedSlot >= 0) {
+			transferOnClick(workspaceLayout, source, item);
+		} else if (source.bank) {
 			boolean insert = workspaceLayout ? insertBankItems : organizeMode == 2;
 			if (rearrange && !filtersActive() && itemTabs.manual()) {
 				if (hoveredBankSlot < 0) {
