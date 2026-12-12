@@ -33,7 +33,7 @@ public class UndergroundPassMechanismMap2 implements UseLocTrigger {
 	@Override
 	public void onUseLoc(Player player, GameObject obj, Item item) {
 		if (obj.getID() == UndergroundPassObstaclesMap2.WALL_GRILL_EAST && item.getCatalogId() == ItemId.ROPE.id()) {
-			if (player.getX() == 763 && player.getY() == 3463) {
+			if (matchesLegacyPackedLocation(player, 763, 3463)) {
 				player.message("you can't reach the grill from here");
 			} else {
 				mes("you tie the rope to the grill...");

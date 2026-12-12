@@ -133,9 +133,9 @@ public class UndergroundPassObstaclesMap3 implements OpLocTrigger {
 					&& player.getCarriedItems().getEquipment().hasEquipped(ItemId.ZAMORAK_WOOL_ROBE_BOTTOM.id())) {
 					changeloc(obj, new GameObject(obj.getWorld(), obj.getLocation(), 914, obj.getDirection(), obj.getType()));
 					addloc(obj.getWorld(), obj.getLoc(), 3000);
-					walkThroughDoorway(player, 792, 3469);
+					walkThroughDoorway(player, 792, obj.getY());
 					delay();
-					walkThroughDoorway(player, 795, 3469);
+					walkThroughDoorway(player, 795, obj.getY());
 					mes("you pull open the large doors");
 					delay(3);
 					player.message("and walk into the temple");
@@ -166,21 +166,29 @@ public class UndergroundPassObstaclesMap3 implements OpLocTrigger {
 						delay(3);
 						long start = System.currentTimeMillis();
 						Area area = Areas.getArea("ibans_room");
+						// The door and the pit share a row. Translate the classic room bounds
+						// into the same coordinate system as ordinary player movement.
+						int roomOffsetY = obj.getY() - PIT_COORDS[1];
 						int delayMs = BASE_TICK;
 						player.getWorld().getServer().getGameEventHandler().add(new DelayedEvent(player.getWorld(), player, delayMs, "Iban's chamber event", DuplicationStrategy.ONE_PER_MOB) {
 							@Override
 							public void run() {
+								if (getOwner().isRemoved() || !getOwner().sharesSpatialDomain(obj)) {
+									stop();
+									return;
+								}
+								Point position = getOwner().getLocation();
 								/* Time-out fail, handle appropriately */
-								if (System.currentTimeMillis() - start > 1000 * 60 * 2 && getOwner().getLocation().inBounds(boundArea.getMinX(), boundArea.getMinY(),
-									boundArea.getMaxX(), boundArea.getMaxY())) {
+								if (System.currentTimeMillis() - start > 1000 * 60 * 2 && position.inBounds(boundArea.getMinX(), boundArea.getMinY() + roomOffsetY,
+									boundArea.getMaxX(), boundArea.getMaxY() + roomOffsetY)) {
 									getOwner().message("you're blasted out of the temple");
 									getOwner().message("@yel@Iban: and stay out");
 									getOwner().teleport(790, 3469);
 									stop();
 								}
 								/* If player has logged out or not region area */
-								else if (getOwner().isRemoved() || !getOwner().getLocation().inBounds(boundArea.getMinX(), boundArea.getMinY() - 3,
-									boundArea.getMaxX() + 4, boundArea.getMaxY() + 3)) {
+								else if (!position.inBounds(boundArea.getMinX(), boundArea.getMinY() + roomOffsetY - 3,
+									boundArea.getMaxX() + 4, boundArea.getMaxY() + roomOffsetY + 3)) {
 									stop();
 								}
 								/* ends it */
@@ -191,9 +199,9 @@ public class UndergroundPassObstaclesMap3 implements OpLocTrigger {
 									/* Get random point on the area */
 									Point blastPosition = new Point(
 										DataConversions.random(area.getMinX(), area.getMaxX()),
-										DataConversions.random(area.getMinY(), area.getMaxY()));
+										DataConversions.random(area.getMinY(), area.getMaxY()) + roomOffsetY);
 									ActionSender.sendTeleBubble(getOwner(), blastPosition.getX(), blastPosition.getY(), true);
-									if (getOwner().getLocation().withinRange(blastPosition, 1)) {
+									if (position.withinRange(blastPosition, 1)) {
 										/* Blast hit */
 										int ibanDmg = (int)Math.floor(getCurrentLevel(getOwner(), Skill.HITS.id())/10.0) + 4 + DataConversions.random(-1,1);
 										boolean willDie = ibanDmg >= getCurrentLevel(getOwner(), Skill.HITS.id());
@@ -218,9 +226,9 @@ public class UndergroundPassObstaclesMap3 implements OpLocTrigger {
 			} else {
 				changeloc(obj, new GameObject(obj.getWorld(), obj.getLocation(), 914, obj.getDirection(), obj.getType()));
 				addloc(obj.getWorld(), obj.getLoc(), config().GAME_TICK * 5);
-				walkThroughDoorway(player, 794, 3469);
+				walkThroughDoorway(player, 794, obj.getY());
 				delay();
-				walkThroughDoorway(player, 791, 3469);
+				walkThroughDoorway(player, 791, obj.getY());
 				delay(2);
 				player.message("you pull open the large doors");
 				player.message("and walk out of the temple");

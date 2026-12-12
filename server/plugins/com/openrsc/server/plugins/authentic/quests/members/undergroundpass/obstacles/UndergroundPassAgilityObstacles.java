@@ -87,7 +87,7 @@ public class UndergroundPassAgilityObstacles implements OpLocTrigger {
 			} else {
 				if (succeed(player, 1)) {
 					if (obj.getX() == player.getX() + 1) {
-						player.teleport(776, obj.getY());
+						player.teleport(777, obj.getY());
 					} else {
 						player.teleport(773, obj.getY());
 					}

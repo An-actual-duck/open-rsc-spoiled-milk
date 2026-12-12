@@ -225,9 +225,9 @@ public class UndergroundPassObstaclesMap2 implements OpLocTrigger, OpBoundTrigge
 				changeloc(obj, new GameObject(obj.getWorld(), obj.getLocation(), 723, obj.getDirection(), obj
 					.getType()));
 				addloc(obj.getWorld(), obj.getLoc(), 3000);
-				walkThroughDoorway(player, 766, 3417);
+				walkThroughDoorway(player, 766, obj.getY());
 				delay(2);
-				walkThroughDoorway(player, 770, 3417);
+				walkThroughDoorway(player, 770, obj.getY());
 				player.message("you walk into the darkness");
 			} else {
 				player.message("the door refuses to open");
@@ -237,10 +237,10 @@ public class UndergroundPassObstaclesMap2 implements OpLocTrigger, OpBoundTrigge
 			changeloc(obj, new GameObject(obj.getWorld(), obj.getLocation(), 723, obj.getDirection(), obj
 				.getType()));
 			addloc(obj.getWorld(), obj.getLoc(), 3000);
-			walkThroughDoorway(player, 766, 3417);
+			walkThroughDoorway(player, 766, obj.getY() + 1);
 			mes("you open the huge wooden door");
 			delay(3);
-			walkThroughDoorway(player, 763, 3417);
+			walkThroughDoorway(player, 763, obj.getY() + 1);
 			player.message("and walk through");
 		}
 		else if (obj.getID() == FLAMES_OF_ZAMORAK) {

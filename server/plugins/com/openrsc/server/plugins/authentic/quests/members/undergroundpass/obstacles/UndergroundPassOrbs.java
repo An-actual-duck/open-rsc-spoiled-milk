@@ -304,87 +304,47 @@ public class UndergroundPassOrbs implements OpLocTrigger, UseLocTrigger, TakeObj
 		return false;
 	}
 
-	private void fallBack(Player player, GameObject old) {
-		if (old.getID() == WEST_PASSAGE[0]) {
+	private void fallBack(Player player, GameObject triggered) {
+		int index = java.util.Arrays.binarySearch(WEST_PASSAGE, triggered.getID());
+		if (index < 0) return;
+		if (index == 0) {
 			delay();
 			player.message("you hear a strange mechanical sound");
 			player.teleport(735, 3446);
-			damageOfTrap(player, old, null, -1);
-			delay(3);
-			player.message("You've triggered a trap");
-		} else if (old.getID() == WEST_PASSAGE[1]) {
-			damageOfTrap(player, old, null, -1);
-			player.teleport(735, 3446);
-			firstFallbackTrap(player, old);
-		} else if (old.getID() == WEST_PASSAGE[2]) {
-			damageOfTrap(player, old, null, -1);
-			player.teleport(738, 3446);
-			delay(3);
-			damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(739, 3446), 773, 2, 0), 820);
-			player.teleport(735, 3446);
-			firstFallbackTrap(player, old);
-		} else if (old.getID() == WEST_PASSAGE[3]) {
-			damageOfTrap(player, old, null, -1);
-			player.teleport(741, 3446);
-			delay(3);
-			damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(742, 3446), 773, 2, 0), 821);
-			player.teleport(738, 3446);
-			delay(3);
-			damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(739, 3446), 773, 2, 0), 820);
-			player.teleport(735, 3446);
-			firstFallbackTrap(player, old);
-		} else if (old.getID() == WEST_PASSAGE[4]) {
-			damageOfTrap(player, old, null, -1);
-			player.teleport(744, 3446);
-			delay(3);
-			damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(745, 3446), 773, 2, 0), 822);
-			player.teleport(741, 3446);
-			delay(3);
-			damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(742, 3446), 773, 2, 0), 821);
-			player.teleport(738, 3446);
-			delay(3);
-			damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(739, 3446), 773, 2, 0), 820);
-			player.teleport(735, 3446);
-			firstFallbackTrap(player, old);
-		} else if (old.getID() == WEST_PASSAGE[5]) {
-			damageOfTrap(player, old, null, -1);
-			player.teleport(747, 3446);
-			delay(3);
-			damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(748, 3446), 773, 2, 0), 823);
-			player.teleport(744, 3446);
-			delay(3);
-			damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(745, 3446), 773, 2, 0), 822);
-			player.teleport(741, 3446);
-			delay(3);
-			damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(742, 3446), 773, 2, 0), 821);
-			player.teleport(738, 3446);
-			delay(3);
-			damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(739, 3446), 773, 2, 0), 820);
-			player.teleport(735, 3446);
-			firstFallbackTrap(player, old);
 		}
-	}
+		player.getWorld().replaceGameObject(triggered, sprungTrap(triggered));
+		player.getWorld().delayedSpawnObject(triggered.getLoc(), 3000);
+		hitByTrap(player);
 
-	private void firstFallbackTrap(Player player, GameObject old) {
-		delay(3);
-		player.message("you hear a strange mechanical sound");
-		damageOfTrap(player, old, new GameObject(player.getWorld(), Point.location(736, 3446), 773, 2, 0), 819);
+		for (int previous = index - 1; previous >= 0; previous--) {
+			int trapX = 736 + previous * 3;
+			player.teleport(trapX - 1, 3446);
+			delay(3);
+			if (previous == 0) player.message("you hear a strange mechanical sound");
+			GameObject rock = player.getViewArea().getGameObject(WEST_PASSAGE[previous], trapX, triggered.getY());
+			if (rock == null) {
+				// Another player may already have sprung this trap.
+				hitByTrap(player);
+				continue;
+			}
+			GameObject spikes = sprungTrap(rock);
+			player.getWorld().replaceGameObject(rock, spikes);
+			try {
+				hitByTrap(player);
+			} finally {
+				player.getWorld().replaceGameObject(spikes, new GameObject(player.getWorld(), rock.getLoc()));
+			}
+		}
 		delay(3);
 		player.message("You've triggered a trap");
 	}
 
-	private void damageOfTrap(Player player, GameObject obj, GameObject _new, int objectID) {
+	private static GameObject sprungTrap(GameObject rock) {
+		return new GameObject(rock.getWorld(), rock.getLocation(), 773, rock.getDirection(), rock.getType());
+	}
+
+	private static void hitByTrap(Player player) {
 		player.damage((int) ((getCurrentLevel(player, Skill.HITS.id()) / 16) + 2));
-		if (_new == null) {
-			obj.getWorld().replaceGameObject(obj,
-				new GameObject(obj.getWorld(), obj.getLocation(), 773, obj.getDirection(), obj
-					.getType()));
-			obj.getWorld().delayedSpawnObject(obj.getLoc(), 3000);
-			say(player, null, "aaarrghhh");
-		} else {
-			obj.getWorld().registerGameObject(_new);
-			say(player, null, "aaarrghhh");
-			obj.getWorld().registerGameObject(new GameObject(player.getWorld(), Point.location(player.getX() + 1, player.getY()), objectID, 2, 0));
-		}
+		say(player, null, "aaarrghhh");
 	}
 }
