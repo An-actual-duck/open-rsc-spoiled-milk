@@ -10669,6 +10669,11 @@ public class EntityHandler {
 			3200, 119, "items:119", false, false, 0, 0x72D6FA, 0x378ABF, true, false, true, 3495));
 		setCustomItemDefinition(3496, new ItemDef("Ice Crystal Bow", "The only bow that can fire ice scale-tipped arrows.", "",
 			6400, 54, "items:54", false, true, 24, 0x72D6FA, 0x378ABF, true, false, true, 3496));
+		setCustomItemDefinition(3497, new ItemDef("Ice Scale Arrows", "For the Ice Crystal Bow. Damaging hits inflict Slow I.", "",
+			6500, 11, "items:11", true, Config.S_WANT_EQUIPMENT_TAB, Config.S_WANT_EQUIPMENT_TAB ? 1000 : 0,
+			0x72D6FA, true, false, false, 3497));
+		setCustomItemDefinition(3498, new ItemDef("Ice Scale Arrowheads", "Attach these frozen tips to headless arrows.", "",
+			6400, 207, "items:207", true, false, 0, 0x72D6FA, true, false, false, 3498));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

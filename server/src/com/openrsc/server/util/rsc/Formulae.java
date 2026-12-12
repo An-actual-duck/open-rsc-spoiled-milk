@@ -19,7 +19,7 @@ import static com.openrsc.server.plugins.Functions.getMaxLevel;
 
 public final class Formulae {
 
-		public static final int[] arrowIDs = {ItemId.POISON_DRAGON_ARROWS.id(), ItemId.DRAGON_ARROWS.id(), ItemId.ICE_ARROWS.id(),
+		public static final int[] arrowIDs = {MyWorldItemId.ICE_SCALE_ARROWS, ItemId.POISON_DRAGON_ARROWS.id(), ItemId.DRAGON_ARROWS.id(), ItemId.ICE_ARROWS.id(),
 			ItemId.POISON_RUNE_ARROWS.id(), ItemId.RUNE_ARROWS.id(), ItemId.ORICHALCUM_ARROWS.id(),
 			ItemId.POISON_ADAMANTITE_ARROWS.id(), ItemId.ADAMANTITE_ARROWS.id(), ItemId.TITAN_STEEL_ARROWS.id(),
 			ItemId.POISON_MITHRIL_ARROWS.id(), ItemId.MITHRIL_ARROWS.id(), ItemId.POISON_STEEL_ARROWS.id(),

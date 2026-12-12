@@ -120,6 +120,7 @@ public class Fletching implements UseInvTrigger {
 		ItemId.ADAMANTITE_ARROW_HEADS.id(),
 		ItemId.ORICHALCUM_ARROW_HEADS.id(),
 		ItemId.RUNE_ARROW_HEADS.id(),
+		MyWorldItemId.ICE_SCALE_ARROWHEADS,
 	};
 
 	private static final int[] logIds = {
@@ -139,6 +140,8 @@ public class Fletching implements UseInvTrigger {
 	public boolean blockUseInv(Player player, Integer invIndex, Item item1, Item item2) {
 		int item1ID = item1.getCatalogId();
 		int item2ID = item2.getCatalogId();
+
+		if (cutsFrozenScale(item1ID, item2ID)) return true;
 
 		// Adding feathers to shafts.
 		if (item1ID == ItemId.FEATHER.id() && DataConversions.inArray(attachmentIds, item2.getCatalogId())) {
@@ -173,6 +176,11 @@ public class Fletching implements UseInvTrigger {
 	public void onUseInv(Player player, Integer invIndex, Item item1, Item item2) {
 		int item1ID = item1.getCatalogId();
 		int item2ID = item2.getCatalogId();
+
+		if (cutsFrozenScale(item1ID, item2ID)) {
+			cutFrozenScale(player, item1ID == MyWorldItemId.FROZEN_SCALE ? item1 : item2);
+			return;
+		}
 
 		// Adding feathers to shafts.
 		if (item1ID == ItemId.FEATHER.id() && DataConversions.inArray(attachmentIds, item2.getCatalogId())) {
@@ -279,6 +287,33 @@ public class Fletching implements UseInvTrigger {
 		}
 	}
 
+	private static boolean cutsFrozenScale(int first, int second) {
+		return (first == ItemId.CHISEL.id() && second == MyWorldItemId.FROZEN_SCALE)
+			|| (second == ItemId.CHISEL.id() && first == MyWorldItemId.FROZEN_SCALE);
+	}
+
+	private void cutFrozenScale(Player player, Item scale) {
+		if (!config().MEMBER_WORLD) {
+			player.sendMemberErrorMessage();
+			return;
+		}
+		if (player.getSkills().getLevel(Skill.CRAFTING.id()) < 90) {
+			player.message("You need level 90 Crafting to cut a Frozen scale");
+			return;
+		}
+		if (scale.getNoted() || checkFatigue(player)) return;
+		Item tips = new Item(MyWorldItemId.ICE_SCALE_ARROWHEADS, 10);
+		CarriedItems items = player.getCarriedItems();
+		if (!canReceive(player, tips) || !items.getInventory().canHold(tips, scale.getAmount() == 1 ? 1 : 0)) {
+			player.message("You need room for the ice scale arrowheads");
+			return;
+		}
+		if (items.remove(new Item(MyWorldItemId.FROZEN_SCALE, 1)) < 0) return;
+		items.getInventory().add(tips);
+		player.incExp(Skill.CRAFTING.id(), 120, true);
+		player.message("You chisel the Frozen scale into 10 ice scale arrowheads");
+	}
+
 	private void doArrowHeads(Player player, final Item headlessArrows, final Item arrowHeads) {
 		if (!config().MEMBER_WORLD) {
 			player.sendMemberErrorMessage();
@@ -340,6 +375,12 @@ public class Fletching implements UseInvTrigger {
 					return;
 				}
 
+				if (headDef.getArrowID() == MyWorldItemId.ICE_SCALE_ARROWS
+						&& !ci.getInventory().canHold(new Item(headDef.getArrowID(), skillCapeMultiplier),
+							headlessArrows.getAmount() == 1 || arrowHeads.getAmount() == 1 ? 1 : 0)) {
+					player.message("You need room for the ice scale arrows");
+					return;
+				}
 				ci.remove(new Item(headlessArrows.getCatalogId(), 1), authenticClientUpdates);
 				ci.remove(new Item(arrowHeads.getCatalogId(), 1), authenticClientUpdates);
 				ci.getInventory().add(new Item(headDef.getArrowID(), skillCapeMultiplier), authenticClientUpdates);

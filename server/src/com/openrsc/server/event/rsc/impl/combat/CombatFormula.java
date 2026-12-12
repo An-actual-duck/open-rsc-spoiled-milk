@@ -910,6 +910,7 @@ public class CombatFormula {
 	 * Returns a power to associate with each arrow (post-Fletching version)
 	 */
 	private static int rangedPower(final int arrowId) {
+		if (arrowId == com.openrsc.server.constants.custom.MyWorldItemId.ICE_SCALE_ARROWS) return 55;
 		/**
 		 * We don't have good data for throwing knives,
 		 * so everything besides rune knives is a guess based on

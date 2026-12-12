@@ -20,7 +20,7 @@ def extract_array_constants(text: str, name: str) -> list[str]:
     match = pattern.search(text)
     if not match:
         fail(f"Could not find Formulae.{name}")
-    return re.findall(r"ItemId\.([A-Z0-9_]+)\.id\(\)", match.group("body"))
+    return re.findall(r"\b(?:MyWorldItemId|ItemId)\.([A-Z0-9_]+)\b", match.group("body"))
 
 
 def require_members(actual: list[str], expected: list[str], label: str) -> None:
@@ -52,6 +52,7 @@ def main() -> None:
             "ORICHALCUM_ARROWS",
             "DRAGON_ARROWS",
             "POISON_DRAGON_ARROWS",
+            "ICE_SCALE_ARROWS",
         ],
         "Formulae.arrowIDs",
     )

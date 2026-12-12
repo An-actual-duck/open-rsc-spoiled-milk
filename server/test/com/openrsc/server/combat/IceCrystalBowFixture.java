@@ -5,6 +5,11 @@ import com.openrsc.server.constants.Skill;
 import static com.openrsc.server.constants.custom.MyWorldItemId.*;
 import com.openrsc.server.content.production.ProductionSession;
 import com.openrsc.server.event.rsc.impl.projectile.RangeUtils;
+import com.openrsc.server.event.rsc.impl.projectile.RangeEvent;
+import com.openrsc.server.event.rsc.impl.projectile.ProjectileEvent;
+import com.openrsc.server.model.combat.ProjectileLaunchSpecification;
+import com.openrsc.server.model.entity.npc.Npc;
+import com.openrsc.server.content.Slow;
 import com.openrsc.server.external.ItemDefinition;
 import com.openrsc.server.model.PlayerAppearance;
 import com.openrsc.server.model.container.Inventory;
@@ -32,6 +37,68 @@ public final class IceCrystalBowFixture {
 		pair.slotIndex2 = inv.getLastIndexById(second);
 		new ItemUseOnItem().process(pair, p);
 		for (int tick = 0; tick < 5; tick++) h.advanceOneCombatTick();
+	}
+
+	private static ProjectileEvent shot(CurrentCombatHarness h, Player p, Npc n, int ammo, int damage) {
+		return new ProjectileEvent(h.world(), p, n, ProjectileLaunchSpecification
+			.builder(ProjectileLaunchSpecification.Producer.PLAYER_BOW, damage, 2)
+			.poisonWeaponId(ammo).presentation(2, 0, false).build());
+	}
+
+	private static void arrows(CurrentCombatHarness h, Player p, Inventory inv) throws Exception {
+		int chisel = ItemId.CHISEL.id(), shafts = ItemId.HEADLESS_ARROWS.id();
+		int crafting = Skill.CRAFTING.id();
+		check(inv.add(new Item(chisel)) && inv.add(new Item(FROZEN_SCALE, 2))
+			&& inv.add(new Item(shafts, 10)), "crafting materials");
+		p.getSkills().setTemporaryLevelAndMaxStat(crafting, 89, 89, false);
+		use(h, p, FROZEN_SCALE, chisel);
+		check(inv.countId(FROZEN_SCALE) == 2, "underlevel preserves scales");
+		p.getSkills().setTemporaryLevelAndMaxStat(crafting, 90, 90, false);
+		while (inv.getFreeSlots() > 0) check(inv.add(new Item(ItemId.LOGS.id())), "fill inventory");
+		use(h, p, chisel, FROZEN_SCALE);
+		check(inv.countId(FROZEN_SCALE) == 2 && inv.countId(ICE_SCALE_ARROWHEADS) == 0, "no room preserves scales");
+		p.getCarriedItems().remove(new Item(ItemId.LOGS.id()));
+		use(h, p, chisel, FROZEN_SCALE);
+		check(inv.countId(FROZEN_SCALE) == 1 && inv.countId(chisel) == 1
+			&& inv.countId(ICE_SCALE_ARROWHEADS) == 10, "one scale to ten tips");
+		use(h, p, shafts, ICE_SCALE_ARROWHEADS);
+		check(inv.countId(shafts) == 10 && inv.countId(ICE_SCALE_ARROWHEADS) == 10, "no room preserves inputs");
+		p.getCarriedItems().remove(new Item(ItemId.LOGS.id()));
+		use(h, p, ICE_SCALE_ARROWHEADS, shafts);
+		check(inv.countId(shafts) == 0 && inv.countId(ICE_SCALE_ARROWHEADS) == 0
+			&& inv.countId(ICE_SCALE_ARROWS) == 10, "one tip per headless arrow");
+		EquipStruct equip = new EquipStruct();
+		equip.setOpcode(OpcodeIn.ITEM_EQUIP_FROM_INVENTORY);
+		equip.slotIndex = inv.getLastIndexById(ICE_SCALE_ARROWS);
+		new ItemEquip().process(equip, p);
+		h.advanceOneCombatTick();
+		Item ammo = p.getCarriedItems().getEquipment().getAmmoItem();
+		check(ammo != null && ammo.getCatalogId() == ICE_SCALE_ARROWS, "ammo slot");
+		check(ammo.getDef(h.world()).getRangedOffense() > h.server().getEntityHandler()
+			.getItemDef(ItemId.DRAGON_ARROWS.id()).getRangedOffense(), "stronger than dragon");
+		Npc n = h.npc(3, 444, 440);
+		n.getSkills().setTemporaryLevelAndMaxStat(3, 100, 100, false);
+		RangeEvent range = new RangeEvent(h.world(), p, 1, n);
+		java.lang.reflect.Method take = RangeEvent.class.getDeclaredMethod("takeAmmoFromEquipment",
+			int.class, boolean.class, boolean.class);
+		take.setAccessible(true);
+		check((int) take.invoke(range, ICE_CRYSTAL_BOW, false, true) == ICE_SCALE_ARROWS
+			&& p.getCarriedItems().getEquipment().getAmmoItem().getAmount() == 9, "consume one arrow");
+		shot(h, p, n, ICE_SCALE_ARROWS, 0).action();
+		shot(h, p, n, ItemId.ICE_ARROWS.id(), 5).action();
+		check(Slow.tier(n) == 0, "zero and ordinary ice arrows do not slow");
+		ProjectileEvent flying = shot(h, p, n, ICE_SCALE_ARROWS, 5);
+		h.equip(p, ItemId.DRAGON_LONGBOW.id(), 1);
+		flying.action();
+		check(Slow.tier(n) == 1 && Slow.delay(n, 3) == 4, "Slow I survives bow swap");
+		h.equip(p, ICE_CRYSTAL_BOW, 1);
+		shot(h, p, n, ICE_SCALE_ARROWS, 5).action();
+		check(Slow.power(n) == Slow.CAP_ONE, "no stacking above Slow I");
+		Slow.apply(n, Slow.CAP_TWO, Slow.CAP_TWO);
+		shot(h, p, n, ICE_SCALE_ARROWS, 5).action();
+		check(Slow.tier(n) == 2, "preserve stronger Slow");
+		for (int i = 0; i < 48; i++) h.advanceOneCombatTick();
+		check(Slow.tier(n) == 0, "decay");
 	}
 
 	public static void main(String[] args) throws Exception {
@@ -82,12 +149,13 @@ public final class IceCrystalBowFixture {
 			}
 			check(p.getRangeEquip() == ICE_CRYSTAL_BOW && !RangeUtils.isShortBow(ICE_CRYSTAL_BOW), "longbow");
 			for (int arrow : Formulae.arrowIDs)
-				check(RangeUtils.canFire(ICE_CRYSTAL_BOW, arrow) == RangeUtils.canFire(ItemId.DRAGON_LONGBOW.id(), arrow),
+				check(RangeUtils.canFire(ICE_CRYSTAL_BOW, arrow) == (arrow == ICE_SCALE_ARROWS || RangeUtils.canFire(ItemId.DRAGON_LONGBOW.id(), arrow)),
 					"ordinary arrow compatibility " + arrow);
 			for (int id = 0; id <= ICE_SCALE_ARROWS; id++)
 				check(RangeUtils.canFire(id, ICE_SCALE_ARROWS) == (id == ICE_CRYSTAL_BOW), "exclusive arrow " + id);
 			check(!RangeUtils.canFire(ICE_CRYSTAL_BOW, ItemId.DRAGON_BOLTS.id()), "no bolts");
-			System.out.println("PASS Ice Crystal Bow carving, stringing, levels, equipment and ammunition");
+			arrows(h, p, inv);
+			System.out.println("PASS Ice Crystal Bow crafting, equipment, arrow crafting, consumption and Slow I");
 		}
 	}
 }

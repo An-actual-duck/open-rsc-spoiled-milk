@@ -23,6 +23,8 @@ import com.openrsc.server.model.combat.DamageRequest;
 import com.openrsc.server.model.combat.DamageResult;
 import com.openrsc.server.model.combat.DeathRobeOverkillSplash;
 import com.openrsc.server.model.combat.EarthDragonSlowProc;
+import com.openrsc.server.content.Slow;
+import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.content.monsterslayer.MysticDragonArmor;
 import com.openrsc.server.model.combat.HellsInfernoNpcSplash;
 import com.openrsc.server.model.combat.InfernalFireProc;
@@ -639,6 +641,14 @@ public class ProjectileEvent extends SingleTickEvent {
 			final DamageResult damageResult = opponent.getWorld().getServer()
 				.getResolvedDamageTransaction().apply(damageRequest);
 			Summoning.recordOwnerAttackForSummonAssist(damageResult);
+			// The bow launch captures the consumed ammo ID even if gear changes in flight.
+			if (caster instanceof Player && type == 2 && !damageResult.isAttackSuppressed()
+					&& damageResult.getActualDamage() > 0 && opponent.getLevel(Skill.HITS.id()) > 0
+					&& launchSnapshot.getSpecification().getProducer() == ProjectileLaunchSpecification.Producer.PLAYER_BOW
+					&& launchSnapshot.getSpecification().getPoisonWeaponId() == MyWorldItemId.ICE_SCALE_ARROWS) {
+				// Top up to Slow I without feeding a stronger source's larger cap.
+				Slow.apply(opponent, Slow.CAP_ONE - Slow.power(opponent), Slow.CAP_ONE);
+			}
             godPrimaryResult=damageResult;
 			damageDealt = damageResult.getLegacyDamageDealt();
 			damage = damageResult.getRequest().getResolvedDamage();

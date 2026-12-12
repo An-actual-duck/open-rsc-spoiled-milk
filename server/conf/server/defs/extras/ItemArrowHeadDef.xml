@@ -79,4 +79,12 @@
 			<exp>50</exp>
 		</ItemArrowHeadDef>
 	</entry>
+	<entry>
+		<int>3498</int>
+		<ItemArrowHeadDef>
+			<arrowID>3497</arrowID>
+			<requiredLvl>90</requiredLvl>
+			<exp>60</exp>
+		</ItemArrowHeadDef>
+	</entry>
 </map>
