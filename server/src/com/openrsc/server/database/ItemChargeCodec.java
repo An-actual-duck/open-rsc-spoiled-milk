@@ -21,6 +21,33 @@ public final class ItemChargeCodec {
 		return result.toString();
 	}
 
+	/** Escrow rows are homogeneous. The same balance survives a partial sale. */
+	public static Integer marketBalance(ItemStatus status) {
+		ItemCharges charges = status.getCharges();
+		if (charges == null && ItemCharges.capacityFor(status.getCatalogId()) == 0) return null;
+		if (charges == null || charges.counts().size() != 1)
+			throw new IllegalArgumentException("Mixed charges cannot be listed");
+		int balance = charges.counts().firstKey();
+		if (balance != 0 && balance != charges.capacity())
+			throw new IllegalArgumentException("Only full or empty jewelry can be listed");
+		return balance;
+	}
+
+	public static Integer readMarket(int catalog, int amount, String encoded) {
+		ItemStatus status = new ItemStatus();
+		status.setCatalogId(catalog);
+		status.setAmount(amount);
+		read(status, encoded);
+		return marketBalance(status);
+	}
+
+	public static String writeMarket(int catalog, int amount, Integer balance) {
+		if (balance == null && ItemCharges.capacityFor(catalog) == 0) return null;
+		if (balance == null || (balance != 0 && balance != ItemCharges.capacityFor(catalog)))
+			throw new IllegalArgumentException("Invalid auction condition");
+		return encode(ItemCharges.of(catalog, java.util.Collections.singletonMap(balance, amount)));
+	}
+
 	public static String write(ItemStatus status) {
 		ItemCharges charges = status.getCharges();
 		if (charges != null) {

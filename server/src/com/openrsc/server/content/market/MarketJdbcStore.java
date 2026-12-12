@@ -1,5 +1,8 @@
 package com.openrsc.server.content.market;
 
+import com.openrsc.server.database.ItemChargeStorage;
+import com.openrsc.server.database.ItemChargeCodec;
+
 import com.openrsc.server.Server;
 import com.openrsc.server.database.JDBCDatabase;
 import com.openrsc.server.model.container.Item;
@@ -140,54 +143,71 @@ public class MarketJdbcStore {
         throw failure;
     }
 
+    private MarketItem readListing(ResultSet r) throws SQLException {
+        MarketItem item = new MarketItem(r.getInt(1), r.getInt(2), r.getInt(3), r.getInt(4),
+                r.getInt(5), r.getInt(6), r.getString(7), r.getString(8), r.getLong(9));
+        if (ItemChargeStorage.ENABLED)
+            item.chargeBalance = ItemChargeCodec.readMarket(item.getCatalogID(), item.getAmountLeft(), r.getString(10));
+        return item;
+    }
+
     public MarketItem listing(Connection c, int id) throws SQLException {
-        try (PreparedStatement s = c.prepareStatement("SELECT auctionID,itemID,amount,amount_left,price,seller,seller_username,buyer_info,time FROM "
+        try (PreparedStatement s = c.prepareStatement("SELECT auctionID,itemID,amount,amount_left,price,seller,seller_username,buyer_info,time" + ItemChargeStorage.columns() + " FROM "
                 + table("auctions") + " WHERE auctionID=? AND `sold-out`=0")) {
             s.setInt(1, id);
             try (ResultSet r = s.executeQuery()) {
-                return !r.next() ? null : new MarketItem(r.getInt(1), r.getInt(2), r.getInt(3), r.getInt(4),
-                    r.getInt(5), r.getInt(6), r.getString(7), r.getString(8), r.getLong(9));
+                return r.next() ? readListing(r) : null;
             }
         }
     }
 
     public void changeListing(Connection c, MarketItem old, int left, int price, boolean cancelled) throws SQLException {
         try (PreparedStatement s = c.prepareStatement("UPDATE " + table("auctions")
-                + " SET amount_left=?,price=?,`sold-out`=?,was_cancel=?,buyer_info=? WHERE auctionID=? AND `sold-out`=0 AND amount_left=? AND price=?")) {
+                + " SET amount_left=?,price=?,`sold-out`=?,was_cancel=?,buyer_info=?" + ItemChargeStorage.assignment() + " WHERE auctionID=? AND `sold-out`=0 AND amount_left=? AND price=?")) {
             s.setInt(1, left); s.setInt(2, price); s.setInt(3, left == 0 ? 1 : 0); s.setInt(4, cancelled ? 1 : 0);
-            s.setString(5, old.getBuyers()); s.setInt(6, old.getAuctionID()); s.setInt(7, old.getAmountLeft()); s.setInt(8, old.getPrice());
+            s.setString(5, old.getBuyers());
+            int index = 6;
+            if (ItemChargeStorage.ENABLED)
+                s.setString(index++, left == 0 ? null : ItemChargeCodec.writeMarket(old.getCatalogID(), left, old.chargeBalance));
+            s.setInt(index++, old.getAuctionID()); s.setInt(index++, old.getAmountLeft()); s.setInt(index, old.getPrice());
             if (s.executeUpdate() != 1) throw new SQLException("Auction changed; refresh before trying again");
         }
         checkpoint("listing-update");
     }
 
-    public void creditClaim(Connection c, int owner, int catalog, int amount, String explanation) throws SQLException {
+    public void creditClaim(Connection c, int owner, int catalog, int amount, String explanation, Integer balance) throws SQLException {
         if (owner <= 0 || catalog < 0 || amount <= 0) throw new SQLException("Invalid auction claim");
         try (PreparedStatement s = c.prepareStatement("INSERT INTO " + table("expired_auctions")
-                + " (item_id,item_amount,time,playerID,explanation) VALUES(?,?,?,?,?)")) {
+                + " (item_id,item_amount,time,playerID,explanation" + ItemChargeStorage.columns() + ") VALUES(?,?,?,?,?" + ItemChargeStorage.value() + ")")) {
             s.setInt(1, catalog); s.setInt(2, amount); s.setLong(3, System.currentTimeMillis() / 1000);
-            s.setInt(4, owner); s.setString(5, explanation); s.executeUpdate();
+            s.setInt(4, owner); s.setString(5, explanation);
+            if (ItemChargeStorage.ENABLED) s.setString(6, ItemChargeCodec.writeMarket(catalog, amount, balance));
+            s.executeUpdate();
         }
         checkpoint("seller-credit");
     }
 
-    public void createListing(Connection c, MarketOperation op, String name) throws SQLException {
+    public void createListing(Connection c, MarketOperation op, String name, Integer balance) throws SQLException {
         try (PreparedStatement s = c.prepareStatement("INSERT INTO " + table("auctions")
-                + " (itemID,amount,amount_left,price,seller,seller_username,buyer_info,time) VALUES(?,?,?,?,?,?,?,?)")) {
+                + " (itemID,amount,amount_left,price,seller,seller_username,buyer_info,time" + ItemChargeStorage.columns() + ") VALUES(?,?,?,?,?,?,?,?" + ItemChargeStorage.value() + ")")) {
             s.setInt(1, op.catalogId); s.setInt(2, op.amount); s.setInt(3, op.amount); s.setInt(4, op.price);
-            s.setInt(5, op.actorId); s.setString(6, name); s.setString(7, ""); s.setLong(8, System.currentTimeMillis() / 1000); s.executeUpdate();
+            s.setInt(5, op.actorId); s.setString(6, name); s.setString(7, ""); s.setLong(8, System.currentTimeMillis() / 1000);
+            if (ItemChargeStorage.ENABLED) s.setString(9, ItemChargeCodec.writeMarket(op.catalogId, op.amount, balance));
+            s.executeUpdate();
         }
         checkpoint("listing-create");
     }
 
     public List<CollectibleItem> claims(Connection c, int actor) throws SQLException {
         List<CollectibleItem> result = new ArrayList<>();
-        try (PreparedStatement s = c.prepareStatement("SELECT claim_id,item_id,item_amount,explanation FROM "
+        try (PreparedStatement s = c.prepareStatement("SELECT claim_id,item_id,item_amount,explanation" + ItemChargeStorage.columns() + " FROM "
                 + table("expired_auctions") + " WHERE playerID=? AND claimed=0 ORDER BY claim_id")) {
             s.setInt(1, actor);
             try (ResultSet rs = s.executeQuery()) {
                 while (rs.next()) { CollectibleItem item = new CollectibleItem(); item.claim_id = rs.getInt(1);
-                    item.item_id = rs.getInt(2); item.item_amount = rs.getInt(3); item.explanation = rs.getString(4); item.playerID = actor; result.add(item); }
+                    item.item_id = rs.getInt(2); item.item_amount = rs.getInt(3); item.explanation = rs.getString(4); item.playerID = actor;
+                    if (ItemChargeStorage.ENABLED) item.chargeBalance = ItemChargeCodec.readMarket(item.item_id, item.item_amount, rs.getString(5));
+                    result.add(item); }
             }
         }
         return result;
@@ -247,10 +267,10 @@ public class MarketJdbcStore {
         for (int slot = 0; slot < items.size(); slot++) {
             Item item = items.get(slot);
             try (PreparedStatement s = c.prepareStatement("UPDATE " + table("itemstatuses")
-                    + " SET catalogID=?,amount=?,noted=?,wielded=?,durability=? WHERE itemID=?")) {
+                    + " SET catalogID=?,amount=?,noted=?,wielded=?,durability=?" + ItemChargeStorage.assignment() + " WHERE itemID=?")) {
                 bindStatus(s, item);
                 if (s.executeUpdate() == 0 && !statusExists(c, item.getItemId())) try (PreparedStatement add = c.prepareStatement("INSERT INTO " + table("itemstatuses")
-                        + " (catalogID,amount,noted,wielded,durability,itemID) VALUES(?,?,?,?,?,?)")) { bindStatus(add, item); add.executeUpdate(); }
+                        + " (catalogID,amount,noted,wielded,durability" + ItemChargeStorage.columns() + ",itemID) VALUES(?,?,?,?,?" + ItemChargeStorage.value() + ",?)")) { bindStatus(add, item); add.executeUpdate(); }
             }
             try (PreparedStatement s = c.prepareStatement("INSERT INTO " + table(name) +  (name.equals("equipped") ? " (playerID,itemID) VALUES(?,?)" : " (playerID,itemID,slot) VALUES(?,?,?)"))) {
                 s.setInt(1, actor); s.setLong(2, item.getItemId()); if (!name.equals("equipped")) s.setInt(3, cells == null ? slot : cells[slot]); s.executeUpdate();
@@ -267,14 +287,16 @@ public class MarketJdbcStore {
     public ArrayList<MarketItem> activeListings() throws SQLException {
         ArrayList<MarketItem> result = new ArrayList<>();
         try (Connection c = openOwned(); Statement s = c.createStatement();
-                ResultSet r = s.executeQuery("SELECT auctionID,itemID,amount,amount_left,price,seller,seller_username,buyer_info,time FROM " + table("auctions") + " WHERE `sold-out`=0")) {
-            while (r.next()) result.add(new MarketItem(r.getInt(1), r.getInt(2), r.getInt(3), r.getInt(4), r.getInt(5), r.getInt(6), r.getString(7), r.getString(8), r.getLong(9)));
+                ResultSet r = s.executeQuery("SELECT auctionID,itemID,amount,amount_left,price,seller,seller_username,buyer_info,time" + ItemChargeStorage.columns() + " FROM " + table("auctions") + " WHERE `sold-out`=0")) {
+            while (r.next()) result.add(readListing(r));
         }
         return result;
     }
 
     private void bindStatus(PreparedStatement s, Item i) throws SQLException {
         s.setInt(1, i.getCatalogId()); s.setInt(2, i.getAmount()); s.setInt(3, i.getNoted() ? 1 : 0);
-        s.setInt(4, i.isWielded() ? 1 : 0); s.setInt(5, i.getItemStatus().getDurability()); s.setLong(6, i.getItemId());
+        s.setInt(4, i.isWielded() ? 1 : 0); s.setInt(5, i.getItemStatus().getDurability());
+        ItemChargeStorage.bind(s, 6, i.getItemStatus());
+        s.setLong(ItemChargeStorage.ENABLED ? 7 : 6, i.getItemId());
     }
 }

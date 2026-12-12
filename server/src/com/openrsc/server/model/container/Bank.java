@@ -336,8 +336,7 @@ public class Bank {
 				if (remainingSize >= itemToAdd.getAmount()) {
 
 					// Update the database and server bank
-					existingStack.changeAmount(itemToAdd.getAmount());
-					rememberLastItemDurability(existingStack, itemToAdd);
+					existingStack.absorb(itemToAdd);
 
 					// Update the client bank
 					updateCustomBankOrSlot(updateClient, index, existingStack, existingStack.getAmount());
@@ -346,12 +345,12 @@ public class Bank {
 				} else {
 
 					// Update the database - first (existing) stack amount to max value
-					existingStack.setAmount(Integer.MAX_VALUE);
-					rememberLastItemDurability(existingStack, itemToAdd);
+					itemToAdd = itemToAdd.copy();
+					existingStack.absorb(itemToAdd.takePortion(remainingSize));
 
 					// Adjust quantity of second stack to reflect that which was added to the first stack.
 					long itemID = player.getWorld().getServer().getDatabase().incrementMaxItemId(player);
-					itemToAdd = copyItemForBank(itemToAdd, itemToAdd.getAmount() - remainingSize, itemID);
+					itemToAdd = copyItemForBank(itemToAdd, itemToAdd.getAmount(), itemID);
 
 					// Update the server bank - second stack
 					list.add(itemToAdd);
@@ -433,7 +432,8 @@ public class Bank {
 			refreshItemTabs();
 			updateCustomBankOrSlot(updateClient, bankItemIndex, bankItem, 0);
 		} else {
-			bankItem.setAmount(bankItem.getAmount() - amountToRemove);
+			if (bankItem.hasCharges()) bankItem.takePortion(amountToRemove);
+			else bankItem.setAmount(bankItem.getAmount() - amountToRemove);
 			updateCustomBankOrSlot(updateClient, bankItemIndex, bankItem, bankItem.getAmount());
 		}
 	}
@@ -929,9 +929,11 @@ public class Bank {
 					limitedSlots = true;
 				}
 
-				final Item item = new Item(bankItem.getCatalogId(), amountToWithdraw, withdrawNoted,
-					bankItem.getItemId());
-				item.getItemStatus().setDurability(bankItem.getItemStatus().getDurability());
+				final Item item = copyItemForTransfer(bankItem, amountToWithdraw, withdrawNoted);
+				if (item.hasCharges() && withdrawNoted && !player.getCarriedItems().getInventory().canHold(item)) {
+					player.message("You don't have room to hold everything!");
+					return;
+				}
 
 				if (this.player.isUsingCustomClient()) {
 					if (player.getWorld().getPlayer(DataConversions.usernameToHash(player.getUsername())) == null) return;
@@ -991,7 +993,7 @@ public class Bank {
 						bankItem.setCatalogId(uncertedId);
 					}
 				}
-				bankItem.setAmount(bankAmount);
+				if (!bankItem.hasCharges()) bankItem.setAmount(bankAmount);
 				if (!canHold(bankItem)) {
 					player.message("You don't have room for that in your bank");
 					return;
@@ -1010,7 +1012,17 @@ public class Bank {
 					transfers.add(copyItemForTransfer(candidate, quantity, noted));
 					remaining -= quantity;
 				}
-				if (remaining > 0 || !add(bankItem, true, depositTab)) return;
+				if (remaining > 0) return;
+				if (source.hasCharges()) {
+					bankItem = null;
+					for (Item transfer : transfers) {
+						Item part = transfer.copy();
+						part.setNoted(false);
+						if (bankItem == null) bankItem = part;
+						else bankItem.absorb(part);
+					}
+				}
+				if (!add(bankItem, true, depositTab)) return;
 				for (Item transfer : transfers) inventory.remove(transfer, false);
 				ActionSender.sendInventory(player);
 			}
@@ -1050,6 +1062,11 @@ public class Bank {
 					}
 				}
 
+				if (depositItem.hasCharges()) {
+					depositItemFromInventorySlot(player.getCarriedItems().getInventory().getLastIndexById(catalogID),
+						catalogID, depositItem.getNoted(), requestedAmount, -1);
+					return;
+				}
 				Item itemToAdd = depositItem.copy();
 				itemToAdd.setCatalogId(itemToAddCatalogId);
 				itemToAdd.setAmount(itemToAddAmount);
@@ -1097,8 +1114,9 @@ public class Bank {
 				add(item);
 			}
 		} else {
+			Item pending = item.copy();
 			for (int i = 1; i <= requestedAmount; i++) {
-				item = copyItemForTransfer(item, 1, item.getNoted());
+				item = pending.takePortion(1);
 
 				if (!player.getCarriedItems().getInventory().canHold(item)) {
 					player.message("You don't have room to hold everything!");
@@ -1202,15 +1220,11 @@ public class Bank {
 	}
 
 	private static Item copyItemForTransfer(final Item source, final int amount, final boolean noted) {
-		final Item copy = source.copy();
+		final Item copy = source.hasCharges() ? source.portion(amount) : source.copy();
 		copy.setAmount(amount);
 		copy.setNoted(noted);
 		copy.setWielded(false);
 		return copy;
-	}
-
-	private static void rememberLastItemDurability(final Item bankItem, final Item depositedItem) {
-		bankItem.getItemStatus().setDurability(depositedItem.getItemStatus().getDurability());
 	}
 
 	public Player getPlayer() {

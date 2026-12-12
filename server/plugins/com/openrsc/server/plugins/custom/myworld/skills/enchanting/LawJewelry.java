@@ -147,6 +147,11 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 			return;
 		}
 
+		if (item.hasCharges() && (isTeleportBlocked(player) || getRemainingCharges(player, item) != charges
+			|| player.getCarriedItems().getInventory().getItems().stream().noneMatch(current -> current == item))) {
+			player.message("Your Bangle or teleport conditions have changed.");
+			return;
+		}
 		final Destination destination = destinations[option];
 		player.teleport(destination.x, destination.y, destination.level, true);
 		setRemainingCharges(player, item, charges - 1);
@@ -164,6 +169,7 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 			amulet.getCatalogId(),
 			destinations);
 		player.setAttribute(DRAGONSTONE_AMULET_ITEM_UID_KEY, amulet.getItemId());
+		if (amulet.hasCharges()) player.setAttribute("law_bangle_selection", amulet);
 		player.setAttribute("production_session", session);
 		player.setAttribute("production_starter", (ProductionStarter) LawJewelry::teleportToRuneAltar);
 		ActionSender.showProductionInterface(player, session);
@@ -182,9 +188,11 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 
 		final long itemUid = player.getAttribute(DRAGONSTONE_AMULET_ITEM_UID_KEY, -1L);
 		player.removeAttribute(DRAGONSTONE_AMULET_ITEM_UID_KEY);
+		Item selected = player.getAttribute("law_bangle_selection", (Item)null);
+		player.removeAttribute("law_bangle_selection");
 		Item amulet = null;
 		for (Item inventoryItem : player.getCarriedItems().getInventory().getItems()) {
-			if (inventoryItem.getItemId() == itemUid
+			if ((!inventoryItem.hasCharges() || inventoryItem == selected) && inventoryItem.getItemId() == itemUid
 				&& EnchantingItemEffects.getLawAmuletTier(inventoryItem.getCatalogId()) == 5) {
 				amulet = inventoryItem;
 				break;
@@ -251,7 +259,8 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 			return;
 		}
 
-		final Item bankedItem = new Item(target.getCatalogId(), target.getAmount(), target.getNoted());
+		final Item bankedItem = target.portion(target.getAmount());
+		bankedItem.setNoted(false);
 		if (!player.getBank().canHold(bankedItem)) {
 			player.message("You don't have room in your bank for that.");
 			return;
@@ -360,6 +369,7 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 		if (maxCharges <= 0) {
 			return 0;
 		}
+		if (item.hasCharges()) return item.getItemStatus().getCharges().singleBalance();
 		int charges = item.getItemStatus().getDurability();
 		if (charges > maxCharges) {
 			charges = maxCharges;
@@ -373,7 +383,8 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 			EnchantingItemEffects.setLawBankingItemCharges(player, item, charges);
 			return;
 		}
-		item.getItemStatus().setDurability(Math.max(charges, 0));
+		if (item.hasCharges()) item.setRemainingCharges(charges);
+		else item.getItemStatus().setDurability(Math.max(charges, 0));
 	}
 
 	private void showRemainingCharges(final Player player, final Item item) {

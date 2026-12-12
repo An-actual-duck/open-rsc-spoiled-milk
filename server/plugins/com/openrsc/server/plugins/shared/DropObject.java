@@ -22,6 +22,7 @@ public class DropObject {
 			if (invIndex >= 0 && invIndex < player.getCarriedItems().getInventory().size()) {
 				// search inventory using specified index
 				searchItem = player.getCarriedItems().getInventory().get(invIndex);
+				if (item.hasCharges() && (searchItem == null || searchItem.getItemId() != item.getItemId())) return;
 				if (searchItem.equals(item)) {
 					item = searchItem;
 					found = true;
@@ -45,7 +46,7 @@ public class DropObject {
 			return;
 		}
 
-		if (fromInventory && player.getConfig().WANT_MYWORLD && amountToDrop > 1) {
+		if (!item.hasCharges() && fromInventory && player.getConfig().WANT_MYWORLD && amountToDrop > 1) {
 			int removingThisIteration = Math.min(amountToDrop,
 				player.getCarriedItems().getInventory().countId(item.getCatalogId(), Optional.of(item.getNoted())));
 			if (removingThisIteration <= 0 || item.getItemId() == -1) {
@@ -83,6 +84,7 @@ public class DropObject {
 			return;
 		}
 
+		Item dropped = item.copy();
 		int removingThisIteration = 1;
 		if (fromInventory) {
 			// Stacks or notes need to check their amount compared to the amount to drop.
@@ -90,7 +92,7 @@ public class DropObject {
 				removingThisIteration = Math.min(amountToDrop, item.getAmount());
 			}
 			if (item.getItemId() != -1) {
-				player.getCarriedItems().remove(new Item(item.getCatalogId(), removingThisIteration, item.getNoted(), item.getItemId()));
+				if (player.getCarriedItems().remove(new Item(item.getCatalogId(), removingThisIteration, item.getNoted(), item.getItemId())) == -1) return;
 			} else {
 				player.getCarriedItems().remove(new Item(item.getCatalogId(), removingThisIteration, item.getNoted()));
 			}
@@ -101,7 +103,7 @@ public class DropObject {
 
 			// Always remove all when from equipment.
 			removingThisIteration = item.getAmount();
-			player.getCarriedItems().getEquipment().remove(item, removingThisIteration);
+			if (player.getCarriedItems().getEquipment().remove(item, removingThisIteration) == -1) return;
 			ActionSender.sendEquipmentStats(player);
 
 			final ItemDefinition itemDef = item.getDef(player.getWorld());
@@ -115,6 +117,7 @@ public class DropObject {
 		}
 
 		GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(), player.getX(), player.getY(), removingThisIteration, player, item.getNoted());
+		if (dropped.hasCharges()) groundItem.retainStatus(dropped.portion(removingThisIteration));
 		ActionSender.sendSound(player, "dropobject");
 
 		if (player.getWorld().getPlayer(DataConversions.usernameToHash(player.getUsername())) == null) {

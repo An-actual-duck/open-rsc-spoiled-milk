@@ -140,9 +140,9 @@ public final class MarketTransactions {
                 long total = (long) amount * unit;
                 if (unit <= 0 || total <= 0 || total > Integer.MAX_VALUE) throw new SQLException("Invalid auction price");
                 debit(inventory, ItemId.COINS.id(), (int) total, false);
-                boolean banked = credit(p, inventory, bank, listing.getCatalogID(), amount, false);
+                boolean banked = credit(p, inventory, bank, listing.getCatalogID(), amount, false, listing.chargeBalance);
                 store.checkpoint("buyer-stage");
-                store.creditClaim(c, listing.getSeller(), ItemId.COINS.id(), (int) total, "Auction sale");
+                store.creditClaim(c, listing.getSeller(), ItemId.COINS.id(), (int) total, "Auction sale", null);
                 int remaining = listing.getAmountLeft() - amount;
                 String buyer = "[" + (System.currentTimeMillis()/1000) + ": " + p.getUsername() + ": x" + amount + "]";
                 listing.setBuyers(listing.getBuyers().isEmpty() ? buyer : listing.getBuyers() + ", \n" + buyer);
@@ -158,10 +158,11 @@ public final class MarketTransactions {
                 ItemDefinition def = definition(op.catalogId);
                 if (op.catalogId == ItemId.COINS.id() || def.isUntradable() || op.amount <= 0 || op.price < op.amount)
                     throw new SQLException("Invalid auction listing");
-                debit(inventory, op.catalogId, op.amount, true);
+                Integer balance = debit(inventory, op.catalogId, op.amount, true);
                 store.checkpoint("seller-stage");
-                store.createListing(c, op, p.getUsername());
+                store.createListing(c, op, p.getUsername(), balance);
                 receipt.listing = new MarketItem(-1, op.catalogId, op.amount, op.amount, op.price, op.actorId, p.getUsername(), "", System.currentTimeMillis()/1000);
+                receipt.listing.chargeBalance = balance;
                 receipt.message = "Listed " + AuctionFeedback.describe(p, op.catalogId, op.amount)
                     + " for " + AuctionFeedback.number(op.price) + " gp.";
                 break;
@@ -169,7 +170,7 @@ public final class MarketTransactions {
             case CANCEL: {
                 MarketItem listing = requireListing(c, op.auctionId);
                 if (listing.getSeller() != op.actorId) throw new SQLException("Only the seller may cancel this auction");
-                boolean banked = credit(p, inventory, bank, listing.getCatalogID(), listing.getAmountLeft(), false);
+                boolean banked = credit(p, inventory, bank, listing.getCatalogID(), listing.getAmountLeft(), false, listing.chargeBalance);
                 store.changeListing(c, listing, 0, 0, true);
                 receipt.message = "Listing cancelled. Returned to your " + (banked ? "bank." : "inventory.");
                 break;
@@ -177,7 +178,7 @@ public final class MarketTransactions {
             case MODERATE: {
                 if (!p.isMod()) throw new SQLException("Moderator permission required");
                 MarketItem listing = requireListing(c, op.auctionId);
-                store.creditClaim(c, listing.getSeller(), listing.getCatalogID(), listing.getAmountLeft(), "Removed by moderator");
+                store.creditClaim(c, listing.getSeller(), listing.getCatalogID(), listing.getAmountLeft(), "Removed by moderator", listing.chargeBalance);
                 store.changeListing(c, listing, 0, 0, true);
                 receipt.listing = listing;
                 receipt.message = "Listing removed. The seller can collect their items from a banker.";
@@ -189,7 +190,7 @@ public final class MarketTransactions {
                 for (CollectibleItem claim : claims) {
                     if (claim.item_amount <= 0) throw new SQLException("Invalid auction claim amount");
                     if (!bank.canHold(new Item(claim.item_id, claim.item_amount))) break;
-                    credit(p, inventory, bank, claim.item_id, claim.item_amount, true);
+                    credit(p, inventory, bank, claim.item_id, claim.item_amount, true, claim.chargeBalance);
                     store.claim(c, op.actorId, claim.claim_id);
                     receipt.collected.add(claim);
                 }
@@ -214,37 +215,50 @@ public final class MarketTransactions {
         return def;
     }
 
-    private boolean credit(Player player, Inventory inventory, Bank bank, int catalog, int amount, boolean bankOnly) throws SQLException {
+    private boolean credit(Player player, Inventory inventory, Bank bank, int catalog, int amount, boolean bankOnly, Integer balance) throws SQLException {
         ItemDefinition def = definition(catalog);
         if (amount <= 0 || (player.getConfig().RESTRICT_ITEM_ID >= 0 && player.getConfig().RESTRICT_ITEM_ID < catalog))
             throw new SQLException("Item is not available in this world");
         boolean note = !def.isStackable() && amount > 1;
         Item delivery = new Item(catalog, amount, note);
+        if (delivery.hasCharges()) {
+            if (balance == null) throw new SQLException("Missing charge state for delivery");
+            delivery.getItemStatus().setCharges(com.openrsc.server.model.container.ItemCharges.of(catalog,
+                    java.util.Collections.singletonMap(balance, amount)));
+        }
         if (!bankOnly && catalog <= player.getClientLimitations().maxItemId && (!note || def.isNoteable())
                 && MarketInventoryAdmission.canReceive(inventory, catalog, amount, def.isStackable())) {
             if (!inventory.add(delivery, false)) throw new SQLException("Auction inventory admission failed");
             return false;
         }
-        if (!bank.canHold(new Item(catalog, amount)) || !bank.add(new Item(catalog, amount), false))
+        delivery.setNoted(false);
+        if (!bank.canHold(delivery) || !bank.add(delivery, false))
             throw new SQLException("No space in inventory or bank");
         return true;
     }
 
-    private void debit(Inventory inventory, int catalog, int amount, boolean allowNotes) throws SQLException {
+    private Integer debit(Inventory inventory, int catalog, int amount, boolean allowNotes) throws SQLException {
         long available = 0;
         for (Item item : inventory.getItems()) if (item.getCatalogId() == catalog && (allowNotes || !item.getNoted()) && !item.isWielded())
             available += item.getAmount();
         if (amount <= 0 || available < amount) throw new SQLException("Not enough unequipped items or coins");
+        Integer balance = null;
         int remaining = amount;
         for (Item item : new ArrayList<Item>(inventory.getItems())) {
             if (remaining == 0) break;
             if (item.getCatalogId() != catalog || (!allowNotes && item.getNoted()) || item.isWielded()) continue;
             int take = Math.min(remaining, item.getAmount());
-            Item exact = item.copyForTransaction(); exact.setAmount(take);
+            Item exact = item.portion(take);
+            if (exact.hasCharges()) {
+                Integer current = com.openrsc.server.database.ItemChargeCodec.marketBalance(exact.getItemStatus());
+                if (balance != null && !balance.equals(current)) throw new SQLException("List full and empty jewelry separately");
+                balance = current;
+            }
             if (inventory.remove(exact, false) == -1) throw new SQLException("Auction item admission changed");
             remaining -= take;
         }
         if (remaining != 0) throw new SQLException("Incomplete auction debit");
+        return balance;
     }
 
     public java.util.ArrayList<MarketItem> activeListings() throws SQLException { return store.activeListings(); }
@@ -255,7 +269,7 @@ public final class MarketTransactions {
             return store.transact(op, c -> {
                 MarketItem item = store.listing(c, op.auctionId);
                 if (item == null || item.getHoursLeft() > 0) throw new SQLException("Auction is not expired");
-                store.creditClaim(c, item.getSeller(), item.getCatalogID(), item.getAmountLeft(), "Expired");
+                store.creditClaim(c, item.getSeller(), item.getCatalogID(), item.getAmountLeft(), "Expired", item.chargeBalance);
                 store.changeListing(c, item, 0, 0, false);
             });
         } catch (SQLException | RuntimeException ex) { LOGGER.warn("Auction expiry {} will be retried", op.auctionId, ex); return false; }

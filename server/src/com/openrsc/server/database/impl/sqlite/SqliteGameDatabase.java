@@ -1,5 +1,7 @@
 package com.openrsc.server.database.impl.sqlite;
 
+import com.openrsc.server.database.ItemChargeStorage;
+
 import com.openrsc.server.Server;
 import com.openrsc.server.database.DatabaseType;
 import com.openrsc.server.database.GameDatabaseException;
@@ -89,6 +91,7 @@ public class SqliteGameDatabase extends MySqlGameDatabase {
                     statement2.setInt(4, item.itemStatus.getNoted() ? 1 : 0);
                     statement2.setInt(5, 0);
                     statement2.setInt(6, item.itemStatus.getDurability());
+                    ItemChargeStorage.bind(statement2, 7, item.itemStatus);
                     statement2.addBatch();
                 }
 
@@ -119,6 +122,7 @@ public class SqliteGameDatabase extends MySqlGameDatabase {
                 statement2.setInt(4, item.noted ? 1 : 0);
                 statement2.setInt(5, item.wielded ? 1 : 0);
                 statement2.setInt(6, item.durability);
+                ItemChargeStorage.bind(statement2, 7, item.item.getItemStatus());
                 statement2.addBatch();
             }
 
@@ -130,17 +134,8 @@ public class SqliteGameDatabase extends MySqlGameDatabase {
     }
 
     @Override
-    public void querySavePlayerEquipped(int playerId, PlayerEquipped[] equipment) throws GameDatabaseException {
-        withErrorHandling(() -> {
-            emptyEquipped(playerId);
-            NamedParameterQuery equipItem = queries.SAVE_PLAYER_EQUIP_ITEM;
-            NamedParameterQuery createItem = queries.ITEM_CREATE_ITEM;
-
-            for (final PlayerEquipped item : equipment) {
-                executeUpdate(equipItem.fill(item));
-                executeUpdate(createItem.fill(item));
-            }
-        });
+    protected void emptyEquipmentRows(int playerId) throws GameDatabaseException {
+        withErrorHandling(() -> emptyEquipped(playerId));
     }
 
     @Override
@@ -221,7 +216,7 @@ public class SqliteGameDatabase extends MySqlGameDatabase {
             throw new IllegalArgumentException("ItemStore must be: " + StringUtils.join(ItemStore.values()));
         }
 
-        ResultSet resultSet = connection.executeQuery(
+        ResultSet resultSet = getConnection().executeQuery(
                 getItemsByPlayerId.fillParameter("playerId", playerId)
         );
         List<Integer> itemIds = new ArrayList<>();

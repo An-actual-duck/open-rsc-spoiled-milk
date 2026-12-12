@@ -446,6 +446,45 @@ public final class MarketAtomicityFixture {
         check(unresolved&&TimeUnit.NANOSECONDS.toSeconds(System.nanoTime()-start)<8,"blocked resolver times out and fails closed");
         holder.rollback();holder.close();
     }
+    static void chargeScenarios(CurrentCombatHarness h) throws Exception {
+        sql("CREATE TABLE "+P+"player_cache(playerID INTEGER,`key` VARCHAR(128))");
+        try(Connection db=open()){new ItemChargeMigration(db,P).run();}
+        int catalog=1662;
+        Player seller=player(h), buyer=player(h);
+        Inventory inv=seller.getCarriedItems().getInventory();
+        for(int balance:new int[]{0,0,38,1000}){
+            Item copy=new Item(catalog);
+            copy.setRemainingCharges(balance);
+            check(inv.add(copy,false),"seed charge");
+        }
+        persist(seller);
+        Store store=new Store();
+        run(store,h,op(MarketOperation.Kind.CREATE,seller,0,catalog,3,300));
+        check(store.activeListings().isEmpty() && inv.countId(catalog,Optional.empty())==4,"mixed listing rejected");
+        run(store,h,op(MarketOperation.Kind.CREATE,seller,0,catalog,2,200));
+        MarketItem listing=store.activeListings().get(0);
+        check(listing.chargeBalance==0,"empty listing");
+        int id=listing.getAuctionID();
+        MarketOperation buy=op(MarketOperation.Kind.BUY,buyer,id,0,1,0);
+        store.failure="before-commit";
+        run(store,h,buy);
+        check(store.activeListings().get(0).getAmountLeft()==2,"partial sale rollback");
+        run(store,h,buy);
+        run(store,h,buy);
+        check(store.activeListings().get(0).getAmountLeft()==1,"partial sale replay");
+        run(store,h,op(MarketOperation.Kind.CANCEL,seller,id,0,0,0));
+        check(store.activeListings().isEmpty(),"cancel after partial sale");
+        PlayerInventory[] purchased=h.server().getDatabase().queryLoadPlayerInvItems(buyer.getDatabaseID());
+        check(purchased.length==2 && purchased[1].item.getItemStatus().getCharges().singleBalance()==0,"persisted empty purchase");
+        TreeSet<Integer> balances=new TreeSet<>();
+        for(PlayerInventory row:h.server().getDatabase().queryLoadPlayerInvItems(seller.getDatabaseID()))
+            if(row.item.hasCharges()) balances.add(row.item.getItemStatus().getCharges().singleBalance());
+        check(balances.equals(new TreeSet<>(Arrays.asList(38,1000,0))),"returned copy and untouched duplicates "+balances);
+        h.server().getDatabase().savePlayerInventory(seller);
+        check(h.server().getDatabase().queryLoadPlayerInvItems(seller.getDatabaseID()).length==4,"regular inventory save");
+        try(Connection db=open()) {check(new ItemChargeMigration(db,P).run().charges==1038,"reopening market keeps all balances");}
+    }
+
     public static void main(String[] args)throws Exception{
         url=System.getenv("MARKET_TEST_JDBC");user=System.getenv("MARKET_TEST_USER");password=System.getenv("MARKET_TEST_PASSWORD");
         if(url==null)throw new IllegalArgumentException("Explicit disposable MARKET_TEST_JDBC required");mysql=url.startsWith("jdbc:mysql:");endpointPort=mysql?Integer.parseInt(System.getenv("MARKET_TEST_PORT")):0;
@@ -455,7 +494,8 @@ public final class MarketAtomicityFixture {
         if(!mode.startsWith("recover"))schema();
         try(CurrentCombatHarness h=new CurrentCombatHarness();Provider provider=new Provider()){
             installDatabase(h,provider);
-            if(mode.startsWith("crash")){
+            if(mode.equals("charges")) chargeScenarios(h);
+            else if(mode.startsWith("crash")){
                 Player p=player(h);equipFromInventory(p);int id=listing(999,1,1,100);Store s=new Store();s.failure=mode.endsWith("before")?"before-commit":"after-commit";s.halt=true;run(s,h,op(MarketOperation.Kind.BUY,p,id,0,1,0));throw new AssertionError("halt missing");
             }else if(mode.startsWith("recover")){
                 h.server().getConfig().SPAWN_AUCTION_NPCS=false;

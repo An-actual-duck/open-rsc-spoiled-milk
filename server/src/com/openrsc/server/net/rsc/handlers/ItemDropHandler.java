@@ -106,7 +106,8 @@ public final class ItemDropHandler implements PayloadProcessor<ItemCommandStruct
 		final boolean fromInventory = inventorySlot != -1;
 
 		// Set temporary amount until event executes and double checks.
-		item.getItemStatus().setAmount(amount);
+		if (item.hasCharges()) item.setItemStatus(new Item(item.getCatalogId(), amount, item.getNoted()).getItemStatus());
+		else item.getItemStatus().setAmount(amount);
 
 		// Set up our player to drop an item after walking
 		if (!player.getWalkingQueue().finished()) {

@@ -952,6 +952,7 @@ public final class EnchantingItemEffects {
 		if (maxCharges <= 0) {
 			return 0;
 		}
+		if (item.hasCharges()) return item.getItemStatus().getCharges().singleBalance();
 		final String cacheKey = getNatureAlchemyChargesCacheKey(item.getCatalogId());
 		int charges = player.getCache().hasKey(cacheKey) ? player.getCache().getInt(cacheKey) : maxCharges;
 		charges = clamp(charges, 0, maxCharges);
@@ -969,6 +970,10 @@ public final class EnchantingItemEffects {
 			return;
 		}
 		final int clampedCharges = clamp(charges, 0, maxCharges);
+		if (item.hasCharges()) {
+			item.setRemainingCharges(clampedCharges);
+			return;
+		}
 		player.getCache().set(getNatureAlchemyChargesCacheKey(item.getCatalogId()), clampedCharges);
 		item.getItemStatus().setDurability(clampedCharges);
 	}
@@ -985,6 +990,7 @@ public final class EnchantingItemEffects {
 		if (maxCharges <= 0) {
 			return 0;
 		}
+		if (item.hasCharges()) return item.getItemStatus().getCharges().singleBalance();
 		final String cacheKey = getLawBankingChargesCacheKey(item.getCatalogId());
 		int charges = player.getCache().hasKey(cacheKey)
 			? player.getCache().getInt(cacheKey)
@@ -1004,6 +1010,10 @@ public final class EnchantingItemEffects {
 			return;
 		}
 		final int clampedCharges = clamp(charges, 0, maxCharges);
+		if (item.hasCharges()) {
+			item.setRemainingCharges(clampedCharges);
+			return;
+		}
 		player.getCache().set(getLawBankingChargesCacheKey(item.getCatalogId()), clampedCharges);
 		item.getItemStatus().setDurability(clampedCharges);
 	}
