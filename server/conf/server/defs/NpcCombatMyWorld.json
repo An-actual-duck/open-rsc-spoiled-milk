@@ -2924,7 +2924,8 @@
       "magicGod": null,
       "rangedVisual": "arrow",
       "creatureTags": [
-        "family.giants_ogres"
+        "family.giants_ogres",
+        "cold"
       ],
       "creatureAffinities": [
         "ice"
@@ -3338,7 +3339,8 @@
       "magicGod": null,
       "rangedVisual": "arrow",
       "creatureTags": [
-        "family.elemental_warriors"
+        "family.elemental_warriors",
+        "cold"
       ],
       "creatureAffinities": [
         "ice"
@@ -5323,7 +5325,8 @@
       "magicGod": null,
       "rangedVisual": "arrow",
       "creatureTags": [
-        "family.casters"
+        "family.casters",
+        "cold"
       ],
       "creatureAffinities": [
         "ice"
@@ -5491,7 +5494,8 @@
       "magicGod": null,
       "rangedVisual": "arrow",
       "creatureTags": [
-        "family.insects_arachnids"
+        "family.insects_arachnids",
+        "cold"
       ],
       "creatureAffinities": [
         "ice"
@@ -16333,6 +16337,58 @@
       "name": "Enchanting Tutor",
       "policy": "noncombat_compatibility",
       "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 893,
+      "name": "Ice Fiend",
+      "policy": "canonical",
+      "power": {
+        "melee": 70,
+        "ranged": 0,
+        "magic": 55
+      },
+      "defense": {
+        "melee": 42,
+        "ranged": 14,
+        "magic": 70
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee",
+        "magic"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 70,
+        "magic": 30
+      },
+      "projectileRange": 5,
+      "magicElements": [
+        "ice"
+      ],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "demon",
+        "family.demons",
+        "cold"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "magic": [
+          "delivery.projectile",
+          "element.ice",
+          "style.magic"
+        ],
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
     }
   ]
 }

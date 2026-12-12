@@ -37,7 +37,7 @@ public final class DivineBoltVisualFixture {
         check(!scene.projectWorldPoint(0,0,0,p),"near plane rejected");
         ClientExternalAssetLoader loader=new ClientExternalAssetLoader(Files.createTempDirectory("divine-bolt-packaged-"),mudclient.class);
         set(c,"externalAssetLoader",loader);
-        Sprite[][] sprites=new Sprite[39][64];set(c,"projectileEffectSprites",sprites);
+        Sprite[][] sprites=new Sprite[orsc.mudclient.CUSTOM_PROJECTILE_COUNT][64];set(c,"projectileEffectSprites",sprites);
         for(String f:new String[]{"boltCasterProjection","boltVictimProjection","boltTravelProjection"})set(c,f,new int[3]);
         Method load=method("loadProjectileAnimationSheet",ProjectileAnimationCatalog.Definition.class,Sprite[].class);
         Method draw=method("drawDirectedBolt",int.class,int.class,int.class,ORSCharacter.class,ORSCharacter.class,int.class,int.class);
@@ -66,7 +66,7 @@ public final class DivineBoltVisualFixture {
         }
         // Verify the real queue routes basic/holy bolts without requiring actor
         // screen anchors, and retains the exact caller-supplied projectile heights.
-        int[] frameCounts=new int[39];for(int id:ids)frameCounts[id-7]=id==20?1:6;
+        int[] frameCounts=new int[orsc.mudclient.CUSTOM_PROJECTILE_COUNT];for(int id:ids)frameCounts[id-7]=id==20?1:6;
         set(c,"projectileEffectFrameCounts",frameCounts);
         set(c,"queuedStaticProjectileCaster",new ORSCharacter[32]);set(c,"queuedStaticProjectileVictim",new ORSCharacter[32]);
         for(String field:new String[]{"queuedStaticProjectileId","queuedStaticProjectileFrame","queuedStaticProjectileRange","queuedStaticProjectileCasterY","queuedStaticProjectileVictimY"})set(c,field,new int[32]);
@@ -123,7 +123,7 @@ public final class DivineBoltVisualFixture {
         Field widths=mudclient.class.getDeclaredField("queuedCombatEffectWidth");widths.setAccessible(true);int[] w=(int[])widths.get(c);
         check(Math.abs(w[1]-2*w[0])<=1&&Math.abs(w[2]-2*w[1])<=1,"world/detached zoom remains proportional");
         check(AnimationSizing.onEntity(108,128)==108&&AnimationSizing.onEntity(82,128)==82,"approved reference sizes preserved");
-        Sprite[][] impactFrames=new Sprite[39][64];int[] impactCounts=new int[39];int impactId=7;
+        Sprite[][] impactFrames=new Sprite[orsc.mudclient.CUSTOM_PROJECTILE_COUNT][64];int[] impactCounts=new int[orsc.mudclient.CUSTOM_PROJECTILE_COUNT];int impactId=7;
         impactCounts[impactId-7]=1;impactFrames[impactId-7][0]=marker;
         set(c,"projectileImpactSprites",impactFrames);set(c,"projectileImpactFrameCounts",impactCounts);
         set(c,"queuedProjectileImpactSprite",new Sprite[32]);

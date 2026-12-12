@@ -524,7 +524,9 @@ public class EntityHandler {
 		ELECTRIC_DISC(42),
         SARADOMIN_BOLT(43),
         ZAMORAK_BOLT(44),
-        GUTHIX_BOLT(45);
+        GUTHIX_BOLT(45),
+        SHORTBOW_ARROW(46),
+        ICE_FIEND(47);
 
 		private final int value;
 
@@ -592,6 +594,9 @@ public class EntityHandler {
         projectiles.add(new SpriteDef("saradomin holy bolt", mudclient.spriteProjectile + 1, "projectiles:1", 43));
         projectiles.add(new SpriteDef("zamorak holy bolt", mudclient.spriteProjectile + 1, "projectiles:1", 44));
         projectiles.add(new SpriteDef("guthix holy bolt", mudclient.spriteProjectile + 1, "projectiles:1", 45));
+        // The shortbow wire alias shares the existing arrow artwork.
+        projectiles.add(projectiles.get(PROJECTILE_TYPES.ARROW.id()));
+        projectiles.add(new SpriteDef("ice fiend frost", mudclient.spriteProjectile + 1, "projectiles:1", 47));
 
 	}
 
@@ -7147,6 +7152,13 @@ public class EntityHandler {
 		setCustomNpcDefinition(880, new NPCDef("Diamond Dragon", "A dragon slowly turning to diamond from within.", "", 174, 153, 166, 173, true, new int[]{144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, 0,0,0,0,452,326,10,7,70,880));
 		setCustomNpcDefinition(881, new NPCDef("Dragonstone Dragon", "A dragon slowly turning to dragonstone from within.", "", 202, 178, 190, 198, true, new int[]{144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, 0,0,0,0,452,326,10,7,70,881));
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
+			if (preview == SlayerMovementPreview.ICE_FIEND) {
+				setCustomNpcDefinition(preview.npcId, new NPCDef(preview.displayName,
+					"A frost-covered demon with razor-sharp claws.", "", 70, 70, 75, 42, true,
+					new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+					0, 0, 0, 0, preview.cameraWidth(), preview.cameraHeight(), 10, 7, 5, preview.npcId));
+				continue;
+			}
 			setCustomNpcDefinition(preview.npcId, new NPCDef(
 				preview.displayName, preview == SlayerMovementPreview.GIANT_FROG
 					? "A poisonous frog with exceptionally sticky saliva" : preview == SlayerMovementPreview.COCKATRICE
@@ -8359,7 +8371,7 @@ public class EntityHandler {
 		animations.add(new AnimationDef("gorak", "npc", 0, 0, true, false, 0));
 		slayerPreviewAnimations.clear();
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
-            if(preview == SlayerMovementPreview.STIRGE) continue; // Append after all published equipment IDs.
+            if(preview == SlayerMovementPreview.STIRGE || preview == SlayerMovementPreview.ICE_FIEND) continue; // Append after all published equipment IDs.
 			slayerPreviewAnimations.put(preview, animations.size());
 			animations.add(new AnimationDef(preview.animationName(), "npc", 0, 0,
 				preview.combatEnabled(), false, 0));
@@ -8406,6 +8418,9 @@ public class EntityHandler {
 			ShurikenAppearances.appendAnimations(animations, items);
 			HeldThrownAppearances.append(animations, items);
 		}
+		SlayerMovementPreview fiend = SlayerMovementPreview.ICE_FIEND;
+		slayerPreviewAnimations.put(fiend, animations.size());
+		animations.add(new AnimationDef(fiend.animationName(), "npc", 0, 0, true, false, 0));
 	}
 
 	private static void verifyAnimationDefinition(int appearanceId, String expectedName, int expectedColour) {

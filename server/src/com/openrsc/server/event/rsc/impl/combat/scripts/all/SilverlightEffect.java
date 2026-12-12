@@ -12,7 +12,8 @@ public class SilverlightEffect implements OnCombatStartScript {
 
 	@Override
 	public boolean shouldExecute(Mob attacker, Mob victim) {
-		int[] otherDemonIDs = {NpcId.DELRITH.id(), NpcId.OTHAINIAN.id(), NpcId.DOOMION.id(), NpcId.HOLTHION.id(), NpcId.NEZIKCHENED.id()};
+		int[] otherDemonIDs = {NpcId.DELRITH.id(), NpcId.OTHAINIAN.id(), NpcId.DOOMION.id(), NpcId.HOLTHION.id(), NpcId.NEZIKCHENED.id(),
+			com.openrsc.server.content.npccombat.ColdNpcCombat.ICE_FIEND};
 		if (attacker.isPlayer() && victim.isNpc()) {
 			Player attackerPlayer = (Player) attacker;
 			Npc npcVictim = (Npc) victim;

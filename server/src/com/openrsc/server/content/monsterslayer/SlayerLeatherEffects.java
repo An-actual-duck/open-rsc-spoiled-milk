@@ -1,6 +1,7 @@
 package com.openrsc.server.content.monsterslayer;
 
 import com.openrsc.server.constants.Skill;
+import com.openrsc.server.content.npccombat.ColdNpcCombat;
 import com.openrsc.server.constants.SpellDamages;
 import com.openrsc.server.constants.Spells;
 import com.openrsc.server.constants.custom.MyWorldItemId;
@@ -119,7 +120,9 @@ public final class SlayerLeatherEffects {
     com.openrsc.server.model.combat.AttackRoll roll =
         CombatFormula.rollSecondaryMagicDamage(player, target, power, .60D);
     int damage = roll.getDamage();
-		if (target instanceof Player) {
+		if (target instanceof Npc) {
+			damage = ColdNpcCombat.adjust((Npc) target, NpcMagicElement.THUNDER, damage);
+		} else if (target instanceof Player) {
 			Player victim = (Player)target;
 			damage = victim.applyPotionMagicDamageReduction(victim.applyRobeDamageMitigation(damage, NpcMagicElement.THUNDER));
             damage = com.openrsc.server.content.TrueDefense.apply(victim, damage);

@@ -2334,7 +2334,7 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 										waterMaxHitDebuffPercent,
 										earthAttackSpeedDebuffPercent,
 										fireDefenseDebuffPercent)
-									.magicElement(SpellClassification.getResistanceElement(spellEnum))
+									.magicElement(SpellClassification.getResistanceElement(spellEnum, affectedMob.isNpc()))
 									.presentation(projectileVisual, impactEffect,
 										SpellClassification.shouldShowSpellProjectile(
 											spellEnum, impactEffect))

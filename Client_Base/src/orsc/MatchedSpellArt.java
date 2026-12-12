@@ -3,6 +3,7 @@ package orsc;
 import com.openrsc.client.model.Sprite;
 import java.io.File;
 import static com.openrsc.client.entityhandling.EntityHandler.PROJECTILE_TYPES.ICICLE_SHOT;
+import static com.openrsc.client.entityhandling.EntityHandler.PROJECTILE_TYPES.ICE_FIEND;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -453,6 +454,13 @@ final class MatchedSpellArt {
 		// summon_bat_vampirism
 		bind(PROJECTILE, new int[]{23},
 			part("animation/core/summon-bat-vampirism-reverse.png", 8, 1, 0, 8, 64));
+
+		String frost = "animation/pimen/Ice Effect 02 (01 - 10)/Ice VFX 1/Ice VFX 1 ";
+		bind(PROJECTILE, new int[]{ICE_FIEND.id()},
+			part(frost + "Start(64x64).png", 3, 1, 0, 3, 64),
+			part(frost + "Repeatable(64x64).png", 6, 1, 0, 6, 64));
+		bind(IMPACT, new int[]{ICE_FIEND.id()},
+			part(frost + "Hit(64x64).png", 26, 1, 0, 26, 64));
 
 		sizePercent(PROJECTILE, ICICLE_SHOT.id(), 75);
 		sizePercent(IMPACT, ICICLE_SHOT.id(), 75);

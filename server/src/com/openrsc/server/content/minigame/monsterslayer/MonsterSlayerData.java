@@ -72,12 +72,17 @@ public final class MonsterSlayerData {
 
 	private MonsterSlayerData(Map<String, Family> families, Map<String, Contact> contacts,
 			Map<String, Task> tasks, Map<String, Shop> shops, MonsterSlayerData legacyRoster) {
+		this(families, contacts, tasks, shops, legacyRoster, legacyRoster == null ? 1 : legacyRoster.rosterVersion + 1);
+	}
+
+	private MonsterSlayerData(Map<String, Family> families, Map<String, Contact> contacts,
+			Map<String, Task> tasks, Map<String, Shop> shops, MonsterSlayerData legacyRoster, int version) {
 		this.families = immutableMap(families);
 		this.contacts = immutableMap(contacts);
 		this.tasks = immutableMap(tasks);
 		this.shops = immutableMap(shops);
 		this.legacyRoster = legacyRoster;
-		this.rosterVersion = legacyRoster == null ? 1 : legacyRoster.rosterVersion + 1;
+		this.rosterVersion = version;
 	}
 
 	public static MonsterSlayerData loadForWorld(final World world) {
@@ -170,20 +175,39 @@ public final class MonsterSlayerData {
 			MonsterSlayerData releaseRoster = new MonsterSlayerData(released.families, released.contacts,
                 released.tasks, released.shops, towerRetired);
             // Keep existing assignments reachable while owner-authored placements are pending.
-            if (!catalog.npcSpawned(com.openrsc.server.content.monsterslayer.StirgeCombat.NPC_ID)) return releaseRoster;
-            JSONObject stirges = new JSONObject(new String(Files.readAllBytes(
-                path.resolveSibling("MonsterSlayerStirge.json")), StandardCharsets.UTF_8));
-            applyTowerAdditions(base, stirges);
-            for (int shop=0;shop<base.getJSONArray("shops").length();shop++) {
-                JSONObject row=base.getJSONArray("shops").getJSONObject(shop);
-                JSONObject category=row.getJSONArray("categories").getJSONObject(0);
-                category.getJSONArray("rewards").put(new JSONObject().put("key",row.getString("key")+".bug_off")
-                    .put("itemId",3462).put("amount",1).put("stock",20).put("restockAmount",2)
-                    .put("cost",new JSONObject().put("VETERAN",1)));
-            }
-            MonsterSlayerData stirgeRoster=parse(base,catalog);
-            return new MonsterSlayerData(stirgeRoster.families,stirgeRoster.contacts,
-                stirgeRoster.tasks,stirgeRoster.shops,releaseRoster);
+			boolean stirgesPlaced = catalog.npcSpawned(com.openrsc.server.content.monsterslayer.StirgeCombat.NPC_ID);
+			boolean fiendsPlaced = catalog.npcSpawned(com.openrsc.server.content.npccombat.ColdNpcCombat.ICE_FIEND);
+			if (!stirgesPlaced && !fiendsPlaced) return releaseRoster;
+
+			// Maps may place either species first. Each combination needs a stable save identity.
+			// v6 = Stirges, v7 = Fiends, v8 = both. Retain both upgrade paths.
+			JSONObject fiendBase = fiendsPlaced ? new JSONObject(base.toString()) : null;
+			MonsterSlayerData previous = releaseRoster;
+			if (stirgesPlaced) {
+                JSONObject stirges = new JSONObject(new String(Files.readAllBytes(
+                    path.resolveSibling("MonsterSlayerStirge.json")), StandardCharsets.UTF_8));
+                applyTowerAdditions(base, stirges);
+                for (int shop=0;shop<base.getJSONArray("shops").length();shop++) {
+                    JSONObject row=base.getJSONArray("shops").getJSONObject(shop);
+                    JSONObject category=row.getJSONArray("categories").getJSONObject(0);
+                    category.getJSONArray("rewards").put(new JSONObject().put("key",row.getString("key")+".bug_off")
+                        .put("itemId",3462).put("amount",1).put("stock",20).put("restockAmount",2)
+                        .put("cost",new JSONObject().put("VETERAN",1)));
+                }
+                MonsterSlayerData stirgeRoster=parse(base,catalog);
+				previous = new MonsterSlayerData(stirgeRoster.families, stirgeRoster.contacts,
+					stirgeRoster.tasks, stirgeRoster.shops, releaseRoster);
+			}
+			if (!fiendsPlaced) return previous;
+			JSONObject fiends = new JSONObject(new String(Files.readAllBytes(
+				path.resolveSibling("MonsterSlayerIceFiend.json")), StandardCharsets.UTF_8));
+			applyTowerAdditions(fiendBase, fiends);
+			MonsterSlayerData alone = parse(fiendBase, catalog);
+			previous = new MonsterSlayerData(alone.families, alone.contacts, alone.tasks, alone.shops, previous, 7);
+			if (!stirgesPlaced) return previous;
+			applyTowerAdditions(base, fiends);
+			MonsterSlayerData both = parse(base, catalog);
+			return new MonsterSlayerData(both.families, both.contacts, both.tasks, both.shops, previous);
 		} catch (RuntimeException ex) {
 			throw new IllegalArgumentException("Invalid Monster Slayer definitions at " + path + ": "
 				+ ex.getMessage(), ex);

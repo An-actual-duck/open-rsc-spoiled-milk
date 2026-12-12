@@ -73,6 +73,9 @@ public final class ORSCharacter {
 	int attackFrame(long now) {
 		long elapsed = now - attackPoseStarted;
 		if (attackFacing == null || elapsed < 0 || elapsed >= 360) return 0;
+		// The fiend's claw trail has a one-way follow-through, never rewind the rake.
+		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.ICE_FIEND.npcId)
+			return elapsed < 160 ? 1 : 2;
 		return elapsed < 60 || elapsed >= 220 ? 1 : 2;
 	}
 

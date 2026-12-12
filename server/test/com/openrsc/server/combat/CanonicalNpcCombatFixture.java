@@ -30,7 +30,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject data = new JSONObject(new String(Files.readAllBytes(
                 Paths.get("conf/server/defs/NpcCombatMyWorld.json")), StandardCharsets.UTF_8));
             NpcCombatCatalog catalog = h.server().getNpcCombatCatalog();
-            check(catalog.canonicalCount() == 276, "276 canonical definitions");
+            check(catalog.canonicalCount() == 277, "277 canonical definitions");
             for (int i = 0; i < data.getJSONArray("npcs").length(); i++) {
                 JSONObject row = data.getJSONArray("npcs").getJSONObject(i);
                 Npc n = new Npc(h.world(), i, 440, 440, 5);
@@ -164,7 +164,11 @@ public final class CanonicalNpcCombatFixture {
     }
     private static void meleePresentation(CurrentCombatHarness h) throws Exception {
         h.openCombatProjectileRectangle(450,456,450,452);
-        Npc mixed=h.npc(104,450,450); Player p=h.player("mixed stance",451,450);
+        verifyMixedAttacks(h, 104);
+        verifyMixedAttacks(h, 893);
+    }
+    private static void verifyMixedAttacks(CurrentCombatHarness h, int npcId) throws Exception {
+        Npc mixed=h.npc(npcId,450,450); Player p=h.player("mixed stance",451,450);
         p.getCache().store("setting_auto_retaliate",false);
         p.getSkills().setTemporaryLevelAndMaxStat(Skill.HITS.id(),500,500,false);
         h.random().reset(992); h.random().scriptInts(0);
@@ -180,7 +184,7 @@ public final class CanonicalNpcCombatFixture {
         check(mixed.getBehavior().tryCanonicalProjectileAttack(p)&&mixed.getSprite()<8,
             "Magic cooldown does not invent a melee swing");
         mixed.remove();h.logout(p);
-        Npc distant=h.npc(104,450,450);Player far=h.player("distant style",454,450);
+        Npc distant=h.npc(npcId,450,450);Player far=h.player("distant style",454,450);
         far.getCache().store("setting_auto_retaliate",false);
         h.random().reset(993);h.random().scriptInts(0);
         check(distant.getBehavior().tryCanonicalProjectileAttack(far),"distant melee cannot be selected just because an adjacency edge check passes");

@@ -1,6 +1,7 @@
 package com.openrsc.server.content.monsterslayer;
 
 import com.openrsc.server.constants.Skill;
+import com.openrsc.server.content.npccombat.ColdNpcCombat;
 import com.openrsc.server.constants.Spells;
 import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.content.Summoning;
@@ -9,6 +10,7 @@ import com.openrsc.server.model.combat.*;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.Mob;
 import com.openrsc.server.model.entity.npc.Npc;
+import com.openrsc.server.model.entity.npc.NpcMagicElement;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.model.entity.update.HitSplat;
 import com.openrsc.server.net.rsc.ActionSender;
@@ -145,7 +147,9 @@ public final class SlayerRewardCombat {
         CombatFormula.rollSecondaryMagicDamage(
             caster, target, thunderSecondaryPower(tier, spellPower));
     int damage = roll.getDamage();
-        if (target instanceof Player) {
+		if (target instanceof Npc) {
+			damage = ColdNpcCombat.adjust((Npc) target, NpcMagicElement.THUNDER, damage);
+		} else if (target instanceof Player) {
             Player victim = (Player) target;
             damage = victim.applyPotionMagicDamageReduction(
                 victim.applyRobeDamageMitigation(damage, com.openrsc.server.model.entity.npc.NpcMagicElement.THUNDER));

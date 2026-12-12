@@ -21,8 +21,12 @@ When a shot is unavailable they use existing pursuit, without a new repositionin
 system. Mixed styles choose once among eligible attacks, and both combat engines
 share a per-NPC cooldown. Committed Slow delay survives decay and retargeting.
 
-Tags and creature affinities are inert. Explicit magicGod plus matching player
-prayer book is the one approved active rule: reduce that NPC's Magic damage by
+The cold creature tag modifies incoming elemental magic once per hit. Fire and
+Thunder add 10% and Water and Ice subtract 10%, rounding the adjustment to
+the nearest point. Tag the creature independently of its family or attack style.
+Other thematic tags and creature affinities remain descriptive.
+
+Explicit magicGod plus matching player prayer book reduces NPC Magic damage by
 20%, floored once after robe/potion/summon mitigation. Holy remains a theme, not
 another damage style. NPC holyPower is an inert zero placeholder. boss is an
 explicit flag, currently Balrog, King black dragon and Elder green dragon.

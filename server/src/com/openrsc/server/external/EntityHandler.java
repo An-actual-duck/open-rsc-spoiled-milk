@@ -258,6 +258,7 @@ public final class EntityHandler {
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/GemDragonNpcDefs.json");
             loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/StirgeNpcDefs.json");
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/TutorialIslandNpcDefs.json");
+			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/IceFiendNpcDefs.json");
 		}
 		//loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/NpcDefsExpansion.json");
 		patchNpcs();

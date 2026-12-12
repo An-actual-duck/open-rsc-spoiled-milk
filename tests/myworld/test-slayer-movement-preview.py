@@ -37,6 +37,7 @@ for entry, npc in zip(manifest, defs):
 # Do not broadly exempt other files or silently accept duplicate gameplay records.
 allowed_overrides = {865: {'id': 865, 'undead': True}}
 seen_overrides = set()
+combat_ids = set()
 for path in (ROOT / 'server/conf/server/defs').rglob('*.json'):
     if path.name == 'SlayerMovementPreviewNpcDefs.json':
         continue
@@ -45,10 +46,18 @@ for path in (ROOT / 'server/conf/server/defs').rglob('*.json'):
         for npc in content.get('npcs', []):
             npc_id = npc.get('id')
             if npc_id in range(863, 871):
+                if path.name == 'NpcCombatMyWorld.json':
+                    # Canonical combat metadata is mandatory and cannot own visual fields.
+                    assert npc['policy'] == 'canonical' and npc_id not in combat_ids
+                    assert npc['name'] == defs[npc_id - 863]['name']
+                    assert not any(k.startswith(('sprites', 'camera', 'combatModel', 'walkModel', 'combatSprite')) for k in npc)
+                    combat_ids.add(npc_id)
+                    continue
                 assert path.name == 'NpcDefsMyWorld.json', f'Unapproved production definition overlap: {path}'
                 assert npc_id in allowed_overrides and npc == allowed_overrides[npc_id], f'Unreviewed Slayer override: {npc}'
                 assert npc_id not in seen_overrides, f'Duplicate Slayer override: {npc_id}'
                 seen_overrides.add(npc_id)
+assert combat_ids == set(range(863, 871))
 assert seen_overrides == set(allowed_overrides), 'Approved Banshee undead metadata is missing'
 handler = (ROOT / 'server/src/com/openrsc/server/external/EntityHandler.java').read_text()
 assert handler.index('/defs/MyWorldNpcDefs.json') < handler.index('/defs/SlayerMovementPreviewNpcDefs.json')

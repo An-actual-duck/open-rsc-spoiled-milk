@@ -592,6 +592,9 @@ public class ProjectileEvent extends SingleTickEvent {
 				damage = Summoning.applySummonDamageAbsorption(opponentPlayer, caster, damage);
 			}
 		}
+		if (opponent.isNpc() && primaryProjectileCombatStyle() == CombatStyle.MAGIC) {
+			damage = com.openrsc.server.content.npccombat.ColdNpcCombat.adjust((Npc) opponent, magicElement, damage);
+		}
         damage = com.openrsc.server.content.npccombat.GodAlignedNpcMagic.reduce(
             caster, opponent, launchSnapshot.getSpecification(), damage);
 		if (!wail) damage = applyFrostbiteReflection(caster, opponent, damage);

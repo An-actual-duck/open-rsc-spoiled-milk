@@ -6,7 +6,7 @@ import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.model.combat.ProjectileLaunchSpecification;
 import com.openrsc.server.model.entity.player.PrayerCatalog;
 
-/** The only active resistance implied by the authored thematic tags. */
+/** Reduce aligned NPC magic against players worshipping the same god. */
 public final class GodAlignedNpcMagic {
     private GodAlignedNpcMagic() {}
     public static int reduce(Mob source, Mob target, ProjectileLaunchSpecification launch, int damage) {
