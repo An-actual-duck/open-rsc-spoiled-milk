@@ -83,6 +83,11 @@ public final class SlayerMovementPreviewFixture {
 		ClientExternalAssetLoader loader = new ClientExternalAssetLoader(Paths.get(args[0]), SlayerMovementPreviewFixture.class);
 		ORSCharacter dragon = new ORSCharacter();
 		dragon.npcId = SlayerMovementPreview.MYSTIC_BLUE_DRAGON.npcId;
+		require(EntityHandler.getItemDef(3486).getSpriteID() == EntityHandler.getItemDef(1821).getSpriteID()
+			&& EntityHandler.getItemDef(3486).getPictureMask() == 0x61b9ec
+			&& !EntityHandler.getItemDef(3486).isStackable(), "Mystic hide uses the classic hide");
+		require(EntityHandler.getItemDef(3487).getSpriteID() == 146 && EntityHandler.getItemDef(3487).isStackable()
+			&& EntityHandler.getItemDef(3487).getName().equals("Frozen scale"), "Frozen scale stack");
 		java.lang.reflect.Method menuLevel = mudclient.class.getDeclaredMethod("getNpcMenuCombatLevel", int.class);
 		menuLevel.setAccessible(true);
 		require((Integer) menuLevel.invoke(client, dragon.npcId) == 260, "Mystic Blue Dragon menu level");

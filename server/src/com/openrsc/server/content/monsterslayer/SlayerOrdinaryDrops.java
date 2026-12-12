@@ -1,6 +1,8 @@
 package com.openrsc.server.content.monsterslayer;
 
 import com.openrsc.server.constants.ItemId;
+import com.openrsc.server.constants.custom.MyWorldItemId;
+import com.openrsc.server.content.npccombat.MysticBlueDragon;
 import com.openrsc.server.content.DropTable;
 import com.openrsc.server.content.EnchantingItemEffects;
 import com.openrsc.server.content.npccombat.ColdNpcCombat;
@@ -58,6 +60,8 @@ public final class SlayerOrdinaryDrops {
 	/** Called after shared rare tables and existing-family adjustments have loaded. */
 	public void register(Map<Integer, DropTable> target, DropTable rare) {
 		DropTable table;
+
+		target.put(MysticBlueDragon.ID, mysticBlueDragonDrops());
 
 		table = new DropTable("Ice Fiend supplies");
 		addCoins(table, 70);
@@ -208,6 +212,38 @@ public final class SlayerOrdinaryDrops {
 		table.addItemDrop(ItemId.MITHRIL_BAR.id(), 3, 8, true);
 		table.addItemDrop(ItemId.UNCUT_DIAMOND.id(), 1, 4);
 		finish(target, AbyssalDemonCombat.NPC_ID, table, rare);
+	}
+
+	/** Same common/uncommon/rare split as the Elder Green Dragon. */
+	private static DropTable mysticBlueDragonDrops() {
+		DropTable supplies = new DropTable("Mystic Blue Dragon supplies");
+		supplies.addItemDrop(ItemId.DEATH_RUNE.id(), 100, 1);
+		supplies.addItemDrop(ItemId.BLOOD_RUNE.id(), 50, 1);
+		supplies.addItemDrop(ItemId.SOUL_RUNE.id(), 30, 1);
+		supplies.addItemDrop(ItemId.ADAMANTITE_SHURIKEN.id(), 100, 1);
+		supplies.addItemDrop(ItemId.ORICHALCUM_SHURIKEN.id(), 75, 1);
+		supplies.addItemDrop(ItemId.RUNE_SHURIKEN.id(), 50, 1);
+
+		DropTable arcane = new DropTable("Mystic Blue Dragon Arcane wool and magic wood");
+		addRobes(arcane, EnchantingItemEffects.AIR_ALTAR, 8);
+		addRobes(arcane, EnchantingItemEffects.WATER_ALTAR, 8);
+		addRobes(arcane, EnchantingItemEffects.DEATH_ALTAR, 8);
+		arcane.addItemDrop(ItemId.MAGIC_WOOD_STAFF_OF_AIR.id(), 1, 1);
+		arcane.addItemDrop(ItemId.MAGIC_WOOD_STAFF_OF_WATER.id(), 1, 1);
+		arcane.addItemDrop(ItemId.DEATH_MAGIC_STAFF.id(), 1, 1);
+
+		DropTable elder = new DropTable("Mystic Blue Dragon Elder wool and blood wood", true);
+		addRobes(elder, EnchantingItemEffects.BLOOD_ALTAR, 9);
+		addRobes(elder, EnchantingItemEffects.SOUL_ALTAR, 9);
+		elder.addItemDrop(ItemId.BLOOD_RUNE_BLOOD_STAFF.id(), 1, 1);
+		elder.addItemDrop(ItemId.SOUL_BLOOD_STAFF.id(), 1, 1);
+
+		DropTable drops = new DropTable("Mystic Blue Dragon");
+		drops.addItemDrop(MyWorldItemId.MYSTIC_BLUE_DRAGON_HIDE, 1, 0);
+		drops.addTableDrop(supplies, 96);
+		drops.addTableDrop(arcane, 24);
+		drops.addTableDrop(elder, 8);
+		return drops;
 	}
 
 	private void addMagicEquipment(int npcId, String name, DropTable uncommon, DropTable rare) {

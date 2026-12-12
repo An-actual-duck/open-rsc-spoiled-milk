@@ -1,6 +1,8 @@
 package com.openrsc.server.model.entity.npc;
 
 import com.openrsc.server.constants.*;
+import com.openrsc.server.constants.custom.MyWorldItemId;
+import com.openrsc.server.content.npccombat.MysticBlueDragon;
 import com.openrsc.server.content.DropTable;
 import com.openrsc.server.content.Summoning;
 import com.openrsc.server.content.minigame.monsterslayer.MonsterSlayerTaskService;
@@ -1030,6 +1032,12 @@ public class Npc extends Mob {
 			}
 		}
 		dropHiddenUniqueItems(owner, contributionScale, personalDrop);
+
+		// One stack per recipient. Keep the 1-3 range independent of necklace bonus rolls.
+		if (MysticBlueDragon.matches(this) && worldAllowsDrop(new Item(MyWorldItemId.FROZEN_SCALE))) {
+			int scales = 1 + getWorld().getServer().getCombatRandom().nextInt(3);
+			dropStackItem(MyWorldItemId.FROZEN_SCALE, scales, owner, personalDrop);
+		}
 
 		// Gem dragons always make one independent gem roll. Keep it outside the
 		// generic guaranteed-drop bonuses and standard-table rerolls so its exact

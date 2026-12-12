@@ -10636,6 +10636,10 @@ public class EntityHandler {
 			3750, -1, "external-png:ice-fiend-chaps@33x24", false, true, 128, 0, false, false, true, 3484));
 		setCustomItemDefinition(3485, new ItemDef("Ice Fiend-hide cuirass", frostbite, "",
 			5000, -1, "external-png:ice-fiend-cuirass@34x18", false, true, 64, 0, false, false, true, 3485));
+		setCustomItemDefinition(3486, new ItemDef("Mystic Blue Dragon hide", "A thick dragon hide with an icy blue sheen.", "",
+			36, 69, "items:69", false, false, 0, 0x61b9ec, false, false, true, 3486));
+		setCustomItemDefinition(3487, new ItemDef("Frozen scale", "A glacial scale from a Mystic Blue Dragon.", "",
+			50, 146, "items:146", true, false, 0, 0, 0x85dfff, false, false, false, 3487));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

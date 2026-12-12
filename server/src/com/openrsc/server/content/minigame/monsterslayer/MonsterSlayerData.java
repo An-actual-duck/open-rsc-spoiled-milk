@@ -181,6 +181,7 @@ public final class MonsterSlayerData {
 			if (catalog.npcSpawned(com.openrsc.server.content.monsterslayer.StirgeCombat.NPC_ID)) placed |= STIRGES;
 			if (catalog.npcSpawned(com.openrsc.server.content.npccombat.ColdNpcCombat.ICE_FIEND)) placed |= FIENDS;
 			if (catalog.npcSpawned(com.openrsc.server.content.npccombat.FrostSpecter.ID)) placed |= SPECTERS;
+			if (catalog.npcSpawned(MonsterSlayerBossTasks.Boss.MYSTIC_BLUE_DRAGON.npcId)) placed |= MYSTIC;
 			if (placed == 0) return releaseRoster;
 			JSONObject stirges = placementFile(path, placed, STIRGES, "MonsterSlayerStirge.json");
 			JSONObject fiends = placementFile(path, placed, FIENDS, "MonsterSlayerIceFiend.json");
@@ -193,6 +194,14 @@ public final class MonsterSlayerData {
 				if ((mask & STIRGES) != 0) applyStirges(roster, stirges);
 				if ((mask & FIENDS) != 0) applyIceFiends(roster, fiends);
 				if ((mask & SPECTERS) != 0) applyTowerAdditions(roster, specters);
+				if ((mask & MYSTIC) != 0) {
+					JSONArray contacts = roster.getJSONArray("contacts");
+					for (int i = 0; i < contacts.length(); i++) {
+						JSONObject contact = contacts.getJSONObject(i);
+						if ("legends".equals(contact.getString("key")))
+							addBoss(roster, contact, MonsterSlayerBossTasks.Boss.MYSTIC_BLUE_DRAGON);
+					}
+				}
 				MonsterSlayerData parsed = parse(roster, catalog);
 				previous = new MonsterSlayerData(parsed.families, parsed.contacts, parsed.tasks,
 					parsed.shops, previous, releaseRoster.rosterVersion + mask);
@@ -206,7 +215,7 @@ public final class MonsterSlayerData {
 		}
 	}
 
-	private static final int STIRGES = 1, FIENDS = 2, SPECTERS = 4;
+	private static final int STIRGES = 1, FIENDS = 2, SPECTERS = 4, MYSTIC = 8;
 
 	private static JSONObject placementFile(Path path, int placed, int flag, String file) throws java.io.IOException {
 		if ((placed & flag) == 0) return null;
@@ -236,14 +245,20 @@ public final class MonsterSlayerData {
 				}
 				contact.put(list, kept);
 			}
-			if ("legends".equals(contact.getString("key"))) for (MonsterSlayerBossTasks.Boss boss : MonsterSlayerBossTasks.Boss.values()) {
-				root.getJSONArray("families").put(new JSONObject().put("key", boss.familyKey)
-					.put("displayName", boss.displayName).put("npcIds", new JSONArray().put(boss.npcId)));
-				contact.getJSONArray("repeatableTasks").put(new JSONObject().put("key", boss.taskKey())
-					.put("familyKey", boss.familyKey).put("requiredKills", 1).put("pointReward", 80).put("weight", 1)
-					.put("hazards", new JSONArray().put(boss == MonsterSlayerBossTasks.Boss.BALROG ? "BALROG" : "ELDER_DRAGON")));
+			if ("legends".equals(contact.getString("key"))) {
+				// Preserve the original two boss options in historical rosters.
+				addBoss(root, contact, MonsterSlayerBossTasks.Boss.BALROG);
+				addBoss(root, contact, MonsterSlayerBossTasks.Boss.ELDER_DRAGON);
 			}
 		}
+	}
+
+	private static void addBoss(JSONObject root, JSONObject contact, MonsterSlayerBossTasks.Boss boss) {
+		root.getJSONArray("families").put(new JSONObject().put("key", boss.familyKey)
+			.put("displayName", boss.displayName).put("npcIds", new JSONArray().put(boss.npcId)));
+		contact.getJSONArray("repeatableTasks").put(new JSONObject().put("key", boss.taskKey())
+			.put("familyKey", boss.familyKey).put("requiredKills", 1).put("pointReward", 80).put("weight", 1)
+			.put("hazards", new JSONArray().put(boss.name())));
 	}
 
 	static boolean isRetiredFamily(String family) {

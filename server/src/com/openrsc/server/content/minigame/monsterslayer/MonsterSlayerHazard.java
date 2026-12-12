@@ -19,7 +19,8 @@ public enum MonsterSlayerHazard {
 	BLOODVELD_STRATEGY,
 	BALROG,
 	ELDER_DRAGON,
-	ICE_FIEND_CHILL;
+	ICE_FIEND_CHILL,
+	MYSTIC_BLUE_DRAGON;
 
 	/** Short, mechanically specific preparation lines, also used on active-task reminders. */
 	public String[] getPreparationLines() {
@@ -27,6 +28,11 @@ public enum MonsterSlayerHazard {
 		case BALROG: return new String[] {
 			"Use the Dwarven Mine ladder after rescuing the dwarven youth.",
 			"Bring strong magic defense and plenty of food. Its magic splashes nearby players."
+		};
+		case MYSTIC_BLUE_DRAGON: return new String[] {
+			"Bring an anti-dragon breath shield and strong magic defense.",
+			"Its ice magic reaches four tiles in every direction.",
+			"Spread out. Its frost breath also hits anyone next to its target and slows attacks for 30 seconds."
 		};
 		case ELDER_DRAGON: return new String[] {
 			"The elite Mining Guild area requires level 80 Mining.",

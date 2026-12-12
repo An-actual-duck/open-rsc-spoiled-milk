@@ -260,14 +260,22 @@ public final class MonsterSlayerContacts implements TalkNpcTrigger, OpNpcTrigger
 			if (choice == 0) { dialogue.npc(player, npc, associateSupplyLines(index)); return; }
 			if (choice == 1) purchaseSatchelUpgrade(player, npc, index);
 			if (choice == 3 && index == 5) {
-				int selected = speakChoice(player, npc, "Balrog", "Elder Green Dragon", "Never mind.");
-				if (selected < 0 || selected > 1) return;
-				MonsterSlayerBossTasks.Boss boss = MonsterSlayerBossTasks.Boss.values()[selected];
+				MonsterSlayerData data = player.getWorld().getMonsterSlayerData();
+				java.util.List<MonsterSlayerBossTasks.Boss> available = new java.util.ArrayList<>();
+				java.util.List<String> labels = new java.util.ArrayList<>();
+				for (MonsterSlayerBossTasks.Boss candidate : MonsterSlayerBossTasks.Boss.values()) {
+					if (data.getTask(candidate.taskKey()) == null) continue;
+					available.add(candidate);
+					labels.add(candidate.displayName);
+				}
+				labels.add("Never mind.");
+				int selected = speakChoice(player, npc, labels.toArray(new String[0]));
+				if (selected < 0 || selected >= available.size()) return;
+				MonsterSlayerBossTasks.Boss boss = available.get(selected);
 				boolean enable = !boss.optedIn(player);
 				int confirm = speakChoice(player, npc, enable ? "I'm ready for " + boss.displayName + " tasks" : "I'm unable to complete", "Never mind.");
 				if (confirm == 0) dialogue.npc(player, npc,
-					MonsterSlayerBossTasks.choose(player,
-						player.getWorld().getMonsterSlayerData(), boss, enable));
+					MonsterSlayerBossTasks.choose(player, data, boss, enable));
 			}
 		} catch (RuntimeException ex) { player.message("Your Monster Slayer record needs staff attention."); }
 	}
