@@ -2,6 +2,7 @@ package com.openrsc.server.constants;
 
 import com.openrsc.server.ServerConfiguration;
 import com.openrsc.server.content.BadLuckMitigation;
+import com.openrsc.server.content.npccombat.MysticBlueDragon;
 import com.openrsc.server.content.DropTable;
 import com.openrsc.server.content.monsterslayer.SlayerComponentDrops;
 import com.openrsc.server.content.monsterslayer.SlayerOrdinaryDrops;
@@ -89,7 +90,7 @@ public class NpcDrops {
 			ashesNpcs.add(AbyssalDemonCombat.NPC_ID);
 			ashesNpcs.add(com.openrsc.server.content.npccombat.ColdNpcCombat.ICE_FIEND);
 			bonelessNpcs.add(com.openrsc.server.content.npccombat.FrostSpecter.ID);
-			dragonNpcs.add(com.openrsc.server.content.npccombat.MysticBlueDragon.ID);
+			dragonNpcs.add(MysticBlueDragon.ID);
 		}
 	}
 
@@ -181,9 +182,12 @@ public class NpcDrops {
 
 	public static final int BAT_WING_DROP_DENOMINATOR = 16;
 
+	private static final int BOSS_DRAGON_SCRAP_DENOMINATOR = 64;
+
 	private void createHiddenUniqueDrops() {
 		// Keep hidden chase drops out of the normal 128-weight NPC tables.
 		if (config.WANT_MYWORLD) {
+			addHiddenUniqueDrop(MysticBlueDragon.ID, ItemId.RAW_DRAGON_METAL.id(), 1, 1, BOSS_DRAGON_SCRAP_DENOMINATOR);
 			addHiddenUniqueDrop(com.openrsc.server.content.npccombat.FrostSpecter.ID, ItemId.ICE_SWORD.id(), 1, HiddenUniqueRarity.ULTRA_RARE_UNIQUE);
             // Uncommon independent material rolls; ordinary loot and Stirge glands remain separate.
             addHiddenUniqueDrop(NpcId.GIANT_BAT.id(), MyWorldItemId.GIANT_BAT_WING, 1, 1, BAT_WING_DROP_DENOMINATOR);
@@ -217,7 +221,7 @@ public class NpcDrops {
 			addHiddenUniqueDrop(NpcId.KING_BLACK_DRAGON.id(), ItemId.DRAGON_SQUARE_SHIELD.id(), 1, HiddenUniqueRarity.VERY_RARE_UNIQUE);
 		}
 		addHiddenUniqueDrop(NpcId.ELDER_GREEN_DRAGON.id(), MyWorldItemId.EXALTED_RUNE_HELMET, 1, HiddenUniqueRarity.VERY_RARE_UNIQUE);
-		addHiddenUniqueDrop(NpcId.ELDER_GREEN_DRAGON.id(), ItemId.RAW_DRAGON_METAL.id(), 1, 1, 64);
+		addHiddenUniqueDrop(NpcId.ELDER_GREEN_DRAGON.id(), ItemId.RAW_DRAGON_METAL.id(), 1, 1, BOSS_DRAGON_SCRAP_DENOMINATOR);
 		addHiddenUniqueDrop(NpcId.KING_BLACK_DRAGON.id(), ItemId.RAW_DRAGON_METAL.id(), 1, 1, 64);
 		addHiddenUniqueDrop(NpcId.BLACK_DRAGON.id(), ItemId.RAW_DRAGON_METAL.id(), 1, 1, 128);
 		addHiddenUniqueDrop(NpcId.RED_DRAGON.id(), ItemId.RAW_DRAGON_METAL.id(), 1, 1, 512);

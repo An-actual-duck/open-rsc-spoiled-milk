@@ -123,12 +123,17 @@ public final class SlayerRetirementFixture {
 	private static void bosses(CurrentCombatHarness h,MonsterSlayerData data)throws Exception {
 		h.installMonsterSlayerData(data);
 		Player p=h.player("boss opts",443,440); MonsterSlayerState.write(p.getCache(),data,seed(data,6,0,null,0));
+		p.getClientLimitations().maxItemId = 65535; // A fallback task can grant a Slayer supply.
 		MonsterSlayerTaskService service=new MonsterSlayerTaskService(data);
 		MonsterSlayerContactService contacts=new MonsterSlayerContactService(data,service,bound->bound-1);
 		check(!contacts.previewTask(p,"legends").getFamilyKey().equals("elder_green_dragon"),"default random pool excludes bosses");
 		p.getSkills().setTemporaryLevelAndMaxStat(Skill.MINING.id(),79,79,false);
 		for(MonsterSlayerBossTasks.Boss boss:MonsterSlayerBossTasks.Boss.values()) {
 			check(!boss.optedIn(p) && !MonsterSlayerBossTasks.eligible(p,boss.taskKey()),"default exclusion");
+			if (boss == MonsterSlayerBossTasks.Boss.MYSTIC_BLUE_DRAGON) {
+				check(boss.accessible(p), "placed Mystic does not require Elder Mining access");
+				continue;
+			}
 			MonsterSlayerBossTasks.choose(p,data,boss,true);check(!boss.optedIn(p),"inaccessible opt-in denied");
 		}
 		p.getCache().store("miniquest_dwarf_youth_rescue",true); h.server().getConfig().WANT_CUSTOM_QUESTS=true;

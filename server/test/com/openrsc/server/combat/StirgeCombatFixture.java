@@ -23,7 +23,7 @@ public final class StirgeCombatFixture {
     private static MonsterSlayerData roster(CurrentCombatHarness h,boolean placed) {
         return MonsterSlayerData.load(Paths.get("conf/server/defs/extras/MonsterSlayer.json"),new MonsterSlayerData.ReferenceCatalog(){
             public boolean npcExists(int id){return true;}public boolean npcAttackable(int id){return true;}
-            public boolean npcSpawned(int id){return id!=894 && id!=893 && (id!=882||placed);}
+            public boolean npcSpawned(int id){return id!=895 && id!=894 && id!=893 && (id!=882||placed);}
             public boolean itemExists(int id){return h.server().getEntityHandler().getItemDef(id)!=null;}
         },true);
     }
