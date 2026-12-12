@@ -15352,8 +15352,8 @@ public final class mudclient implements Runnable {
 	}
 
 	public void drawItemDragGhost(Item item, int width, int height) {
-		int x = Math.max(0, Math.min(mouseX + 8, getSurface().width2 - width));
-		int y = Math.max(0, Math.min(mouseY + 6, getGameHeight() - height));
+		int x = mouseX - width / 2;
+		int y = mouseY - height / 2;
 		drawInventoryPreviewIcon(item.getItemDef(), item.getNoted(), x, y, width, height, 0xC8FFFFFF);
 	}
 

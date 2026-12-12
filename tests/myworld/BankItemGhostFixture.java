@@ -96,7 +96,7 @@ public final class BankItemGhostFixture {
 			render(surface, () -> drawInventory.invoke(client, -15252, false));
 			check(!hasGhost(surface, client), "backpack release clears ghost");
 		}
-		System.out.println("PASS: visible held item in bank, bank backpack, and standalone backpack in both desktop layouts");
+		System.out.println("PASS: held item centered on the pointer in the bank and backpack in both desktop layouts");
 	}
 
 	private static void checkSlotPackets(mudclient client) throws Exception {
@@ -159,10 +159,18 @@ public final class BankItemGhostFixture {
 	}
 
 	private static boolean hasGhost(MudClientGraphics surface, mudclient client) {
-		int x = Math.min(client.mouseX + 14, WIDTH - 35);
-		int y = client.mouseY + 12;
+		int x = client.mouseX;
+		int y = client.mouseY;
+		return isGhostPixel(surface, x, y)
+			&& isGhostPixel(surface, x - 4, y - 4)
+			&& isGhostPixel(surface, x + 4, y + 4);
+	}
+
+	private static boolean isGhostPixel(MudClientGraphics surface, int x, int y) {
 		int pixel = surface.pixelData[y * WIDTH + x];
-		return (pixel >> 16 & 255) > 140 && (pixel >> 8 & 255) < 100 && (pixel & 255) > 140;
+		int red = pixel >> 16 & 255;
+		int blue = pixel & 255;
+		return red > 140 && red < 250 && (pixel >> 8 & 255) < 100 && blue > 140 && blue < 250;
 	}
 
 	private static void render(MudClientGraphics surface, Draw draw) throws Exception {
