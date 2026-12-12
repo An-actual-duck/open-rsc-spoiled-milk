@@ -587,7 +587,12 @@ public class Bank {
 			int source = display.get(from).getCatalogId();
 			int target = display.get(to).getCatalogId();
 			if (expectedCatalogId >= 0 && source != expectedCatalogId) return false;
-			if (!rearrangeDisplaySlots(from, to, insert)) return false;
+			if (insert && supportsItemTabs() && itemTabs.tabOf(source) != itemTabs.tabOf(target)) {
+				List<Integer> ids = new ArrayList<>();
+				for (Item item : list) ids.add(item.getCatalogId());
+				BankPinLayout.Layout layout = BankPinLayout.build(ids, pinnedSlots, player.getWorld().getMaxBankSize());
+				applyDisplayOrder(new ArrayList<>(list), BankPinLayout.insertGrouped(layout, itemTabs::tabOf, from, to));
+			} else if (!rearrangeDisplaySlots(from, to, insert)) return false;
 			if (supportsItemTabs()) {
 				int sourceTab = itemTabs.tabOf(source);
 				int targetTab = itemTabs.tabOf(target);
@@ -638,6 +643,44 @@ public class Bank {
 			int[] tabs = new int[display.size()];
 			for (int slot = 0; slot < tabs.length; slot++) tabs[slot] = itemTabs.tabOf(display.get(slot).getCatalogId());
 			return tabs;
+		}
+	}
+
+	public int[] tabSorts() {
+		synchronized (list) { return itemTabs.sorts(); }
+	}
+
+	public boolean sortTab(int tab, int mode) {
+		synchronized (list) {
+			if (!itemTabs.sort(tab, mode)) return false;
+			itemTabs.save(player.getCache());
+			return true;
+		}
+	}
+
+	/** One request, one display snapshot, one refresh. No item transfers or quantity changes. */
+	public boolean moveCategory(int active, int target, int fingerprint, byte[] mask) {
+		synchronized (list) {
+			if (mask == null || active != itemTabs.active() || !itemTabs.validDrop(target)
+				|| (target != 0 && target != active && target != itemTabs.count() + 1)) return false;
+			List<DisplaySlot> display = getDisplaySlotsInternal();
+			if (mask.length != (display.size() + 7) / 8) return false;
+			int hash = 1;
+			Set<Integer> selected = new HashSet<>();
+			for (int i = 0; i < display.size(); i++) {
+				int id = display.get(i).getCatalogId();
+				int tab = itemTabs.tabOf(id);
+				hash = 31 * (31 * hash + id) + tab;
+				if ((mask[i / 8] & (1 << (i % 8))) != 0 && tab != target
+					&& (target != 0 || tab == active)) selected.add(id);
+			}
+			if (hash != fingerprint || selected.isEmpty()) return false;
+			moveTabItemsToEnd(selected);
+			for (int id : selected) itemTabs.assign(id, target);
+			itemTabs.select(target == 0 ? active : target);
+			refreshItemTabs();
+			itemTabs.save(player.getCache());
+			return true;
 		}
 	}
 

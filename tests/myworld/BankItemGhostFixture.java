@@ -35,6 +35,11 @@ public final class BankItemGhostFixture {
 		ItemDef definition = new ItemDef("Ghost test item", "", 0, "items:0", ITEM_ID);
 		method(EntityHandler.class, "addItemDefinition", ItemDef.class).invoke(null, definition);
 
+		method(EntityHandler.class, "addItemDefinition", ItemDef.class).invoke(null,
+			new ItemDef("Air rune", "", 0, "items:0", 2));
+		method(EntityHandler.class, "addItemDefinition", ItemDef.class).invoke(null,
+			new ItemDef("Zinc ore", "", 0, "items:0", 3));
+
 		MudClientGraphics surface = new MudClientGraphics(WIDTH, HEIGHT, 7000);
 		surface.loadSprite(mudclient.spriteMedia, "media");
 		int[] pixels = new int[48 * 32];
@@ -126,8 +131,25 @@ public final class BankItemGhostFixture {
 		bank.receiveItemTabs(new int[]{0, 1}, 0, false);
 		bank.onRender();
 		visible = (java.util.List<?>) displayed.get(bank);
-		check(visible.size() == 2 && field(visible.get(0).getClass(), "bankID").getInt(visible.get(0)) == 1,
-			"All groups custom tab items ahead of the main tab");
+		check(visible.size() > 2 && visible.get(1) == null
+			&& field(visible.get(0).getClass(), "bankID").getInt(visible.get(0)) == 0
+			&& field(visible.get(0).getClass(), "bankID").getInt(visible.get(visible.size() - 1)) == 1,
+			"All starts with unassigned items and separates the next section");
+		bank.resetBank();
+		bank.addBank(0, 3, 1, false);
+		bank.addBank(1, 1, 0, true);
+		bank.addBank(2, 2, 1, false);
+		for (int mode : new int[]{1, 5, 3, 7, 2, 0}) {
+			int[] settings = new int[10];
+			settings[1] = mode;
+			bank.setTabSorts(settings);
+			bank.receiveItemTabs(new int[]{1, 1, 1}, 1, false);
+			bank.onRender();
+			visible = (java.util.List<?>) displayed.get(bank);
+			Field id = field(visible.get(0).getClass(), "bankID");
+			check(id.getInt(visible.get(1)) == 1, "empty pin remains in place");
+			check(id.getInt(visible.get(0)) == (mode == 1 || mode == 3 ? 2 : 0), "sort mode " + mode);
+		}
 		bank.resetBank();
 		bank.addBank(0, ITEM_ID, 1, false);
 		bank.receiveItemTabs(null, 0, false);

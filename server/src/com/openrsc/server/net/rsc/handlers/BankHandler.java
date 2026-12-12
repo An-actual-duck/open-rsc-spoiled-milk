@@ -4,7 +4,6 @@ import com.openrsc.server.constants.IronmanMode;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.model.container.BankPreset;
 import com.openrsc.server.model.container.Equipment;
-import com.openrsc.server.model.container.Inventory;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.net.rsc.PayloadProcessor;
@@ -157,16 +156,7 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 					player.setSuspiciousPlayer(true, "packet six bank preset slot < 0 or preset slot >= preset count");
 					return;
 				}
-				for (int k = 0; k < Inventory.MAX_SUPPORTED_SIZE; k++) {
-					if (k < player.getCarriedItems().getInventory().size()) {
-						Item inventoryItem = player.getCarriedItems().getInventory().get(k);
-						player.getBank().getBankPreset(presetSlot).getInventory()[k] = new Item(
-							inventoryItem.getCatalogId(), inventoryItem.getAmount(), inventoryItem.getNoted()
-						);
-					}
-					else
-						player.getBank().getBankPreset(presetSlot).getInventory()[k] = new Item(ItemId.NOTHING.id(),0);
-				}
+				player.getBank().getBankPreset(presetSlot).captureInventory();
 				for (int k = 0; k < Equipment.SLOT_COUNT; k++) {
 					Item equipmentItem = player.getCarriedItems().getEquipment().get(k);
 					if (equipmentItem != null) {

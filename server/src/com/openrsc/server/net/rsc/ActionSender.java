@@ -2180,6 +2180,7 @@ public class ActionSender {
 		if (player.getBank().supportsItemTabs()) {
 			struct.itemTabs = player.getBank().itemTabMemberships(displaySlots);
 			struct.activeItemTab = player.getBank().activeItemTab();
+			struct.tabSorts = player.getBank().tabSorts();
 		} else if (player.getAttribute(BankFilterTabs.CLIENT_ATTRIBUTE, false)) {
 			struct.filterTabs = BankFilterTabs.load(player.getCache());
 		}

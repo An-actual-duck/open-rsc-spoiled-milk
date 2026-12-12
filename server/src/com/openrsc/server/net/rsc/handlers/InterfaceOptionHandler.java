@@ -177,6 +177,8 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 					if (player.accessingBank()) ActionSender.showBank(player);
 				}
 				break;
+			case BANK_MOVE_CATEGORY:
+			case BANK_SORT_TAB:
 			case BANK_SELECT_ITEM_TAB:
 			case BANK_MOVE_ITEM_TO_TAB:
 			case BANK_COLLAPSE_ITEM_TAB:
@@ -453,6 +455,12 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 		switch (option) {
 			case BANK_SELECT_ITEM_TAB:
 				changed = bank.selectItemTab(payload.to);
+				break;
+			case BANK_SORT_TAB:
+				changed = bank.sortTab(payload.slot, payload.to);
+				break;
+			case BANK_MOVE_CATEGORY:
+				changed = bank.moveCategory(payload.slot, payload.to, payload.id, payload.bankSelection);
 				break;
 			case BANK_MOVE_ITEM_TO_TAB:
 				changed = bank.moveItemToTab(payload.slot, payload.id, payload.to);

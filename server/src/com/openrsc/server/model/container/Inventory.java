@@ -104,7 +104,12 @@ public class Inventory {
 		synchronized (list) {
 			Inventory copy = new Inventory(player, new PlayerInventory[0]);
 			copy.transactionStaging = true;
-			for (Item item : list) copy.list.add(item.copyForTransaction());
+			int[] cells = displaySlots();
+			for (int i = 0; i < cells.length; i++) {
+				Item clone = list.get(i).copyForTransaction();
+				copy.list.add(clone);
+				copy.slots.place(clone, cells[i]);
+			}
 			return copy;
 		}
 	}
@@ -125,6 +130,8 @@ public class Inventory {
 			}
 			list.clear();
 			list.addAll(committed);
+			int[] cells = staged.displaySlots();
+			for (int i = 0; i < cells.length; i++) slots.place(list.get(i), cells[i]);
 		}
 	}
 
@@ -629,6 +636,12 @@ public class Inventory {
 	}
 
 	/** One display cell per packed inventory entry, in packed index order. */
+	void placePresetItem(int index, int cell) {
+		synchronized (list) {
+			if (isValidSlot(cell) && index >= 0 && index < list.size()) slots.place(list.get(index), cell);
+		}
+	}
+
 	public int[] displaySlots() {
 		synchronized (list) {
 			return slots.snapshot(list, getCapacity());

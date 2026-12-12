@@ -5399,6 +5399,11 @@ public class PacketHandler {
 					itemTabs[slot] = tab <= 9 ? tab : 0;
 				}
 			}
+			int[] sorts = new int[10];
+			if (itemTabs != null && packetLength - packetsIncoming.packetEnd >= sorts.length) {
+				for (int i = 0; i < sorts.length; i++) sorts[i] = packetsIncoming.getUnsignedByte() & 7;
+			}
+			mc.getBank().setTabSorts(sorts);
 			mc.getBank().receiveItemTabs(itemTabs, selectedTab <= 9 ? selectedTab : 0, opening);
 			if (itemTabs == null) mc.getBank().receiveFilterTabs(filterTabs, opening);
 			mc.getBank().calculateWealth();

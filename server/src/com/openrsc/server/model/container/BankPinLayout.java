@@ -105,6 +105,17 @@ public final class BankPinLayout {
 		return displayOrder(slots);
 	}
 
+	static Rearrangement insertGrouped(Layout layout, java.util.function.IntUnaryOperator tabs, int from, int to) {
+		List<Slot> grouped = new ArrayList<>(layout.getSlots());
+		Slot source = grouped.get(from);
+		Slot target = grouped.get(to);
+		grouped.sort(java.util.Comparator.comparingInt(slot -> tabs.applyAsInt(slot.getCatalogId())));
+		int position = grouped.indexOf(target);
+		grouped.remove(source);
+		grouped.add(position, source);
+		return displayOrder(grouped);
+	}
+
 	static Rearrangement moveToEnd(Layout layout, Set<Integer> catalogIds) {
 		final List<Slot> retained = new ArrayList<>();
 		final List<Slot> moved = new ArrayList<>();

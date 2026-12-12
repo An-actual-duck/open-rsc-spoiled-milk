@@ -87,11 +87,12 @@ final class BankWorkspace {
 	}
 
 	private ArrayList<BankInterface.BankItem> items(Tab tab, BankFilterSettings filter) {
-		if (!filter.equals(tab.shown) || tab.bankRevision != bank.bankContentsRevision()) {
+		if (tab.columns != layout.stockColumns || !filter.equals(tab.shown) || tab.bankRevision != bank.bankContentsRevision()) {
 			if (!filter.equals(tab.shown)) tab.row = 0;
 			tab.shown = filter;
 			tab.bankRevision = bank.bankContentsRevision();
-			tab.items = bank.itemsInCurrentTab(bank.filterBankItems(filter));
+			tab.columns = layout.stockColumns;
+			tab.items = bank.itemsInCurrentTab(bank.filterBankItems(filter), tab.columns);
 		}
 		return tab.items;
 	}
@@ -180,11 +181,14 @@ final class BankWorkspace {
 	void drawFilters() {
 		Tab tab = tabs.get(active);
 		boolean showSave = !bank.hasItemTabs();
-		filterSidebar.draw(layout.filters, style, bank.bank, bank.bankSearch, bank.currentBankFilters(),
+		Rectangle area = new Rectangle(layout.filters);
+		if (!showSave) area.height -= 3 * layout.button + 4;
+		filterSidebar.draw(area, style, bank.bank, bank.bankSearch, bank.currentBankFilters(),
 			bank::updateWorkspaceFilters, showSave, showSave && tab.saved != null, showSave && supported ? () -> {
 				tab.saved = tab.saved == null ? bank.currentBankFilters() : null;
 				send(active, tab.saved);
 			} : null);
+		if (!showSave) bank.drawOrganization(layout);
 	}
 
 	private int pager(int x, int right, int y, int row, int step, int max, int w) {
@@ -278,6 +282,7 @@ final class BankWorkspace {
 		BankFilterSettings saved;
 		BankFilterSettings shown;
 		ArrayList<BankInterface.BankItem> items;
+		int columns;
 		long bankRevision = -1;
 		int row;
 

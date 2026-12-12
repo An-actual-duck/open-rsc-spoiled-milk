@@ -14,4 +14,5 @@ public class BankStruct extends AbstractStruct<OpcodeOut> {
 	public String[] filterTabs;
 	public int[] itemTabs;
 	public int activeItemTab;
+	public int[] tabSorts;
 }

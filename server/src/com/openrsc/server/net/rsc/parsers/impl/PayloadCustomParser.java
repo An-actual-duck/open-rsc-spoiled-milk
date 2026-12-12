@@ -1041,6 +1041,17 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 					case BANK_COLLAPSE_ITEM_TAB:
 						os.to = packet.readUnsignedByte();
 						break;
+					case BANK_MOVE_CATEGORY:
+						os.slot = packet.readUnsignedByte();
+						os.to = packet.readUnsignedByte();
+						os.id = packet.readInt();
+						int bytes = packet.getReadableBytes();
+						if (bytes > 0 && bytes <= (player.getWorld().getMaxBankSize() + 7) / 8) {
+							os.bankSelection = new byte[bytes];
+							for (int i = 0; i < bytes; i++) os.bankSelection[i] = packet.readByte();
+						}
+						break;
+					case BANK_SORT_TAB:
 					case BANK_SWAP_ITEM_TABS:
 						os.slot = packet.readUnsignedByte();
 						os.to = packet.readUnsignedByte();

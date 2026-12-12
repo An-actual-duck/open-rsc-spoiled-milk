@@ -903,6 +903,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 					if (b.itemTabs != null) {
 						builder.writeByte((byte) b.activeItemTab);
 						for (int tab : b.itemTabs) builder.writeByte((byte) tab);
+						if (b.tabSorts != null) for (int mode : b.tabSorts) builder.writeByte((byte) mode);
 					}
 					break;
 

@@ -9270,7 +9270,8 @@ public final class mudclient implements Runnable {
 	private void drawTradePreview() {
 		TradeWindowLayout layout = tradeWindowLayout(false);
 		int offered = layout.give.slotAt(mouseX, mouseY);
-		int carried = layout.inventory.slotAt(mouseX, mouseY);
+		int carriedCell = layout.inventory.slotAt(mouseX, mouseY);
+		int carried = inventoryIndexAtCell(carriedCell);
 		int received = layout.receive.slotAt(mouseX, mouseY);
 		handleTradePreviewInput(layout, offered, carried);
 		if (!showDialogTrade) return;
@@ -9278,7 +9279,7 @@ public final class mudclient implements Runnable {
 		drawTradeFrame(layout, tradeRecipientName.isEmpty() ? "Trade" : "Trade with " + tradeRecipientName);
 		drawTradeGrid(layout, layout.give, trade, tradeItemCount, offered, "Your offer");
 		drawTradeGrid(layout, layout.receive, tradeRecipient, tradeRecipientItemsCount, received, "Their offer");
-		drawTradeGrid(layout, layout.inventory, inventory, inventoryItemCount, carried, "Inventory");
+		drawTradeGrid(layout, layout.inventory, inventory, inventoryItemCount, carriedCell, "Inventory");
 		String status = tradeAccepted ? "Waiting for the other player" : tradeRecipientAccepted ? "The other player has accepted" : "";
 		drawTradeText(status, layout.firstColumn, layout.statusY, layout.window.width - 2 * layout.padding,
 			layout.labelFont, 0xFFDC82);
@@ -9492,8 +9493,9 @@ public final class mudclient implements Runnable {
 			int x = grid.x(slot), y = grid.y(slot);
 			surface.drawBox(x, y, grid.cellWidth - 1, grid.cellHeight - 1, hover == slot ? InterfacePalette.CONTROL_HOVER : InterfacePalette.ROW);
 			surface.drawBoxBorder(x, grid.cellWidth - 1, y, grid.cellHeight - 1, InterfacePalette.CONTROL_DISABLED);
-			if (slot >= count || items[slot].getItemDef() == null) continue;
-			Item item = items[slot];
+			int index = items == inventory ? inventoryIndexAtCell(slot) : slot;
+			if (index < 0 || index >= count || items[index].getItemDef() == null) continue;
+			Item item = items[index];
 			int iconHeight = grid.cellHeight - 4;
 			int iconWidth = Math.min(grid.cellWidth - 4, 3 * iconHeight / 2);
 			drawInventoryPreviewIcon(item.getItemDef(), item.getNoted(), x + (grid.cellWidth - iconWidth) / 2,
@@ -9585,7 +9587,7 @@ public final class mudclient implements Runnable {
 					if (mouseLX >= 0 && mouseLY >= 0 && mouseLX < 468 && mouseLY < 262) {
 						if (this.mouseButtonItemCountIncrement > 0) {
 							if (mouseLX > 216 && mouseLY > 30 && mouseLX < 462 && mouseLY < 235) {
-								int slot = (mouseLY - 31) / 34 * 5 + (mouseLX - 217) / 49;
+								int slot = inventoryIndexAtCell((mouseLY - 31) / 34 * 5 + (mouseLX - 217) / 49);
 								if (slot >= 0 && slot < this.inventoryItemCount) {
 									this.tradeOffer(-1, slot);
 								}
@@ -9638,7 +9640,7 @@ public final class mudclient implements Runnable {
 									this.menuY = 315 - h;
 								}
 
-								int slot = (mouseLY - 31) / 34 * 5 + (mouseLX - 217) / 49;
+								int slot = inventoryIndexAtCell((mouseLY - 31) / 34 * 5 + (mouseLX - 217) / 49);
 								if (slot >= 0 && this.inventoryItemCount > slot) {
 									int id = getInventoryItemID(slot);
 									if (getInventoryItem(slot).getNoted()) {
@@ -9875,9 +9877,11 @@ public final class mudclient implements Runnable {
 					this.getSurface().drawColoredStringCentered(xr + 252, "other player", 0xFFFFFF, 0, 1, 256 + yr);
 				}
 
-				for (int slot = 0; slot < this.inventoryItemCount; ++slot) {
-					int sX = xr + 217 + slot % 5 * 49;
-					int sY = 31 + yr + slot / 5 * 34;
+				for (int cell = 0; cell < Math.min(30, inventoryCapacity); ++cell) {
+					int slot = inventoryIndexAtCell(cell);
+					if (slot < 0) continue;
+					int sX = xr + 217 + cell % 5 * 49;
+					int sY = 31 + yr + cell / 5 * 34;
 					Item item = getInventoryItem(slot);
 					ItemDef def = item.getItemDef();
 

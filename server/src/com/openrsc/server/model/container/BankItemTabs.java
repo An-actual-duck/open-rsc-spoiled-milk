@@ -14,6 +14,16 @@ final class BankItemTabs {
 	private static final int CHUNK_LENGTH = 145;
 	private final Map<Integer, Integer> memberships = new TreeMap<>();
 	private int active;
+	private static final String SORT_KEY = "bank_tab_sort_v1";
+	private final int[] sorts = new int[LIMIT + 1];
+
+	int[] sorts() { return sorts.clone(); }
+
+	boolean sort(int tab, int mode) {
+		if (tab != active || mode < 0 || mode > 7 || mode == 4) return false;
+		sorts[tab] = mode;
+		return true;
+	}
 
 	int tabOf(int catalogId) {
 		return memberships.getOrDefault(catalogId, 0);
@@ -60,6 +70,9 @@ final class BankItemTabs {
 		int count = count();
 		if (first < 1 || second < 1 || first > count || second > count || first == second) return false;
 		memberships.replaceAll((catalog, tab) -> swapped(tab, first, second));
+		int sort = sorts[first];
+		sorts[first] = sorts[second];
+		sorts[second] = sort;
 		active = swapped(active, first, second);
 		return true;
 	}
@@ -87,12 +100,18 @@ final class BankItemTabs {
 			}
 		}
 		if (changed) memberships.replaceAll((catalog, tab) -> remap[tab]);
+		for (int tab = 1; tab <= LIMIT; tab++) {
+			if (used[tab]) sorts[remap[tab]] = sorts[tab];
+		}
+		java.util.Arrays.fill(sorts, next + 1, sorts.length, 0);
 		active = remap[active];
 		return changed;
 	}
 
 	void load(Cache cache) {
 		memberships.clear();
+		int encoded = cache.hasKey(SORT_KEY) ? cache.getInt(SORT_KEY) : 0;
+		for (int i = 0; i <= LIMIT; i++) sorts[i] = (encoded >>> (3 * i)) & 7;
 		active = 0;
 		for (int chunk = 0; cache.hasKey(KEY + chunk); chunk++) {
 			try {
@@ -111,6 +130,10 @@ final class BankItemTabs {
 	}
 
 	void save(Cache cache) {
+		int encoded = 0;
+		for (int i = 0; i <= LIMIT; i++) encoded |= sorts[i] << (3 * i);
+		if (encoded != 0) cache.store(SORT_KEY, encoded);
+		else if (cache.hasKey(SORT_KEY)) cache.remove(SORT_KEY);
 		int chunk = 0;
 		StringBuilder contents = new StringBuilder();
 		for (Map.Entry<Integer, Integer> entry : memberships.entrySet()) {
