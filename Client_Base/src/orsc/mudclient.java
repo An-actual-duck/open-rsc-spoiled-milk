@@ -2,6 +2,7 @@ package orsc;
 
 import orsc.GameInterfaceSettings.Element;
 import com.openrsc.client.entityhandling.EntityHandler;
+import com.openrsc.client.entityhandling.SlayerMovementPreview;
 import com.openrsc.client.entityhandling.EntityHandler.GUIPARTS;
 import com.openrsc.client.entityhandling.EntityHandler.PROJECTILE_TYPES;
 import com.openrsc.client.entityhandling.ShurikenAppearances;
@@ -291,7 +292,7 @@ public final class mudclient implements Runnable {
 	private static final int CHAIN_LIGHTNING_PROJECTILE_SCENE_SIZE = 96;
 	private static final int SUMMON_ARRIVAL_CIRCLE_Y_OFFSET_PERCENT = 34;
 	private static final int CUSTOM_PROJECTILE_FIRST = 7;
-	public static final int CUSTOM_PROJECTILE_COUNT = 42;
+	public static final int CUSTOM_PROJECTILE_COUNT = 43;
 	public static final int PROJECTILE_EFFECT_FRAME_SLOTS = 36;
 	private static final int PROJECTILE_IMPACT_FRAME_SLOTS = 36;
 	private static final int PROJECTILE_IMPACT_FRAME_TICKS = 3;
@@ -13072,7 +13073,15 @@ public final class mudclient implements Runnable {
 			long projectileElapsed = attackTime - npc.npcProjectileAttackStartedMillis;
 			boolean casting = npc.npcProjectileAttackStartedMillis > 0 && projectileElapsed >= 0 && projectileElapsed < 600;
 			boolean specter = preview == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER;
-			if (isCombatDirection(facing) && (!specter || (!casting && npc.specterSwingActive(attackTime)))
+			if (preview == SlayerMovementPreview.MYSTIC_BLUE_DRAGON) {
+				int breath = npc.dragonBreathFrame(attackTime);
+				if (casting || breath >= 0) {
+					var12 = isCombatDirection(facing) ? shouldMirrorCombatSprite(facing) : var12;
+					var13 = casting ? 6 : 5;
+					var11 = 2;
+					var14 = casting ? preview.projectileAttackFrame(projectileElapsed) : breath;
+				}
+			} else if (isCombatDirection(facing) && (!specter || (!casting && npc.specterSwingActive(attackTime)))
 				&& (npc.attackFrame(attackTime) != 0 || preview != com.openrsc.client.entityhandling.SlayerMovementPreview.GIANT_FROG)) {
 				var12 = shouldMirrorCombatSprite(facing);
 				var13 = 5;
@@ -13214,6 +13223,9 @@ public final class mudclient implements Runnable {
         int spriteWidth = boundWidth * width / normalWidth;
         int offsetX = 0;
         offsetX -= (spriteWidth - width) / 2;
+        // The dragon's extra 109 pixels extend forward from its profile, all on the breath side.
+        if (def.id == SlayerMovementPreview.MYSTIC_BLUE_DRAGON.npcId && frame >= 15)
+            offsetX = mirror ? width - spriteWidth : 0;
         int colour = animation.getCharColour(), skin = 0;
         if (colour == 1) {
             skin = def.getSkinColour(); colour = def.getHairColour();
@@ -31215,6 +31227,7 @@ public final class mudclient implements Runnable {
 			|| shooter.npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.BANSHEE.npcId
 			|| shooter.npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.NAGA.npcId
 			|| shooter.npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.BLOODVELD.npcId
+			|| shooter.npcId == SlayerMovementPreview.MYSTIC_BLUE_DRAGON.npcId
 			|| shooter.npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER.npcId
 			|| shooter.npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.ICE_FIEND.npcId)) {
 			shooter.npcProjectileAttackStartedMillis = System.currentTimeMillis();

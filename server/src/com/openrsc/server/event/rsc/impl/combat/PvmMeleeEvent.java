@@ -250,7 +250,8 @@ public class PvmMeleeEvent extends GameTickEvent {
                 && PathValidation.checkEnemyCombatProjectilePath(getWorld(), actor.getWorldLocation(), targetMob.getWorldLocation());
             com.openrsc.server.model.combat.CombatStyle selected =
                 com.openrsc.server.content.npccombat.CanonicalNpcCombat.select(actor, targetMob, true, shot);
-            if (selected != com.openrsc.server.model.combat.CombatStyle.MELEE) {
+            if (selected != com.openrsc.server.model.combat.CombatStyle.MELEE
+                || com.openrsc.server.content.npccombat.MysticBlueDragon.matches(actor)) {
                 if (!actor.getBehavior().tryCanonicalProjectileAttack(targetMob))
                     actor.walkAdjacentToEntity(targetMob);
                 setDelayTicks(1); return;

@@ -45,33 +45,7 @@ public class DragonFireBreath implements OnCombatStartScript {
 			} else if (dragon.getID() == NpcId.RED_DRAGON.id() || dragon.getID() == NpcId.BLACK_DRAGON.id()) {
 				maxHit = 55; // 50+
 			}
-			double reduction = 1.0;
-			if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.ANTI_DRAGON_BREATH_SHIELD.id())) {
-				reduction -= 0.8;// shield lowers by about 80% of the max
-				player.playerServerMessage(MessageType.QUEST, "Your shield prevents some of the damage from the flames");
-			}
-			if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.DRAGON_SCALE_MAIL.id())
-				|| player.getCarriedItems().getEquipment().hasEquipped(ItemId.DRAGON_SCALE_MAIL_TOP.id())) {
-				reduction -= 0.1;
-				player.playerServerMessage(MessageType.QUEST, "Your scale mail prevents some of the damage from the flames");
-			}
-			if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.DRAGON_PLATE_MAIL_BODY.id())) {
-				reduction -= 0.15;
-				player.playerServerMessage(MessageType.QUEST, "Your armour prevents some of the damage from the flames");
-			}
-			if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.DRAGON_PLATE_MAIL_TOP.id())) {
-				reduction -= 0.15;
-				player.playerServerMessage(MessageType.QUEST, "Your armour prevents some of the damage from the flames");
-			}
-			if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.DRAGON_KITE_SHIELD.id())) {
-				reduction -= 0.6;
-				player.playerServerMessage(MessageType.QUEST, "Your kite shield prevents some of the damage from the flames");
-			}
-			if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.DEFENSE_CAPE.id())) {
-				reduction -= 0.25;
-				player.playerServerMessage(MessageType.QUEST, "@blu@Your Defense cape prevents some of the damage from the flames");
-			}
-			reduction = Math.round(reduction * 100.0) / 100.0;
+			double reduction = damageMultiplier(player, "flames");
 			maxHit = (int) Math.ceil(maxHit * reduction);
 			double critValue = 0.25; // value for which changes maxHit mechanic
 			if (player.isRanging() && (dragon.getID() == NpcId.DRAGON.id() || dragon.getID() == NpcId.KING_BLACK_DRAGON.id())) {
@@ -111,6 +85,37 @@ public class DragonFireBreath implements OnCombatStartScript {
 				player.getSkills().setLevelFromStatReduction(Skill.RANGED.id(), newLevel, true);
 			}
 		}
+	}
+
+	public static double damageMultiplier(Player player, String element) {
+		double reduction = 1.0;
+		if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.ANTI_DRAGON_BREATH_SHIELD.id())) {
+			reduction -= 0.8;// shield lowers by about 80% of the max
+			player.playerServerMessage(MessageType.QUEST, "Your shield prevents some of the damage from the " + element);
+		}
+		if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.DRAGON_SCALE_MAIL.id())
+			|| player.getCarriedItems().getEquipment().hasEquipped(ItemId.DRAGON_SCALE_MAIL_TOP.id())) {
+			reduction -= 0.1;
+			player.playerServerMessage(MessageType.QUEST, "Your scale mail prevents some of the damage from the " + element);
+		}
+		if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.DRAGON_PLATE_MAIL_BODY.id())) {
+			reduction -= 0.15;
+			player.playerServerMessage(MessageType.QUEST, "Your armour prevents some of the damage from the " + element);
+		}
+		if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.DRAGON_PLATE_MAIL_TOP.id())) {
+			reduction -= 0.15;
+			player.playerServerMessage(MessageType.QUEST, "Your armour prevents some of the damage from the " + element);
+		}
+		if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.DRAGON_KITE_SHIELD.id())) {
+			reduction -= 0.6;
+			player.playerServerMessage(MessageType.QUEST, "Your kite shield prevents some of the damage from the " + element);
+		}
+		if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.DEFENSE_CAPE.id())) {
+			reduction -= 0.25;
+			player.playerServerMessage(MessageType.QUEST, "@blu@Your Defense cape prevents some of the damage from the " + element);
+		}
+		reduction = Math.round(reduction * 100.0) / 100.0;
+		return reduction;
 	}
 
 	public int baseDependentFireDamage(double reduction, int npcId, Player player) {
@@ -156,7 +161,7 @@ public class DragonFireBreath implements OnCombatStartScript {
 		} else if (victim.isNpc() && attacker.isPlayer()) {
 			dragon = (Npc) victim;
 		}
-		if (dragon == null) {
+		if (dragon == null || com.openrsc.server.content.npccombat.MysticBlueDragon.matches(dragon)) {
 			return false;
 		}
 		return dragon.getDef().getName().toLowerCase().contains("dragon") || dragon.getID() == NpcId.DRAGON.id();

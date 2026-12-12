@@ -16442,6 +16442,76 @@
         ]
       },
       "specialAttacks": []
+    },
+    {
+      "id": 895,
+      "name": "Mystic Blue Dragon",
+      "policy": "canonical",
+      "power": {
+        "melee": 230,
+        "ranged": 0,
+        "magic": 285
+      },
+      "defense": {
+        "melee": 250,
+        "ranged": 245,
+        "magic": 260
+      },
+      "holyPower": 0,
+      "boss": true,
+      "primaryStyle": "magic",
+      "styles": [
+        "melee",
+        "magic"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 40,
+        "magic": 60
+      },
+      "projectileRange": 4,
+      "magicElements": [
+        "ice"
+      ],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "boss",
+        "dragon",
+        "family.dragons",
+        "cold"
+      ],
+      "creatureAffinities": [
+        "ice"
+      ],
+      "attackTags": {
+        "melee": [
+          "style.melee",
+          "delivery.area",
+          "attack.breath",
+          "element.ice"
+        ],
+        "magic": [
+          "style.magic",
+          "element.ice",
+          "delivery.area"
+        ]
+      },
+      "specialAttacks": [
+        {
+          "key": "frost_breath",
+          "style": "special",
+          "tags": [
+            "attack.breath",
+            "element.ice",
+            "delivery.area",
+            "status.slow"
+          ],
+          "dispatch": "existing_special_owner",
+          "notes": "Replaces close strikes within two tiles. Shield mitigation applies separately to each victim. Refreshes Slow 1 for 30 seconds.",
+          "damageKind": "true_damage"
+        }
+      ]
     }
   ]
 }

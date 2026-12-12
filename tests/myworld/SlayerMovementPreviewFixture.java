@@ -81,6 +81,26 @@ public final class SlayerMovementPreviewFixture {
 				"partial solvent examine");
 		}
 		ClientExternalAssetLoader loader = new ClientExternalAssetLoader(Paths.get(args[0]), SlayerMovementPreviewFixture.class);
+		ORSCharacter dragon = new ORSCharacter();
+		dragon.npcId = SlayerMovementPreview.MYSTIC_BLUE_DRAGON.npcId;
+		java.lang.reflect.Method menuLevel = mudclient.class.getDeclaredMethod("getNpcMenuCombatLevel", int.class);
+		menuLevel.setAccessible(true);
+		require((Integer) menuLevel.invoke(client, dragon.npcId) == 260, "Mystic Blue Dragon menu level");
+		dragon.startAttackPose(0, 1000);
+		for (int i = 0; i < 3; i++) {
+			require(dragon.dragonBreathFrame(1000 + i * 200) == 15 + i, "frost breath pose");
+			require(SlayerMovementPreview.MYSTIC_BLUE_DRAGON.projectileAttackFrame(i * 200) == 18 + i, "overhead cast");
+		}
+		require(dragon.dragonBreathFrame(1600) == -1, "breath releases");
+		SpellAnimationCatalog catalog = new SpellAnimationCatalog(false);
+		SpellAnimationFrames frames = new SpellAnimationFrames();
+		frames.load(catalog, loader);
+		SpellAnimation ice = catalog.projectiles.get(49);
+		require(EntityHandler.getProjectileDef(49).id == 49 && frames.containsSequence(ice), "packaged dragon ice");
+		SpellAnimation.Step step = ice.steps.get(0);
+		require(step.type == SpellAnimation.Type.ON_ENTITY && step.start == SpellAnimation.Anchor.TARGET_BOTTOM
+			&& step.end == step.start && step.sheet.count == 20 && step.sheet.path.endsWith("Ice VFX 6(48x32).png"),
+			"ground ice follows the player");
 		int count = 0;
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
 			NPCDef npc = EntityHandler.getNpcDef(preview.npcId);
@@ -191,7 +211,7 @@ public final class SlayerMovementPreviewFixture {
 			}
 			count++;
 		}
-		require(count == 11 && SlayerMovementPreview.forNpc(862) == null, "scope");
-		System.out.println("PASS eleven previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
+		require(count == 12 && SlayerMovementPreview.forNpc(862) == null, "scope");
+		System.out.println("PASS twelve previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
 	}
 }

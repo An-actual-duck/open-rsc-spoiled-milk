@@ -1898,7 +1898,16 @@ public abstract class Mob extends Entity {
         damageAndGetActualDamage(damage,HitSplat.TYPE_STANDARD,true);
     }
 
+    /** Area attacks can strike someone fighting a different opponent. */
+    public void damageFromCombat(final int damage, final Mob source) {
+        damageAndGetActualDamage(damage, HitSplat.TYPE_STANDARD, true, source);
+    }
+
     private int damageAndGetActualDamage(final int damage,final int hitSplatType,final boolean combatLuck) {
+        return damageAndGetActualDamage(damage, hitSplatType, combatLuck, null);
+    }
+
+    private int damageAndGetActualDamage(final int damage, final int hitSplatType, final boolean combatLuck, final Mob source) {
 		int appliedDamage = damage;
 		if (appliedDamage > 0 && this.isPlayer()) {
 			Player player = (Player) this;
@@ -1909,11 +1918,7 @@ public abstract class Mob extends Entity {
 		final int actualDamage = Math.min(Math.max(0, appliedDamage), currentHp);
 		final int newHp = currentHp - appliedDamage;
 		if (newHp <= 0) {
-			if (this.isPlayer()) {
-				killedBy(getOpponent());
-			} else {
-				killedBy(getOpponent());
-			}
+			killedBy(source != null ? source : getOpponent());
 		} else {
 			skills.setLevel(Skill.HITS.id(), newHp);
 		}

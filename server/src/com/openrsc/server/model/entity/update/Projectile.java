@@ -55,6 +55,7 @@ public class Projectile {
     public static final int SARADOMIN_BOLT=43, ZAMORAK_BOLT=44, GUTHIX_BOLT=45;
 	public static final int ICE_FIEND = 47;
 	public static final int FROST_SPECTER = 48;
+	public static final int MYSTIC_BLUE_ICE = 49;
 
 	/**
 	 * Who fired the projectile
