@@ -527,6 +527,22 @@ public abstract class GameTickEvent implements Callable<Integer> {
 		return running;
 	}
 
+	/** Shorten the current and subsequent intervals without losing elapsed progress. */
+	protected final void shortenIntervalByOneTick(long originalInterval) {
+		beginOwnerPreservationLifecycleOperation();
+		try {
+			synchronized (timingLock) {
+				if (!running || delayTicks != originalInterval || delayTicks <= 1) return;
+				requireLifecycleVersionAvailable();
+				delayTicks--;
+				if (ticksBeforeRun > 1) ticksBeforeRun--;
+				advanceLifecycleVersion();
+			}
+		} finally {
+			endOwnerPreservationLifecycleOperation();
+		}
+	}
+
 	protected void setDelayTicks(long delayTicks) {
 		beginOwnerPreservationLifecycleOperation();
 		try {

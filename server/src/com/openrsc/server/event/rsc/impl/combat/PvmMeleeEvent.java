@@ -9,7 +9,6 @@ import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.content.CorrosiveAura;
 import com.openrsc.server.content.DivineGrace;
 import com.openrsc.server.content.DivineRetribution;
-import com.openrsc.server.content.ElderGreenDragonArmorEffect;
 import com.openrsc.server.content.PoisonPower;
 import com.openrsc.server.content.PoisonProcChance;
 import com.openrsc.server.content.Summoning;
@@ -37,7 +36,6 @@ import com.openrsc.server.model.combat.DeathRobeOverkillSplash;
 import com.openrsc.server.model.combat.DemonPitchforkHellBlazeProc;
 import com.openrsc.server.model.combat.DragonMeleeBreathFollowup;
 import com.openrsc.server.model.combat.EarthDragonSlowProc;
-import com.openrsc.server.model.combat.ElderGreenDragonArmorProc;
 import com.openrsc.server.content.monsterslayer.MysticDragonArmor;
 import com.openrsc.server.model.combat.ElementalSwordProc;
 import com.openrsc.server.model.combat.HellsInfernoNpcSplash;
@@ -824,19 +822,17 @@ public class PvmMeleeEvent extends GameTickEvent {
 		RedDragonFireProc.tryApply(player, target, combatRandom(),
 			procDamage -> inflictAuxiliaryTrueDamage(
 				hitter, target, procDamage,com.openrsc.server.model.combat.CombatHarmNature.MAGICAL));
-		final String dragonBreathProc = player.getAttribute("dragon_breath_armor_proc", "");
-		if ("black".equals(dragonBreathProc) || "king_black".equals(dragonBreathProc)) {
+		final String dragonBreathProc = damage > 0 ? player.getAttribute("dragon_breath_armor_proc", "") : "";
+		player.removeAttribute("dragon_breath_armor_proc");
+		if ("black".equals(dragonBreathProc)) {
 			player.getUpdateFlags().setCombatEffect(new CombatEffect(player, CombatEffect.DRAGON_BREATH));
 		}
 		BlackDragonBreathFollowup.tryApply(player, dragonBreathProc,
 			combatRandom(), procDamage -> inflictAuxiliaryTrueDamage(
 				hitter, target, procDamage,com.openrsc.server.model.combat.CombatHarmNature.MAGICAL));
 		KingBlackDragonBreathFollowup.tryApply(player, target, dragonBreathProc,
-			combatRandom(), procDamage -> inflictAuxiliaryTrueDamage(
-				hitter, target, procDamage,com.openrsc.server.model.combat.CombatHarmNature.MAGICAL));
-		ElderGreenDragonArmorProc.tryApply(player, damage, combatRandom(),
-			procDamage -> ElderGreenDragonArmorEffect.applyProc(
-				player, target, procDamage));
+			combatRandom(), procDamage -> inflictAuxiliaryMagicDamage(
+				hitter, target, procDamage));
 	}
 
 	private void applyHellsInfernoSplash(final Player player, final Npc primaryTarget,

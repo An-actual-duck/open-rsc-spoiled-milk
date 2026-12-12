@@ -20,10 +20,16 @@ Frozen scale (item 3487) already drops in development. Use its guaranteed 1–3 
 ## Boss and equipment progression
 
 1. **Finish Mystic Blue first.** Preserve its ice magic around the boss and shield-mitigated frost breath with Slow. Place the tier-12 Ice Crystal Tree on the mountain summit under its guard. Use the tree's wood for the Ice Crystal Bow and Frozen scales for its matching arrows. Test the encounter and harvest route together with the mountain.
-2. **Rework King Black next, provisionally.** Build the attack update around this version's two heads. Give the boss a poison identity and redesign its armor around a poison build. Pair poison arrows with acid magic and the proposed Toxic Bow. The ordinary Black Dragon supplies the same scales without requiring a boss encounter. Specific attacks and armor bonuses still need design.
+2. **Rework King Black next, provisionally.** Build the attack update around this version's two heads. Give the boss a poison identity and redesign its armor around a poison build. Pair poison arrows with acid magic and the proposed Toxic Bow. The ordinary Black Dragon supplies the same scales without requiring a boss encounter. The boss attacks still need design. The armor bonus is implemented below.
 3. **Keep Elder Green as the fire source during the transition.** Add the scale drop and green arrowheads. When arrow combat ships, green arrows apply player Burn and can proc fire magic. Keep the Elder's existing boss breath behavior during this stage. The Ember Bow is the proposed fire partner. Its crafting source remains open.
 4. **Introduce the red boss and move the fire role.** Give red the burn theme, fire magic arrow proc and Ember Bow pairing. Plan a red scale and arrowhead route before retiring green as the fire source. Red's name, attacks, drop quantities, armor and bow materials are undecided.
 5. **Move Elder Green to earth at the same handoff.** Align its attacks and gear with green dragons. Pair green arrows with earth magic and the proposed Terra Bow. Decide the earth status, set bonus and bow materials separately. Poison stays with black and Slow stays with blue.
+
+### King Black and Elder Green hide armor
+
+- King Black keeps its 40% base proc, 20 poison power and 40 cap. It rolls 0–10 magic damage with Acid VFX 8 at the target’s middle. Corrosion advances poison from eight to seven ticks for the current poison event, shown as “10% faster”. Repeat procs do not stack. Random water, earth and fire debuffs are retired.
+- Elder Green replaces its offensive breath with Burn I on adjacent attackers, including settled zero hits. Burn reduces direct attack damage by 20%. Provisionally it deals one damage every two ticks for five pulses. Refreshes preserve the next pulse. Each pulse within one tile of the equipped owner has a 5% chance to deal one shared 0–5 roll to the burning enemy and eligible enemies within one tile of it.
+- Move this fire set bonus to red gear at the earth transition. General player Burn duration, removal and arrow rules remain open. Neither boss’s own attacks change with the armor.
 
 ### Mystic Blue Dragon hide armor
 
@@ -49,7 +55,6 @@ Bow names apart from Ice Crystal are proposals. Matching bows may eventually be 
 - Resolve the ranged hit, status application and bonus magic hit as distinct outcomes. Decide whether the status is guaranteed, whether the magic roll depends on the status, and which rolls require a successful damaging hit. Give the bonus hit its own element, resistance handling and damage credit. Prevent bonus damage and periodic ticks from triggering another arrow proc.
 - **Player Burn** should deal rapid periodic damage and have a mechanic that distinguishes it from faster poison. One option to test is a short burn that intensifies on repeat hits and then expires, with a cap so sustained fire cannot stack indefinitely. This is a proposal. Decide mitigation, duration, refresh, stacking, cleansing and interaction with poison before tuning damage.
 - **Elder boss burn** is a separate breath-style true damage source. Never copy its defense bypass into player Burn. The fire magic hit is also separate from the periodic damage.
-- **Existing Elder armor** already has its own player-owned Elder Breath and burn logic. Audit it separately. Decide which behavior moves to red gear, which becomes earth-themed and whether any existing player effect should adopt the new Burn rules. Keep current gear behavior intact until that decision.
 - Set arrow Slow strength and duration independently of Mystic breath. Set poison strength and duration independently of the acid hit. Test both against existing effects, immunity and refresh rules.
 
 ## Implementation checkpoints

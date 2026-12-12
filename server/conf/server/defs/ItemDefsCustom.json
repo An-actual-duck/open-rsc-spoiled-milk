@@ -16057,7 +16057,7 @@
     {
       "id": 1950,
       "name": "Elder-green-dragon-hide coif",
-      "description": "Coif made from elder green dragon leather. Full set: 60% chance for Elder Breath, dealing up to 10 true damage to the primary target, half that actual damage within 2 tiles, then 1 burn damage for 5 pulses.",
+      "description": "Coif made from elder green dragon leather. Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -16080,7 +16080,7 @@
     {
       "id": 1951,
       "name": "Elder-green-dragon-hide gloves",
-      "description": "Gloves made from elder green dragon leather. Full set: 60% chance for Elder Breath, dealing up to 10 true damage to the primary target, half that actual damage within 2 tiles, then 1 burn damage for 5 pulses.",
+      "description": "Gloves made from elder green dragon leather. Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -16103,7 +16103,7 @@
     {
       "id": 1952,
       "name": "Elder-green-dragon-hide boots",
-      "description": "Boots made from elder green dragon leather. Full set: 60% chance for Elder Breath, dealing up to 10 true damage to the primary target, half that actual damage within 2 tiles, then 1 burn damage for 5 pulses.",
+      "description": "Boots made from elder green dragon leather. Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -16126,7 +16126,7 @@
     {
       "id": 1953,
       "name": "Elder-green-dragon-hide chaps",
-      "description": "Chaps made from elder green dragon leather. Full set: 60% chance for Elder Breath, dealing up to 10 true damage to the primary target, half that actual damage within 2 tiles, then 1 burn damage for 5 pulses.",
+      "description": "Chaps made from elder green dragon leather. Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -16149,7 +16149,7 @@
     {
       "id": 1954,
       "name": "Elder-green-dragon-hide cuirass",
-      "description": "Cuirass made from elder green dragon leather. Full set: 60% chance for Elder Breath, dealing up to 10 true damage to the primary target, half that actual damage within 2 tiles, then 1 burn damage for 5 pulses.",
+      "description": "Cuirass made from elder green dragon leather. Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -46952,7 +46952,7 @@
     {
       "id": 3313,
       "name": "King-black-dragon-hide coif",
-      "description": "Full KBD-hide set: 40% chance for True Dragon's Breath: up to 10 bonus damage, 20 poison (max 40), and one elemental debuff.",
+      "description": "Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -46975,7 +46975,7 @@
     {
       "id": 3314,
       "name": "King-black-dragon-hide gloves",
-      "description": "Full KBD-hide set: 40% chance for True Dragon's Breath: up to 10 bonus damage, 20 poison (max 40), and one elemental debuff.",
+      "description": "Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -46998,7 +46998,7 @@
     {
       "id": 3315,
       "name": "King-black-dragon-hide boots",
-      "description": "Full KBD-hide set: 40% chance for True Dragon's Breath: up to 10 bonus damage, 20 poison (max 40), and one elemental debuff.",
+      "description": "Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47021,7 +47021,7 @@
     {
       "id": 3316,
       "name": "King-black-dragon-hide chaps",
-      "description": "Full KBD-hide set: 40% chance for True Dragon's Breath: up to 10 bonus damage, 20 poison (max 40), and one elemental debuff.",
+      "description": "Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47044,7 +47044,7 @@
     {
       "id": 3317,
       "name": "King-black-dragon-hide cuirass",
-      "description": "Full KBD-hide set: 40% chance for True Dragon's Breath: up to 10 bonus damage, 20 poison (max 40), and one elemental debuff.",
+      "description": "Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,

@@ -105,6 +105,12 @@ public final class SlayerMovementPreviewFixture {
 		SpellAnimationCatalog catalog = new SpellAnimationCatalog(false);
 		SpellAnimationFrames frames = new SpellAnimationFrames();
 		frames.load(catalog, loader);
+		SpellAnimation acid = catalog.projectiles.get(50);
+		require(EntityHandler.getProjectileDef(50).id == 50 && frames.containsSequence(acid), "packaged KBD acid");
+		SpellAnimation.Step splash = acid.steps.get(0);
+		require(splash.type == SpellAnimation.Type.ON_ENTITY && splash.start == SpellAnimation.Anchor.TARGET_MIDDLE
+			&& splash.end == splash.start && splash.sheet.count == 21 && splash.sheet.path.endsWith("Acid VFX 08(48x48).png"),
+			"acid follows the target center");
 		SpellAnimation ice = catalog.projectiles.get(49);
 		require(EntityHandler.getProjectileDef(49).id == 49 && frames.containsSequence(ice), "packaged dragon ice");
 		SpellAnimation.Step step = ice.steps.get(0);

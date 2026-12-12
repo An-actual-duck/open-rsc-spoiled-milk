@@ -44,6 +44,11 @@ public class PoisonEvent extends GameTickEvent {
 			? provenance.getSourceId() : null;
 	}
 
+	/** Corrosion lasts for this poison event only. Do not restart or stack its countdown. */
+	public void corrode() {
+		shortenIntervalByOneTick(TICK_DELAY);
+	}
+
 	@Override
 	public void run() {
 		if (mob.isNpc() && !((Npc) mob).canReceivePoison()) {
