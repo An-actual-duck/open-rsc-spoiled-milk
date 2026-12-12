@@ -14,6 +14,11 @@ import com.openrsc.server.util.rsc.MessageType;
 
 public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn> {
 
+	static boolean bankInteractionBlocked(Player player) {
+		return player.isBusy() || player.isRanging() || player.getTrade().isTradeActive()
+			|| player.getDuel().isDuelActive() || player.inCombat();
+	}
+
 	public void process(BankStruct payload, Player player) throws Exception {
 
 		//Restrict access to Ultimate Ironmen
@@ -23,9 +28,7 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 			return;
 		}
 
-		//Make sure they can't access the bank while busy
-		if (player.isBusy() || player.isRanging() || player.getTrade().isTradeActive()
-			|| player.getDuel().isDuelActive() || player.inCombat()) {
+		if (bankInteractionBlocked(player)) {
 			player.resetBank();
 			return;
 		}
@@ -75,7 +78,7 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 					}
 				}
 
-				player.getBank().withdrawItemToInventory(catalogID, amount, wantsNotes);
+				player.getBank().withdrawItemToInventory(catalogID, amount, wantsNotes, true, payload.sourceSlot);
 				break;
 			case BANK_DEPOSIT:
 				catalogID = payload.catalogID;
@@ -87,7 +90,11 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 					return;
 				}
 
-				player.getBank().depositItemFromInventory(catalogID, amount, true);
+				if (payload.sourceSlot >= 0) {
+					player.getBank().depositItemFromInventorySlot(payload.sourceSlot, catalogID, payload.noted, amount);
+				} else {
+					player.getBank().depositItemFromInventory(catalogID, amount, true);
+				}
 				break;
 			case BANK_DEPOSIT_ALL_FROM_INVENTORY:
 				if (!player.getConfig().WANT_CUSTOM_BANKS) {

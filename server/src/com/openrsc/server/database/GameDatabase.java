@@ -18,6 +18,7 @@ import com.openrsc.server.external.SkillDef;
 import com.openrsc.server.model.Point;
 import com.openrsc.server.model.container.BankPreset;
 import com.openrsc.server.model.container.Equipment;
+import com.openrsc.server.model.container.Inventory;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.UnregisterForcefulness;
 import com.openrsc.server.model.entity.npc.Npc;
@@ -844,19 +845,24 @@ public abstract class GameDatabase {
 	}
 
 	public void savePlayerInventory(Player player) throws GameDatabaseException {
-		final int invSize = player.getCarriedItems().getInventory().size();
-		final PlayerInventory[] inventory = new PlayerInventory[invSize];
-
-		for (int i = 0; i < invSize; i++) {
-			inventory[i] = new PlayerInventory();
-			inventory[i].itemId = player.getCarriedItems().getInventory().get(i).getItemId();
-			inventory[i].item = player.getCarriedItems().getInventory().get(i);
-			inventory[i].wielded = player.getCarriedItems().getInventory().get(i).isWielded();
-			inventory[i].slot = i;
-			inventory[i].amount = player.getCarriedItems().getInventory().get(i).getAmount();
-			inventory[i].noted = player.getCarriedItems().getInventory().get(i).getNoted();
-			inventory[i].catalogID = player.getCarriedItems().getInventory().get(i).getCatalogId();
-			inventory[i].durability = player.getCarriedItems().getInventory().get(i).getItemStatus().getDurability();
+		final Inventory carried = player.getCarriedItems().getInventory();
+		final PlayerInventory[] inventory;
+		synchronized (carried.getItems()) {
+			int[] slots = carried.displaySlots();
+			inventory = new PlayerInventory[slots.length];
+			for (int i = 0; i < slots.length; i++) {
+				Item item = carried.get(i);
+				PlayerInventory entry = new PlayerInventory();
+				entry.itemId = item.getItemId();
+				entry.item = item;
+				entry.wielded = item.isWielded();
+				entry.slot = slots[i];
+				entry.amount = item.getAmount();
+				entry.noted = item.getNoted();
+				entry.catalogID = item.getCatalogId();
+				entry.durability = item.getItemStatus().getDurability();
+				inventory[i] = entry;
+			}
 		}
 
 		savePlayerInventory(player.getDatabaseID(), inventory);

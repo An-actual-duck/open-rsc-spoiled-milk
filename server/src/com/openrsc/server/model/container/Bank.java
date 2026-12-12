@@ -375,26 +375,25 @@ public class Bank {
 
 			if (bankItem == null) return false;
 
-			final int amountToRemove = Math.min(amount, bankItem.getAmount());
-			final int displaySlot = findDisplaySlotByIdentity(bankItem);
-			final boolean removingPinnedItem = displaySlot >= 0
-				&& getDisplaySlotInternal(displaySlot).isPinned();
-
-			if (amountToRemove == bankItem.getAmount()) {
-				this.list.remove(bankItemIndex);
-				if (!removingPinnedItem && displaySlot >= 0) {
-					shiftPinsAfterRemovedDisplaySlot(displaySlot);
-				}
-				normalizePinnedSlots();
-				persistPinnedSlots();
-				updateCustomBankOrSlot(updateClient, bankItemIndex, bankItem, 0);
-			} else {
-				bankItem.setAmount(bankItem.getAmount() - amountToRemove);
-
-				updateCustomBankOrSlot(updateClient, bankItemIndex, bankItem, bankItem.getAmount());
-			}
-
+			removeStack(bankItemIndex, bankItem, amount, updateClient);
 			return true;
+		}
+	}
+
+	private void removeStack(int bankItemIndex, Item bankItem, int amount, boolean updateClient) {
+		final int amountToRemove = Math.min(amount, bankItem.getAmount());
+		final int displaySlot = findDisplaySlotByIdentity(bankItem);
+		final boolean removingPinnedItem = displaySlot >= 0 && getDisplaySlotInternal(displaySlot).isPinned();
+
+		if (amountToRemove == bankItem.getAmount()) {
+			list.remove(bankItemIndex);
+			if (!removingPinnedItem && displaySlot >= 0) shiftPinsAfterRemovedDisplaySlot(displaySlot);
+			normalizePinnedSlots();
+			persistPinnedSlots();
+			updateCustomBankOrSlot(updateClient, bankItemIndex, bankItem, 0);
+		} else {
+			bankItem.setAmount(bankItem.getAmount() - amountToRemove);
+			updateCustomBankOrSlot(updateClient, bankItemIndex, bankItem, bankItem.getAmount());
 		}
 	}
 
@@ -560,15 +559,13 @@ public class Bank {
 		}
 	}
 
-	public boolean swap(int slot, int to) {
-		synchronized(list) {
-			return rearrangeDisplaySlots(slot, to, false);
-		}
-	}
-
-	public boolean insert(int slot, int to) {
-		synchronized(list) {
-			return rearrangeDisplaySlots(slot, to, true);
+	public boolean reorder(int from, int to, boolean insert, int expectedCatalogId) {
+		synchronized (list) {
+			if (expectedCatalogId >= 0) {
+				DisplaySlot source = getDisplaySlotInternal(from);
+				if (source == null || source.getCatalogId() != expectedCatalogId) return false;
+			}
+			return rearrangeDisplaySlots(from, to, insert);
 		}
 	}
 
@@ -655,22 +652,37 @@ public class Bank {
 
 	public void withdrawItemToInventory(final Integer catalogID, final Integer requestedAmount,
 										final Boolean wantsNotes, final boolean updateClient) {
+		withdrawItemToInventory(catalogID, requestedAmount, wantsNotes, updateClient, -1);
+	}
+
+	public void withdrawItemToInventory(final int catalogID, final int requestedAmount,
+										final boolean wantsNotes, final boolean updateClient, final int sourceSlot) {
+		if (requestedAmount <= 0) return;
 		synchronized (this.list) {
 			synchronized (this.player.getCarriedItems().getInventory().getItems()) {
-				if (this.list.isEmpty()) return;
-
 				Item bankItem = null;
-
-				for (int i = this.list.size() - 1; i >= 0; i--) {
-					final Item item = this.list.get(i);
-
-					if (item.getCatalogId() == catalogID) {
-						bankItem = item;
-						break;
+				int bankIndex = -1;
+				if (sourceSlot >= 0) {
+					DisplaySlot source = getDisplaySlotInternal(sourceSlot);
+					if (source == null || source.getItem() == null || source.getCatalogId() != catalogID) return;
+					bankItem = source.getItem();
+					for (int i = 0; i < list.size(); i++) {
+						if (list.get(i) == bankItem) {
+							bankIndex = i;
+							break;
+						}
+					}
+				} else {
+					for (int i = list.size() - 1; i >= 0; i--) {
+						if (list.get(i).getCatalogId() == catalogID) {
+							bankIndex = i;
+							bankItem = list.get(i);
+							break;
+						}
 					}
 				}
 
-				if (bankItem == null) return;
+				if (bankIndex < 0) return;
 
 				int amountToWithdraw = Math.min(requestedAmount, bankItem.getAmount());
 
@@ -688,8 +700,8 @@ public class Bank {
 				boolean limitedSlots = false;
 
 				if (requiredInventorySlots > freeInventorySlots) {
-					if (itemDef.isStackable() || withdrawNoted) {
-						this.player.message("You don't have room to hold everything!");
+					if (freeInventorySlots == 0 || itemDef.isStackable() || withdrawNoted) {
+						this.player.message("You don't have enough inventory space.");
 						return;
 					}
 
@@ -702,12 +714,12 @@ public class Bank {
 				item.getItemStatus().setDurability(bankItem.getItemStatus().getDurability());
 
 				if (this.player.isUsingCustomClient()) {
-					if (!this.remove(item, updateClient)) return;
-
+					if (player.getWorld().getPlayer(DataConversions.usernameToHash(player.getUsername())) == null) return;
+					removeStack(bankIndex, bankItem, amountToWithdraw, updateClient);
 					this.addToInventory(item, itemDef, amountToWithdraw, updateClient);
 
-					if (limitedSlots && requestedAmount > amountToWithdraw)
-						this.player.message("You don't have room to hold everything!");
+					if (limitedSlots)
+						this.player.message("You don't have enough inventory space to withdraw that many.");
 
 					return;
 				}
@@ -731,6 +743,56 @@ public class Bank {
 					LOGGER.error(e.getMessage(), e);
 					this.removeFromInventory(item, itemDef, amountToWithdraw, updateClient);
 				}
+			}
+		}
+	}
+
+	public void depositItemFromInventorySlot(int slot, int catalogId, boolean noted, int requestedAmount) {
+		Inventory inventory = player.getCarriedItems().getInventory();
+		synchronized (list) {
+			synchronized (inventory.getItems()) {
+				Item source = inventory.get(slot);
+				if (!inventory.isValidSlot(slot) || source == null || source.getCatalogId() != catalogId
+					|| source.getNoted() != noted || requestedAmount <= 0) return;
+				ItemDefinition def = source.getDef(player.getWorld());
+				if (def == null) return;
+
+				int amount = Math.min(requestedAmount, inventory.countId(catalogId, Optional.of(noted)));
+				Item bankItem = source.copy();
+				bankItem.setWielded(false);
+				bankItem.setNoted(false);
+
+				int bankAmount = amount;
+				if (player.getConfig().WANT_CERT_DEPOSIT && player.getAttribute("swap_cert", false)) {
+					int uncertedId = uncertedID(catalogId);
+					if (uncertedId != catalogId) {
+						amount = Math.min(amount, Integer.MAX_VALUE / 5);
+						bankAmount = amount * 5;
+						bankItem.setCatalogId(uncertedId);
+					}
+				}
+				bankItem.setAmount(bankAmount);
+				if (!canHold(bankItem)) {
+					player.message("You don't have room for that in your bank");
+					return;
+				}
+				List<Item> transfers = new ArrayList<>();
+				int remaining = amount;
+				int size = inventory.size();
+				// Take the clicked instance first, then fill the request from matching slots.
+				for (int index = size; index >= 0 && remaining > 0; index--) {
+					if (index == slot) continue;
+					Item candidate = index == size ? source : inventory.get(index);
+					if (candidate.getCatalogId() != catalogId || candidate.getNoted() != noted) continue;
+					int quantity = Math.min(remaining, candidate.getAmount());
+					if (candidate.getItemId() == -1 || quantity < 1
+						|| (!noted && !def.isStackable() && quantity != candidate.getAmount())) return;
+					transfers.add(copyItemForTransfer(candidate, quantity, noted));
+					remaining -= quantity;
+				}
+				if (remaining > 0 || !add(bankItem, true)) return;
+				for (Item transfer : transfers) inventory.remove(transfer, false);
+				ActionSender.sendInventory(player);
 			}
 		}
 	}

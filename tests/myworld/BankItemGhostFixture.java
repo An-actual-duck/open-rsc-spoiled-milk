@@ -1,0 +1,201 @@
+package orsc;
+
+import com.openrsc.client.entityhandling.EntityHandler;
+import com.openrsc.client.entityhandling.defs.ItemDef;
+import com.openrsc.client.entityhandling.instances.Item;
+import com.openrsc.client.model.Sprite;
+import com.openrsc.interfaces.misc.CustomBankInterface;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import orsc.buffers.RSBuffer_Bits;
+import orsc.enumerations.InputXAction;
+import orsc.graphics.two.MudClientGraphics;
+import sun.misc.Unsafe;
+
+/** Exercises desktop item capture and checks the real client raster for the held sprite. */
+public final class BankItemGhostFixture {
+	private static final int WIDTH = 960;
+	private static final int HEIGHT = 540;
+	private static final int BACKGROUND = 0x182634;
+	private static final int ITEM_ID = 1;
+
+	public static void main(String[] args) throws Exception {
+		Path root = Paths.get(args[0]);
+		Config.F_CACHE_DIR = root.resolve("Client_Base/Cache").toString();
+		Config.S_WANT_CUSTOM_BANKS = true;
+		Config.S_WANT_CUSTOM_SPRITES = false;
+		Config.S_WANT_EQUIPMENT_TAB = false;
+		Config.C_CUSTOM_UI = false;
+
+		method(FloatingHitSplatFixture.class, "fonts", Path.class).invoke(null, root);
+		method(EntityHandler.class, "loadGUIParts").invoke(null);
+		ItemDef definition = new ItemDef("Ghost test item", "", 0, "items:0", ITEM_ID);
+		method(EntityHandler.class, "addItemDefinition", ItemDef.class).invoke(null, definition);
+
+		MudClientGraphics surface = new MudClientGraphics(WIDTH, HEIGHT, 7000);
+		surface.loadSprite(mudclient.spriteMedia, "media");
+		int[] pixels = new int[48 * 32];
+		Arrays.fill(pixels, 0xFF00FF);
+		surface.sprites[mudclient.spriteItem] = new Sprite(pixels, 48, 32);
+
+		Unsafe allocator = (Unsafe) field(Unsafe.class, "theUnsafe").get(null);
+		mudclient client = (mudclient) allocator.allocateInstance(mudclient.class);
+		client.setSurface(surface);
+		client.inputX_Action = InputXAction.ACT_0;
+		field(mudclient.class, "externalAssetLoader").set(client, new ClientExternalAssetLoader(root, BankItemGhostFixture.class));
+		field(mudclient.class, "gameWidth").setInt(client, WIDTH);
+		field(mudclient.class, "gameHeight").setInt(client, HEIGHT - 12);
+		field(mudclient.class, "m_cl").setInt(client, 30);
+		field(mudclient.class, "inventoryCapacity").setInt(client, 30);
+		field(mudclient.class, "inventoryItemCount").setInt(client, 1);
+		Item[] inventory = new Item[Config.S_PLAYER_INVENTORY_SLOTS];
+		Arrays.setAll(inventory, index -> new Item());
+		field(mudclient.class, "inventory").set(client, inventory);
+		checkSlotPackets(client);
+
+		CustomBankInterface bank = new CustomBankInterface(client);
+		bank.addBank(0, ITEM_ID, 1, false);
+		field(mudclient.class, "bank").set(client, bank);
+		Method drawInventory = method(mudclient.class, "drawUiTab1", int.class, boolean.class);
+		for (boolean preview : new boolean[]{false, true}) {
+			ChatPanelLayout chat = preview ? new ChatPanelLayout(WIDTH, HEIGHT, GameInterfaceSettings.Size.STANDARD,
+				GameInterfaceSettings.TextSize.STANDARD, 14, 14, 50) : null;
+			field(mudclient.class, "chatLayout").set(client, chat);
+			client.setInventoryDisplaySlots(null);
+			client.setShowDialogBank(true);
+			bank.onRender();
+			for (int mode = 0; mode < (preview ? 1 : 3); mode++) {
+				field(CustomBankInterface.class, "organizeMode").setInt(bank, mode);
+				checkBankGhost(client, bank, surface, "bankItemGrid", "bank stock", preview);
+				checkBankGhost(client, bank, surface, "carriedItemGrid", "bank backpack", preview);
+			}
+			int[] positions = new int[Config.S_PLAYER_INVENTORY_SLOTS];
+			positions[0] = 2;
+			client.setInventoryDisplaySlots(positions);
+			check(client.inventoryIndexAtCell(0) == -1 && client.inventoryIndexAtCell(2) == 0,
+				"empty cells are distinct from packed item indexes");
+			checkBankGhost(client, bank, surface, "carriedItemGrid", "bank backpack with a gap", preview, 2);
+			client.setShowDialogBank(false);
+			field(mudclient.class, "inventoryDragPanelDrawn").setBoolean(client, true);
+			drawInventory.invoke(client, -15252, false);
+			ItemSlotGrid grid = (ItemSlotGrid) field(mudclient.class, "draggableInventory").get(client);
+			positionPointer(client, grid, 2);
+			render(surface, () -> drawInventory.invoke(client, -15252, false));
+			check(!hasGhost(surface, client), "backpack before press");
+			check(client.beginInventoryPress(client.mouseX, client.mouseY), "capture backpack press");
+			Thread.sleep(210);
+			render(surface, () -> drawInventory.invoke(client, -15252, false));
+			check(hasGhost(surface, client), "backpack ghost, preview=" + preview);
+			movePointer(client);
+			render(surface, () -> drawInventory.invoke(client, -15252, false));
+			check(hasGhost(surface, client), "backpack ghost follows pointer outside the grid");
+			client.endInventoryPress(-1, -1);
+			render(surface, () -> drawInventory.invoke(client, -15252, false));
+			check(!hasGhost(surface, client), "backpack release clears ghost");
+		}
+		System.out.println("PASS: held item centered on the pointer in the bank and backpack in both desktop layouts");
+	}
+
+	private static void checkSlotPackets(mudclient client) throws Exception {
+		PacketHandler packets = new PacketHandler(client);
+		applyInventoryPacket(packets, "updateInventory", 0x81, 2, 0, ITEM_ID, 0, 0);
+		check(client.inventoryIndexAtCell(0) == -1 && client.inventoryIndexAtCell(2) == 0,
+			"full snapshot supplies the physical cell");
+		applyInventoryPacket(packets, "updateInventoryItem", 0x81, 6, 0, ITEM_ID, 0);
+		check(client.inventoryIndexAtCell(2) == 0 && client.inventoryIndexAtCell(6) == 1,
+			"incremental pickup uses the server's cell");
+		applyInventoryPacket(packets, "removeInventoryItem", 0);
+		check(client.inventoryIndexAtCell(2) == -1 && client.inventoryIndexAtCell(6) == 0,
+			"removing a packed index leaves all other items in their cells");
+	}
+
+	private static void applyInventoryPacket(PacketHandler packets, String opcode, int... values) throws Exception {
+		RSBuffer_Bits payload = new RSBuffer_Bits(values.length);
+		for (int value : values) payload.putByte(value);
+		payload.packetEnd = 0;
+		field(PacketHandler.class, "packetsIncoming").set(packets, payload);
+		method(PacketHandler.class, opcode).invoke(packets);
+	}
+
+	private static void checkBankGhost(mudclient client, CustomBankInterface bank, MudClientGraphics surface,
+		String gridField, String label, boolean preview) throws Exception {
+		checkBankGhost(client, bank, surface, gridField, label, preview, 0);
+	}
+
+	private static void checkBankGhost(mudclient client, CustomBankInterface bank, MudClientGraphics surface,
+		String gridField, String label, boolean preview, int cell) throws Exception {
+		positionPointer(client, (ItemSlotGrid) field(CustomBankInterface.class, gridField).get(bank), cell);
+		render(surface, bank::onRender);
+		check(!hasGhost(surface, client), label + " before press");
+		check(bank.beginItemPress(client.mouseX, client.mouseY), "capture " + label + " press");
+		render(surface, bank::onRender);
+		check(!hasGhost(surface, client), label + " before hold");
+		Thread.sleep(210);
+		render(surface, bank::onRender);
+		check(hasGhost(surface, client), label + " ghost, preview=" + preview);
+		movePointer(client);
+		render(surface, bank::onRender);
+		check(hasGhost(surface, client), label + " ghost follows pointer outside the grid");
+		bank.endItemPress(-1, -1);
+		render(surface, bank::onRender);
+		check(!hasGhost(surface, client), label + " release clears ghost");
+	}
+
+	private static void positionPointer(mudclient client, ItemSlotGrid grid, int cell) throws Exception {
+		check(grid != null, "draw registered an item grid");
+		int width = field(ItemSlotGrid.class, "cellWidth").getInt(grid);
+		int height = field(ItemSlotGrid.class, "cellHeight").getInt(grid);
+		int columns = field(ItemSlotGrid.class, "columns").getInt(grid);
+		client.mouseX = field(ItemSlotGrid.class, "left").getInt(grid) + (cell % columns + 1) * width - 4;
+		client.mouseY = field(ItemSlotGrid.class, "top").getInt(grid) + (cell / columns + 1) * height - 4;
+	}
+
+	private static void movePointer(mudclient client) {
+		client.mouseX = 80;
+		client.mouseY = 130;
+	}
+
+	private static boolean hasGhost(MudClientGraphics surface, mudclient client) {
+		int x = client.mouseX;
+		int y = client.mouseY;
+		return isGhostPixel(surface, x, y)
+			&& isGhostPixel(surface, x - 4, y - 4)
+			&& isGhostPixel(surface, x + 4, y + 4);
+	}
+
+	private static boolean isGhostPixel(MudClientGraphics surface, int x, int y) {
+		int pixel = surface.pixelData[y * WIDTH + x];
+		int red = pixel >> 16 & 255;
+		int blue = pixel & 255;
+		return red > 140 && red < 250 && (pixel >> 8 & 255) < 100 && blue > 140 && blue < 250;
+	}
+
+	private static void render(MudClientGraphics surface, Draw draw) throws Exception {
+		Arrays.fill(surface.pixelData, BACKGROUND);
+		surface.clearClip();
+		draw.run();
+	}
+
+	private interface Draw {
+		void run() throws Exception;
+	}
+
+	private static void check(boolean condition, String message) {
+		if (!condition) throw new AssertionError(message);
+	}
+
+	private static Field field(Class<?> owner, String name) throws Exception {
+		Field value = owner.getDeclaredField(name);
+		value.setAccessible(true);
+		return value;
+	}
+
+	private static Method method(Class<?> owner, String name, Class<?>... parameters) throws Exception {
+		Method value = owner.getDeclaredMethod(name, parameters);
+		value.setAccessible(true);
+		return value;
+	}
+}

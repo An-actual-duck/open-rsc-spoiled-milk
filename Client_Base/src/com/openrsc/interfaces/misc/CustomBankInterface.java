@@ -8,6 +8,8 @@ import orsc.Config;
 import orsc.enumerations.InputXAction;
 import orsc.enumerations.MessageType;
 import orsc.InterfacePalette;
+import orsc.ItemDrag;
+import orsc.ItemSlotGrid;
 import orsc.graphics.gui.InputXPrompt;
 import orsc.mudclient;
 import orsc.util.BankUtil;
@@ -16,6 +18,8 @@ import orsc.util.GenUtil;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static orsc.Config.*;
 import static orsc.net.Opcodes.Out.ITEM_REMOVE_TO_BANK;
@@ -46,12 +50,25 @@ public final class CustomBankInterface extends BankInterface {
 	private boolean saveXAmount = false;
 	private boolean rightClickMenu;
 	private int organizeMode = 0;
+	private boolean insertBankItems;
+	private static final int[] TRANSFER_AMOUNTS = {1, 5, 10, 0, Integer.MAX_VALUE};
+	private int quantityMode;
+	private WorkspaceItem workspaceSelection;
+	private WorkspaceItem pressedItem;
+	private long itemPressedAt;
+	private boolean itemHeld;
+	private boolean desktopItemPress;
+	private BankRelease desktopRelease;
+	private ItemSlotGrid bankItemGrid;
+	private ItemSlotGrid carriedItemGrid;
+	private ArrayList<BankItem> visibleStock;
+	private boolean pointerOverBankStock;
+	private int hoveredBankSlot = -1;
+	private int hoveredCarriedSlot = -1;
 	private boolean equipmentMode = false;
 	private boolean presetMode = false;
 	private int rightClickMenuX;
 	private int rightClickMenuY;
-	private int draggingInventoryID = -1;
-	private int draggingBankSlot = -1;
 	private boolean swapNoteMode;
 	private boolean swapCertMode;
 	private int x, y;
@@ -227,6 +244,7 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	private void handleLegacyBankControls(int modeWidth, int modeOffset) {
+		if (pressedItem != null) return;
 		boolean filterPanelVisible = filterPanelDocked || filterDrawerOpen;
 		if (mc.getMouseClick() != 0 || mc.getMouseButtonDownTime() >= 0) {
 			boolean insideBank = mc.getMouseX() >= x && mc.getMouseX() <= x + width
@@ -287,7 +305,7 @@ public final class CustomBankInterface extends BankInterface {
 		}
 	}
 
-	private void drawLegacyStockTile(BankItem bankItem, ItemDef bankDef, int drawX, int drawY, boolean filtersActive) {
+	private void drawLegacyStockTile(BankItem bankItem, ItemDef bankDef, int drawX, int drawY) {
 		int boxColour = 0xd0d0d0;
 		int boxColourGreyed = 0x101010;
 		if (!equipmentMode || (equipmentMode && bankDef != null && bankDef.isWieldable()))
@@ -301,37 +319,10 @@ public final class CustomBankInterface extends BankInterface {
 			mc.getSurface().drawBoxBorder(drawX, 50, drawY, 35, 0xFFD24A);
 		}
 
-		/* Drawing Item Sprites */
-
-		// Dragging items
-		if (draggingBankSlot != -1 && !filtersActive) {
-			ItemDef def = bankItems.get(draggingBankSlot).getItem().getItemDef();
-			if (bankItems.get(draggingBankSlot).getItem().getNoted()) {
-				if (S_WANT_CERT_AS_NOTES) {
-					mc.getSurface().drawSpriteClipping(mc.spriteSelect(EntityHandler.noteDef),
-						mc.getMouseX(), mc.getMouseY(), 48, 32, EntityHandler.noteDef.getPictureMask(), 0,
-						EntityHandler.noteDef.getBlueMask(), false, 0, 1);
-					mc.getSurface().drawSpriteClipping(mc.spriteSelect(def),
-						mc.getMouseX() + 7, mc.getMouseY() + 8, 29, 19,
-						def.getPictureMask(), 0,
-						def.getBlueMask(),false, 0, 1);
-				} else {
-					mc.getSurface().drawSpriteClipping(mc.spriteSelect(EntityHandler.certificateDef),
-						mc.getMouseX(), mc.getMouseY(), 48, 32, EntityHandler.certificateDef.getPictureMask(), 0,
-						EntityHandler.certificateDef.getBlueMask(), false, 0, 1);
-				}
-			} else {
-				mc.getSurface().drawSpriteClipping(mc.spriteSelect(def),
-					mc.getMouseX(), mc.getMouseY(), 48, 32, def.getPictureMask(), 0,
-					def.getBlueMask(), false, 0, 1);
-			}
-			drawString(mudclient.formatStackAmount(bankItems.get(draggingBankSlot).getItem().getAmount()), mc.getMouseX(), mc.getMouseY(), 1, 65280);
-		}
-
 		// Noted Items
 		if (bankItem.getItem().getCatalogID() != -1) {
 			ItemDef def = bankItem.getItem().getItemDef();
-			if (draggingBankSlot != bankItem.bankID) {
+			if (!isDraggingItem(true, bankItem.bankID)) {
 				final int itemTint = bankItem.isPlaceholder()
 					? 0x60FFFFFF
 					: (equipmentMode && !def.isWieldable()) ? 0x60FFFFFF : 0xFFFFFFFF;
@@ -370,8 +361,9 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	@Override
-	public boolean onRender() {
+	public synchronized boolean onRender() {
 		if (!Config.S_WANT_CUSTOM_BANKS) return super.onRender();
+		bankItemGrid = carriedItemGrid = null;
 
 		BankWorkspaceLayout view = usesWorkspace() ? workspace.begin(S_WANT_BANK_PRESETS, S_WANT_BANK_NOTES) : null;
 		if (view != null) {
@@ -417,7 +409,10 @@ public final class CustomBankInterface extends BankInterface {
 		int modeWidth = Config.S_WANT_EQUIPMENT_TAB ? 55 : 75;
 		int modeOffset = x + (Config.S_WANT_EQUIPMENT_TAB ? 162 : 112);
 		if (view == null) {
-			if (drawLegacyBankHeader()) return true;
+			if (drawLegacyBankHeader()) {
+				cancelItemPress();
+				return true;
+			}
 			handleLegacyBankControls(modeWidth, modeOffset);
 		} else {
 			if (workspaceCanClick() && mc.getMouseClick() == 1 && !view.contains(mc.getMouseX(), mc.getMouseY())) {
@@ -431,6 +426,12 @@ public final class CustomBankInterface extends BankInterface {
 			if (!mc.isShowDialogBank()) return true;
 		}
 
+		if (!mc.isShowDialogBank()) return true;
+		hoveredBankSlot = hoveredCarriedSlot = -1;
+		if (pressedItem != null && (itemPressDown() || desktopRelease != null)) {
+			long now = desktopRelease == null ? System.nanoTime() : desktopRelease.when;
+			itemHeld = ItemDrag.hasHeld(itemPressedAt, now);
+		}
 		drawStock(view);
 
 		if (view == null) drawLegacyCarriedItems(modeWidth, modeOffset);
@@ -444,7 +445,9 @@ public final class CustomBankInterface extends BankInterface {
 			mc.getSurface().clearClip();
 		}
 
-		drawTransferMenu();
+		handleBankItemInput(view != null);
+		if (view != null && workspaceSelection != null && rightClickMenu) drawWorkspaceTransferMenu(view);
+		else drawTransferMenu();
 		return true;
 	}
 
@@ -481,7 +484,9 @@ public final class CustomBankInterface extends BankInterface {
 		int tileHeight = view == null ? 34 : view.stockCellHeight;
 		int stockX = view == null ? x + 6 : view.stock.x;
 		int stockY = view == null ? y + 57 : view.stock.y;
-		if (draggingBankSlot >= bankItems.size() || filtersActive) draggingBankSlot = -1;
+		bankItemGrid = new ItemSlotGrid(stockX, stockY, tileWidth, tileHeight, columns, rows * columns, bankSlotStart);
+		visibleStock = searchList;
+		pointerOverBankStock = inside(stockX, stockY, columns * tileWidth, rows * tileHeight);
 
 		for (int verticalSlots = 0; verticalSlots < rows; verticalSlots++) {
 			for (int horizonalSlots = 0; horizonalSlots < columns; horizonalSlots++) {
@@ -497,63 +502,14 @@ public final class CustomBankInterface extends BankInterface {
 				int drawX = stockX + horizonalSlots * tileWidth;
 				int drawY = stockY + verticalSlots * tileHeight;
 
+				if (bankItem != null && inside(drawX, drawY, tileWidth, tileHeight)) hoveredBankSlot = bankItem.bankID;
 				if (view != null) {
 					drawWorkspaceStockTile(view, bankItem, drawX, drawY);
-				} else {
-					drawLegacyStockTile(bankItem, bankDef, drawX, drawY, filtersActive);
+					if (bankItem != null) bankSlotStart++;
+					continue;
 				}
+				drawLegacyStockTile(bankItem, bankDef, drawX, drawY);
 				if (bankItem != null) {
-					// Organize mode dragging
-					if (mc.getMouseX() > drawX && mc.getMouseX() < drawX + tileWidth && mc.getMouseY() > drawY
-						&& mc.getMouseY() < drawY + tileHeight && !rightClickMenu && mc.inputX_Action == InputXAction.ACT_0) {
-						if (mc.getMouseClick() == 1 && mc.controlPressed && !equipmentMode
-							&& !bankItem.isPlaceholder()) {
-							selectedBankSlot = bankItem.bankID;
-							sendWithdraw(Integer.MAX_VALUE);
-						} else if (mc.getMouseClick() == 1 && mc.shiftPressed && !Config.isAndroid()
-							&& !equipmentMode) {
-							sendBankPinAction(bankItem);
-						} else if (organizeMode > 0 && !rightClickMenu && !filtersActive) {
-							if (mc.getMouseButtonDownTime() > 0 && mc.getMouseButtonDown() == 1) {
-								if (mc.getMouseButtonDownTime() < 2
-									&& bankItem.getItem().getCatalogID() != -1) {
-									draggingBankSlot = bankItem.bankID;
-								}
-							} else if (draggingBankSlot > -1 && bankItem.getItem().getCatalogID() != -1) {
-								sendItemSwap(draggingBankSlot, bankItem.bankID);
-								draggingBankSlot = -1;
-							}
-						} else if (mc.getMouseClick() == 1 && !rightClickMenu && mc.inputX_Action == InputXAction.ACT_0) {
-							selectedBankSlot = bankItem.bankID;
-							if (equipmentMode && !bankItem.isPlaceholder()
-								&& bankItem.getItem().getItemDef().isWieldable()) {
-								mc.packetHandler.getClientStream().newPacket(172);
-								mc.packetHandler.getClientStream().bufferBits.putShort(selectedBankSlot);
-								mc.packetHandler.getClientStream().finishPacket();
-								selectedBankSlot = -1;
-								rightClickMenu = false;
-							} else if (!equipmentMode && !bankItem.isPlaceholder()){
-								sendWithdraw(1);
-							}
-						}
-					}
-
-					// Right click menu
-					if (mc.getMouseX() > drawX && mc.getMouseX() < drawX + tileWidth && mc.getMouseY() > drawY
-						&& mc.getMouseY() < drawY + tileHeight
-						&& bankItem.getItem().getCatalogID() != -1 && mc.inputX_Action == InputXAction.ACT_0) {
-						if (mc.getMouseClick() == 2) {
-							selectedBankSlot = bankItem.bankID;
-							if (!equipmentMode || (equipmentMode && !bankItem.isPlaceholder()
-								&& bankItem.getItem().getItemDef().isWieldable())) {
-								rightClickMenuX = mc.getMouseX();
-								rightClickMenuY = mc.getMouseY();
-								rightClickMenu = true;
-							}
-							mc.setMouseClick(0);
-						}
-					}
-
 					// Drawing item name
 					if (view == null && mc.getMouseX() > drawX && mc.getMouseX() < drawX + tileWidth && mc.getMouseY() > drawY && mc.getMouseY() < drawY + tileHeight) {
 						if (bankItems.get(bankItem.bankID).getItem().getCatalogID() != -1) {
@@ -576,10 +532,6 @@ public final class CustomBankInterface extends BankInterface {
 		}
 		if (view != null) {
 			workspace.drawStockFooter(searchList.size(), mc.bankItemsMax);
-			if (draggingBankSlot >= 0 && mc.getMouseButtonDown() == 1) {
-				workspace.drawItem(bankItems.get(draggingBankSlot).getItem(), mc.getMouseX(), mc.getMouseY(),
-					48, 32, 0xCCFFFFFF);
-			}
 		}
 	}
 
@@ -745,6 +697,11 @@ public final class CustomBankInterface extends BankInterface {
 			int inventoryViewportY = y + INVENTORY_VIEWPORT_Y_OFFSET;
 			int hoveredInventorySlot = -1;
 			handleInventoryScrollbar(inventoryViewportX, inventoryViewportY);
+			inventorySlot = inventoryScrollRow * BankInventoryViewport.COLUMNS;
+			carriedItemGrid = new ItemSlotGrid(inventoryViewportX, inventoryViewportY,
+				BankInventoryViewport.SLOT_WIDTH, BankInventoryViewport.SLOT_HEIGHT, BankInventoryViewport.COLUMNS,
+				Math.min(BankInventoryViewport.VISIBLE_ROWS * BankInventoryViewport.COLUMNS,
+					mc.getInventoryCapacity() - inventorySlot), inventorySlot);
 			mc.getSurface().setClip(inventoryViewportX,
 				inventoryViewportX + BankInventoryViewport.CONTENT_WIDTH,
 				inventoryViewportY + BankInventoryViewport.VIEWPORT_HEIGHT,
@@ -773,12 +730,13 @@ public final class CustomBankInterface extends BankInterface {
 							BankInventoryViewport.SLOT_HEIGHT + 1, 0);
 					}
 
-					// Draw inventory-only items
-					if (slotAvailable && inventorySlot < mc.getInventoryItemCount()
-						&& mc.getInventoryItemID(inventorySlot) != -1) {
-						ItemDef def = mc.getInventoryItem(inventorySlot).getItemDef();
+					if (mouseOverSlot) hoveredCarriedSlot = inventorySlot;
 
-						if (mc.getInventoryItem(inventorySlot).getNoted()) { // Noted items
+					int index = mc.inventoryIndexAtCell(inventorySlot);
+					if (index >= 0 && !isDraggingItem(false, inventorySlot)) {
+						ItemDef def = mc.getInventoryItem(index).getItemDef();
+
+						if (mc.getInventoryItem(index).getNoted()) { // Noted items
 							def = ItemDef.asNote(def);
 							if (S_WANT_CERT_AS_NOTES) {
 								mc.getSurface().drawSpriteClipping(mc.spriteSelect(EntityHandler.noteDef), drawX, drawY, 48, 32,
@@ -802,74 +760,20 @@ public final class CustomBankInterface extends BankInterface {
 						if (def.isStackable()) { // Stack items
 							// If we hover over the stack, display the full amount
 							if (mouseOverSlot) {
-								drawString("" + mc.getInventoryItemAmount(inventorySlot), drawX + 1, drawY + 10, 1, 0x00ff00);
+								drawString("" + mc.getInventoryItemAmount(index), drawX + 1, drawY + 10, 1, 0x00ff00);
 							} else {
-								drawString(mudclient.formatStackAmount(mc.getInventoryItemAmount(inventorySlot)),
+								drawString(mudclient.formatStackAmount(mc.getInventoryItemAmount(index)),
 									drawX + 1, drawY + 10, 1, '\uffff');
 							}
 						}
 					}
 
-					if (mouseOverSlot && !rightClickMenu
-						&& mc.inputX_Action == InputXAction.ACT_0) {
-						// Right-click Inventory Item (Menu)
-
-						if (mc.getMouseClick() == 2) {
-							if (inventorySlot < mc.getInventoryItemCount()
-								&& mc.getInventoryItemID(inventorySlot) != -1) {
-								selectedInventorySlot = inventorySlot;
-								rightClickMenuX = mc.getMouseX();
-								rightClickMenuY = mc.getMouseY();
-								rightClickMenu = true;
-								mc.setMouseClick(0);
-							}
-
-							// Ctrl-click transfers all copies of the selected inventory item.
-						} else if (mc.getMouseClick() == 1 && mc.controlPressed
-							&& inventorySlot < mc.getInventoryItemCount()
-							&& mc.getInventoryItemID(inventorySlot) != -1) {
-							selectedInventorySlot = inventorySlot;
-							sendDeposit(Integer.MAX_VALUE);
-
-							// Right-click Inventory Item (Organizing)
-						} else if (organizeMode > 0 && !rightClickMenu && mc.inputX_Action == InputXAction.ACT_0) {
-							if (mc.getMouseButtonDownTime() > 0 && mc.getMouseButtonDown() == 1) {
-								if (mc.getMouseButtonDownTime() < 2
-									&& inventorySlot < mc.getInventoryItemCount()
-									&& mc.getInventoryItemID(inventorySlot) != -1) {
-									draggingInventoryID = inventorySlot;
-								}
-							} else {
-								if (draggingInventoryID > -1 && mc.getInventoryItemID(inventorySlot) != -1) {
-									sendInventoryOrganize(draggingInventoryID, inventorySlot);
-								}
-								draggingInventoryID = -1;
-							}
-
-							// Deposit Clicked Item
-						} else if (mc.getMouseClick() == 1 && !rightClickMenu
-							&& inventorySlot < mc.getInventoryItemCount()
-							&& mc.getInventoryItemID(inventorySlot) != -1) {
-							selectedInventorySlot = inventorySlot;
-							sendDeposit(1);
-						}
-
-
-					}
-
-					// Draw item name on hover
-					if (mouseOverSlot && inventorySlot < mc.getInventoryItemCount()) {
-						if (mc.getInventoryItemID(inventorySlot) != -1) {
-							hoveredInventorySlot = inventorySlot;
-						}
-
-					}
+					if (mouseOverSlot) hoveredInventorySlot = index;
 					inventorySlot++;
 				}
 			}
 			mc.getSurface().clearClip();
 			drawInventoryScrollbar(inventoryViewportX, inventoryViewportY);
-			drawDraggingInventoryItem();
 			if (hoveredInventorySlot >= 0) {
 				drawString(EntityHandler.getItemDef(
 					mc.getInventoryItemID(hoveredInventorySlot),
@@ -1291,21 +1195,22 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	@Override
-	public void resetBank() {
+	public synchronized void resetBank() {
 		super.resetBank();
 		contentsRevision++;
-		draggingBankSlot = -1;
+		cancelItemPress();
+		bankItemGrid = carriedItemGrid = null;
 		if (selectedInventorySlot == -1 && selectedEquipmentSlot == -1) rightClickMenu = false;
 	}
 
 	@Override
-	public void updateBank(int slot, int itemID, int amount) {
+	public synchronized void updateBank(int slot, int itemID, int amount) {
 		super.updateBank(slot, itemID, amount);
 		contentsRevision++;
 		if (amount == 0 && usesWorkspace()) {
 			if (selectedBankSlot >= 0) rightClickMenu = false;
 			selectedBankSlot = -1;
-			draggingBankSlot = -1;
+			if (pressedItem != null && pressedItem.bank && pressedItem.current() == null) cancelItemPress();
 		}
 	}
 
@@ -1322,7 +1227,7 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	boolean workspaceCanClick() {
-		return !rightClickMenu && mc.inputX_Action == InputXAction.ACT_0;
+		return !rightClickMenu && pressedItem == null && mc.inputX_Action == InputXAction.ACT_0;
 	}
 
 	BankFilterSettings currentBankFilters() {
@@ -1352,12 +1257,14 @@ public final class CustomBankInterface extends BankInterface {
 	@Override
 	void bankClose() {
 		if (usesWorkspace()) workspace.rememberActive(currentBankFilters());
+		resetWorkspaceSelection();
 		super.bankClose();
 	}
 
 	private void resetWorkspaceSelection() {
+		workspaceSelection = null;
+		cancelItemPress();
 		selectedBankSlot = selectedInventorySlot = selectedEquipmentSlot = -1;
-		draggingBankSlot = draggingInventoryID = -1;
 		rightClickMenu = false;
 	}
 
@@ -1368,7 +1275,7 @@ public final class CustomBankInterface extends BankInterface {
 		boolean available = item != null && (!equipmentMode || item.getItem().getItemDef().isWieldable());
 		mc.getSurface().drawBoxAlpha(left, top, w, h, hovered && available ? InterfacePalette.CONTROL_HOVER : InterfacePalette.ROW, 242);
 		mc.getSurface().drawBoxBorder(left, w, top, h, item != null && item.isPinned() ? BankWorkspace.GOLD : BankWorkspace.BORDER);
-		if (item == null || draggingBankSlot == item.bankID) return;
+		if (item == null || isDraggingItem(true, item.bankID)) return;
 
 		int iconWidth = Math.min(BankWorkspaceLayout.size(48), w - 4);
 		int iconHeight = Math.min(BankWorkspaceLayout.size(32), h - 4);
@@ -1440,17 +1347,16 @@ public final class CustomBankInterface extends BankInterface {
 			if (workspace.button(left + half, top, width - half, view.actionButton, note, swapNoteMode, !equipmentMode)) swapNoteMode = true;
 			top += row;
 		}
-		workspace.draw("Rearrange", left, top + view.line - 2, view.font, BankWorkspace.MUTED);
-		top += view.line;
-		int third = width / 3;
-		if (workspace.button(left, top, third - 2, view.actionButton, "Off", organizeMode == 0, true)) changeOrganizeMode(0);
-		if (workspace.button(left + third, top, third - 2, view.actionButton, "Swap", organizeMode == 1, true)) changeOrganizeMode(1);
-		if (workspace.button(left + 2 * third, top, width - 2 * third, view.actionButton, "Insert", organizeMode == 2, true)) changeOrganizeMode(2);
-	}
-
-	private void changeOrganizeMode(int mode) {
-		resetWorkspaceSelection();
-		organizeMode = mode;
+		if (workspace.button(left, top, half - 2, view.actionButton, "Swap", !insertBankItems, true)) insertBankItems = false;
+		if (workspace.button(left + half, top, width - half, view.actionButton, "Insert", insertBankItems, true)) insertBankItems = true;
+		top += row;
+		String[] labels = {"1", "5", "10", "X", "All"};
+		for (int mode = 0; mode < labels.length; mode++) {
+			int start = width * mode / labels.length;
+			int end = width * (mode + 1) / labels.length;
+			if (workspace.button(left + start, top, end - start - 1, view.actionButton,
+					labels[mode], quantityMode == mode, true)) quantityMode = mode;
+		}
 	}
 
 	private void drawWorkspaceCarriedItems(BankWorkspaceLayout view) {
@@ -1465,6 +1371,10 @@ public final class CustomBankInterface extends BankInterface {
 		int count = equipmentMode ? Math.min(S_PLAYER_SLOT_COUNT, equipmentViewOrder.length) : mc.getInventoryCapacity();
 		int rows = Math.max(1, gridSpace / tileHeight);
 		int start = workspace.carriedStart(count, columns, rows);
+		if (!equipmentMode) {
+			carriedItemGrid = new ItemSlotGrid(area.x, area.y, tileWidth, tileHeight, columns,
+				Math.min(rows * columns, count - start), start);
+		}
 		for (int i = 0; i < rows * columns && start + i < count; i++) {
 			int slot = start + i;
 			int x = area.x + i % columns * tileWidth;
@@ -1474,40 +1384,293 @@ public final class CustomBankInterface extends BankInterface {
 			mc.getSurface().drawBoxBorder(x, tileWidth - 2, y, tileHeight - 2, BankWorkspace.BORDER);
 			if (equipmentMode) {
 				drawWorkspaceEquipmentSlot(view, equipmentViewOrder[slot], x, y, tileWidth, tileHeight, hovered);
-			} else if (slot < mc.getInventoryItemCount() && mc.getInventoryItemID(slot) >= 0) {
-				drawWorkspaceInventorySlot(view, slot, x, y, tileWidth, tileHeight, hovered);
+			} else {
+				if (hovered) hoveredCarriedSlot = slot;
+				int index = mc.inventoryIndexAtCell(slot);
+				if (index >= 0 && !isDraggingItem(false, slot)) {
+					drawWorkspaceInventorySlot(view, index, x, y, tileWidth, tileHeight, hovered);
+				}
 			}
 		}
 		workspace.carriedPages(count, columns, rows);
-		if (!equipmentMode) drawDraggingInventoryItem();
-		if (mc.getMouseButtonDown() != 1) {
-			draggingInventoryID = -1;
-			draggingBankSlot = -1;
-		}
 	}
 
 	private void drawWorkspaceInventorySlot(BankWorkspaceLayout view, int slot, int x, int y,
 		int width, int height, boolean hovered) {
 		Item item = mc.getInventoryItem(slot);
 		ItemDef def = item.getItemDef();
-		if (draggingInventoryID != slot) workspace.drawItem(item, x + 2, y + 2, width - 5, height - 5, 0xFFFFFFFF);
+		workspace.drawItem(item, x + 2, y + 2, width - 5, height - 5, 0xFFFFFFFF);
 		if (def.isStackable() || item.getNoted()) {
 			workspace.draw(mudclient.formatStackAmount(item.getAmount()), x + 3, y + view.line, view.font, BankWorkspace.TEXT);
 		}
-		if (!hovered) return;
-		drawWorkspaceStockHint(view, def.getName());
-		if (!workspaceCanClick()) return;
-		if (mc.getMouseClick() == 2) {
-			selectedInventorySlot = slot;
-			openWorkspaceItemMenu();
-		} else if (mc.getMouseClick() == 1 && (mc.controlPressed || organizeMode == 0)) {
-			selectedInventorySlot = slot;
-			sendDeposit(mc.controlPressed ? Integer.MAX_VALUE : 1);
-		} else if (organizeMode > 0) {
-			if (mc.getMouseClick() == 1 && mc.getMouseButtonDown() == 1) draggingInventoryID = slot;
-			else if (mc.getMouseButtonDown() != 1 && draggingInventoryID >= 0 && draggingInventoryID != slot) {
-				sendInventoryOrganize(draggingInventoryID, slot);
+		if (hovered) drawWorkspaceStockHint(view, def.getName());
+	}
+
+	private boolean isDraggingItem(boolean fromBank, int slot) {
+		return pressedItem != null && itemHeld && itemPressDown()
+			&& pressedItem.bank == fromBank && pressedItem.slot == slot && pressedItem.current() != null;
+	}
+
+	private void handleBankItemInput(boolean workspaceLayout) {
+		if (mc.inputX_Action != InputXAction.ACT_0 || rightClickMenu) {
+			cancelItemPress();
+			return;
+		}
+		int click = mc.getMouseClick();
+		if (pressedItem != null) {
+			if (click != 2) {
+				handlePressedItem(workspaceLayout);
+				return;
 			}
+			cancelItemPress();
+		}
+		if (click != 1 && click != 2) return;
+
+		boolean fromBank = hoveredBankSlot >= 0;
+		int slot = fromBank ? hoveredBankSlot : hoveredCarriedSlot;
+		Item item = workspaceItem(fromBank, slot);
+		if (item == null || item.getCatalogID() < 0 || (equipmentMode && (!fromBank || item.getAmount() <= 0
+			|| !item.getItemDef().isWieldable()))) return;
+		WorkspaceItem source = new WorkspaceItem(fromBank, slot, item);
+
+		if (click == 2) {
+			selectWorkspaceItem(source);
+			if (!workspaceLayout) workspaceSelection = null;
+			openWorkspaceItemMenu();
+			return;
+		}
+		mc.setMouseClick(0);
+		if (equipmentMode) {
+			wieldBankItem(slot);
+		} else if (mc.controlPressed && item.getAmount() > 0) {
+			workspaceTransfer(source, Integer.MAX_VALUE, false);
+		} else if (source.bank && mc.shiftPressed && !Config.isAndroid()) {
+			sendBankPinAction(bankItems.get(slot));
+		} else if (mc.getMouseButtonDown() == 1) {
+			pressedItem = source;
+			itemPressedAt = System.nanoTime();
+			itemHeld = false;
+		} else {
+			transferOnClick(workspaceLayout, source, item);
+		}
+	}
+
+	/** Desktop mouse capture uses the last drawn slots and survives until the actual release event. */
+	public synchronized boolean beginItemPress(int x, int y) {
+		if (!mc.isShowDialogBank() || pressedItem != null || presetMode || equipmentMode || !workspaceCanClick()
+			|| mc.controlPressed || mc.shiftPressed) return false;
+		int stockIndex = bankItemGrid == null ? -1 : bankItemGrid.slotAt(x, y);
+		BankItem bankItem = stockIndex >= 0 && stockIndex < visibleStock.size() ? visibleStock.get(stockIndex) : null;
+		int carriedSlot = carriedItemGrid == null ? -1 : carriedItemGrid.slotAt(x, y);
+		Item item = bankItem == null ? workspaceItem(false, carriedSlot) : bankItem.getItem();
+		if (item == null || item.getCatalogID() < 0) return false;
+
+		pressedItem = new WorkspaceItem(bankItem != null, bankItem == null ? carriedSlot : bankItem.bankID, item);
+		itemPressedAt = System.nanoTime();
+		itemHeld = false;
+		desktopItemPress = true;
+		return true;
+	}
+
+	public synchronized boolean endItemPress(int x, int y) {
+		if (!desktopItemPress || desktopRelease != null) return false;
+		int stockIndex = bankItemGrid == null ? -1 : bankItemGrid.slotAt(x, y);
+		int bankSlot = stockIndex >= 0 && stockIndex < visibleStock.size() ? visibleStock.get(stockIndex).bankID : -1;
+		int carriedSlot = carriedItemGrid == null ? -1 : carriedItemGrid.slotAt(x, y);
+		desktopRelease = new BankRelease(System.nanoTime(), bankSlot, carriedSlot, stockIndex >= 0);
+		return true;
+	}
+
+	public synchronized boolean capturesItemPress() {
+		return desktopItemPress && desktopRelease == null;
+	}
+
+	private boolean itemPressDown() {
+		return desktopItemPress ? desktopRelease == null : mc.getMouseButtonDown() == 1;
+	}
+
+	private void cancelItemPress() {
+		pressedItem = null;
+		desktopItemPress = false;
+		desktopRelease = null;
+	}
+
+	private static final class BankRelease {
+		final long when;
+		final int bankSlot;
+		final int carriedSlot;
+		final boolean overStock;
+
+		BankRelease(long when, int bankSlot, int carriedSlot, boolean overStock) {
+			this.when = when;
+			this.bankSlot = bankSlot;
+			this.carriedSlot = carriedSlot;
+			this.overStock = overStock;
+		}
+	}
+
+	private void handlePressedItem(boolean workspaceLayout) {
+		WorkspaceItem source = pressedItem;
+		Item item = source.current();
+		if (itemPressDown()) {
+			if (itemHeld && item != null) {
+				int width = workspaceLayout ? BankWorkspaceLayout.size(48) : 48;
+				int height = workspaceLayout ? BankWorkspaceLayout.size(32) : 32;
+				mc.drawItemDragGhost(item, width, height);
+			}
+			return;
+		}
+		if (desktopRelease != null) {
+			hoveredBankSlot = desktopRelease.bankSlot;
+			hoveredCarriedSlot = desktopRelease.carriedSlot;
+			pointerOverBankStock = desktopRelease.overStock;
+		}
+		cancelItemPress();
+		mc.setMouseClick(0);
+		if (item == null) return;
+		if (itemHeld) dropBankItem(workspaceLayout, source, item);
+		else if (source.slot == (source.bank ? hoveredBankSlot : hoveredCarriedSlot)) {
+			transferOnClick(workspaceLayout, source, item);
+		}
+	}
+
+	private Item workspaceItem(boolean fromBank, int slot) {
+		if (slot < 0) return null;
+		if (fromBank) return slot < bankItems.size() ? bankItems.get(slot).getItem() : null;
+		int index = mc.inventoryIndexAtCell(slot);
+		return index >= 0 ? mc.getInventoryItem(index) : null;
+	}
+
+	private void dropBankItem(boolean workspaceLayout, WorkspaceItem source, Item item) {
+		boolean rearrange = workspaceLayout || organizeMode != 0;
+		if (source.bank) {
+			boolean insert = workspaceLayout ? insertBankItems : organizeMode == 2;
+			if (rearrange && !filtersActive() && hoveredBankSlot >= 0 && source.slot != hoveredBankSlot) {
+				sendBankReorder(insert ? 3 : 2, source, hoveredBankSlot);
+			}
+		} else if (hoveredCarriedSlot >= 0) {
+			if (rearrange) mc.sendInventoryReorder(source.slot, hoveredCarriedSlot, !workspaceLayout && organizeMode == 2);
+		} else if (pointerOverBankStock) {
+			workspaceTransfer(source, item.getAmount(), false);
+		}
+	}
+
+	private void sendBankReorder(int option, WorkspaceItem source, int target) {
+		mc.packetHandler.getClientStream().newPacket(199);
+		mc.packetHandler.getClientStream().bufferBits.putByte(option);
+		mc.packetHandler.getClientStream().bufferBits.putInt(source.slot);
+		mc.packetHandler.getClientStream().bufferBits.putInt(target);
+		mc.packetHandler.getClientStream().bufferBits.putShort(source.id);
+		mc.packetHandler.getClientStream().finishPacket();
+	}
+
+	private void transferOnClick(boolean workspaceLayout, WorkspaceItem source, Item item) {
+		if (item.getAmount() <= 0) return;
+		int amount = workspaceLayout ? TRANSFER_AMOUNTS[quantityMode] : 1;
+		workspaceTransfer(source, amount == 0 ? lastXAmount : amount, false);
+	}
+
+	private void selectWorkspaceItem(WorkspaceItem source) {
+		workspaceSelection = source;
+		selectedBankSlot = source.bank ? source.slot : -1;
+		selectedInventorySlot = source.bank ? -1 : mc.inventoryIndexAtCell(source.slot);
+	}
+
+	private void workspaceTransfer(WorkspaceItem source, int amount, boolean uncert) {
+		selectWorkspaceItem(source);
+		if (amount > 0) {
+			if (source.bank) sendWithdraw(amount);
+			else sendDeposit(amount, uncert);
+		} else {
+			tryChangeCertMode(uncert);
+			mc.showItemModX(source.bank ? InputXPrompt.bankWithdrawX : InputXPrompt.bankDepositX,
+				source.bank ? InputXAction.BANK_WITHDRAW : InputXAction.BANK_DEPOSIT, true);
+		}
+	}
+
+	private void wieldBankItem(int slot) {
+		mc.packetHandler.getClientStream().newPacket(172);
+		mc.packetHandler.getClientStream().bufferBits.putShort(slot);
+		mc.packetHandler.getClientStream().finishPacket();
+	}
+
+	private void drawWorkspaceTransferMenu(BankWorkspaceLayout view) {
+		WorkspaceItem source = workspaceSelection;
+		Item item = source.current();
+		if (item == null) {
+			resetWorkspaceSelection();
+			return;
+		}
+		Map<String, Runnable> actions = new LinkedHashMap<>();
+		if (source.bank && item.getAmount() > 0 && item.getItemDef().isWieldable()) {
+			actions.put("Wield", () -> wieldBankItem(source.slot));
+		}
+		if (!equipmentMode && item.getAmount() > 0) {
+			String verb = source.bank ? "Withdraw-" : "Deposit-";
+			for (int amount : new int[]{1, 5, 10}) {
+				actions.put(verb + amount, () -> workspaceTransfer(source, amount, false));
+			}
+			if (lastXAmount > 0 && lastXAmount != 1 && lastXAmount != 5 && lastXAmount != 10) {
+				int amount = lastXAmount;
+				actions.put(verb + amount, () -> workspaceTransfer(source, amount, false));
+			}
+			actions.put(verb + "X", () -> workspaceTransfer(source, 0, false));
+			actions.put(verb + "All", () -> workspaceTransfer(source, Integer.MAX_VALUE, false));
+			if (source.bank && item.getAmount() > 1) {
+				actions.put("Withdraw-All-But-1", () -> workspaceTransfer(source, item.getAmount() - 1, false));
+			}
+			if (!source.bank && S_WANT_CERT_DEPOSIT && BankUtil.isCert(source.id)) {
+				actions.put("Uncert+Deposit-X", () -> workspaceTransfer(source, 0, true));
+				actions.put("Uncert+Deposit-All", () -> workspaceTransfer(source, Integer.MAX_VALUE, true));
+			}
+		}
+		if (source.bank && !equipmentMode) {
+			BankItem bankItem = bankItems.get(source.slot);
+			actions.put(bankItem.isPinned() ? "Unpin" : "Pin", () -> sendBankPinAction(bankItem));
+		}
+		actions.put("Examine", () -> mc.showMessage(false, null, item.getItemDef().getDescription(), MessageType.GAME, 0, null));
+
+		String name = item.getItemDef().getName();
+		int width = mc.getSurface().stringWidth(view.font, name) + 12;
+		for (String label : actions.keySet()) width = Math.max(width, mc.getSurface().stringWidth(view.font, label) + 12);
+		int row = view.line + 4;
+		int height = (actions.size() + 1) * row;
+		int left = Math.max(0, Math.min(rightClickMenuX, mc.getGameWidth() - width));
+		int top = Math.max(0, Math.min(rightClickMenuY, mc.getGameHeight() - height));
+		workspace.panel(new Rectangle(left, top, width, height), "");
+		workspace.draw(name, left + 6, top + view.line, view.font, BankWorkspace.GOLD);
+		Runnable picked = null;
+		int y = top + row;
+		for (Map.Entry<String, Runnable> entry : actions.entrySet()) {
+			boolean hover = inside(left, y, width, row);
+			workspace.draw(entry.getKey(), left + 6, y + view.line, view.font, hover ? BankWorkspace.GOLD : BankWorkspace.TEXT);
+			if (hover) picked = entry.getValue();
+			y += row;
+		}
+		if (mc.getMouseClick() != 0) {
+			boolean activate = mc.getMouseClick() == 1 && picked != null;
+			resetWorkspaceSelection();
+			mc.setMouseClick(0);
+			if (activate) picked.run();
+		}
+	}
+
+	private final class WorkspaceItem {
+		final boolean bank;
+		final int slot;
+		final int id;
+		final boolean noted;
+
+		WorkspaceItem(boolean bank, int slot, Item item) {
+			this.bank = bank;
+			this.slot = slot;
+			this.id = item.getCatalogID();
+			this.noted = item.getNoted();
+		}
+
+		Item current() {
+			Item item = workspaceItem(bank, slot);
+			return item != null && item.getCatalogID() == id && item.getNoted() == noted ? item : null;
 		}
 	}
 
@@ -1529,6 +1692,8 @@ public final class CustomBankInterface extends BankInterface {
 		drawWorkspaceStockHint(view, def.getName());
 		if (!workspaceCanClick()) return;
 		if (mc.getMouseClick() == 2) {
+			workspaceSelection = null;
+			selectedBankSlot = selectedInventorySlot = -1;
 			selectedEquipmentSlot = slot;
 			openWorkspaceItemMenu();
 		} else if (mc.getMouseClick() == 1) {
@@ -1674,32 +1839,6 @@ public final class CustomBankInterface extends BankInterface {
 			INVENTORY_SCROLLBAR_WIDTH - 6, thumbHeight, 0x989898);
 	}
 
-	private void drawDraggingInventoryItem() {
-		if (draggingInventoryID < 0
-			|| mc.getInventoryItemAmount(draggingInventoryID) == -1) return;
-		ItemDef def = mc.getInventoryItem(draggingInventoryID).getItemDef();
-		if (mc.getInventoryItem(draggingInventoryID).getNoted()) {
-			if (S_WANT_CERT_AS_NOTES) {
-				mc.getSurface().drawSpriteClipping(mc.spriteSelect(EntityHandler.noteDef),
-					mc.getMouseX(), mc.getMouseY(), 48, 32,
-					EntityHandler.noteDef.getPictureMask(), 0,
-					EntityHandler.noteDef.getBlueMask(), false, 0, 1);
-				mc.getSurface().drawSpriteClipping(mc.spriteSelect(def),
-					mc.getMouseX() + 7, mc.getMouseY() + 8, 29, 19,
-					def.getPictureMask(), 0, def.getBlueMask(), false, 0, 1);
-			} else {
-				mc.getSurface().drawSpriteClipping(mc.spriteSelect(EntityHandler.certificateDef),
-					mc.getMouseX(), mc.getMouseY(), 48, 32,
-					EntityHandler.certificateDef.getPictureMask(), 0,
-					EntityHandler.certificateDef.getBlueMask(), false, 0, 1);
-			}
-		} else {
-			mc.getSurface().drawSpriteClipping(mc.spriteSelect(def),
-				mc.getMouseX(), mc.getMouseY(), 48, 32,
-				def.getPictureMask(), 0, def.getBlueMask(), false, 0, 1);
-		}
-	}
-
 	private void tryChangeCertMode(boolean mode) {
 		if (swapCertMode != mode) {
 			sendCertMode(mode);
@@ -1720,27 +1859,6 @@ public final class CustomBankInterface extends BankInterface {
 		mc.packetHandler.getClientStream().bufferBits.putByte(0);
 		mc.packetHandler.getClientStream().bufferBits.putByte(mode ? 1 : 0);
 		mc.packetHandler.getClientStream().finishPacket();
-	}
-
-	private void sendInventoryOrganize(int draggingInventoryID2, int inventorySlot) {
-		mc.packetHandler.getClientStream().newPacket(199);
-		mc.packetHandler.getClientStream().bufferBits.putByte(organizeMode == 1 ? 4 : 5);
-		mc.packetHandler.getClientStream().bufferBits.putInt(draggingInventoryID2);
-		mc.packetHandler.getClientStream().bufferBits.putInt(inventorySlot);
-		mc.packetHandler.getClientStream().finishPacket();
-		mc.setMouseClick(0);
-	}
-
-	private void sendItemSwap(int draggingBankSlot2, int currentSlot) {
-		if (filtersActive()) {
-			return;
-		}
-		mc.packetHandler.getClientStream().newPacket(199);
-		mc.packetHandler.getClientStream().bufferBits.putByte((organizeMode == 1 ? 2 : 3));
-		mc.packetHandler.getClientStream().bufferBits.putInt(draggingBankSlot2);
-		mc.packetHandler.getClientStream().bufferBits.putInt(currentSlot);
-		mc.packetHandler.getClientStream().finishPacket();
-		mc.setMouseClick(0);
 	}
 
 	private void drawBankPinAction(BankItem bankItem, int row, int menuWidth) {
@@ -1801,24 +1919,31 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	public void sendDeposit(int i, boolean uncertMode) {
+		WorkspaceItem source = workspaceSelection;
+		if (source != null && (source.bank || source.current() == null || i <= 0)) {
+			resetWorkspaceSelection();
+			return;
+		}
 		tryChangeCertMode(uncertMode);
 		if (Config.S_WANT_CUSTOM_BANKS) {
+			if (source != null) selectedInventorySlot = mc.inventoryIndexAtCell(source.slot);
 			mc.packetHandler.getClientStream().newPacket(23);
-			mc.packetHandler.getClientStream().bufferBits.putShort(mc.getInventoryItemID(selectedInventorySlot));
-			if (i > mc.getInventoryCount(mc.getInventoryItemID(selectedInventorySlot))) {
-				i = mc.getInventoryCount(mc.getInventoryItemID(selectedInventorySlot));
-			}
+			int catalogId = mc.getInventoryItemID(selectedInventorySlot);
+			mc.packetHandler.getClientStream().bufferBits.putShort(catalogId);
+			if (source == null) i = Math.min(i, mc.getInventoryCount(catalogId));
 			mc.packetHandler.getClientStream().bufferBits.putInt(i);
+			if (source != null) {
+				mc.packetHandler.getClientStream().bufferBits.putShort(selectedInventorySlot);
+				mc.packetHandler.getClientStream().bufferBits.putByte(source.noted ? 1 : 0);
+				workspaceSelection = null;
+			}
 			mc.packetHandler.getClientStream().finishPacket();
 			rightClickMenu = false;
 			mc.setMouseClick(0);
 			if (!usesWorkspace()) mc.setMouseButtonDown(0);
-			if (mc.getInventoryCount(mc.getInventoryItemID(selectedInventorySlot)) < 1) {
-				selectedInventorySlot = -1;
-			}
-			if (swapCertMode && BankUtil.isCert(mc.getInventoryItemID(selectedInventorySlot))) {
-				if (!bankItems.contains(BankUtil.uncertedID(mc.getInventoryItemID(selectedInventorySlot)))) this.selectedBankSlot = -1;
-			}
+			if (source != null || mc.getInventoryCount(catalogId) < 1) selectedInventorySlot = -1;
+			if (swapCertMode && BankUtil.isCert(catalogId)
+				&& !bankItems.contains(BankUtil.uncertedID(catalogId))) selectedBankSlot = -1;
 		} else {
 			// Authentic Bank Deposit
 			super.sendDeposit(i);
@@ -1844,8 +1969,11 @@ public final class CustomBankInterface extends BankInterface {
 	}
 	public void sendWithdraw(int i) {
 		if (Config.S_WANT_CUSTOM_BANKS) {
+			WorkspaceItem source = workspaceSelection;
 			if (selectedBankSlot < 0 || selectedBankSlot >= bankItems.size()
-				|| bankItems.get(selectedBankSlot).isPlaceholder() || i <= 0) {
+				|| bankItems.get(selectedBankSlot).isPlaceholder() || i <= 0
+				|| (source != null && (!source.bank || source.current() == null))) {
+				workspaceSelection = null;
 				rightClickMenu = false;
 				selectedBankSlot = -1;
 				mc.setMouseClick(0);
@@ -1862,6 +1990,10 @@ public final class CustomBankInterface extends BankInterface {
 			if (Config.S_WANT_BANK_NOTES)
 				mc.packetHandler.getClientStream().bufferBits.putByte(swapNoteMode ? 1 : 0);
 
+			if (source != null) {
+				mc.packetHandler.getClientStream().bufferBits.putShort(source.slot);
+				workspaceSelection = null;
+			}
 			mc.packetHandler.getClientStream().finishPacket();
 			rightClickMenu = false;
 			selectedBankSlot = -1;
