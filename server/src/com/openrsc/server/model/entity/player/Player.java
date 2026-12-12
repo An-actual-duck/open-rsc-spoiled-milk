@@ -4644,6 +4644,7 @@ public final class Player extends Mob {
 
 	public void processTick() {
 		SemiTutorialIsland.updatePrayerPractice(this);
+		com.openrsc.server.content.monsterslayer.MysticDragonArmor.tick(this);
 		getWorld().getServer().incrementLastIncomingPacketsDuration(processIncomingPackets());
 		getWorld().getServer().incrementLastExecuteWalkToActionsDuration(
 			getWorld().getServer().getGameUpdater().executeWalkToActions(this));

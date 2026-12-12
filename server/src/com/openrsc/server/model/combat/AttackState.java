@@ -112,7 +112,7 @@ public final class AttackState {
 
   public static boolean delay(Mob mob, AttackCadenceState.Source source) {
     synchronized (mob) {
-      return live(mob)
+      return live(mob) && !com.openrsc.server.content.monsterslayer.MysticDragonArmor.worn(mob)
           && state(mob).cadence.addDelay(mob.getWorld().getServer().getCurrentTick(), source);
     }
   }

@@ -55,6 +55,8 @@ final class LeatherGuideTopics {
 		add(bonuses, "Balrog hide", "Hell's Inferno can deal extra fire damage, weaken the target's defenses and hit nearby enemies.");
 		add(bonuses, "Elder green dragon hide",
 			"Elder Breath can burn the target and nearby enemies. Its initial damage bypasses defense.");
+		add(bonuses, "Mystic Blue Dragon hide",
+			"Resist movement locks and Slow, including Slayer effects. Enemies within two tiles suffer Slow I. Each damaging hit has a 10% chance to strike that enemy for 5–20 extra non-magic damage.");
 		topics.put("Set bonuses", bonuses);
 	}
 

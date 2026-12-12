@@ -8451,6 +8451,11 @@ public class EntityHandler {
 		SlayerMovementPreview dragon = SlayerMovementPreview.MYSTIC_BLUE_DRAGON;
 		slayerPreviewAnimations.put(dragon, animations.size());
 		animations.add(new AnimationDef(dragon.animationName(), "npc", 0, 0, true, false, 0));
+		if (Config.S_WANT_CUSTOM_SPRITES) {
+			if (animations.size() != 1254) throw new IllegalStateException("Mystic leather appearance IDs moved");
+			for (String family : new String[]{"mediumhelm", "hidegloves", "hideboots", "chainmaillegs", "chainmail"})
+				animations.add(new AnimationDef(family, "equipment", 0x61b9ec, 0, true, false, 0));
+		}
 	}
 
 	private static void verifyAnimationDefinition(int appearanceId, String expectedName, int expectedColour) {
@@ -10640,6 +10645,19 @@ public class EntityHandler {
 			36, 69, "items:69", false, false, 0, 0x61b9ec, false, false, true, 3486));
 		setCustomItemDefinition(3487, new ItemDef("Frozen scale", "A glacial scale from a Mystic Blue Dragon.", "",
 			50, 146, "items:146", true, false, 0, 0, 0x85dfff, false, false, false, 3487));
+		String mysticSet = "Full set: resists movement locks and Slow. Enemies within 2 tiles suffer Slow I. Damaging hits have a 10% chance to deal 5-20 extra non-magic damage.";
+		setCustomItemDefinition(3488, new ItemDef("Mystic Blue Dragon leather", "Tanned Mystic Blue Dragon hide.", "",
+			20000, 69, "items:69", false, false, 0, 0x61b9ec, false, false, true, 3488));
+		setCustomItemDefinition(3489, new ItemDef("Mystic Blue Dragon hide coif", mysticSet, "",
+			18750, 5, "items:5", false, true, 32, 0x61b9ec, false, false, true, 3489));
+		setCustomItemDefinition(3490, new ItemDef("Mystic Blue Dragon hide gloves", mysticSet, "",
+			37500, 17, "items:17", false, true, 256, 0x61b9ec, false, false, true, 3490));
+		setCustomItemDefinition(3491, new ItemDef("Mystic Blue Dragon hide boots", mysticSet, "",
+			37500, 223, "items:223", false, true, 512, 0x61b9ec, false, false, true, 3491));
+		setCustomItemDefinition(3492, new ItemDef("Mystic Blue Dragon hide chaps", mysticSet, "",
+			56250, 590, "items:590", false, true, 128, 0x61b9ec, false, false, true, 3492));
+		setCustomItemDefinition(3493, new ItemDef("Mystic Blue Dragon hide cuirass", mysticSet, "",
+			75000, 7, "items:7", false, true, 64, 0x61b9ec, false, false, true, 3493));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

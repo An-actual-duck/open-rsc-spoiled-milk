@@ -38,6 +38,7 @@ import com.openrsc.server.model.combat.DemonPitchforkHellBlazeProc;
 import com.openrsc.server.model.combat.DragonMeleeBreathFollowup;
 import com.openrsc.server.model.combat.EarthDragonSlowProc;
 import com.openrsc.server.model.combat.ElderGreenDragonArmorProc;
+import com.openrsc.server.content.monsterslayer.MysticDragonArmor;
 import com.openrsc.server.model.combat.ElementalSwordProc;
 import com.openrsc.server.model.combat.HellsInfernoNpcSplash;
 import com.openrsc.server.model.combat.InfernalFireProc;
@@ -645,7 +646,14 @@ public class PvmMeleeEvent extends GameTickEvent {
 				onDeath(target, hitter);
 				return damageResult;
 			}
-      if (!attackSuppressed) applyLeatherSetOnHitEffects(hitter, target, damage);
+			if (!attackSuppressed) {
+				int ice = MysticDragonArmor.strike(hitter, target, damageResult.getActualDamage());
+				if (ice > 0) {
+					inflictAuxiliaryTrueDamage(hitter, target, ice);
+					if (target.killed || target.getLevel(Skill.HITS.id()) <= 0) return damageResult;
+				}
+				applyLeatherSetOnHitEffects(hitter, target, damage);
+			}
 			tryAutoRetaliateAfterIncomingAttack(hitter, target);
 		} else {
 			if (target.isNpc() && hitter.isPlayer()) {

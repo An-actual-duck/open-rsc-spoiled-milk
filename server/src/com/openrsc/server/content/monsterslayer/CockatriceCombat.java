@@ -81,10 +81,13 @@ public final class CockatriceCombat {
 		player.message("The cockatrice's Stony Glare stiffens your limbs!");
 		ActionSender.sendActivePotionEffects(player);
 	}
-	public static void applyEyeDrops(Player player) {
-		player.getCache().store(DROPS, now(player) + PROTECTION_MILLIS);
+	static void clearGlare(Player player) {
 		player.getCache().remove(GLARE);
 		player.removeAttribute(LEGS);
+	}
+	public static void applyEyeDrops(Player player) {
+		player.getCache().store(DROPS, now(player) + PROTECTION_MILLIS);
+		clearGlare(player);
 		player.message("Eye Drops protect you from Stony Glare for 10 minutes.");
 		ActionSender.sendActivePotionEffects(player);
 	}

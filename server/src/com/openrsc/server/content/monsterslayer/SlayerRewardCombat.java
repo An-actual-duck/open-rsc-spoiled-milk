@@ -45,12 +45,13 @@ public final class SlayerRewardCombat {
 		WhipDelay delay = mob.getAttribute(WHIP, null);
 		return delay != null && delay.lifetime.matches(mob) ? delay : null;
 	}
+	static void clearWhip(Player player) { player.removeAttribute(WHIP); }
 	public static boolean whipBlocked(Mob mob) {
 		WhipDelay delay = whipState(mob);
 		return delay != null && tick(mob) < delay.until;
 	}
 	public static void whipHit(Mob source, Mob target, int actualDamage) {
-		if (actualDamage <= 0 || mainhand(source) != MyWorldItemId.ABYSSAL_WHIP
+		if (actualDamage <= 0 || MysticDragonArmor.worn(target) || mainhand(source) != MyWorldItemId.ABYSSAL_WHIP
 			|| !legalSecondary((Player)source, target)) return;
 		WhipDelay old = whipState(target);
 		if (old != null && tick(target) < old.immuneUntil) return;
