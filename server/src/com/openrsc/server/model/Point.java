@@ -4,7 +4,9 @@ import com.openrsc.server.model.entity.WildernessLocation;
 import com.openrsc.server.model.entity.WildernessLocation.WildState;
 import com.openrsc.server.model.world.Area;
 import com.openrsc.server.model.world.World;
+import com.openrsc.server.model.world.coordinate.WorldCoordinate;
 import com.openrsc.server.model.world.coordinate.WorldLocation;
+import com.openrsc.server.model.world.coordinate.WorldSpaceId;
 import com.openrsc.server.model.world.coordinate.ZanarisLocation;
 import com.openrsc.server.util.rsc.DataConversions;
 import com.openrsc.server.util.rsc.Formulae;
@@ -457,6 +459,12 @@ public class Point {
 
 	public boolean inIbansChamberLogOutZone() {
 		return inBounds(794, 3463, 807, 3475);
+	}
+
+	public static boolean inIbansChamberLogOutZone(WorldLocation location) {
+		WorldCoordinate coord = location.getCoordinate();
+		return WorldSpaceId.GLOBAL.equals(location.getWorldSpace()) && coord.getLevel() == -1
+			&& coord.getX() >= 794 && coord.getX() <= 807 && coord.getY() >= 631 && coord.getY() <= 643;
 	}
 
 	public boolean inTouristTrapCave() {

@@ -5,14 +5,17 @@ import com.openrsc.server.constants.Quests;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.event.custom.UndergroundPassMessages;
 import com.openrsc.server.model.Point;
+import com.openrsc.server.model.PathValidation;
 import com.openrsc.server.model.entity.GameObject;
 import com.openrsc.server.model.entity.npc.Npc;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.model.world.coordinate.WorldCoordinate;
 import com.openrsc.server.model.world.coordinate.WorldLocation;
+import com.openrsc.server.model.world.region.TileValue;
 import com.openrsc.server.net.rsc.ActionSender;
 import com.openrsc.server.plugins.authentic.quests.members.undergroundpass.npcs.UndergroundPassKoftik;
 import com.openrsc.server.plugins.triggers.OpLocTrigger;
+import com.openrsc.server.util.rsc.CollisionFlag;
 import com.openrsc.server.util.rsc.DataConversions;
 import com.openrsc.server.util.rsc.Formulae;
 
@@ -164,6 +167,7 @@ public class UndergroundPassObstaclesMap1 implements OpLocTrigger {
 			mes("you tumble deep into the cravass");
 			delay(3);
 			mes("and land battered and bruised at the base");
+			player.message("Climb over the rocks to the west to reach the mud pile.");
 			delay(3);
 		}
 		else if (inArray(obj.getID(), FAIL_SWAMP_ROCKS)) {
@@ -211,7 +215,7 @@ public class UndergroundPassObstaclesMap1 implements OpLocTrigger {
 			delay(3);
 		}
 		else if (obj.getID() == CLEAR_ROCKS || obj.getID() == CLEAR_ROCKS_INIT_WEST || obj.getID() == CLEAR_ROCKS_INIT_EAST) {
-			if (player.getX() == 695 && (player.getY() == 3436 || player.getY() == 3435)) {
+			if (matchesLegacyPackedLocation(player, 695, 3436) || matchesLegacyPackedLocation(player, 695, 3435)) {
 				player.teleport(695, 3435);
 				return;
 			}
@@ -314,37 +318,61 @@ public class UndergroundPassObstaclesMap1 implements OpLocTrigger {
 		return percent <= level_difference;
 	}
 
+	// A finished click path can stop diagonally adjacent. Use a side the player
+	// could step onto, then apply the same crossing as an approach from that side.
+	private static Point crossingLanding(GameObject rock, Player player, boolean ledge) {
+		int dx = rock.getX() - player.getX();
+		int dy = rock.getY() - player.getY();
+		if (Math.abs(dx) > 1 || Math.abs(dy) > 1 || (dx == 0 && dy == 0)) return null;
+		if (dx == 0 || dy == 0) return landingFromSide(rock, dx, dy, ledge);
+
+		boolean preferX = rock.getDirection() != 6;
+		for (boolean alongX : new boolean[]{preferX, !preferX}) {
+			int stepX = alongX ? dx : 0;
+			int stepY = alongX ? 0 : dy;
+			int sideX = rock.getX() - stepX;
+			int sideY = rock.getY() - stepY;
+			Point target = landingFromSide(rock, stepX, stepY, ledge);
+			if (target == null) continue;
+			TileValue tile = player.getTileAtCurrentLevel(target.getX(), target.getY());
+			if (tile != null && PathValidation.checkAdjacent(player, player.getX(), player.getY(), sideX, sideY)
+				&& (tile.traversalMask
+					& (CollisionFlag.FULL_BLOCK | CollisionFlag.OBJECT)) == 0) return target;
+		}
+		return null;
+	}
+
+	private static Point landingFromSide(GameObject rock, int dx, int dy, boolean ledge) {
+		int dir = rock.getDirection();
+		if (ledge) {
+			boolean acrossX = dir == 2 || dir == 6;
+			if (acrossX != (dx != 0)) return null;
+			if (acrossX && rock.getID() == 753) dx *= 2;
+		} else if (dir >= 1 && dir <= 4 && dx == 0 && rock.getID() != 749) {
+			dx = 1;
+			dy = 0;
+		} else if (dir == 6 && dx != 0) {
+			dx = dx < 0 ? 1 : 0;
+			dy = 1;
+		} else if (dir == 7 && dx < 0) {
+			dy = -1;
+		} else if (dir == 7 && dy < 0) {
+			dx = 1;
+			dy = 0;
+		}
+		return Point.location(rock.getX() + dx, rock.getY() + dy);
+	}
+
 	public static void doLedge(final GameObject object, final Player player, int damage) {
+		Point landing = crossingLanding(object, player, true);
+		if (landing == null) {
+			player.message("You need to approach the ledge from the other side.");
+			return;
+		}
 		player.message("you climb the ledge");
-		boolean failLedge = !Formulae.calcProductionSuccessfulLegacy(1, player.getSkills().getLevel(Skill.AGILITY.id()), false, 71);
-		if (object != null && !failLedge) {
-			if (object.getDirection() == 2 || object.getDirection() == 6) {
-				if (object.getX() == player.getX() - 1 && object.getY() == player.getY()) { // X
-					if (object.getID() == 753) {
-						player.message("and drop down to the cave floor");
-						teleport(player, object.getX() - 2, object.getY());
-					} else {
-						player.message("and drop down to the cave floor");
-						teleport(player, object.getX() - 1, object.getY());
-					}
-				} else if (object.getX() == player.getX() + 1 && object.getY() == player.getY()) { // Y
-					if (object.getID() == 753) {
-						player.message("and drop down to the cave floor");
-						teleport(player, object.getX() + 2, object.getY());
-					} else {
-						player.message("and drop down to the cave floor");
-						teleport(player, object.getX() + 1, object.getY());
-					}
-				}
-			}
-			if (object.getDirection() == 4 || object.getDirection() == 0) {
-				if (object.getX() == player.getX() && object.getY() == player.getY() + 1) { // X
-					teleport(player, object.getX(), object.getY() + 1);
-					player.message("and drop down to the cave floor");
-				} else if (object.getX() == player.getX() && object.getY() == player.getY() - 1) { // Y
-					teleport(player, object.getX(), object.getY() - 1);
-				}
-			}
+		if (Formulae.calcProductionSuccessfulLegacy(1, player.getSkills().getLevel(Skill.AGILITY.id()), false, 71)) {
+			teleport(player, landing.getX(), landing.getY());
+			player.message("and drop down to the cave floor");
 		} else {
 			player.message("but you slip");
 			player.damage(damage);
@@ -354,70 +382,14 @@ public class UndergroundPassObstaclesMap1 implements OpLocTrigger {
 
 	public static void doRock(final GameObject object, final Player player, int damage, boolean eventMessage,
 							  int spikeLocation) {
+		Point landing = crossingLanding(object, player, false);
+		if (landing == null) {
+			player.message("You need to approach the rock from another side.");
+			return;
+		}
 		player.message("you climb onto the rock");
-		boolean failRock = !Formulae.calcProductionSuccessfulLegacy(1, player.getSkills().getLevel(Skill.AGILITY.id()), false, 71);
-		if (object != null && !failRock) {
-			if (object.getDirection() == 1 || object.getDirection() == 2 || object.getDirection() == 4
-				|| object.getDirection() == 3) {
-				if (object.getX() == player.getX() - 1 && object.getY() == player.getY()) { // X
-					teleport(player, object.getX() - 1, object.getY());
-				} else if (object.getX() == player.getX() + 1 && object.getY() == player.getY()) { // Y
-					teleport(player, object.getX() + 1, object.getY());
-				} else if (object.getX() == player.getX() && object.getY() == player.getY() + 1) { // left
-					// side
-					if (object.getID() == 749) {
-						teleport(player, object.getX(), object.getY() + 1);
-					} else {
-						teleport(player, object.getX() + 1, object.getY());
-					}
-				} else if (object.getX() == player.getX() && object.getY() == player.getY() - 1) { // right
-					// side.
-					if (object.getID() == 749) {
-						teleport(player, object.getX(), object.getY() - 1);
-					} else {
-						teleport(player, object.getX() + 1, object.getY());
-					}
-				}
-			}
-			if (object.getDirection() == 6) {
-				if (object.getX() == player.getX() && object.getY() == player.getY() + 1) { // left
-					// side
-					teleport(player, object.getX(), object.getY() + 1);
-				} else if (object.getX() == player.getX() && object.getY() == player.getY() - 1) { // right
-					// side.
-					teleport(player, object.getX(), object.getY() - 1);
-				} else if (object.getX() == player.getX() - 1 && object.getY() == player.getY()) {
-					teleport(player, object.getX() + 1, object.getY() + 1);
-				} else if (object.getX() == player.getX() + 1 && object.getY() == player.getY()) {
-					teleport(player, object.getX(), object.getY() + 1);
-				}
-			}
-			if (object.getDirection() == 0) {
-				if (object.getX() == player.getX() - 1 && object.getY() == player.getY()) { // X
-					teleport(player, object.getX() - 1, object.getY());
-				} else if (object.getX() == player.getX() + 1 && object.getY() == player.getY()) { // Y
-					teleport(player, object.getX() + 1, object.getY());
-				} else if (object.getX() == player.getX() && object.getY() == player.getY() + 1) { // left
-					// side
-					teleport(player, object.getX(), object.getY() + 1);
-				} else if (object.getX() == player.getX() && object.getY() == player.getY() - 1) { // right
-					// side.
-					teleport(player, object.getX(), object.getY() - 1);
-				}
-			}
-			if (object.getDirection() == 7) {
-				if (object.getX() == player.getX() - 1 && object.getY() == player.getY()) { // X
-					teleport(player, object.getX() - 1, object.getY() - 1);
-				} else if (object.getX() == player.getX() + 1 && object.getY() == player.getY()) { // Y
-					teleport(player, object.getX() + 1, object.getY());
-				} else if (object.getX() == player.getX() && object.getY() == player.getY() + 1) { // left
-					// side
-					teleport(player, object.getX(), object.getY() + 1);
-				} else if (object.getX() == player.getX() && object.getY() == player.getY() - 1) { // right
-					// side.
-					teleport(player, object.getX() + 1, object.getY());
-				}
-			}
+		if (Formulae.calcProductionSuccessfulLegacy(1, player.getSkills().getLevel(Skill.AGILITY.id()), false, 71)) {
+			teleport(player, landing.getX(), landing.getY());
 			player.message("and step down the other side");
 		} else {
 			player.message("but you slip");
