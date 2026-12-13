@@ -113,8 +113,8 @@ public final class BrowserPrivateServer {
                 sql.executeUpdate("UPDATE players SET x=411, y=CASE id WHEN " + demo + " THEN 535 ELSE 536 END,"
                     + " login_date=" + (System.currentTimeMillis()/1000 - 120) + ", login_ip='127.0.0.1', block_trade=0"
                     + " WHERE id IN (" + demo + "," + friend + ")");
-                seedBag(server, sql, demo, 38, 999, 0, 1000);
-                seedBag(server, sql, friend, 742);
+                seedBag(server, sql, demo, true, 38, 999, 0, 1000);
+                seedBag(server, sql, friend, false, 742);
                 db.commit();
             } catch (Exception failure) {
                 db.rollback();
@@ -123,18 +123,31 @@ public final class BrowserPrivateServer {
         }
     }
 
-    private static void seedBag(Server server, Statement sql, int owner, int... balances) throws SQLException {
-        for (int slot = 0; slot <= balances.length; slot++) {
-            long id = server.incrementMaxItemID();
-            String data = "42,500,0,0,0,NULL";
-            if (slot < balances.length) {
-                Item necklace = new Item(1662);
-                necklace.setRemainingCharges(balances[slot]);
-                data = "1662,1,0,0,1000,'" + ItemChargeCodec.write(necklace.getItemStatus()) + "'";
-            }
-            sql.executeUpdate("INSERT INTO itemstatuses(itemID,catalogID,amount,noted,wielded,durability,charge_state) VALUES("
-                + id + "," + data + ")");
-            sql.executeUpdate("INSERT INTO invitems(playerID,itemID,slot) VALUES(" + owner + "," + id + "," + slot + ")");
+    private static void seedBag(Server server, Statement sql, int owner, boolean skilling, int... balances) throws SQLException {
+        int slot = 0;
+        if (skilling) {
+            seedItem(server, sql, owner, slot++, 1718, 1, 38);
+            seedItem(server, sql, owner, slot++, 1718, 1, 2);
+            seedItem(server, sql, owner, slot++, 2001, 1, null); // Level-one Tin Hatchet
         }
+        for (int balance : balances) seedItem(server, sql, owner, slot++, 1662, 1, balance);
+        seedItem(server, sql, owner, slot, 42, 500, null);
+    }
+
+    private static void seedItem(Server server, Statement sql, int owner, int slot, int catalog,
+                                 int amount, Integer balance) throws SQLException {
+        long id = server.incrementMaxItemID();
+        Item item = new Item(catalog, amount);
+        if (balance != null) item.setRemainingCharges(balance);
+        try (PreparedStatement insert = sql.getConnection().prepareStatement(
+                "INSERT INTO itemstatuses(itemID,catalogID,amount,noted,wielded,durability,charge_state) VALUES(?,?,?,0,0,?,?)")) {
+            insert.setLong(1, id);
+            insert.setInt(2, catalog);
+            insert.setInt(3, amount);
+            insert.setInt(4, item.getItemStatus().getDurability());
+            insert.setString(5, ItemChargeCodec.write(item.getItemStatus()));
+            insert.executeUpdate();
+        }
+        sql.executeUpdate("INSERT INTO invitems(playerID,itemID,slot) VALUES(" + owner + "," + id + "," + slot + ")");
     }
 }

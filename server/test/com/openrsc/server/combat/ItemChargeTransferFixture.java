@@ -203,6 +203,22 @@ public final class ItemChargeTransferFixture {
             check(!eq.tryAlchemyMonsterLootWithNatureAmulet(new Item(10)) && balance(eq.getEquippedWristItem())==1,"rejected alchemy");
             check(eq.tryAlchemyMonsterLootWithNatureAmulet(new Item(rune,10000))
                 && !eq.tryAlchemyMonsterLootWithNatureAmulet(new Item(rune,10000)) && balance(eq.getEquippedWristItem())==0,"last nature charge");
+            Item skillRing = new Item(1718);
+            skillRing.setRemainingCharges(38);
+            check(inv.add(skillRing), "spare skilling ring");
+            Item spare = inv.get(inv.size()-1);
+            skillRing.setRemainingCharges(2);
+            check(inv.add(skillRing), "two-charge skilling ring");
+            EquipRequest finger = new EquipRequest(p, inv.get(inv.size()-1), EquipRequest.RequestType.FROM_INVENTORY, false);
+            finger.inventorySlot = inv.size()-1;
+            check(eq.equipItem(finger,false), "equip skilling ring");
+            int logs = com.openrsc.server.constants.ItemId.LOGS.id();
+            int oldLogs = bank.countId(logs);
+            check(eq.bankSkillingDropWithLawRing(new Item(logs)) == 1 && balance(eq.getEquippedRingItem()) == 1,
+                "one log costs one charge");
+            check(eq.bankSkillingDropWithLawRing(new Item(logs,2)) == 1 && balance(eq.getEquippedRingItem()) == 0
+                && eq.bankSkillingDropWithLawRing(new Item(logs)) == 0 && bank.countId(logs) == oldLogs+2
+                && balance(spare) == 38, "last charge banks one log and leaves spare untouched");
             System.out.println("PASS player inventory, bank groups, notes, ground snapshots, duplicate equip and independent use");
         }
     }

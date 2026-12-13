@@ -15351,15 +15351,9 @@ public final class mudclient implements Runnable {
 		getSurface().drawBoxBorder(x + width - size - 4, size + 2, y + height - size - 4, size + 2, 0x111111);
 	}
 
-	private void drawChargeHint(ChargeSummary charges, int font) {
-		if (charges == null) return;
-		String label = charges.label();
-		int width = getSurface().stringWidth(font, label) + 12, height = getSurface().fontHeight(font) + 8;
-		int x = Math.max(0, Math.min(mouseX - width / 2, getGameWidth() - width));
-		int y = Math.max(0, mouseY - height - 12);
-		getSurface().drawBoxAlpha(x, y, width, height, 0x111111, 240);
-		getSurface().drawBoxBorder(x, width, y, height, charges.color());
-		getSurface().drawString(label, x + 6, y + height - 6, 0xFFFFFF, font);
+	static String itemMenuName(String name, ChargeSummary charges) {
+		if (charges == null) return name;
+		return name + " (" + charges.lowest + (charges.lowest == charges.highest ? "" : "-" + charges.highest) + ")";
 	}
 
 	private void drawInventoryPreview(InventoryEquipmentLayout layout, boolean acceptInput) {
@@ -15406,8 +15400,6 @@ public final class mudclient implements Runnable {
 			drawItemDragGhost(getInventoryItem(ghostSlot), iconWidth, iconHeight);
 		} else {
 			addInventoryCellMenu(hovered);
-			int index = inventoryIndexAtCell(hovered);
-			if (index >= 0) drawChargeHint(inventory[index].chargeSummary, layout.bodyFont);
 		}
 	}
 
@@ -15492,7 +15484,6 @@ public final class mudclient implements Runnable {
 			}
 		}
 
-		if (hovered >= 0) drawChargeHint(equippedCharges[hovered], layout.bodyFont);
 		surface.drawLineHoriz(layout.left + layout.padding, layout.statsTop - layout.padding / 2,
 			layout.width - 2 * layout.padding, InterfacePalette.BORDER);
 		for (int row = 0; row < 4; row++) {
@@ -15542,17 +15533,18 @@ public final class mudclient implements Runnable {
 		int id = getInventoryItemID(slot);
 		Item item = getInventoryItem(slot);
 		ItemDef def = item.getItemDef();
+		String actor = "@lre@" + itemMenuName(EntityHandler.getItemDef(id, item.getNoted()).getName(), item.chargeSummary);
 		int vId = id;
 		if (item.getNoted()) {
 			vId = (vId + 1) * -1;
 		}
 		if (this.ratNoteSelectionActive) {
 			this.menuCommon.addItem(0, "Turn into certs", 0, 0,
-				"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName(),
+				actor,
 				slot, null, MenuItemAction.ITEM_COMMAND, 0, null, null);
 		} else if (this.camelBankSelectionActive) {
 			this.menuCommon.addItem(0, "Send to bank", 0, 0,
-				"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName(),
+				actor,
 				slot, null, MenuItemAction.ITEM_COMMAND, 0, null, null);
 		} else if (this.selectedSpell >= 0) {
 			SpellDef spellDef = EntityHandler.getSpellDef(selectedSpell);
@@ -15565,7 +15557,7 @@ public final class mudclient implements Runnable {
 					return;
 				}
 				this.menuCommon.addCharacterItem_WithID(slot,
-					"@lre@" + EntityHandler.getItemDef(id).getName(),
+					actor,
 					MenuItemAction.ITEM_CAST_SPELL,
 					"Cast " + EntityHandler.getSpellDef(selectedSpell).getName() + " on",
 					this.selectedSpell);
@@ -15573,63 +15565,64 @@ public final class mudclient implements Runnable {
 		} else if (this.selectedItemInventoryIndex < 0) {
 			if (getInventoryItemEquippedID(slot) == 1 && !S_WANT_EQUIPMENT_TAB) {
 				this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_UNEQUIP_FROM_INVENTORY, "Remove",
-					"@lre@" + EntityHandler.getItemDef(id).getName());
+					actor);
 			} else if (InventoryEquipMenuPolicy.canOfferEquip(def, item.getNoted())) {
 				String equipCommand = InventoryEquipMenuPolicy.actionLabel(def);
 				this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_EQUIP_FROM_INVENTORY, equipCommand,
-					"@lre@" + def.getName());
+					actor);
 			}
 
 			if (def.getCommand() != null
 				&& !item.getNoted()) {
 				for (int p = def.getCommand().length - 1; p >= 0; p--) {
-					this.menuCommon.addItem(0, EntityHandler.getItemDef(id).getCommand()[p], p, 0, "@lre@" + EntityHandler.getItemDef(id).getName(), slot, null, MenuItemAction.ITEM_COMMAND, 0, null, null);
+					this.menuCommon.addItem(0, EntityHandler.getItemDef(id).getCommand()[p], p, 0, actor, slot, null, MenuItemAction.ITEM_COMMAND, 0, null, null);
 				}
 			}
 
 			if (S_WANT_DROP_X && def.getCommand() != null
 				&& def.getCommand()[0].equalsIgnoreCase("bury")
 				&& !item.getNoted()) {
-				this.menuCommon.addItem(0, "Bury All", 0, 0, "@lre@" + EntityHandler.getItemDef(id).getName(), slot, null, MenuItemAction.ITEM_COMMAND_ALL, 0, null, null);
+				this.menuCommon.addItem(0, "Bury All", 0, 0, actor, slot, null, MenuItemAction.ITEM_COMMAND_ALL, 0, null, null);
 			}
 
 			if (!hasInventoryUseCommand(def.getCommand())) {
 				this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_USE, "Use",
-					"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName());
+					actor);
 			}
 			this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_DROP, "Drop",
-				"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName());
+				actor);
 			if (S_WANT_DROP_X) {
 				this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_DROP_X, "Drop X",
-					"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName());
+					actor);
 				this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_DROP_ALL, "Drop All",
-					"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName());
+					actor);
 			}
 			this.menuCommon.addCharacterItem(vId, MenuItemAction.ITEM_EXAMINE, "Examine",
-				"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName()
+				actor
 					+ (localPlayer.isDev() ? " @or1@(" + id + ")" : ""));
 		} else {
 			this.menuCommon.addCharacterItem_WithID(slot,
-				"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName(), MenuItemAction.ITEM_USE_ITEM,
+				actor, MenuItemAction.ITEM_USE_ITEM,
 				"Use " + this.m_ig + " with", this.selectedItemInventoryIndex);
 		}
 	}
 
 	private void addEquipmentSlotMenu(int slot) {
+		String actor = "@lre@" + itemMenuName(equippedItems[slot].getName(), equippedCharges[slot]);
 		this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_UNEQUIP_FROM_EQUIPMENT, "Remove",
-			"@lre@" + equippedItems[slot].getName());
+			actor);
 		if (equippedItems[slot].getCommand() != null)
 			for (int p = 0; p < equippedItems[slot].getCommand().length; p++) {
-				this.menuCommon.addItem(0, equippedItems[slot].getCommand()[p], p, 0, "@lre@" + equippedItems[slot].getName(), slot, null, MenuItemAction.ITEM_COMMAND_EQUIPTAB, 0, null, null);
+				this.menuCommon.addItem(0, equippedItems[slot].getCommand()[p], p, 0, actor, slot, null, MenuItemAction.ITEM_COMMAND_EQUIPTAB, 0, null, null);
 			}
 		if (!hasInventoryUseCommand(equippedItems[slot].getCommand())) {
 			this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_USE_EQUIPTAB, "Use",
-				"@lre@" + equippedItems[slot].getName());
+				actor);
 		}
 		this.menuCommon.addCharacterItem(equippedItems[slot].id, MenuItemAction.ITEM_DROP_EQUIPTAB, "Drop",
-			"@lre@" + equippedItems[slot].getName());
+			actor);
 		this.menuCommon.addCharacterItem(equippedItems[slot].id, MenuItemAction.ITEM_EXAMINE, "Examine",
-			"@lre@" + equippedItems[slot].getName()
+			actor
 				+ (localPlayer.isDev() ? " @or1@(" + equippedItems[slot].id + ")" : ""));
 	}
 

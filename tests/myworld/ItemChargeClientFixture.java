@@ -27,6 +27,10 @@ public final class ItemChargeClientFixture {
         check(data.packetEnd==length,"packet length "+opcode);
     }
     public static void main(String[] args)throws Exception {
+        check(mudclient.itemMenuName("Ring", new ChargeSummary(1000,38,38)).equals("Ring (38)"),"corner charge count");
+        check(mudclient.itemMenuName("Ring", new ChargeSummary(1000,0,0)).equals("Ring (0)"),"empty ring count");
+        check(mudclient.itemMenuName("Notes", new ChargeSummary(1000,0,38)).equals("Notes (0-38)"),"mixed range");
+        check(mudclient.itemMenuName("Hatchet", null).equals("Hatchet"),"ordinary item unchanged");
         Config.S_WANT_BANK_NOTES=true;
         Method add=EntityHandler.class.getDeclaredMethod("addItemDefinition",ItemDef.class);
         add.setAccessible(true); add.invoke(null,new ItemDef("Law necklace","",0,"items:0",1));
