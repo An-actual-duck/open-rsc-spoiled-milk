@@ -617,11 +617,25 @@
         </java>
     </target>
 
-    <target name="test_clue_trails" depends="compile_core,compile_plugins,compile_combat_tests"
+    <target name="test_clue_trails" depends="compile_core,compile_plugins,compile_combat_core"
             description="Offline clue scroll drop and first trail regression test">
+        <mkdir dir="../output/tests/clue-trails/classes"/>
+        <javac srcdir="${test.src}" sourcepath="${test.src}" destdir="../output/tests/clue-trails/classes"
+               includes="com/openrsc/server/combat/ClueTrailsFixture.java" includeantruntime="false"
+               release="${javac.release}" encoding="UTF-8">
+            <classpath><pathelement location="${combat.build.core}"/><fileset dir="${lib}" includes="*.jar"/></classpath>
+        </javac>
         <java classname="com.openrsc.server.combat.ClueTrailsFixture" fork="true" maxmemory="512m"
               failonerror="true" dir="${basedir}" outputproperty="clues.output">
-            <classpath><pathelement location="${basedir}/plugins.jar"/><pathelement location="${combat.build.test}"/><pathelement location="${combat.build.core}"/><fileset dir="${lib}" includes="*.jar"/></classpath>
+            <classpath>
+                <pathelement location="${lib}/log4j-api-2.25.6.jar"/>
+                <pathelement location="${lib}/log4j-core-2.25.6.jar"/>
+                <pathelement location="${lib}/log4j-iostreams-2.25.6.jar"/>
+                <pathelement location="../output/tests/clue-trails/classes"/>
+                <pathelement location="${combat.build.core}"/>
+                <pathelement location="${basedir}/plugins.jar"/>
+                <fileset dir="${lib}" includes="*.jar"/>
+            </classpath>
         </java>
         <echo message="${clues.output}"/>
         <condition property="clues.completed"><contains string="${clues.output}" substring="PASS clue trails:"/></condition>

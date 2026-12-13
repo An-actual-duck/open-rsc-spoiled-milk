@@ -246,6 +246,11 @@ public class GroundItem extends Entity {
 		super.remove();
 	}
 
+	@Override
+	public boolean isInvisibleTo(final Entity observer) {
+		return observer instanceof Player && isInvisibleTo((Player) observer);
+	}
+
 	public boolean isInvisibleTo(final Player player) {
 		if ((getAttribute("personalNpcDrop", false) || getAttribute("tutorialPrivateDrop", false)) && !belongsTo(player)) {
 			return true;
