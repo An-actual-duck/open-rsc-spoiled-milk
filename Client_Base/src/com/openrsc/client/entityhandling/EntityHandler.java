@@ -10640,6 +10640,14 @@ public class EntityHandler {
 			36, 69, "items:69", false, false, 0, 0x61b9ec, false, false, true, 3486));
 		setCustomItemDefinition(3487, new ItemDef("Frozen scale", "A glacial scale from a Mystic Blue Dragon.", "",
 			50, 146, "items:146", true, false, 0, 0, 0x85dfff, false, false, false, 3487));
+		for (int id = 3488; id <= 3490; id++) {
+			setCustomItemDefinition(id, new ItemDef("Clue scroll", "A handwritten hint leading to buried treasure.",
+				"Read", 0, 29, "items:29", false, false, 0, 0, false, true, false, id));
+		}
+		setCustomItemDefinition(3491, new ItemDef("Trail casket", "A small chest recovered from a clue trail.",
+			"Open", 0, 187, "items:187", false, false, 0, 0, false, true, false, 3491));
+		setCustomItemDefinition(3492, new ItemDef("Armour trim voucher", "Good for one armour trim.",
+			"", 0, 402, "items:402", false, false, 0, 0, false, true, false, 3492));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

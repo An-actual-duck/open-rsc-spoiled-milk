@@ -668,7 +668,7 @@ public class TempleOfIkov implements QuestInterface, TalkNpcTrigger,
 				"But I will be back");
 			player.sendQuestComplete(Quests.TEMPLE_OF_IKOV);
 			npc.displayNpcTeleportBubble(npc.getX(), npc.getY());
-			npc.remove();
+			npc.removeAfterCreditedCombatKill(player);
 		}
 	}
 

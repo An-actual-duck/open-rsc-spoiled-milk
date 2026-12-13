@@ -382,7 +382,7 @@ public class TheHolyGrail implements QuestInterface, TalkNpcTrigger,
 			if (player.getCarriedItems().getEquipment().hasEquipped(ItemId.EXCALIBUR.id())) {
 				player.getWorld().registerItem(
 					new GroundItem(player.getWorld(), ItemId.BIG_BONES.id(), npc.getX(), npc.getY(), 1, player));
-				npc.remove();
+				npc.removeAfterCreditedCombatKill(player);
 				player.message("Well done you have defeated the black knight titan");
 				player.teleport(414, 11, false);
 			} else {

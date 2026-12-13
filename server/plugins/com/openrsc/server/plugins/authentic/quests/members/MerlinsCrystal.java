@@ -202,7 +202,7 @@ public class MerlinsCrystal implements QuestInterface, TalkNpcTrigger,
 				npc.killed = false;
 			} else if (option == 1) {
 				player.message("You kill Mordred");
-				npc.remove();
+				npc.removeAfterCreditedCombatKill(player);
 				return;
 			} else if (option == 2) {
 				player.message("Morgan Le Faye vanishes");
@@ -214,7 +214,7 @@ public class MerlinsCrystal implements QuestInterface, TalkNpcTrigger,
 		} else {
 			player.getWorld().registerItem(
 				new GroundItem(player.getWorld(), ItemId.BONES.id(), npc.getX(), npc.getY(), 1, player));
-			npc.remove();
+			npc.removeAfterCreditedCombatKill(player);
 		}
 	}
 
