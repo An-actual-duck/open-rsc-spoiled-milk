@@ -1639,7 +1639,7 @@ public class MySqlGameDatabase extends JDBCDatabase {
 				statement2.setInt(4, item.noted ? 1 : 0);
 				statement2.setInt(5, item.wielded ? 1 : 0);
 				statement2.setInt(6, item.durability);
-				ItemChargeStorage.bind(statement2, 7, item.item.getItemStatus());
+				if (ItemChargeStorage.ENABLED) ItemChargeStorage.bind(statement2, 7, item.item.getItemStatus());
 				statement2.addBatch();
 			}
 

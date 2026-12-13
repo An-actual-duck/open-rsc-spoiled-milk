@@ -697,7 +697,14 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 			AuctionFeedback.warning(player, "Wait 3 seconds between auction actions.");
 			return;
 		}
-		player.getWorld().getMarket().addNewAuctionItemTask(player, catalogID, amount, price);
+		if (com.openrsc.server.database.ItemChargeStorage.ENABLED) {
+			int cap = com.openrsc.server.model.container.ItemCharges.capacityFor(catalogID);
+			if (cap > 0 && (payload.listingBalance == null || (payload.listingBalance != 0 && payload.listingBalance != cap))) {
+				AuctionFeedback.warning(player, "Choose fully charged or empty jewelry to list.");
+				return;
+			}
+		}
+		player.getWorld().getMarket().addNewAuctionItemTask(player, catalogID, amount, price, payload.listingBalance);
 	}
 
 	private void auctionCancel(Player player, OptionsStruct payload) {

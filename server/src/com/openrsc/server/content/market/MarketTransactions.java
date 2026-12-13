@@ -139,7 +139,7 @@ public final class MarketTransactions {
                 int unit = listing.getPrice() / listing.getAmountLeft();
                 long total = (long) amount * unit;
                 if (unit <= 0 || total <= 0 || total > Integer.MAX_VALUE) throw new SQLException("Invalid auction price");
-                debit(inventory, ItemId.COINS.id(), (int) total, false);
+                debit(inventory, ItemId.COINS.id(), (int) total, false, null);
                 boolean banked = credit(p, inventory, bank, listing.getCatalogID(), amount, false, listing.chargeBalance);
                 store.checkpoint("buyer-stage");
                 store.creditClaim(c, listing.getSeller(), ItemId.COINS.id(), (int) total, "Auction sale", null);
@@ -158,7 +158,11 @@ public final class MarketTransactions {
                 ItemDefinition def = definition(op.catalogId);
                 if (op.catalogId == ItemId.COINS.id() || def.isUntradable() || op.amount <= 0 || op.price < op.amount)
                     throw new SQLException("Invalid auction listing");
-                Integer balance = debit(inventory, op.catalogId, op.amount, true);
+                int cap = com.openrsc.server.database.ItemChargeStorage.ENABLED
+                    ? com.openrsc.server.model.container.ItemCharges.capacityFor(op.catalogId) : 0;
+                if (cap > 0 ? (op.listingBalance == null || (op.listingBalance != 0 && op.listingBalance != cap))
+                        : op.listingBalance != null) throw new SQLException("Invalid jewelry condition");
+                Integer balance = debit(inventory, op.catalogId, op.amount, true, op.listingBalance);
                 store.checkpoint("seller-stage");
                 store.createListing(c, op, p.getUsername(), balance);
                 receipt.listing = new MarketItem(-1, op.catalogId, op.amount, op.amount, op.price, op.actorId, p.getUsername(), "", System.currentTimeMillis()/1000);
@@ -237,7 +241,7 @@ public final class MarketTransactions {
         return true;
     }
 
-    private Integer debit(Inventory inventory, int catalog, int amount, boolean allowNotes) throws SQLException {
+    private Integer debit(Inventory inventory, int catalog, int amount, boolean allowNotes, Integer requiredBalance) throws SQLException {
         long available = 0;
         for (Item item : inventory.getItems()) if (item.getCatalogId() == catalog && (allowNotes || !item.getNoted()) && !item.isWielded())
             available += item.getAmount();
@@ -247,6 +251,9 @@ public final class MarketTransactions {
         for (Item item : new ArrayList<Item>(inventory.getItems())) {
             if (remaining == 0) break;
             if (item.getCatalogId() != catalog || (!allowNotes && item.getNoted()) || item.isWielded()) continue;
+            if (requiredBalance != null && (!item.hasCharges()
+                    || item.getItemStatus().getCharges().counts().size() != 1
+                    || !item.getItemStatus().getCharges().counts().containsKey(requiredBalance))) continue;
             int take = Math.min(remaining, item.getAmount());
             Item exact = item.portion(take);
             if (exact.hasCharges()) {

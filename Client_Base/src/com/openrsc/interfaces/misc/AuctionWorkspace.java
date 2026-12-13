@@ -53,6 +53,7 @@ final class AuctionWorkspace {
 	private int selectedId = -1;
 	private boolean choosingItem;
 	private ItemDef draft;
+	private Integer draftBalance;
 	private boolean held;
 	private volatile Review review;
 	private String status = "";
@@ -241,7 +242,7 @@ final class AuctionWorkspace {
 		if (!current.equals(shownFilters) || shownSort != sort) resetScroll();
 		browseResults.clear();
 		for (AuctionItem auction : market.listings()) {
-			if (valid(auction) && current.matches(definition(auction))) browseResults.add(auction);
+			if (valid(auction) && current.matches(definition(auction), AuctionItem.condition(auction.balance).replace("[", "").replace("]", ""))) browseResults.add(auction);
 		}
 		browseResults.sort(sort.comparator);
 		shownFilters = current;
@@ -313,7 +314,7 @@ final class AuctionWorkspace {
 		int labelX = x + iconWidth + style.gap;
 		int priceWidth = Math.max(w / 3, Math.max(style.measure(gp(auction.getPrice())), style.measure(gp(unitPrice(auction)) + " each")) + style.gap);
 		int titleBaseline = y + (h - 2 * style.line) / 2 + style.line - 2;
-		style.draw(style.fit(definition(auction).getName(), x + w - priceWidth - labelX), labelX, titleBaseline, TEXT);
+		style.draw(style.fit(auction.label(), x + w - priceWidth - labelX), labelX, titleBaseline, TEXT);
 		style.draw(style.fit("Qty " + number.format(auction.getAmount()), x + w - priceWidth - labelX),
 			labelX, titleBaseline + style.line, MUTED);
 		drawRight(gp(auction.getPrice()), x + w - style.gap, titleBaseline, GOLD);
@@ -339,7 +340,7 @@ final class AuctionWorkspace {
 			return;
 		}
 		ItemDef definition = definition(auction);
-		y = line(definition.getName(), x, y, w, TEXT);
+		y = line(auction.label(), x, y, w, TEXT);
 		y = line("Seller  " + auction.getSeller(), x, y, w, MUTED);
 		y = line(number.format(auction.getAmount()) + " available at " + gp(unitPrice(auction)) + " each", x, y, w, MUTED);
 		if (own(auction)) {
@@ -356,7 +357,7 @@ final class AuctionWorkspace {
 		if (valid && !canBuy) cost = total <= 0 ? "This listing has an invalid price." : "Need " + gp(total) + " carried.";
 		y = line(cost, x, y, w, canBuy ? GOLD : MUTED);
 		if (style.button(x, y, w, style.button, "Review purchase", false, canBuy)) {
-			review("Confirm purchase", "Buy", itemQuantity(definition, quantity) + " for " + gp(total), () -> {
+			review("Confirm purchase", "Buy", AuctionItem.condition(auction.balance) + itemQuantity(definition, quantity) + " for " + gp(total), () -> {
 				AuctionItem latest = market.findListing(auction.getAuctionID());
 				if (latest == null || latest.getAmount() < quantity || unitPrice(latest) != unitPrice(auction)) {
 					setStatus("This listing changed. Select it again to review the new price and quantity.");
@@ -396,7 +397,7 @@ final class AuctionWorkspace {
 		y += style.button + Math.min(4, style.gap);
 		if (!choosingItem) {
 			if (auction != null) {
-				y = line(definition(auction).getName(), x, y, w, TEXT) + style.gap;
+				y = line(auction.label(), x, y, w, TEXT) + style.gap;
 				if (style.button(x, y, w, style.button, "Cancel auction", false, true)) {
 					reviewRemoval(auction, false);
 				}
@@ -413,9 +414,9 @@ final class AuctionWorkspace {
 		int allowed = available(draft.id);
 		String count = number.format(allowed) + " available";
 		if (panel.height < size(390)) {
-			y = line(draft.getName() + " (" + count + ")", x, y, w, TEXT);
+			y = line(AuctionItem.condition(draftBalance) + draft.getName() + " (" + count + ")", x, y, w, TEXT);
 		} else {
-			y = line(draft.getName(), x, y, w, TEXT);
+			y = line(AuctionItem.condition(draftBalance) + draft.getName(), x, y, w, TEXT);
 			y = line(count, x, y, w, MUTED);
 		}
 		Panel input = market.myAuctions;
@@ -428,12 +429,12 @@ final class AuctionWorkspace {
 			&& value(input, market.textField_priceEach) > 0;
 		if (style.button(x, y, w, style.button, "Create auction", false, valid)) {
 			ItemDef item = draft;
-			review("Confirm listing", "List item", itemQuantity(item, quantity) + " for " + gp(total), () -> {
+			review("Confirm listing", "List item", AuctionItem.condition(draftBalance) + itemQuantity(item, quantity) + " for " + gp(total), () -> {
 				if (available(item.id) < quantity) {
 					setStatus("Your available quantity changed. Review the listing again.");
 					return;
 				}
-				market.sendCreateAuction(item.id, quantity, total);
+				market.sendCreateAuction(item.id, quantity, total, draftBalance);
 				choosingItem = false;
 				draft = null;
 				hideSellerFields();
@@ -445,7 +446,7 @@ final class AuctionWorkspace {
 
 	private void reviewRemoval(AuctionItem auction, boolean moderator) {
 		String action = moderator ? "Remove listing" : "Cancel auction";
-		review(action, moderator ? "Remove" : "Cancel listing", itemQuantity(definition(auction), auction.getAmount()), () -> {
+		review(action, moderator ? "Remove" : "Cancel listing", AuctionItem.condition(auction.balance) + itemQuantity(definition(auction), auction.getAmount()), () -> {
 			AuctionItem latest = market.findListing(auction.getAuctionID());
 			if (latest == null || latest.getAmount() != auction.getAmount()) {
 				setStatus("This listing changed. Select it again to review the remaining items.");
@@ -500,7 +501,11 @@ final class AuctionWorkspace {
 	private void drawInventoryTile(Item item, int x, int y, int w, int h, Rectangle area) {
 		ItemDef definition = item == null ? null : item.getItemDef();
 		boolean over = style.over(x, y, w, h);
-		boolean selected = definition != null && draft != null && draft.id == definition.id;
+		Integer balance = item == null || item.chargeSummary == null ? null : item.chargeSummary.lowest;
+		boolean eligible = balance == null || (balance == item.chargeSummary.highest
+			&& (balance == 0 || balance == item.chargeSummary.capacity));
+		boolean selected = definition != null && draft != null && draft.id == definition.id
+			&& eligible && java.util.Objects.equals(draftBalance, balance);
 		client.getSurface().drawBox(x, y, w, h,
 			selected ? InterfacePalette.CONTROL_SELECTED : over ? InterfacePalette.CONTROL_HOVER : InterfacePalette.ROW);
 		client.getSurface().drawBoxBorder(x, w, y, h, BORDER);
@@ -516,13 +521,15 @@ final class AuctionWorkspace {
 			}
 		} else drawSprite(definition, left, top, icon, iconHeight);
 		if (item.getAmount() > 1) style.draw(mudclient.formatStackAmount(item.getAmount()), x + 3, y + style.line, TEXT);
-		boolean tradable = definition.id != 10 && !definition.untradeable && !item.getEquipped();
+		boolean tradable = eligible && definition.id != 10 && !definition.untradeable && !item.getEquipped();
 		if (over) {
-			line(definition.getName() + (tradable ? "" : " (unavailable for auction)"), area.x,
+			line(!eligible ? "List fully charged or empty jewelry separately." :
+				AuctionItem.condition(balance) + definition.getName() + (tradable ? "" : " (unavailable for auction)"), area.x,
 				area.y + area.height, area.width, tradable ? GOLD : MUTED);
 		}
 		if (tradable && style.click(x, y, w, h)) {
 			draft = definition;
+			draftBalance = balance;
 			int quantity = available(definition.id);
 			int each = Math.max(1, Math.min(Integer.MAX_VALUE / quantity, definition.getBasePrice()));
 			market.updateTextFields(quantity, each * quantity, each);
@@ -534,7 +541,9 @@ final class AuctionWorkspace {
 		long count = 0;
 		for (int slot = 0; slot < client.getInventoryItemCount(); slot++) {
 			Item item = client.getInventoryItem(slot);
-			if (item.getItemDef() != null && item.getItemDef().id == id && !item.getEquipped()) {
+			if (item.getItemDef() != null && item.getItemDef().id == id && !item.getEquipped()
+					&& (draftBalance == null ? item.chargeSummary == null : item.chargeSummary != null
+					&& item.chargeSummary.lowest == draftBalance && item.chargeSummary.highest == draftBalance)) {
 				count += Math.max(1, item.getAmount());
 			}
 		}

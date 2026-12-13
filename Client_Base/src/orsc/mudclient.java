@@ -9435,7 +9435,8 @@ public final class mudclient implements Runnable {
 
 	private void drawTradeReviewPreview() {
 		TradeWindowLayout layout = tradeWindowLayout(true);
-		int maxScroll = Math.max(0, Math.max(tradeConfirmItemsCount, tradeRecipientConfirmItemsCount) - layout.reviewRows);
+		int maxScroll = Math.max(0, Math.max(tradeRows(tradeConfirm, tradeConfirmItemsCount),
+			tradeRows(tradeRecipientConfirm, tradeRecipientConfirmItemsCount)) - layout.reviewRows);
 		tradeReviewFirstRow = Math.max(0, Math.min(maxScroll, tradeReviewFirstRow + tradePreviewWheel.getAndSet(0)));
 		if (mouseButtonClick == 1) {
 			if (!layout.window.contains(mouseX, mouseY) || layout.decline.contains(mouseX, mouseY)) {
@@ -9513,6 +9514,12 @@ public final class mudclient implements Runnable {
 		}
 	}
 
+	static int tradeRows(Item[] items, int count) {
+		int rows = count;
+		for (int i = 0; i < count; i++) rows += items[i].tradeRows.length;
+		return rows;
+	}
+
 	private void drawTradeReviewColumn(TradeWindowLayout layout, int x, String title, Item[] items, int count) {
 		int headerTop = layout.reviewTop - layout.labelHeight;
 		drawTradeText(title, x, tradeTextBaseline(headerTop, layout.labelHeight, layout.labelFont),
@@ -9522,22 +9529,30 @@ public final class mudclient implements Runnable {
 				layout.columnWidth, layout.bodyFont, InterfacePalette.MUTED_TEXT);
 			return;
 		}
-		for (int row = 0; row < layout.reviewRows && tradeReviewFirstRow + row < count; row++) {
-			Item item = items[tradeReviewFirstRow + row];
+		int row = -tradeReviewFirstRow;
+		for (int i = 0; i < count && row < layout.reviewRows; i++) {
+			Item item = items[i];
 			if (item.getItemDef() == null) continue;
-			int y = layout.reviewTop + row * layout.lineHeight;
-			getSurface().drawBox(x, y, layout.columnWidth, layout.lineHeight - 1, InterfacePalette.ROW);
-			String amount = item.getNoted() || item.getItemDef().isStackable()
-				? Integer.toString(item.getAmount()) : "";
-			int amountWidth = getSurface().stringWidth(layout.labelFont, amount);
-			int baseline = tradeTextBaseline(y, layout.lineHeight, layout.labelFont);
-			drawTradeText(tradeItemName(item), x + 5, baseline, layout.columnWidth - amountWidth - 15, layout.labelFont, 0xFFFFFF);
-			getSurface().drawString(amount, x + layout.columnWidth - 5 - amountWidth, baseline, 0xFFDC82, layout.labelFont);
+			for (int line = -1; line < item.tradeRows.length && row < layout.reviewRows; line++, row++) {
+				if (row < 0) continue;
+				int y = layout.reviewTop + row * layout.lineHeight;
+				getSurface().drawBox(x, y, layout.columnWidth, layout.lineHeight - 1, InterfacePalette.ROW);
+				String amount = line == -1 && (item.getNoted() || item.getItemDef().isStackable())
+					? Integer.toString(item.getAmount()) : "";
+				int amountWidth = getSurface().stringWidth(layout.labelFont, amount);
+				int baseline = tradeTextBaseline(y, layout.lineHeight, layout.labelFont);
+				String label = line < 0 ? item.getItemDef().getName() + (item.getNoted() ? " (Noted)" : "")
+					: "   " + item.tradeRows[line] + " charges";
+				drawTradeText(label, x + 5, baseline, layout.columnWidth - amountWidth - 15, layout.labelFont,
+					line < 0 ? 0xFFFFFF : 0xFFDC82);
+				getSurface().drawString(amount, x + layout.columnWidth - 5 - amountWidth, baseline, 0xFFDC82, layout.labelFont);
+			}
 		}
 	}
 
 	private String tradeItemName(Item item) {
-		return (item.chargeSummary != null ? item.chargeSummary.label() + "  " : item.tradeBalance.isEmpty() ? "" : item.tradeBalance + "  ")
+		return (item.chargeSummary != null ? item.chargeSummary.label() + "  " : item.tradeRows.length > 2
+			? "Mixed (" + item.tradeRows.length + " balances)  " : item.tradeBalance.isEmpty() ? "" : item.tradeBalance + "  ")
 			+ item.getItemDef().getName() + (item.getNoted() ? " (Noted)" : "");
 	}
 

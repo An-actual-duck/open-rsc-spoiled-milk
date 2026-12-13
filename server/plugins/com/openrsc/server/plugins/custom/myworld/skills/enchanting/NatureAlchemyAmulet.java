@@ -85,6 +85,10 @@ public final class NatureAlchemyAmulet implements OpInvTrigger, UseLocTrigger {
 	}
 
 	private void showRemainingCharges(final Player player, final Item item) {
+		if (item.hasCharges() && item.getNoted()) {
+			player.message("These notes hold " + item.getItemStatus().getCharges().total() + " charges in total.");
+			return;
+		}
 		final int charges = EnchantingItemEffects.getNatureAlchemyAmuletCharges(player, item);
 		final int maxCharges = EnchantingItemEffects.getNatureAlchemyAmuletMaxCharges(item.getCatalogId());
 		player.message("It has " + formatCharges(charges) + " remaining.");

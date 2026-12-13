@@ -1119,6 +1119,8 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 								os.id = packet.readInt();
 								os.amount = packet.readInt();
 								os.price = packet.readInt();
+								if (packet.getReadableBytes() == 2) os.listingBalance = packet.readUnsignedShort();
+								else if (packet.getReadableBytes() != 0) return null;
 								break;
 							case ABORT:
 							case DELETE:

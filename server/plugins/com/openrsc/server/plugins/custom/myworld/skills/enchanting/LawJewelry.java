@@ -106,7 +106,7 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 			showRemainingCharges(player, item);
 			return;
 		}
-		if (!EnchantingItemEffects.isLawAmulet(item.getCatalogId()) || !"teleport".equalsIgnoreCase(command)) {
+		if (item.getNoted() || !EnchantingItemEffects.isLawAmulet(item.getCatalogId()) || !"teleport".equalsIgnoreCase(command)) {
 			return;
 		}
 
@@ -408,6 +408,10 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 	}
 
 	private void showRemainingCharges(final Player player, final Item item) {
+		if (item.hasCharges() && item.getNoted()) {
+			player.message("These notes hold " + item.getItemStatus().getCharges().total() + " charges in total.");
+			return;
+		}
 		final int maxCharges = EnchantingItemEffects.getLawItemMaxCharges(item.getCatalogId());
 		player.message("It has " + formatCharges(getRemainingCharges(player, item)) + " remaining.");
 		player.message("It can hold " + formatCharges(maxCharges) + ".");

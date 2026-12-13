@@ -23,7 +23,7 @@ public final class ItemChargeClientFixture {
         int length=data.packetEnd;
         data.packetEnd=1;
         field(PacketHandler.class,"packetsIncoming").set(handler,data);
-        handler.handlePacket2(opcode,length);
+        handler.handlePacket(opcode,length);
         check(data.packetEnd==length,"packet length "+opcode);
     }
     public static void main(String[] args)throws Exception {
@@ -63,10 +63,25 @@ public final class ItemChargeClientFixture {
             && mc.getTradeItem(0).tradeBalance.equals("38/1000"),"offer");
         packet(handler,20,65,10,1,0,1,1,0,0,0,3,0,0,0,0,9,3,232,0,2,0,0,0,0,0,2,2,230,0,0,0,1);
         check(mc.getTradeRecipientConfirmItem(0).tradeBalance.equals("2 x 0/1000, 1 x 742/1000"),"mixed confirmation");
+        check(mudclient.tradeRows(new Item[]{mc.getTradeRecipientConfirmItem(0)},1)==3,"two separate confirmation rows plus name");
+        Class<com.openrsc.interfaces.misc.AuctionHouse> auctionType=com.openrsc.interfaces.misc.AuctionHouse.class;
+        mc.auctionHouse=(com.openrsc.interfaces.misc.AuctionHouse)allocator.allocateInstance(auctionType);
+        java.util.List<Object> entries=new java.util.ArrayList<>();
+        field(auctionType,"auctionItems").set(mc.auctionHouse,entries);
+        for(int condition:new int[]{0,1000,65535}){
+            packet(handler,132,2,0,1,0,0,0,3,0,0,0,1,0,0,0,1,0,0,0,50,0,65,10,5,condition>>8,condition&255);
+            Object entry=entries.get(entries.size()-1);
+            Method label=entry.getClass().getDeclaredMethod("label");
+            label.setAccessible(true);
+            String prefix=condition==0?"[Empty] ":condition==1000?"[Full] ":"";
+            check(label.invoke(entry).equals(prefix+"Law necklace"),"listing condition "+condition);
+        }
+        packet(handler,132,1,0,1,0,0,0,3,0,0,0,1,0,0,0,1,0,0,0,50,0,65,10,5);
+        check(entries.size()==4,"legacy auction snapshot");
         int[] colors={0xAAAAAA,0xFF665C,0xFF665C,0xFFDD44,0xFFDD44,0x66EE66};
         int i=0;
         for(int x:new int[]{0,1,100,101,500,501})
             check(new ChargeSummary(1000,x,x).color()==colors[i++],"threshold "+x);
-        System.out.println("PASS client charge packets, sparse inventory, equipment, offers, mixed confirmation and color thresholds");
+        System.out.println("PASS client charge packets, sparse inventory, equipment, offers, mixed confirmation, auction conditions and color thresholds");
     }
 }

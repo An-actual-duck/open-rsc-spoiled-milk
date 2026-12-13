@@ -621,9 +621,16 @@ public final class MarketAtomicityFixture {
         }
         persist(seller);
         Store store=new Store();
-        run(store,h,op(MarketOperation.Kind.CREATE,seller,0,catalog,3,300));
+        run(store,h,new MarketOperation(MarketOperation.Kind.CREATE,seller,0,catalog,3,300,0));
         check(store.activeListings().isEmpty() && inv.countId(catalog,Optional.empty())==4,"mixed listing rejected");
-        run(store,h,op(MarketOperation.Kind.CREATE,seller,0,catalog,2,200));
+        run(store,h,new MarketOperation(MarketOperation.Kind.CREATE,seller,0,catalog,1,100,38));
+        run(store,h,op(MarketOperation.Kind.CREATE,seller,0,catalog,1,100));
+        check(store.activeListings().isEmpty(),"partial and unspecified conditions rejected");
+        run(store,h,new MarketOperation(MarketOperation.Kind.CREATE,seller,0,catalog,1,100,1000));
+        MarketItem full=store.activeListings().get(0);
+        check(full.chargeBalance==1000 && savedBalances(h,seller).equals(Arrays.asList(0,0,38)),"full copies selected past empties");
+        run(store,h,op(MarketOperation.Kind.CANCEL,seller,full.getAuctionID(),0,0,0));
+        run(store,h,new MarketOperation(MarketOperation.Kind.CREATE,seller,0,catalog,2,200,0));
         MarketItem listing=store.activeListings().get(0);
         check(listing.chargeBalance==0,"empty listing");
         int id=listing.getAuctionID();

@@ -2690,7 +2690,7 @@ public class PacketHandler {
 		int packetType = packetsIncoming.getByte() & 0xff;
 		if (packetType == 0) { // start receiving items
 			mc.getAuctionHouse().resetAuctionItems();
-		} else if (packetType == 1) { // read items
+		} else if (packetType == 1 || packetType == 2) { // read items
 			int auctionItemCount = packetsIncoming.getShort();
 			for (int i = 0; i < auctionItemCount; i++) {
 				int auctionID = packetsIncoming.get32();
@@ -2705,7 +2705,8 @@ public class PacketHandler {
 					seller = packetsIncoming.readString();
 				}
 				int hoursLeft = packetsIncoming.getByte();
-				mc.getAuctionHouse().addAuction(auctionID, itemID, amount, price, seller, hoursLeft);
+				int balance = packetType == 2 ? packetsIncoming.getShort() : 65535;
+				mc.getAuctionHouse().addAuction(auctionID, itemID, amount, price, seller, hoursLeft, balance == 65535 ? null : balance);
 			}
 			mc.getAuctionHouse().setVisible(true);
 		}
@@ -5836,13 +5837,13 @@ public class PacketHandler {
 		int theirs = confirm ? mc.getTradeRecipientConfirmItemsCount() : mc.getTradeRecipientItemsCount();
 		int mine = confirm ? mc.getTradeConfirmItemsCount() : mc.getTradeItemCount();
 		for (int i = 0; i < theirs; i++) {
-			(confirm ? mc.getTradeRecipientConfirmItem(i) : mc.getTradeRecipientItem(i)).tradeBalance =
-				mc.exactTrade ? readTradeBalance() : "";
+			(confirm ? mc.getTradeRecipientConfirmItem(i) : mc.getTradeRecipientItem(i)).setTradeBalance(
+				mc.exactTrade ? readTradeBalance() : "");
 		}
 		for (int i = 0; i < mine; i++) {
 			com.openrsc.client.entityhandling.instances.Item item = confirm ? mc.getTradeConfirmItem(i) : mc.getTradeItem(i);
 			item.tradeSource = mc.exactTrade ? packetsIncoming.getUnsignedByte() : -1;
-			item.tradeBalance = mc.exactTrade ? readTradeBalance() : "";
+			item.setTradeBalance(mc.exactTrade ? readTradeBalance() : "");
 		}
 	}
 
