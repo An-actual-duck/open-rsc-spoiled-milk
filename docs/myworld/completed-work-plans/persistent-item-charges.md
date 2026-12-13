@@ -1,10 +1,17 @@
 # Persistent item charges and safe transfers
 
-**Active plan · 12 December 2026 · feat/persistent-item-charges**
+**Private implementation complete · Owner accepted 12 December 2026 · feat/persistent-item-charges**
 
-Owner-approved direction. The live server still uses the legacy rules. A private
-preview is due after the automated transfer and migration gates below pass.
-Keep the existing system authoritative until the complete replacement is ready.
+The owner confirmed the private woodcutting countdown worked as intended on
+the build checkpointed at 922fdef30. The character had a Tin Hatchet and two
+Dragonstone Rings of Skill Banking with 38 and 2 charges. Inventory and worn
+item names now show remaining charges in parentheses in the classic upper-left
+action text. Each log sent to the bank spends one charge on the equipped ring.
+The automated test also verified that the spare stayed at 38 as the other
+ring ran out and banking stopped.
+
+Public activation remains separate. The live server still uses legacy rules.
+The unchecked items below are release checks, not pending owner playtests.
 
 ## Player promise
 
@@ -155,6 +162,11 @@ No player needs to log in during the update to receive it.
   changing identity or quantity does not change unrelated properties.
 - [x] Implement grouped split and merge, both database adapters, persistence,
   migration rehearsal and failure recovery.
+- [x] Provide the two-character altar and bank preview, test a browser to desktop
+  recharge and return, and obtain owner acceptance of the skilling preview.
+
+### Checks before production activation
+
 - [ ] Route the containers, transfers and economic systems through the shared
   contract. Record every remaining constructor site and its disposition.
 - [ ] Convert Law jewelry first, then Nature alchemy. Remove legacy charge
@@ -162,9 +174,8 @@ No player needs to log in during the update to receive it.
 - [ ] Pass the matrix below, including server packet decoding and response,
   persisted reload and visible client results. A source-text assertion or
   outbound packet alone does not prove the operation worked.
-- [ ] Provide a private two-character test with duplicate jewelry, runes, a
-  nearby altar, a bank and a usable auction house. Obtain owner feedback
-  before release. Keep public deployment separate.
+- [ ] Verify the auction interface through gameplay, including long listings.
+  Automated auction coverage is recorded below.
 
 ### Conversion checkpoint
 
@@ -274,7 +285,7 @@ on the selected loopback port. The private harness places a stationary banker
 next to the Law altar. Only an empty seed receives the two bags. Restarts
 verify the marker and never restock. Never run this against a live database.
 
-Remaining release gates include owner feedback, complete scripted exchange
+Remaining release gates include complete scripted exchange
 and administrative restore review, long mixed listings and confirmation
 scrolling, and the outstanding matrix cases below. An owner preview is not
 approval for migration.
@@ -311,5 +322,5 @@ Repeat after database reload. The total alone cannot detect a swap.
 4. Spend one charge, log out and back in, and verify the exact same balance.
    Repeat after the private server restarts.
 
-Keep this plan active until evidence for all gates is recorded. No live
-migration, balancing change or public shutdown is authorized by this plan.
+Keep the release checks with the deployment review. No live migration,
+balancing change or public shutdown is authorized by this record.

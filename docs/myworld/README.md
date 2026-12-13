@@ -78,9 +78,6 @@ into one of the category folders, not directly into `docs/myworld/`.
 
 ## In Progress Work Plans
 
-- [Persistent item charges and safe transfers](in-progress-work-plans/persistent-item-charges.md)
-  covers cooperative recharging, grouped bank storage, migration and transfer tests.
-
 - [Tutorial Island onboarding](in-progress-work-plans/tutorial-island-onboarding.md)
   records the saved island layout, short lessons, NPC roles and starter rewards.
 
@@ -212,6 +209,9 @@ into one of the category folders, not directly into `docs/myworld/`.
   complete 298-NPC family/band draft with current values, assigned values and exceptions.
 
 ## Completed Work Plans
+
+- [Persistent item charges and safe transfers](completed-work-plans/persistent-item-charges.md)
+  records the accepted private implementation, test results and remaining production checks.
 
 - [altar-enchantment-and-conversion-plan.md](completed-work-plans/altar-enchantment-and-conversion-plan.md):
   implemented rune-altar enchanting, item-tier gates, and god knight conversion.
