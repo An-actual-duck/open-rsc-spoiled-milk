@@ -9263,13 +9263,16 @@ public final class mudclient implements Runnable {
 	}
 
 	private boolean usesTradePreview() {
-		return chatLayout != null && (showDialogTrade || showDialogTradeConfirm);
+		return (chatLayout != null || exactTrade) && (showDialogTrade || showDialogTradeConfirm);
 	}
 
 	private TradeWindowLayout tradeWindowLayout(boolean review) {
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
-		return new TradeWindowLayout(getGameWidth(), chatLayout.entryTop(), inventoryCapacity, review,
-			Math.max(tradeConfirmItemsCount, tradeRecipientConfirmItemsCount), GameInterfaceSettings.size(), text, getSurface().fontHeight(text.labelFont), getSurface().fontHeight(text.bodyFont));
+		int bottom = chatLayout == null ? getGameHeight() - 24 : chatLayout.entryTop();
+		int rows = review ? Math.max(tradeRows(tradeConfirm, tradeConfirmItemsCount),
+			tradeRows(tradeRecipientConfirm, tradeRecipientConfirmItemsCount)) : 0;
+		return new TradeWindowLayout(getGameWidth(), bottom, inventoryCapacity, review,
+			rows, GameInterfaceSettings.size(), text, getSurface().fontHeight(text.labelFont), getSurface().fontHeight(text.bodyFont));
 	}
 
 	private void drawTradePreview() {
@@ -9292,7 +9295,9 @@ public final class mudclient implements Runnable {
 			: offered >= 0 && offered < tradeItemCount ? trade[offered]
 			: received >= 0 && received < tradeRecipientItemsCount ? tradeRecipient[received] : null;
 		if (hovered != null && hovered.getItemDef() != null) {
-			drawTradeText(tradeItemName(hovered) + "  " + hovered.getItemDef().getDescription(), layout.firstColumn,
+			String detail = tradeItemName(hovered);
+			if (hovered.chargeSummary == null && hovered.tradeBalance.isEmpty()) detail += "  " + hovered.getItemDef().getDescription();
+			drawTradeText(detail, layout.firstColumn,
 				layout.detailY, layout.window.width - 2 * layout.padding, layout.labelFont, InterfacePalette.TEXT);
 		}
 		drawTradeButton(layout.accept, tradeAccepted ? "Accepted" : "Accept", layout.bodyFont, !tradeAccepted);
@@ -9329,7 +9334,7 @@ public final class mudclient implements Runnable {
 		if (mouseButtonClick != 0 && !layout.window.contains(mouseX, mouseY)) {
 			declineTradePreview();
 		} else if (mouseButtonClick == 2) {
-			if (inInventory || inOffer) openTradePreviewMenu(inInventory ? inventory[carried] : trade[offered], inInventory);
+			if (inInventory || inOffer) openTradePreviewMenu(inInventory ? inventory[carried] : trade[offered], inInventory, inInventory ? carried : offered);
 		} else if (mouseButtonClick == 1 && layout.decline.contains(mouseX, mouseY)) {
 			declineTradePreview();
 		} else if (mouseButtonClick == 1 && !tradeAccepted && layout.accept.contains(mouseX, mouseY)) {
@@ -9344,13 +9349,13 @@ public final class mudclient implements Runnable {
 		mouseButtonItemCountIncrement = 0;
 	}
 
-	private void openTradePreviewMenu(Item item, boolean offer) {
+	private void openTradePreviewMenu(Item item, boolean offer, int slot) {
 		if (item.getItemDef() == null) return;
 		String action = offer ? "Offer " : "Remove ";
 		String[] labels = {action + "1", action + "5", action + "10", action + "All", action + "X"};
 		MudClientGraphics surface = getSurface();
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
-		tradePreviewTarget = new TradeQuantityTarget(item.getItemDef().id, item.getNoted(), offer);
+		tradePreviewTarget = new TradeQuantityTarget(item, offer, slot, tradeRevision);
 		tradePreviewFirstRow = 0;
 		tradePreviewWheel.set(0);
 		tradePreviewMenu = new ContextMenuLayout(getGameWidth(), getGameHeight(), mouseX, mouseY,
@@ -9376,13 +9381,9 @@ public final class mudclient implements Runnable {
 		if (target == null || !showDialogTrade || quantity <= 0) return;
 		Item[] items = target.offer ? inventory : trade;
 		int count = target.offer ? inventoryItemCount : tradeItemCount;
-		for (int slot = 0; slot < count; slot++) {
-			Item item = items[slot];
-			if (item.getItemDef() == null || item.getItemDef().id != target.id || item.getNoted() != target.noted) continue;
-			if (target.offer) tradeOffer(quantity, slot);
-			else tradeRemove(quantity, (byte) 124, slot);
-			return;
-		}
+		if (!target.matches(items, count, tradeRevision)) return;
+		if (target.offer) tradeOffer(quantity, target.slot);
+		else tradeRemove(quantity, (byte) 124, target.slot);
 	}
 
 	private boolean isTradePreviewQuantityPrompt() {
@@ -9508,6 +9509,7 @@ public final class mudclient implements Runnable {
 			int iconWidth = Math.min(grid.cellWidth - 4, 3 * iconHeight / 2);
 			drawInventoryPreviewIcon(item.getItemDef(), item.getNoted(), x + (grid.cellWidth - iconWidth) / 2,
 				y + 2, iconWidth, iconHeight);
+			drawChargeMark(item.chargeSummary, x, y, grid.cellWidth, grid.cellHeight);
 			if (item.getNoted() || item.getItemDef().isStackable()) {
 				drawInventoryPreviewCount(item.getAmount(), x + 3, y + 1, grid.cellWidth - 6, grid.cellHeight, layout.labelFont);
 			}
@@ -9576,14 +9578,29 @@ public final class mudclient implements Runnable {
 		surface.drawString(label, x, y, color, font);
 	}
 
-	private static final class TradeQuantityTarget {
-		final int id;
+	static final class TradeQuantityTarget {
+		final int id, slot, revision, amount;
 		final boolean noted, offer;
+		final ChargeSummary summary;
+		final String balance;
 
-		TradeQuantityTarget(int id, boolean noted, boolean offer) {
-			this.id = id;
-			this.noted = noted;
+		TradeQuantityTarget(Item item, boolean offer, int slot, int revision) {
+			this.id = item.getItemDef().id;
+			this.noted = item.getNoted();
 			this.offer = offer;
+			this.slot = slot;
+			this.revision = revision;
+			this.amount = item.getAmount();
+			this.summary = item.chargeSummary;
+			this.balance = item.tradeBalance;
+		}
+
+		boolean matches(Item[] items, int count, int currentRevision) {
+			if (slot < 0 || slot >= count || currentRevision != revision) return false;
+			Item item = items[slot];
+			return item != null && item.getItemDef() != null && item.getItemDef().id == id
+				&& item.getNoted() == noted && item.getAmount() == amount
+				&& item.chargeSummary == summary && balance.equals(item.tradeBalance);
 		}
 	}
 
@@ -15323,7 +15340,11 @@ public final class mudclient implements Runnable {
 		packetHandler.getClientStream().finishPacket();
 	}
 
-	private void drawChargeMark(ChargeSummary charges, int x, int y, int width, int height) {
+	public ChargeSummary getEquippedCharges(int slot) {
+		return equippedCharges[slot];
+	}
+
+	public void drawChargeMark(ChargeSummary charges, int x, int y, int width, int height) {
 		if (charges == null) return;
 		int size = Math.max(4, Math.min(width, height) / 6);
 		getSurface().drawBoxAlpha(x + width - size - 3, y + height - size - 3, size, size, charges.color(), 255);

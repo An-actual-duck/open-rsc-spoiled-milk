@@ -46,6 +46,11 @@ public final class ItemChargeClientFixture {
         packet(handler,53,130,2,6,0,1,0,0,0,1,0,0,3,232,0,38,0,38,3,232,2,230,2,230);
         check(mc.inventoryIndexAtCell(6)==1 && mc.getInventoryItem(1).chargeSummary.lowest==742,"second necklace");
         check(mc.getInventoryItem(0).chargeSummary.label().equals("Charges 38/1000"),"first necklace");
+        Item[] copies={mc.getInventoryItem(0),mc.getInventoryItem(1)};
+        mudclient.TradeQuantityTarget target=new mudclient.TradeQuantityTarget(copies[1],true,1,9);
+        check(target.matches(copies,2,9) && target.slot==1,"right click retains second copy");
+        check(!target.matches(new Item[]{copies[1],copies[0]},2,9) && !target.matches(copies,2,10)
+            && !target.matches(copies,1,9),"refuse stale trade quantity");
         mc.exactTrade=true;
         packet(handler,97,0,1,0,1,0,0,0,0,1,0,0,0,9,0,3,232,0,1,0,38,0,0,0,1);
         Method edit=mudclient.class.getDeclaredMethod("editExactOffer",boolean.class,int.class,int.class);

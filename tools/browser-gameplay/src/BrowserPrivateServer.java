@@ -10,6 +10,13 @@ import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.util.rsc.DataConversions;
 import org.json.JSONObject;
 import java.nio.file.*;
+import java.sql.*;
+import com.openrsc.server.database.ItemChargeCodec;
+import com.openrsc.server.database.ItemChargeMigration;
+import com.openrsc.server.database.ItemChargeStorage;
+import com.openrsc.server.external.NPCLoc;
+import com.openrsc.server.model.container.Item;
+import com.openrsc.server.model.entity.npc.Npc;
 
 /** Disposable local world; no owner account or hosted-server state is accessed. */
 public final class BrowserPrivateServer {
@@ -25,10 +32,28 @@ public final class BrowserPrivateServer {
         if (!"127.0.0.1".equals(config.SERVER_BIND_ADDRESS) || loaded.getProcessNetwork().getServerPort() != tcpPort || loaded.getProcessNetwork().getWebsocketPort() != wsPort || !config.WANT_FEATURE_WEBSOCKETS || config.DB_TYPE != DatabaseType.SQLITE || !"browser_spike_dev".equals(config.DB_NAME)) throw new IllegalStateException("Private bindings/database required");
         if (config.WANT_DISCORD_BOT || config.WANT_DISCORD_GENERAL_LOGGING || config.WANT_DISCORD_AUCTION_UPDATES || config.WANT_DISCORD_ITEM_SHOWCASE || config.WANT_DISCORD_MONITORING_UPDATES) throw new IllegalStateException("External services must be disabled");
         Files.write(run.resolve("server.pid"), java.lang.management.ManagementFactory.getRuntimeMXBean().getName().split("@")[0].getBytes("UTF-8"));
+        Path previewDb = serverRoot.resolve("inc/sqlite/browser_spike_dev.db");
+        boolean seedCharges = false;
+        if (ItemChargeStorage.ENABLED) {
+            if (!Files.isRegularFile(previewDb) || !previewDb.toRealPath().equals(previewDb))
+                throw new IllegalStateException("Expected an isolated private database");
+            try (Connection db = DriverManager.getConnection("jdbc:sqlite:" + previewDb)) {
+                try (Statement s = db.createStatement(); ResultSet rows = s.executeQuery("SELECT COUNT(*) FROM players")) {
+                    seedCharges = rows.next() && rows.getInt(1) == 0;
+                }
+                ItemChargeMigration migration = new ItemChargeMigration(db, "");
+                if (seedCharges) migration.run();
+                else migration.verifyStartup(true);
+            }
+        }
         final Server server = Server.startServer("myworld.conf");
         if (!server.getDatabase().playerExists("browserdemo")) {
             int id = server.getDatabase().createPlayer("browserdemo", "", DataConversions.hashPassword("BrowserProof13", null), System.currentTimeMillis() / 1000, "127.0.0.1");
             if (id < 0) throw new IllegalStateException("Could not create disposable browser account");
+        }
+        if (ItemChargeStorage.ENABLED) {
+            if (seedCharges) seedTraders(server, previewDb);
+            server.getWorld().registerNpc(new Npc(server.getWorld(), new NPCLoc(95, 412, 535, 412, 412, 535, 535)));
         }
         server.getGameEventHandler().add(new GameTickEvent(server.getWorld(), null, 1, "Private browser proof status", DuplicationStrategy.ONE_PER_SERVER) {
             private final boolean traceTravel = Boolean.getBoolean("spoiledmilk.browserTravelTrace");
@@ -74,5 +99,42 @@ public final class BrowserPrivateServer {
         }
         Files.deleteIfExists(run.resolve("server.pid"));
         System.exit(0);
+    }
+
+    /** Fresh private fixtures only. A restart must preserve both characters exactly. */
+    private static void seedTraders(Server server, Path path) throws Exception {
+        int friend = server.getDatabase().createPlayer("chargefriend", "", DataConversions.hashPassword("BrowserProof13", null),
+            System.currentTimeMillis() / 1000, "127.0.0.1");
+        int demo = server.getDatabase().playerIdFromUsername("browserdemo");
+        if (friend < 0 || demo < 0 || friend == demo) throw new IllegalStateException("Missing preview accounts");
+        try (Connection db = DriverManager.getConnection("jdbc:sqlite:" + path)) {
+            db.setAutoCommit(false);
+            try (Statement sql = db.createStatement()) {
+                sql.executeUpdate("UPDATE players SET x=411, y=CASE id WHEN " + demo + " THEN 535 ELSE 536 END,"
+                    + " login_date=" + (System.currentTimeMillis()/1000 - 120) + ", login_ip='127.0.0.1', block_trade=0"
+                    + " WHERE id IN (" + demo + "," + friend + ")");
+                seedBag(server, sql, demo, 38, 999, 0, 1000);
+                seedBag(server, sql, friend, 742);
+                db.commit();
+            } catch (Exception failure) {
+                db.rollback();
+                throw failure;
+            }
+        }
+    }
+
+    private static void seedBag(Server server, Statement sql, int owner, int... balances) throws SQLException {
+        for (int slot = 0; slot <= balances.length; slot++) {
+            long id = server.incrementMaxItemID();
+            String data = "42,500,0,0,0,NULL";
+            if (slot < balances.length) {
+                Item necklace = new Item(1662);
+                necklace.setRemainingCharges(balances[slot]);
+                data = "1662,1,0,0,1000,'" + ItemChargeCodec.write(necklace.getItemStatus()) + "'";
+            }
+            sql.executeUpdate("INSERT INTO itemstatuses(itemID,catalogID,amount,noted,wielded,durability,charge_state) VALUES("
+                + id + "," + data + ")");
+            sql.executeUpdate("INSERT INTO invitems(playerID,itemID,slot) VALUES(" + owner + "," + id + "," + slot + ")");
+        }
     }
 }

@@ -566,6 +566,31 @@ public final class MarketAtomicityFixture {
         check(savedBalances(h,a).equals(Arrays.asList(742)) && savedBalances(h,b).equals(Arrays.asList(38)),"wire confirmation");
     }
 
+    static void tradeAdmissionFailures(CurrentCombatHarness h, Store store)throws Exception {
+        Player a=player(h), b=player(h);
+        Inventory sender=a.getCarriedItems().getInventory(), receiver=b.getCarriedItems().getInventory();
+        Item piece=new Item(1662);
+        piece.setRemainingCharges(38);
+        check(sender.add(piece,false),"admission source");
+        while(!receiver.full()) check(receiver.add(new Item(1662),false),"fill receiver");
+        persist(a); persist(b);
+        long before=n("SELECT COUNT(*) FROM "+P+"market_operations");
+        TradeSettlement.Offer give=new TradeSettlement.Offer(a);
+        give.select(1,1662,false,1);
+        check(!new TradeSettlement(give,new TradeSettlement.Offer(b)).commit(store),"refuse full backpack");
+        check(savedBalances(h,a).equals(Arrays.asList(38)) && receiver.full()
+            && !savedBalances(h,b).contains(38),"full bag leaves both owners intact");
+        TradeSettlement.Offer swap=new TradeSettlement.Offer(b);
+        swap.select(1,1662,false,1);
+        give=new TradeSettlement.Offer(a);
+        give.select(1,1662,false,1);
+        TradeSettlement deal=new TradeSettlement(give,swap);
+        h.logout(b);
+        check(!deal.commit(store),"disconnected recipient");
+        check(savedBalances(h,a).equals(Arrays.asList(38)) && !savedBalances(h,b).contains(38)
+            && n("SELECT COUNT(*) FROM "+P+"market_operations")==before,"no receipts or transfers on rejection");
+    }
+
     static void cooperativeRecharge(CurrentCombatHarness h, Store store)throws Exception {
         Player a=player(h), b=player(h);
         Inventory ia=a.getCarriedItems().getInventory(), ib=b.getCarriedItems().getInventory();
@@ -676,6 +701,7 @@ public final class MarketAtomicityFixture {
         cooperativeRecharge(h,store);
         wireTrade(h);
         deathTransfer(h);
+        tradeAdmissionFailures(h,store);
     }
 
     public static void main(String[] args)throws Exception{

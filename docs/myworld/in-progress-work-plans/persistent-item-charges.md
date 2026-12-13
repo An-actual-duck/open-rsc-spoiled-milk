@@ -169,7 +169,7 @@ No player needs to log in during the update to receive it.
 ### Conversion checkpoint
 
 The opt-in test property `spoiledmilk.test.itemCharges` is only for disposable
-fixtures. No production startup migration or account access is enabled. The
+fixtures and the marked private preview. No production startup migration or account access is enabled. The
 migration needs an exclusive offline connection before the new readers run.
 Do not open a converted save with a legacy writer.
 
@@ -205,7 +205,7 @@ java -Djava.awt.headless=true -cp "$dir/client:Client_Base/Open_RSC_Client.jar" 
 - The custom trade packet handler accepted two-stage confirmation and rejected
   stale acceptance and legacy offers. The client decoder fixture checks the
   slot mapping, incremental charge updates, equipment, both trade screens,
-  mixed notes and color thresholds. Real rendering and clicks remain untested.
+  mixed notes and color thresholds. See the graphical rehearsal below.
 
 - The bank offers lowest positive, full, empty and individual partial balances.
   Exercised exact 742 withdrawal, stale balance rejection, empty notes and
@@ -223,7 +223,7 @@ java -Djava.awt.headless=true -cp "$dir/client:Client_Base/Open_RSC_Client.jar" 
   conversion transaction. Login consumes the notice via normal player cache
   saving. A crash before that save can repeat the message but cannot refill
   an item. The startup guard refuses incomplete or incompatible schemas.
-- SQLite and isolated MariaDB 10.11 transfer runs passed 75 assertions each.
+- SQLite and isolated MariaDB 10.11 transfer runs passed 111 assertions each.
   Forced process exits before commit and after commit each passed six recovery
   assertions per database in a fresh JVM. The sender retained the copy before
   commit and the recipient owned it after commit. The unrelated equipped
@@ -250,10 +250,34 @@ java -Djava.awt.headless=true -cp "$dir/client:Client_Base/Open_RSC_Client.jar" 
 - The legacy trade settlement uses catalog reconstruction only when the
   test feature is off. The charged branch requires slot-bound offers.
 
-Still open before owner testing: finish the constructor and scripted transfer
-audit, exercise remaining failure cases in the matrix, and run two graphical clients against
-an isolated converted database. Check the browser and desktop interfaces,
-including long confirmation lists. Keep the property off for gameplay.
+### Graphical rehearsal and private preview
+
+A real browser client and a separate Linux desktop client on a virtual
+1920×1080 display traded on loopback. They used synthetic accounts and a copy
+of the zero-account SQLite seed. Both confirmations showed 38/1,000, then
+1,000/1,000 on return. The altar consumed 97 of 500 Law runes. The database
+kept the other balances at 999, 0, 1,000 and 742. Right-clicking the second
+copy offered 999, not the first 38. The quantity menu now binds the selected
+slot and revision. Both display modes use the same confirmation rows.
+
+The desktop bank grouped 0, 38, 999 and 1,000 into one slot with 2,037 uses.
+Withdrawing 999 left 1,038. After a graceful private shutdown and cold restart
+the carried panel showed 999 and the remaining three were still grouped.
+The carried and worn panels now use charge markers and hover labels. The
+transfer tests also reject full bags and disconnected recipients before any
+receipt or saved ownership changes.
+
+For a new stage use the browser-gameplay prepare.py tool with a fresh name,
+then prepare-server.py with --charge-preview --browser-world-streaming
+--desktop-world-streaming. Use the generated server-command.json and serve.py
+on the selected loopback port. The private harness places a stationary banker
+next to the Law altar. Only an empty seed receives the two bags. Restarts
+verify the marker and never restock. Never run this against a live database.
+
+Remaining release gates include owner feedback, complete scripted exchange
+and administrative restore review, long mixed listings and confirmation
+scrolling, and the outstanding matrix cases below. An owner preview is not
+approval for migration.
 
 ### Test matrix
 

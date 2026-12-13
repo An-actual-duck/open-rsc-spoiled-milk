@@ -3,6 +3,7 @@ package com.openrsc.interfaces.misc;
 import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.entityhandling.defs.ItemDef;
 import com.openrsc.client.entityhandling.instances.Item;
+import com.openrsc.client.entityhandling.instances.ChargeSummary;
 import com.openrsc.client.model.Sprite;
 import orsc.Config;
 import orsc.enumerations.InputXAction;
@@ -1381,6 +1382,10 @@ public final class CustomBankInterface extends BankInterface {
 		}
 	}
 
+	private static String chargeHint(ItemDef def, ChargeSummary charges) {
+		return charges == null ? def.getName() : charges.label() + "  " + def.getName();
+	}
+
 	private void drawWorkspaceStockHint(BankWorkspaceLayout view, String name) {
 		int top = view.stock.y - view.line - 3;
 		int width = hasItemTabs() ? view.sort.x - view.stock.x - view.gap : view.stock.width;
@@ -1496,7 +1501,8 @@ public final class CustomBankInterface extends BankInterface {
 		if (def.isStackable() || item.getNoted()) {
 			workspace.draw(mudclient.formatStackAmount(item.getAmount()), x + 3, y + view.line, view.font, BankWorkspace.TEXT);
 		}
-		if (hovered) drawWorkspaceStockHint(view, def.getName());
+		mc.drawChargeMark(item.chargeSummary, x, y, width, height);
+		if (hovered) drawWorkspaceStockHint(view, chargeHint(def, item.chargeSummary));
 	}
 
 	private boolean isDraggingItem(boolean fromBank, int slot) {
@@ -1886,8 +1892,10 @@ public final class CustomBankInterface extends BankInterface {
 		if (def.isStackable()) {
 			workspace.draw(mudclient.formatStackAmount(mc.equippedItemAmount[slot]), x + 3, y + view.line, view.font, BankWorkspace.TEXT);
 		}
+		ChargeSummary charges = mc.getEquippedCharges(slot);
+		mc.drawChargeMark(charges, x, y, width, height);
 		if (!hovered) return;
-		drawWorkspaceStockHint(view, def.getName());
+		drawWorkspaceStockHint(view, chargeHint(def, charges));
 		if (!workspaceCanClick()) return;
 		if (mc.getMouseClick() == 2) {
 			workspaceSelection = null;
