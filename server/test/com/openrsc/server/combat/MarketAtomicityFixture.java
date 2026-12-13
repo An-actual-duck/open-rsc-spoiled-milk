@@ -487,7 +487,7 @@ public final class MarketAtomicityFixture {
             check(bank.length==1 && bank[0].itemStatus.getCharges().singleBalance()==1000,"bank retained copy");
             return;
         }
-        sql("CREATE TABLE "+P+"player_cache(playerID INTEGER,`key` VARCHAR(128))");
+        sql("CREATE TABLE "+P+"player_cache(playerID INTEGER,`key` VARCHAR(128),`type` INTEGER,`value` VARCHAR(128))");
         try(Connection db=open()){new ItemChargeMigration(db,P).run();}
         Player a=player(h), b=player(h);
         Inventory bag=a.getCarriedItems().getInventory();
@@ -609,8 +609,29 @@ public final class MarketAtomicityFixture {
     }
 
     static void chargeScenarios(CurrentCombatHarness h) throws Exception {
-        sql("CREATE TABLE "+P+"player_cache(playerID INTEGER,`key` VARCHAR(128))");
-        try(Connection db=open()){new ItemChargeMigration(db,P).run();}
+        sql("CREATE TABLE "+P+"player_cache(playerID INTEGER,`key` VARCHAR(128),`type` INTEGER,`value` VARCHAR(128))");
+        // Exercise the same populated pre-upgrade schema on both SQL engines.
+        sql("INSERT INTO "+P+"itemstatuses VALUES(11,1662,1,0,0,38),(12,1662,3,1,0,0),(13,1662,1,0,1,1)");
+        sql("INSERT INTO "+P+"invitems VALUES(901,11,3)");
+        sql("INSERT INTO "+P+"bank VALUES(901,12,22)");
+        sql("INSERT INTO "+P+"equipped VALUES(902,13)");
+        sql("INSERT INTO "+P+"auctions(itemID,amount,amount_left,price,seller) VALUES(1662,4,2,251,903)");
+        sql("INSERT INTO "+P+"expired_auctions(playerID,item_id,item_amount) VALUES(904,1662,3)");
+        try(Connection db=open()){
+            ItemChargeMigration.Audit audit=new ItemChargeMigration(db,P).run();
+            check(audit.converted && audit.charges==10000 && audit.units.size()==5,"upgrade all five locations");
+        }
+        check(n("SELECT COUNT(*) FROM "+P+"player_cache")==4,"notice once per owner including escrow");
+        sql("DELETE FROM "+P+"player_cache");
+        sql("UPDATE "+P+"itemstatuses SET charge_state='1/1662/0=1' WHERE itemID=11");
+        try(Connection db=open()){
+            ItemChargeMigration migration=new ItemChargeMigration(db,P);
+            migration.verifyStartup(true);
+            check(migration.run().charges==9000,"spent balance after reopening upgrade");
+        }
+        check(n("SELECT COUNT(*) FROM "+P+"player_cache")==0,"notice remains cleared");
+        for(String table:Arrays.asList("invitems","bank","equipped","itemstatuses","auctions","expired_auctions"))
+            sql("DELETE FROM "+P+table);
         int catalog=1662;
         Player seller=player(h), buyer=player(h);
         Inventory inv=seller.getCarriedItems().getInventory();

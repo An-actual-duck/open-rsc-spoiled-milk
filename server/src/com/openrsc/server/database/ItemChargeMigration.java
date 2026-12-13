@@ -8,6 +8,7 @@ import java.util.*;
 
 /** Run offline on a dedicated connection. No gameplay writes may overlap conversion. */
 public final class ItemChargeMigration {
+    public static final String NOTICE = "item_charge_upgrade_v1_pending";
     private final Connection db;
     private final String prefix;
     private final boolean mysql;
@@ -53,10 +54,12 @@ public final class ItemChargeMigration {
 
     public static final class Audit {
         public final Map<String,Long> units = new TreeMap<>();
+        private final Set<Long> owners = new TreeSet<>();
         public long charges;
         public boolean converted;
 
         private void record(String location, long owner, ItemStatus item) {
+            owners.add(owner);
             String key = location + "/" + owner + "/" + item.getCatalogId();
             units.merge(key, (long)item.getAmount(), Math::addExact);
             charges = Math.addExact(charges, item.getCharges().total());
@@ -125,6 +128,7 @@ public final class ItemChargeMigration {
                     if (!before.units.equals(after.units) || before.charges != after.charges)
                         throw new SQLException("Item recharge totals changed");
                     retireLegacyKeys();
+                    queueNotices(before.owners);
                     before.converted=true;
                 }
                 db.commit();
@@ -188,6 +192,17 @@ public final class ItemChargeMigration {
                         !(charges.total()==0 || charges.total()==(long)amount*charges.capacity())))
                     throw new SQLException("Invalid escrow condition");
                 audit.record(rows.getString(6),rows.getLong(5),status);
+            }
+        }
+    }
+
+    private void queueNotices(Set<Long> owners) throws SQLException {
+        try (PreparedStatement insert=db.prepareStatement("INSERT INTO " + table("player_cache")
+                + " (playerID,`type`,`key`,`value`) VALUES (?,2,?,'true')")) {
+            insert.setString(2, NOTICE);
+            for (long owner : owners) {
+                insert.setLong(1, owner);
+                if (insert.executeUpdate()!=1) throw new SQLException("Unable to queue recharge notice");
             }
         }
     }

@@ -2604,6 +2604,13 @@ public class ActionSender {
                 sendQuestInfo(player);
                 sendPlayerOnTutorial(player);
                 sendLoginBox(player);
+                String rechargeNotice = com.openrsc.server.database.ItemChargeMigration.NOTICE;
+                if (com.openrsc.server.database.ItemChargeStorage.ENABLED && player.getCache().hasKey(rechargeNotice)) {
+                    player.message("@yel@Item Charges Updated");
+                    player.message("Charges now stay with your equipment when you trade it.");
+                    player.message("We've fully recharged your existing rechargeable equipment as a complimentary upgrade!");
+                    player.getCache().remove(rechargeNotice);
+                }
 
 				sendPlayerOnBlackHole(player);
 				sendUnlockedAppearances(player);

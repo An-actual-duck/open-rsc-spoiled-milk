@@ -46,6 +46,13 @@ public final class ItemChargeClientFixture {
         packet(handler,53,130,2,6,0,1,0,0,0,1,0,0,3,232,0,38,0,38,3,232,2,230,2,230);
         check(mc.inventoryIndexAtCell(6)==1 && mc.getInventoryItem(1).chargeSummary.lowest==742,"second necklace");
         check(mc.getInventoryItem(0).chargeSummary.label().equals("Charges 38/1000"),"first necklace");
+        mc.exactTrade=true;
+        packet(handler,97,0,1,0,1,0,0,0,0,1,0,0,0,9,0,3,232,0,1,0,38,0,0,0,1);
+        Method edit=mudclient.class.getDeclaredMethod("editExactOffer",boolean.class,int.class,int.class);
+        edit.setAccessible(true);
+        // No network session exists here. Trying to send another offer would fail.
+        edit.invoke(mc,true,0,1);
+        check(mc.getTradeItem(0).tradeSource==0,"repeat click leaves duplicate untouched");
         packet(handler,90,128,2,0,1,0,3,232,0,0,0,0);
         check(mc.getInventoryItem(0).chargeSummary.color()==0xAAAAAA,"spent");
         packet(handler,123,0);

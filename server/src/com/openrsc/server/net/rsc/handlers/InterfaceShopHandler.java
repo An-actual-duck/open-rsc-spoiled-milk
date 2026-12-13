@@ -6,6 +6,8 @@ import com.openrsc.server.database.impl.mysql.queries.logging.GenericLog;
 import com.openrsc.server.external.ItemDefinition;
 import com.openrsc.server.model.Shop;
 import com.openrsc.server.model.container.Item;
+import com.openrsc.server.model.container.ItemCharges;
+import com.openrsc.server.database.ItemChargeStorage;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.net.rsc.ActionSender;
 import com.openrsc.server.net.rsc.PayloadProcessor;
@@ -74,6 +76,18 @@ public final class InterfaceShopHandler implements PayloadProcessor<ShopStruct, 
 
 		// Sell item
 		else if (packetID == sellItem) {
+			// Shop stock and sale requests only identify a catalog. A buyback
+			// creates a full copy, so never pool spent copies into that stock.
+			if (ItemChargeStorage.ENABLED && ItemCharges.capacityFor(catalogID) > 0) {
+				for (Item held : player.getCarriedItems().getInventory().getItems()) {
+					if (held == null || held.getCatalogId() != catalogID) continue;
+					ItemCharges charges = held.getItemStatus().getCharges();
+					if (charges == null || charges.total() != (long)held.getAmount() * charges.capacity()) {
+						player.message("Shops only take fully charged items. Bank any spent copies first.");
+						return;
+					}
+				}
+			}
 			int notedCount = player.getCarriedItems().getInventory().countId(catalogID, Optional.of(true));
 			boolean noted = notedCount > 0;
 			if (payload.sellAll && noted && notedCount < amount

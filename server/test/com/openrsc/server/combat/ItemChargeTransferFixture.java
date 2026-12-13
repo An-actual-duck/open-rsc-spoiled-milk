@@ -1,6 +1,10 @@
 package com.openrsc.server.combat;
 
 import com.openrsc.server.model.container.*;
+import com.openrsc.server.model.Shop;
+import com.openrsc.server.net.rsc.handlers.InterfaceShopHandler;
+import com.openrsc.server.net.rsc.struct.incoming.ShopStruct;
+import com.openrsc.server.net.rsc.enums.OpcodeIn;
 import com.openrsc.server.model.entity.GroundItem;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.model.struct.EquipRequest;
@@ -14,11 +18,36 @@ public final class ItemChargeTransferFixture {
     private static int balance(Item item) {
         return item.getItemStatus().getCharges().singleBalance();
     }
+    private static void verifyShop(CurrentCombatHarness h) throws Exception {
+        Player seller=h.player("merchant",440,446);
+        seller.setUsername("merchant");
+        h.recordOutgoingPackets(seller);
+        seller.getClientLimitations().maxItemId=Integer.MAX_VALUE;
+        Shop shop=new Shop(true,1,50,50,1);
+        seller.setShop(shop);
+        shop.addPlayer(seller);
+        Inventory bag=seller.getCarriedItems().getInventory();
+        Item item=new Item(NECKLACE);
+        item.setRemainingCharges(38);
+        bag.add(item);
+        ShopStruct sale=new ShopStruct();
+        sale.setOpcode(OpcodeIn.SHOP_SELL);
+        sale.catalogID=NECKLACE;
+        sale.amount=1;
+        InterfaceShopHandler handler=new InterfaceShopHandler();
+        handler.process(sale,seller);
+        check(shop.getItemCount(NECKLACE)==0 && balance(bag.get(0))==38,"spent shop sale refused");
+        bag.get(0).setRemainingCharges(1000);
+        handler.process(sale,seller);
+        check(shop.getItemCount(NECKLACE)==1 && bag.countId(NECKLACE)==0,"full shop sale");
+    }
     public static void main(String[] args) throws Exception {
         try(CurrentCombatHarness h=new CurrentCombatHarness()) {
             h.server().getConfig().WANT_CUSTOM_BANKS=true;
             h.server().getConfig().WANT_BANK_NOTES=true;
             h.server().getConfig().WANT_EQUIPMENT_TAB=true;
+            h.server().getConfig().MEMBER_WORLD=true;
+            verifyShop(h);
             Player p=h.player("charge test",442,440);
             h.recordOutgoingPackets(p);
             p.getClientLimitations().maxItemId=Integer.MAX_VALUE;

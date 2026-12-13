@@ -149,6 +149,9 @@ public final class ItemChargesTest {
 			check(audit.units.get("inventory/2/1662")==5 && audit.units.get("listing/2/1662")==2,"partial sale");
 			check(value(s,"SELECT COUNT(*) FROM auctions WHERE charge_state IS NOT NULL AND price=251 AND time='111'")==1,"listing retained");
 			check(value(s,"SELECT COUNT(charge_state) FROM expired_auctions")==1,"claimed excluded");
+			String notice = "`key`='" + ItemChargeMigration.NOTICE + "'";
+			check(value(s,"SELECT COUNT(DISTINCT playerID) FROM player_cache WHERE "+notice)==2,"notice per affected owner");
+			check(s.executeUpdate("DELETE FROM player_cache WHERE "+notice)==2,"one notice per owner");
 			check(value(s,"SELECT COUNT(*) FROM player_cache")==1 && value(s,"SELECT value FROM player_cache")==23,"only retired keys removed");
 			check(value(s,"SELECT COUNT(*) FROM itemstatuses WHERE itemID IN (11,12) AND durability=1000")==2,
 				"legacy jewelry counters agree after complimentary recharge");
@@ -160,6 +163,7 @@ public final class ItemChargesTest {
 			ItemChargeMigration migration=new ItemChargeMigration(db,"");
 			ItemChargeMigration.Audit audit=migration.run();
 			migration.verifyStartup(true);
+			check(value(s,"SELECT COUNT(*) FROM player_cache")==1,"no repeat notice");
 			try { migration.verifyStartup(false); throw new AssertionError("legacy downgrade"); }
 			catch(SQLException expected){check(expected.getMessage().contains("legacy writer"),expected.toString());}
 			check(!audit.converted && audit.charges==6321,"reopen preserves spent and mixed copies " + audit.charges);

@@ -266,6 +266,9 @@ public class PlayerTradeHandler implements PayloadProcessor<PlayerTradeStruct, O
 					affectedPlayer.getTrade().advanceRevision();
 
 				final int itemCount = Math.min(payload.tradeCount, 12);
+				// Confirmation includes both offers. At six bytes per distinct balance,
+				// 2,000 groups per side leave ample space in a 30,000-byte client buffer.
+				int balanceGroups = 0;
 
 				for (int i = 0; i < itemCount; i++) {
 					final Item item = new Item(payload.tradeCatalogIDs[i], payload.tradeAmounts[i], payload.tradeNoted[i]);
@@ -334,6 +337,14 @@ public class PlayerTradeHandler implements PayloadProcessor<PlayerTradeStruct, O
 							if ((selected.getNoted() || selected.getDef(player.getWorld()).isStackable())
 									&& player.getTrade().getTradeOffer().getItems().stream().anyMatch(selected::equals))
 								throw new IllegalArgumentException("Repeated stack");
+							if (selected.hasCharges()) {
+								balanceGroups += selected.getItemStatus().getCharges().counts().size();
+								if (balanceGroups > 2000) {
+									player.message("Too many different charge levels. Please trade fewer stacks at once.");
+									player.getTrade().resetAll();
+									return;
+								}
+							}
 							player.getTrade().addToOffer(selected);
 						} catch (IllegalArgumentException stale) {
 							player.message("Your inventory changed. Please start the trade again.");

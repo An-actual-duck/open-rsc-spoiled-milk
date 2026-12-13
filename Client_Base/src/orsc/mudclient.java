@@ -33874,6 +33874,8 @@ public final class mudclient implements Runnable {
 				amount -= taken;
 				remaining -= taken;
 			}
+			// Repeated clicks on one rechargeable piece must never select a different copy.
+			if (add && source == slot && chosen.chargeSummary != null && !chosen.getNoted()) return;
 			if (add && source == slot && (chosen.getItemDef().isStackable() || chosen.getNoted())) {
 				amount = (int)Math.min((long)amount + remaining, getInventoryItemSize(slot));
 				remaining = 0;

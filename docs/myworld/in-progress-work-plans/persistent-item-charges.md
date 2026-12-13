@@ -153,7 +153,7 @@ No player needs to log in during the update to receive it.
 - [x] Trace current state ownership and known reconstruction paths.
 - [x] Centralize persistent state copying. Prove copies are independent and
   changing identity or quantity does not change unrelated properties.
-- [ ] Implement grouped split and merge, both database adapters, persistence,
+- [x] Implement grouped split and merge, both database adapters, persistence,
   migration rehearsal and failure recovery.
 - [ ] Route the containers, transfers and economic systems through the shared
   contract. Record every remaining constructor site and its disposition.
@@ -207,10 +207,37 @@ java -Djava.awt.headless=true -cp "$dir/client:Client_Base/Open_RSC_Client.jar" 
   slot mapping, incremental charge updates, equipment, both trade screens,
   mixed notes and color thresholds. Real rendering and clicks remain untested.
 
-Next gates include bank balance selection and auction condition UI, extended
-mixed-offer readability, actual death and pickup paths, automated effects,
-presets with duplicate balances, offline MySQL rehearsal, startup and downgrade
-guards, and a two-client private run. Keep the test property off for gameplay.
+- The bank offers lowest positive, full, empty and individual partial balances.
+  Exercised exact 742 withdrawal, stale balance rejection, empty notes and
+  loading a sparse preset twice with duplicate necklaces. Actual death kept
+  three of five necklaces and transferred the other two to a looter on reload.
+  The automatic Law and Nature fixtures exercise final uses and failed actions.
+- Confirmation lists each balance separately. Retrying a click on a selected
+  necklace cannot add a different one. Each side can offer up to 2,000 distinct
+  balance groups across its stacks so the combined confirmation fits the client.
+- Auction sellers can choose full or empty when carrying both. Partial and
+  mixed-condition listings are refused. General shops pool stock by catalog
+  and recreate a full item on purchase. They require all carried copies of
+  that catalog to be full before accepting a sale, including notes.
+- The migration adds a pending chat notice once per affected owner in the
+  conversion transaction. Login consumes the notice via normal player cache
+  saving. A crash before that save can repeat the message but cannot refill
+  an item. The startup guard refuses incomplete or incompatible schemas.
+- SQLite and isolated MariaDB 10.11 transfer runs passed 75 assertions each.
+  Forced process exits before commit and after commit each passed six recovery
+  assertions per database in a fresh JVM. The sender retained the copy before
+  commit and the recipient owned it after commit. The unrelated equipped
+  empty piece stayed empty. The legacy SQLite market suite passed 261 checks
+  plus both restart cases. MariaDB exercised the MySQL adapter. Both engines converted populated
+  legacy fixtures with equipment, inventory, bank, listings and claims. Ten
+  units across four accounts received 10,000 charges and four pending notices.
+  After clearing the notices and emptying a necklace, a second conversion saw
+  9,000 charges with no new notices.
+
+Still open before owner testing: finish the constructor and scripted transfer
+audit, exercise remaining failure cases in the matrix, and run two graphical clients against
+an isolated converted database. Check the browser and desktop interfaces,
+including long confirmation lists. Keep the property off for gameplay.
 
 ### Test matrix
 
