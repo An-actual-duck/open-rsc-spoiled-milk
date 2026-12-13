@@ -2,6 +2,9 @@ package com.openrsc.server.combat;
 
 import com.openrsc.server.model.container.*;
 import com.openrsc.server.model.Shop;
+import com.openrsc.server.net.rsc.handlers.SpellHandler;
+import com.openrsc.server.constants.Spells;
+import com.openrsc.server.external.SpellDef;
 import com.openrsc.server.net.rsc.handlers.InterfaceShopHandler;
 import com.openrsc.server.net.rsc.struct.incoming.ShopStruct;
 import com.openrsc.server.net.rsc.enums.OpcodeIn;
@@ -17,6 +20,51 @@ public final class ItemChargeTransferFixture {
     }
     private static int balance(Item item) {
         return item.getItemStatus().getCharges().singleBalance();
+    }
+    private static void verifyTelegrab(CurrentCombatHarness h) throws Exception {
+        Player caster=h.player("grabber",441,446);
+        h.recordOutgoingPackets(caster);
+        caster.getClientLimitations().maxItemId=Integer.MAX_VALUE;
+        Inventory bag=caster.getCarriedItems().getInventory();
+        Item necklace=new Item(NECKLACE);
+        necklace.setRemainingCharges(38);
+        GroundItem drop=new GroundItem(h.world(),NECKLACE,caster.getX(),caster.getY(),1,caster,false).retainStatus(necklace);
+        h.world().registerItem(drop);
+        check(!caster.telegrabChargedItem(drop,()->false) && !drop.isRemoved() && bag.size()==0,"failed payment keeps drop");
+        int rune=com.openrsc.server.constants.ItemId.LAW_RUNE.id();
+        check(bag.add(new Item(rune,2),false),"runes");
+        while(!bag.full()) check(bag.add(new Item(NECKLACE),false),"fill");
+        check(!caster.telegrabChargedItem(drop,()->{throw new AssertionError("paid despite full bag");})
+            && !drop.isRemoved() && balance(drop.pickupCopy())==38,"full bag keeps drop");
+        check(bag.remove(bag.get(1),false)!=-1,"space");
+        check(caster.telegrabChargedItem(drop,()->caster.getCarriedItems().remove(new Item(rune))!=-1)
+            && bag.countId(rune)==1 && drop.isRemoved() && bag.getItems().stream().filter(x->x.hasCharges() && balance(x)==38).count()==1,
+            "telegrab keeps charge and consumes payment");
+        check(!caster.telegrabChargedItem(drop,()->{throw new AssertionError("paid twice");}),"no duplicate pickup");
+    }
+    private static void verifyAlchemy(CurrentCombatHarness h) throws Exception {
+        Player caster=h.player("alchemist",443,446);
+        h.recordOutgoingPackets(caster);
+        caster.getClientLimitations().maxItemId=Integer.MAX_VALUE;
+        Inventory bag=caster.getCarriedItems().getInventory();
+        SpellDef spell=h.server().getEntityHandler().getSpellDef(Spells.ALCHEMY);
+        for(java.util.Map.Entry<Integer,Integer> cost:spell.getRunesRequired())
+            check(bag.add(new Item(cost.getKey(),cost.getValue()*3),false),"alchemy runes");
+        for(int amount:new int[]{38,742,999}){
+            Item necklace=new Item(NECKLACE);
+            necklace.setRemainingCharges(amount);
+            check(bag.add(necklace,false),"alchemy jewelry");
+        }
+        Item selected=bag.get(bag.size()-2);
+        java.lang.reflect.Method alch=SpellHandler.class.getDeclaredMethod("highLevelAlchemy",Player.class,Item.class,SpellDef.class);
+        alch.setAccessible(true);
+        SpellHandler handler=new SpellHandler();
+        alch.invoke(handler,caster,selected.copy(),spell);
+        check(bag.countId(NECKLACE)==3,"stale selection ignored");
+        alch.invoke(handler,caster,selected,spell);
+        check(bag.countId(NECKLACE)==2 && bag.getItems().stream().noneMatch(i->i.hasCharges() && balance(i)==742),"destroy only selected copy");
+        for(java.util.Map.Entry<Integer,Integer> cost:spell.getRunesRequired())
+            check(bag.countId(cost.getKey())==cost.getValue()*2,"pay once");
     }
     private static void verifyShop(CurrentCombatHarness h) throws Exception {
         Player seller=h.player("merchant",440,446);
@@ -48,6 +96,8 @@ public final class ItemChargeTransferFixture {
             h.server().getConfig().WANT_EQUIPMENT_TAB=true;
             h.server().getConfig().MEMBER_WORLD=true;
             verifyShop(h);
+            verifyAlchemy(h);
+            verifyTelegrab(h);
             Player p=h.player("charge test",442,440);
             h.recordOutgoingPackets(p);
             p.getClientLimitations().maxItemId=Integer.MAX_VALUE;

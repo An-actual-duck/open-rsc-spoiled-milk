@@ -1198,6 +1198,9 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 			player.message("You can't alch noted items");
 			return;
 		}
+		// Never consume runes for a stale copy or alchemize a different necklace.
+		if (affectedItem.hasCharges() && player.getCarriedItems().getInventory().getItems()
+				.stream().noneMatch(held -> held == affectedItem)) return;
 		if (!checkAndRemoveRunes(player, spell)) {
 			return;
 		}
@@ -1207,7 +1210,9 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 			player.getUpdateFlags().setCombatEffect(new CombatEffect(player, CombatEffect.ALCHEMY));
 			finalizeSpellNoMessage(player, spell);
 		} else {
-			if (player.getCarriedItems().remove(new Item(affectedItem.getCatalogId(), affectedItem.getAmount())) == -1) return;
+			if (affectedItem.hasCharges()) {
+				if (player.getCarriedItems().getInventory().remove(affectedItem, true) == -1) return;
+			} else if (player.getCarriedItems().remove(new Item(affectedItem.getCatalogId(), affectedItem.getAmount())) == -1) return;
 			int value = (int) (affectedItem.getDef(player.getWorld()).getDefaultPrice() * 0.4D * affectedItem.getAmount());
 			player.getCarriedItems().getInventory().add(new Item(ItemId.COINS.id(), value)); // 40%
 			player.getUpdateFlags().setCombatEffect(new CombatEffect(player, CombatEffect.ALCHEMY));
@@ -1239,6 +1244,9 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 			player.message("You can't alch noted items");
 			return;
 		}
+		// Never consume runes for a stale copy or alchemize a different necklace.
+		if (affectedItem.hasCharges() && player.getCarriedItems().getInventory().getItems()
+				.stream().noneMatch(held -> held == affectedItem)) return;
 		if (!checkAndRemoveRunes(player, spell)) {
 			return;
 		}
@@ -1248,7 +1256,9 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 			player.getUpdateFlags().setCombatEffect(new CombatEffect(player, CombatEffect.ALCHEMY));
 			finalizeSpellNoMessage(player, spell);
 		} else {
-			if (player.getCarriedItems().remove(new Item(affectedItem.getCatalogId(), affectedItem.getAmount())) == -1) return;
+			if (affectedItem.hasCharges()) {
+				if (player.getCarriedItems().getInventory().remove(affectedItem, true) == -1) return;
+			} else if (player.getCarriedItems().remove(new Item(affectedItem.getCatalogId(), affectedItem.getAmount())) == -1) return;
 			int value = (int) (affectedItem.getDef(player.getWorld()).getDefaultPrice() * 0.6D * affectedItem.getAmount());
 			player.getCarriedItems().getInventory().add(new Item(ItemId.COINS.id(), value)); // 60%
 			player.getUpdateFlags().setCombatEffect(new CombatEffect(player, CombatEffect.ALCHEMY));
@@ -1551,21 +1561,25 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 							return;
 						}
 
-						if (!checkAndRemoveRunes(getPlayer(), spell)) {
-							return;
+						Item item = affectedItem.pickupCopy();
+						if (item.hasCharges()) {
+							if (!getPlayer().telegrabChargedItem(affectedItem,
+									() -> checkAndRemoveRunes(getPlayer(), spell))) return;
+						} else {
+							if (!checkAndRemoveRunes(getPlayer(), spell)) return;
+							getPlayer().getWorld().unregisterItem(affectedItem);
 						}
-						getPlayer().getWorld().unregisterItem(affectedItem);
 						finalizeSpell(getPlayer(), spell, "Spell successful");
 						getPlayer().getWorld().getServer().getGameLogger().addQuery(
 							new GenericLog(getPlayer().getWorld(), getPlayer().getUsername() + " telegrabbed " + affectedItem.getDef().getName()
 								+ " x" + affectedItem.getAmount() + " from " + affectedItem.getLocation().toString()
 								+ " while standing at " + getPlayer().getLocation().toString()));
-						Item item = affectedItem.pickupCopy();
-
-						if (affectedItem.getOwnerUsernameHash() == 0 || affectedItem.getAttribute("npcdrop", false)) {
-							item.setAttribute("npcdrop", true);
+						if (!item.hasCharges()) {
+							if (affectedItem.getOwnerUsernameHash() == 0 || affectedItem.getAttribute("npcdrop", false)) {
+								item.setAttribute("npcdrop", true);
+							}
+							getPlayer().getCarriedItems().getInventory().add(item);
 						}
-						getPlayer().getCarriedItems().getInventory().add(item);
 						break;
 				}
 			}

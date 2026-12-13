@@ -234,6 +234,22 @@ java -Djava.awt.headless=true -cp "$dir/client:Client_Base/Open_RSC_Client.jar" 
   After clearing the notices and emptying a necklace, a second conversion saw
   9,000 charges with no new notices.
 
+### Additional transfer paths reviewed
+
+- Telekinetic Grab checks delivery before charging runes for an eligible
+  pickup. The transfer fixture checks failed payment, full backpack, successful
+  pickup, exact balance, retained rune debit and duplicate pickup rejection.
+  The ordinary pickup uses the same detached inventory check.
+- Manual alchemy intentionally destroys an item. Low and high alchemy both
+  check that the targeted jewelry is still present before taking runes and
+  remove it by instance ID. The high alchemy fixture selects the middle copy
+  from 38, 742 and 999 charges and attempts a stale selection first.
+- Law ring skilling output creates new resources from mining, fishing,
+  harvesting and woodcutting. These are fresh rewards. Law telebanking of
+  an existing inventory item must instead carry its stored state.
+- The legacy trade settlement uses catalog reconstruction only when the
+  test feature is off. The charged branch requires slot-bound offers.
+
 Still open before owner testing: finish the constructor and scripted transfer
 audit, exercise remaining failure cases in the matrix, and run two graphical clients against
 an isolated converted database. Check the browser and desktop interfaces,

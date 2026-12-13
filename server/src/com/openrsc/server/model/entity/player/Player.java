@@ -6668,6 +6668,38 @@ public final class Player extends Mob {
 		return getCache().getBoolean("is_jailed");
 	}
 
+	/** Check delivery before spending spell runes. Publish from the post-payment
+	 * inventory so the pickup cannot restore consumed runes. */
+	public boolean telegrabChargedItem(GroundItem item, java.util.function.BooleanSupplier payRunes) {
+		Item pickup = item.pickupCopy();
+		if (!pickup.hasCharges()) return false;
+		if (item.getOwnerUsernameHash() == 0 || item.getAttribute("npcdrop", false)) {
+			pickup.setAttribute("npcdrop", true);
+		}
+		return takeChargedGroundItem(item, pickup, java.util.Objects.requireNonNull(payRunes));
+	}
+
+	private boolean takeChargedGroundItem(GroundItem item, Item pickup, java.util.function.BooleanSupplier payRunes) {
+		Inventory live = getCarriedItems().getInventory();
+		synchronized (item) {
+			if (item.isRemoved()) return false;
+			Inventory staged = live.copyForTransaction();
+			if (!staged.add(pickup.copyForTransaction(), false)) {
+				if (payRunes != null) message("You don't have enough room in your inventory.");
+				return false;
+			}
+			if (payRunes != null) {
+				if (!payRunes.getAsBoolean()) return false;
+				staged = live.copyForTransaction();
+				if (!staged.add(pickup, false)) return false;
+			}
+			getWorld().unregisterItem(item);
+			live.publishTransaction(staged);
+		}
+		ActionSender.sendInventory(this);
+		return true;
+	}
+
 	public boolean groundItemTake(final GroundItem item) {
 		Item itemFinal = item.pickupCopy();
 		if (item.getOwnerUsernameHash() == 0 || item.getAttribute("npcdrop", false)) {
@@ -6686,15 +6718,7 @@ public final class Player extends Mob {
 		}
 
 		if (itemFinal.hasCharges()) {
-			Inventory live = getCarriedItems().getInventory();
-			synchronized (item) {
-				if (item.isRemoved()) return false;
-				Inventory staged = live.copyForTransaction();
-				if (!staged.add(itemFinal, false)) return false;
-				getWorld().unregisterItem(item);
-				live.publishTransaction(staged);
-			}
-			ActionSender.sendInventory(this);
+			if (!takeChargedGroundItem(item, itemFinal, null)) return false;
 		} else {
 			getWorld().unregisterItem(item);
 			getCarriedItems().getInventory().add(itemFinal);
