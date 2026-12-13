@@ -128,12 +128,17 @@ public final class ItemChargesTest {
 				+ "(2,0,'"+EnchantingItemEffects.getNatureAlchemyChargesCacheKey(1744)+"','1'),"
 				+ "(2,0,'myworld_death_ring_charge_14','23')");
 			ItemChargeMigration migration = new ItemChargeMigration(db,"");
+			migration.verifyStartup(false);
+			try { migration.verifyStartup(true); throw new AssertionError("unconverted startup"); }
+			catch(SQLException expected){check(expected.getMessage().contains("Offline"),expected.toString());}
 			s.executeUpdate("CREATE TRIGGER interrupt BEFORE UPDATE ON expired_auctions BEGIN SELECT RAISE(ABORT,'interrupted'); END");
 			try { migration.run(); throw new AssertionError("Expected failure during claim migration"); }
 			catch(SQLException expected) {check(expected.getMessage().contains("interrupted"),expected.toString());}
 			check(db.getAutoCommit() && value(s,"SELECT COUNT(*) FROM item_charge_version")==0,"rolled back marker");
 			check(value(s,"SELECT COUNT(charge_state) FROM itemstatuses")==0 && value(s,"SELECT COUNT(charge_state) FROM auctions")==0,"rolled back items");
 			check(value(s,"SELECT COUNT(*) FROM player_cache")==3,"kept keys");
+			try { migration.verifyStartup(true); throw new AssertionError("interrupted startup"); }
+			catch(SQLException expected){check(expected.getMessage().contains("Incomplete"),expected.toString());}
 			s.executeUpdate("DROP TRIGGER interrupt");
 			s.executeUpdate("INSERT INTO equipped VALUES(4,11)");
 			try {migration.run();throw new AssertionError("double custody");}
@@ -154,6 +159,9 @@ public final class ItemChargesTest {
 		try(Connection db=DriverManager.getConnection(url); Statement s=db.createStatement()){
 			ItemChargeMigration migration=new ItemChargeMigration(db,"");
 			ItemChargeMigration.Audit audit=migration.run();
+			migration.verifyStartup(true);
+			try { migration.verifyStartup(false); throw new AssertionError("legacy downgrade"); }
+			catch(SQLException expected){check(expected.getMessage().contains("legacy writer"),expected.toString());}
 			check(!audit.converted && audit.charges==6321,"reopen preserves spent and mixed copies " + audit.charges);
 			s.executeUpdate("UPDATE itemstatuses SET charge_state=NULL WHERE itemID=11");
 			reject(() -> {try { migration.run(); } catch(SQLException ex){throw new AssertionError(ex);}});

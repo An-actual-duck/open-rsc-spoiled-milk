@@ -19,6 +19,7 @@ public class DropObject {
 		Item searchItem;
 		boolean found = false;
 		if (fromInventory) {
+			if (item.hasCharges() && invIndex >= player.getCarriedItems().getInventory().size()) return;
 			if (invIndex >= 0 && invIndex < player.getCarriedItems().getInventory().size()) {
 				// search inventory using specified index
 				searchItem = player.getCarriedItems().getInventory().get(invIndex);
@@ -36,9 +37,11 @@ public class DropObject {
 			}
 		}
 		else {
-			item = player.getCarriedItems().getEquipment().get(
+			Item equipped = player.getCarriedItems().getEquipment().get(
 				player.getCarriedItems().getEquipment().searchEquipmentForItem(item.getCatalogId())
 			);
+			if (item.hasCharges() && (equipped == null || equipped.getItemId() != item.getItemId())) return;
+			item = equipped;
 		}
 
 		if (item == null) {
@@ -92,7 +95,9 @@ public class DropObject {
 				removingThisIteration = Math.min(amountToDrop, item.getAmount());
 			}
 			if (item.getItemId() != -1) {
-				if (player.getCarriedItems().remove(new Item(item.getCatalogId(), removingThisIteration, item.getNoted(), item.getItemId())) == -1) return;
+				if (item.hasCharges()) {
+					if (player.getCarriedItems().getInventory().remove(item.portion(removingThisIteration), true) == -1) return;
+				} else if (player.getCarriedItems().remove(new Item(item.getCatalogId(), removingThisIteration, item.getNoted(), item.getItemId())) == -1) return;
 			} else {
 				player.getCarriedItems().remove(new Item(item.getCatalogId(), removingThisIteration, item.getNoted()));
 			}

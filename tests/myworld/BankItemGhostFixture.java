@@ -123,7 +123,7 @@ public final class BankItemGhostFixture {
 			"the selected tab displays the assigned bank slot");
 
 		PacketHandler handler = new PacketHandler(client);
-		RSBuffer_Bits packet = new RSBuffer_Bits(128);
+		RSBuffer_Bits packet = new RSBuffer_Bits(256);
 		packet.putShort(2);
 		packet.putShort(300);
 		for (int slot = 0; slot < 2; slot++) {
@@ -140,11 +140,25 @@ public final class BankItemGhostFixture {
 			packet.putShort(tab == 1 ? 1 : 0);
 			if (tab == 1) packet.putByte(7);
 		}
+		packet.putShort(1); // one charged stack
+		packet.putShort(1); // second bank slot
+		packet.putShort(1000);
+		packet.putInt(0); packet.putInt(0); packet.putLong(742);
+		java.util.BitSet levels = new java.util.BitSet();
+		levels.set(742);
+		byte[] bits = levels.toByteArray();
+		packet.putByte(bits.length);
+		for (byte value : bits) packet.putByte(value);
 		int length = packet.packetEnd;
 		packet.packetEnd = 0;
 		field(PacketHandler.class, "packetsIncoming").set(handler, packet);
 		method(PacketHandler.class, "showBank", int.class).invoke(handler, length);
-		check(packet.packetEnd == length, "bank packet consumed including gap masks");
+		check(packet.packetEnd == length, "bank packet consumed including gap masks and charges");
+		java.util.Map<?, ?> groups = (java.util.Map<?, ?>)field(CustomBankInterface.class, "chargeSlots").get(bank);
+		Object group = groups.get(1);
+		check(groups.size() == 1 && levels.equals(field(group.getClass(), "levels").get(group))
+			&& field(group.getClass(), "summary").get(group).equals("0 full, 1 partial, 0 empty, 742 charges"),
+			"charge metadata matches the physical bank slot across tabs and gaps");
 		bank.onRender();
 		visible = (java.util.List<?>) displayed.get(bank);
 		check(visible.size() == 4 && visible.get(0) == null && visible.get(2) == null && visible.get(3) != null,

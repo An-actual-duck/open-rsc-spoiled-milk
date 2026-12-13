@@ -472,6 +472,74 @@ public final class MarketAtomicityFixture {
         tradePacket(b,new PacketBuilder(46).writeByte(128));
     }
 
+    static void interruptedTrade(CurrentCombatHarness h, String mode)throws Exception {
+        boolean before=mode.endsWith("before");
+        if(mode.startsWith("recover")){
+            try(Connection db=open()){check(new ItemChargeMigration(db,P).run().charges==1780,"no repeat recharge");}
+            Player first=h.player("auction101",449,450), second=h.player("auction102",449,450);
+            first.setDatabaseID(101); second.setDatabaseID(102);
+            check(savedBalances(h,first).equals(before?Arrays.asList(38):Collections.emptyList()),"seller after process exit");
+            check(savedBalances(h,second).equals(before?Arrays.asList(742):Arrays.asList(38,742)),"recipient after process exit");
+            check(n("SELECT COUNT(*) FROM "+P+"market_operations")== (before?0:1),"one receipt after process exit");
+            PlayerEquipped[] worn=h.server().getDatabase().queryLoadPlayerEquipped(first);
+            PlayerBank[] bank=h.server().getDatabase().queryLoadPlayerBankItems(first.getDatabaseID());
+            check(worn.length==1 && worn[0].itemStatus.getCharges().singleBalance()==0,"spent necklace remains equipped");
+            check(bank.length==1 && bank[0].itemStatus.getCharges().singleBalance()==1000,"bank retained copy");
+            return;
+        }
+        sql("CREATE TABLE "+P+"player_cache(playerID INTEGER,`key` VARCHAR(128))");
+        try(Connection db=open()){new ItemChargeMigration(db,P).run();}
+        Player a=player(h), b=player(h);
+        Inventory bag=a.getCarriedItems().getInventory();
+        Item necklace=new Item(1662); necklace.setRemainingCharges(0);
+        check(bag.add(necklace,false),"seed equipped copy");
+        com.openrsc.server.model.struct.EquipRequest request=new com.openrsc.server.model.struct.EquipRequest(a,bag.get(1),
+            com.openrsc.server.model.struct.EquipRequest.RequestType.FROM_INVENTORY,false);
+        request.inventorySlot=1;
+        check(a.getCarriedItems().getEquipment().equipItem(request,false),"equip spent copy");
+        check(a.getBank().add(new Item(1662),false),"bank full copy");
+        for(Player owner:new Player[]{a,b}){
+            Item item=new Item(1662); item.setRemainingCharges(owner==a?38:742);
+            check(owner.getCarriedItems().getInventory().add(item,false),"seed transferable copies");
+            h.server().getDatabase().savePlayerInventory(owner);
+            h.server().getDatabase().querySavePlayerEquipped(owner);
+            h.server().getDatabase().savePlayerBank(owner);
+        }
+        Store store=new Store();
+        store.failure=before?"between-traders":"after-commit";
+        store.halt=true;
+        TradeSettlement.Offer give=new TradeSettlement.Offer(a);
+        give.select(1,1662,false,1);
+        new TradeSettlement(give,new TradeSettlement.Offer(b)).commit(store);
+        throw new AssertionError("halt missing");
+    }
+
+    static void deathTransfer(CurrentCombatHarness h)throws Exception {
+        Player victim=player(h), looter=player(h);
+        set(h.server(),Server.class,"gameLogger",new com.openrsc.server.database.impl.mysql.MySqlGameLogger(
+            h.server(),(MySqlGameDatabase)h.server().getDatabase()));
+        Inventory bag=victim.getCarriedItems().getInventory();
+        for(int balance:new int[]{999,0,1,38,742}){
+            Item item=new Item(1662);
+            item.setRemainingCharges(balance);
+            check(bag.add(item,false),"death seed");
+        }
+        bag.dropOnDeath(looter,victim.getWorldLocation());
+        check(bag.size()==3,"three kept copies");
+        int picked=0;
+        for(com.openrsc.server.model.entity.GroundItem item:new ArrayList<>(
+                h.world().getRegionManager().getLocalGroundItems(looter))){
+            if(item.getID()!=1662) continue;
+            check(item.getWorldLocation().equals(victim.getWorldLocation()),"death layer");
+            check(looter.groundItemTake(item) && !looter.groundItemTake(item),"ground take once");
+            picked++;
+        }
+        check(picked==2,"both same-tile drops");
+        persist(victim); persist(looter);
+        check(savedBalances(h,victim).equals(Arrays.asList(0,1,999)) && savedBalances(h,looter).equals(Arrays.asList(38,742)),
+            "death and pickup balances");
+    }
+
     static void wireTrade(CurrentCombatHarness h)throws Exception {
         Player a=player(h), b=player(h);
         for(int balance:new int[]{38,742}) {
@@ -579,6 +647,7 @@ public final class MarketAtomicityFixture {
         try(Connection db=open()) {check(new ItemChargeMigration(db,P).run().charges==1038,"reopening market keeps all balances");}
         cooperativeRecharge(h,store);
         wireTrade(h);
+        deathTransfer(h);
     }
 
     public static void main(String[] args)throws Exception{
@@ -591,6 +660,7 @@ public final class MarketAtomicityFixture {
         try(CurrentCombatHarness h=new CurrentCombatHarness();Provider provider=new Provider()){
             installDatabase(h,provider);
             if(mode.equals("charges")) chargeScenarios(h);
+            else if(mode.contains("trade")) interruptedTrade(h,mode);
             else if(mode.startsWith("crash")){
                 Player p=player(h);equipFromInventory(p);int id=listing(999,1,1,100);Store s=new Store();s.failure=mode.endsWith("before")?"before-commit":"after-commit";s.halt=true;run(s,h,op(MarketOperation.Kind.BUY,p,id,0,1,0));throw new AssertionError("halt missing");
             }else if(mode.startsWith("recover")){

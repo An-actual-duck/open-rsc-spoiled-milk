@@ -77,7 +77,7 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 					}
 				}
 
-				player.getBank().withdrawItemToInventory(catalogID, amount, wantsNotes, true, payload.sourceSlot);
+				player.getBank().withdrawItemToInventory(catalogID, amount, wantsNotes, true, payload.sourceSlot, payload.balance);
 				break;
 			case BANK_DEPOSIT:
 				catalogID = payload.catalogID;
@@ -160,9 +160,7 @@ public final class BankHandler implements PayloadProcessor<BankStruct, OpcodeIn>
 				for (int k = 0; k < Equipment.SLOT_COUNT; k++) {
 					Item equipmentItem = player.getCarriedItems().getEquipment().get(k);
 					if (equipmentItem != null) {
-						player.getBank().getBankPreset(presetSlot).getEquipment()[k] = new Item(
-							equipmentItem.getCatalogId(), equipmentItem.getAmount()
-						);
+						player.getBank().getBankPreset(presetSlot).getEquipment()[k] = BankPreset.template(equipmentItem);
 					}
 					else
 						player.getBank().getBankPreset(presetSlot).getEquipment()[k] = new Item(ItemId.NOTHING.id(),0);

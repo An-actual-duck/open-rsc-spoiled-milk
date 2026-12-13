@@ -5434,6 +5434,17 @@ public class PacketHandler {
 					for (int i = 0; i < length; i++) gaps[tab][i] = (byte) packetsIncoming.getUnsignedByte();
 				}
 			}
+			if (gaps != null && packetsIncoming.packetEnd < packetLength) {
+				int chargedSlots = packetsIncoming.getShort();
+				for (int i = 0; i < chargedSlots; i++) {
+					int slot = packetsIncoming.getShort(), cap = packetsIncoming.getShort();
+					int empty = packetsIncoming.get32(), full = packetsIncoming.get32();
+					long total = packetsIncoming.getLong(0);
+					byte[] levels = new byte[packetsIncoming.getUnsignedByte()];
+					for (int j = 0; j < levels.length; j++) levels[j] = (byte)packetsIncoming.getUnsignedByte();
+					mc.getBank().receiveChargeLevels(slot, cap, empty, full, total, java.util.BitSet.valueOf(levels));
+				}
+			}
 			mc.getBank().setTabGaps(gaps);
 			mc.getBank().setTabSorts(sorts);
 			mc.getBank().receiveItemTabs(itemTabs, selectedTab <= 9 ? selectedTab : 0, opening);

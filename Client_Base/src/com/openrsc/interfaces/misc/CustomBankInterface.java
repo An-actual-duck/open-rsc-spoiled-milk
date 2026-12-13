@@ -54,6 +54,25 @@ public final class CustomBankInterface extends BankInterface {
 	private static final int[] TRANSFER_AMOUNTS = {1, 5, 10, 0, Integer.MAX_VALUE};
 	private int quantityMode;
 	private WorkspaceItem workspaceSelection;
+	private final Map<Integer, BankCharges> chargeSlots = new java.util.HashMap<>();
+	private int chargePage = -1;
+
+	private static final class BankCharges {
+		final int cap;
+		final String summary;
+		final java.util.BitSet levels;
+
+		BankCharges(int amount, int cap, int empty, int full, long total, java.util.BitSet levels) {
+			this.cap = cap;
+			this.levels = levels;
+			summary = full + " full, " + (amount - full - empty) + " partial, " + empty + " empty, " + total + " charges";
+		}
+	}
+
+	public void receiveChargeLevels(int slot, int cap, int empty, int full, long total, java.util.BitSet levels) {
+		if (slot < 0 || slot >= bankItems.size() || cap <= 0 || levels.isEmpty() || levels.length() > cap + 1) return;
+		chargeSlots.put(slot, new BankCharges(bankItems.get(slot).getItem().getAmount(), cap, empty, full, total, levels));
+	}
 	private WorkspaceItem pressedItem;
 	private int pressedTab = -1;
 	private long itemPressedAt;
@@ -1261,6 +1280,8 @@ public final class CustomBankInterface extends BankInterface {
 	@Override
 	public synchronized void resetBank() {
 		super.resetBank();
+		chargeSlots.clear();
+		chargePage = -1;
 		contentsRevision++;
 		cancelItemPress();
 		bankItemGrid = carriedItemGrid = null;
@@ -1270,6 +1291,7 @@ public final class CustomBankInterface extends BankInterface {
 	@Override
 	public synchronized void updateBank(int slot, int itemID, int amount) {
 		super.updateBank(slot, itemID, amount);
+		chargeSlots.remove(slot);
 		contentsRevision++;
 		if (amount == 0 && usesWorkspace()) {
 			if (selectedBankSlot >= 0) rightClickMenu = false;
@@ -1327,6 +1349,7 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	private void resetWorkspaceSelection() {
+		chargePage = -1;
 		workspaceSelection = null;
 		cancelItemPress();
 		itemTabs.closeMenu();
@@ -1353,7 +1376,8 @@ public final class CustomBankInterface extends BankInterface {
 		if (hovered) {
 			String name = (item.isPinned() ? "Pinned: " : "") + item.getItem().getItemDef().getName();
 			if (amount > 1) name += " (" + amount + ")";
-			drawWorkspaceStockHint(view, name);
+			BankCharges charges = chargeSlots.get(item.bankID);
+			drawWorkspaceStockHint(view, charges == null ? name : charges.summary);
 		}
 	}
 
@@ -1728,6 +1752,39 @@ public final class CustomBankInterface extends BankInterface {
 		mc.packetHandler.getClientStream().finishPacket();
 	}
 
+	private void showChargePage(WorkspaceItem source, int page) {
+		if (source.current() == null) return;
+		selectWorkspaceItem(source);
+		chargePage = page;
+		rightClickMenu = true;
+	}
+
+	private void withdrawBalance(WorkspaceItem source, int balance) {
+		if (source.current() == null) return;
+		selectWorkspaceItem(source);
+		sendWithdraw(1, balance);
+	}
+
+	private void chargeActions(Map<String, Runnable> actions, WorkspaceItem source, BankCharges charges, int rows) {
+		int page = chargePage;
+		java.util.BitSet levels = charges.levels;
+		int lowest = levels.nextSetBit(1);
+		if (lowest >= 0) actions.put("Lowest charged (" + lowest + ")", () -> withdrawBalance(source, lowest));
+		if (levels.get(charges.cap)) actions.put("Fully charged", () -> withdrawBalance(source, charges.cap));
+		if (levels.get(0)) actions.put("Uncharged", () -> withdrawBalance(source, 0));
+		int partial = levels.get(1, charges.cap).cardinality();
+		int index = 0;
+		for (int level = lowest; level > 0 && level < charges.cap; level = levels.nextSetBit(level + 1)) {
+			if (index++ < page * rows) continue;
+			if (index > (page + 1) * rows) break;
+			int exact = level;
+			actions.put("Withdraw " + exact + "/" + charges.cap, () -> withdrawBalance(source, exact));
+		}
+		if (page > 0) actions.put("Previous", () -> showChargePage(source, page - 1));
+		if ((page + 1) * rows < partial) actions.put("Next", () -> showChargePage(source, page + 1));
+		actions.put("Back", () -> showChargePage(source, -1));
+	}
+
 	private void drawWorkspaceTransferMenu(BankWorkspaceLayout view) {
 		WorkspaceItem source = workspaceSelection;
 		Item item = source.current();
@@ -1736,35 +1793,42 @@ public final class CustomBankInterface extends BankInterface {
 			return;
 		}
 		Map<String, Runnable> actions = new LinkedHashMap<>();
-		if (source.bank && item.getAmount() > 0 && item.getItemDef().isWieldable()) {
-			actions.put("Wield", () -> wieldBankItem(source.slot));
-		}
-		if (!equipmentMode && item.getAmount() > 0) {
-			String verb = source.bank ? "Withdraw-" : "Deposit-";
-			for (int amount : new int[]{1, 5, 10}) {
-				actions.put(verb + amount, () -> workspaceTransfer(source, amount, false));
-			}
-			if (lastXAmount > 0 && lastXAmount != 1 && lastXAmount != 5 && lastXAmount != 10) {
-				int amount = lastXAmount;
-				actions.put(verb + amount, () -> workspaceTransfer(source, amount, false));
-			}
-			actions.put(verb + "X", () -> workspaceTransfer(source, 0, false));
-			actions.put(verb + "All", () -> workspaceTransfer(source, Integer.MAX_VALUE, false));
-			if (source.bank && item.getAmount() > 1) {
-				actions.put("Withdraw-All-But-1", () -> workspaceTransfer(source, item.getAmount() - 1, false));
-			}
-			if (!source.bank && S_WANT_CERT_DEPOSIT && BankUtil.isCert(source.id)) {
-				actions.put("Uncert+Deposit-X", () -> workspaceTransfer(source, 0, true));
-				actions.put("Uncert+Deposit-All", () -> workspaceTransfer(source, Integer.MAX_VALUE, true));
-			}
-		}
-		if (source.bank && !equipmentMode) {
-			BankItem bankItem = bankItems.get(source.slot);
-			actions.put(bankItem.isPinned() ? "Unpin" : "Pin", () -> sendBankPinAction(bankItem));
-		}
-		actions.put("Examine", () -> mc.showMessage(false, null, item.getItemDef().getDescription(), MessageType.GAME, 0, null));
-
+		BankCharges charges = source.bank && !equipmentMode ? chargeSlots.get(source.slot) : null;
 		String name = item.getItemDef().getName();
+		if (charges != null && chargePage >= 0) {
+			name = "Withdraw one";
+			chargeActions(actions, source, charges, Math.max(1, Math.min(7, mc.getGameHeight() / (view.line + 4) - 7)));
+		} else {
+			if (charges != null) actions.put("Manage charges", () -> showChargePage(source, 0));
+			if (source.bank && item.getAmount() > 0 && item.getItemDef().isWieldable()) {
+				actions.put("Wield", () -> wieldBankItem(source.slot));
+			}
+			if (!equipmentMode && item.getAmount() > 0) {
+				String verb = source.bank ? "Withdraw-" : "Deposit-";
+				for (int amount : new int[]{1, 5, 10}) {
+					actions.put(verb + amount, () -> workspaceTransfer(source, amount, false));
+				}
+				if (lastXAmount > 0 && lastXAmount != 1 && lastXAmount != 5 && lastXAmount != 10) {
+					int amount = lastXAmount;
+					actions.put(verb + amount, () -> workspaceTransfer(source, amount, false));
+				}
+				actions.put(verb + "X", () -> workspaceTransfer(source, 0, false));
+				actions.put(verb + "All", () -> workspaceTransfer(source, Integer.MAX_VALUE, false));
+				if (source.bank && item.getAmount() > 1) {
+					actions.put("Withdraw-All-But-1", () -> workspaceTransfer(source, item.getAmount() - 1, false));
+				}
+				if (!source.bank && S_WANT_CERT_DEPOSIT && BankUtil.isCert(source.id)) {
+					actions.put("Uncert+Deposit-X", () -> workspaceTransfer(source, 0, true));
+					actions.put("Uncert+Deposit-All", () -> workspaceTransfer(source, Integer.MAX_VALUE, true));
+				}
+			}
+			if (source.bank && !equipmentMode) {
+				BankItem bankItem = bankItems.get(source.slot);
+				actions.put(bankItem.isPinned() ? "Unpin" : "Pin", () -> sendBankPinAction(bankItem));
+			}
+			actions.put("Examine", () -> mc.showMessage(false, null, item.getItemDef().getDescription(), MessageType.GAME, 0, null));
+
+		}
 		int width = mc.getSurface().stringWidth(view.font, name) + 12;
 		for (String label : actions.keySet()) width = Math.max(width, mc.getSurface().stringWidth(view.font, label) + 12);
 		int row = view.line + 4;
@@ -1839,6 +1903,7 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	private void openWorkspaceItemMenu() {
+		chargePage = -1;
 		rightClickMenuX = mc.getMouseX();
 		rightClickMenuY = mc.getMouseY();
 		rightClickMenu = true;
@@ -2107,6 +2172,10 @@ public final class CustomBankInterface extends BankInterface {
 		selectedEquipmentSlot = -1;
 	}
 	public void sendWithdraw(int i) {
+		sendWithdraw(i, null);
+	}
+
+	private void sendWithdraw(int i, Integer balance) {
 		if (Config.S_WANT_CUSTOM_BANKS) {
 			WorkspaceItem source = workspaceSelection;
 			if (selectedBankSlot < 0 || selectedBankSlot >= bankItems.size()
@@ -2131,6 +2200,7 @@ public final class CustomBankInterface extends BankInterface {
 
 			if (source != null) {
 				mc.packetHandler.getClientStream().bufferBits.putShort(source.slot);
+				if (balance != null) mc.packetHandler.getClientStream().bufferBits.putShort(balance);
 				workspaceSelection = null;
 			}
 			mc.packetHandler.getClientStream().finishPacket();

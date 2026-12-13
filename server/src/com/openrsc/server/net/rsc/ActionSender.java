@@ -2221,6 +2221,13 @@ public class ActionSender {
 			struct.activeItemTab = player.getBank().activeItemTab();
 			struct.tabSorts = player.getBank().tabSorts();
 			struct.tabGaps = player.getBank().tabGaps();
+			if (com.openrsc.server.database.ItemChargeStorage.ENABLED && struct.tabGaps != null) {
+				struct.balances = new java.util.LinkedHashMap<>();
+				for (int slot = 0; slot < displaySlots.size(); slot++) {
+					Item held = displaySlots.get(slot).getItem();
+					if (held != null && held.hasCharges()) struct.balances.put(slot, held.getItemStatus().getCharges());
+				}
+			}
 		} else if (player.getAttribute(BankFilterTabs.CLIENT_ATTRIBUTE, false)) {
 			struct.filterTabs = BankFilterTabs.load(player.getCache());
 		}

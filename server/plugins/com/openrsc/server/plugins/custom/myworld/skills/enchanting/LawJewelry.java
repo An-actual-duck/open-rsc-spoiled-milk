@@ -239,7 +239,7 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 		final Item ring = EnchantingItemEffects.isLawRing(item1.getCatalogId()) ? item1
 			: EnchantingItemEffects.isLawRing(item2.getCatalogId()) ? item2 : null;
 		final Item target = ring == item1 ? item2 : item1;
-		if (ring == null || target == null) {
+		if (ring == null || ring.getNoted() || target == null) {
 			return;
 		}
 
@@ -259,25 +259,33 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 			return;
 		}
 
-		final Item bankedItem = target.portion(target.getAmount());
-		bankedItem.setNoted(false);
-		if (!player.getBank().canHold(bankedItem)) {
-			player.message("You don't have room in your bank for that.");
-			return;
-		}
-
-		if (player.getCarriedItems().remove(new Item(target.getCatalogId(), target.getAmount(), target.getNoted(), target.getItemId())) == -1) {
-			return;
-		}
-		if (!player.getBank().add(bankedItem, false)) {
-			player.getCarriedItems().getInventory().add(target);
-			player.message("You fail to send the item to your bank.");
-			return;
-		}
-
-		setRemainingCharges(player, ring, charges - 1);
+		if (!tryTelebank(player, ring, target)) return;
 		player.message("Your law ring sends the " + target.getDef(player.getWorld()).getName() + " to your bank.");
-		player.message("Your law ring now has " + formatCharges(charges - 1) + " remaining.");
+		player.message("Your law ring now has " + formatCharges(getRemainingCharges(player, ring)) + " remaining.");
+	}
+
+	public boolean tryTelebank(Player player, Item ring, Item target) {
+		synchronized (player.getEconomicStateLock()) {
+			if (ring == null || !EnchantingItemEffects.isLawRing(ring.getCatalogId())
+					|| !EnchantingItemEffects.ownsRechargeTarget(player, ring)
+					|| target == null || target.isWielded() || EnchantingItemEffects.isLawRing(target.getCatalogId())) return false;
+			int charges = getRemainingCharges(player, ring);
+			com.openrsc.server.model.container.Inventory live = player.getCarriedItems().getInventory();
+			if (charges < 1 || live.getItems().stream().noneMatch(i -> i == target)) return false;
+			com.openrsc.server.model.container.Inventory inventory = live.copyForTransaction();
+			com.openrsc.server.model.container.Bank bank = player.getBank().copyForTransaction();
+			Item banked = target.portion(target.getAmount());
+			banked.setNoted(false);
+			if (target.getItemId() < 0 || inventory.remove(target, false) != target.getItemId() || !bank.canHold(banked) || !bank.add(banked, false)) {
+				player.message("You don't have room in your bank for that.");
+				return false;
+			}
+			live.publishTransaction(inventory);
+			player.getBank().publishTransaction(bank);
+			setRemainingCharges(player, ring, charges - 1);
+			ActionSender.sendInventory(player);
+			return true;
+		}
 	}
 
 	@Override
@@ -303,8 +311,7 @@ public final class LawJewelry implements OpInvTrigger, UseInvTrigger, UseLocTrig
 	/** Resolve the exact carried copy before spending any runes. */
 	public boolean tryRecharge(final Player player, final Item item) {
 		synchronized (player.getEconomicStateLock()) {
-			if (item == null || item.getNoted() || item.getAmount() != 1
-				|| player.getCarriedItems().getInventory().getItems().stream().noneMatch(i -> i == item)) return false;
+			if (!EnchantingItemEffects.ownsRechargeTarget(player, item)) return false;
 			final int maxCharges = EnchantingItemEffects.getLawItemMaxCharges(item.getCatalogId());
 			if (maxCharges <= 0) {
 				return false;

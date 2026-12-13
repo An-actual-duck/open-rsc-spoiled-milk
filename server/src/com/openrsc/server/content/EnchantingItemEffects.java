@@ -912,6 +912,13 @@ public final class EnchantingItemEffects {
 		return getTierArrayValue(tier, SOUL_RING_SURVIVAL_CHANCES);
 	}
 
+	public static boolean ownsRechargeTarget(Player player, Item target) {
+		if (target == null || target.getNoted() || target.getAmount() != 1) return false;
+		for (Item equipped : player.getCarriedItems().getEquipment().getList())
+			if (equipped == target) return true;
+		return player.getCarriedItems().getInventory().getItems().stream().anyMatch(i -> i == target);
+	}
+
 	public static int[] rechargeableCatalogs() {
 		return java.util.stream.Stream.of(
 			getTieredLineItemsByAltar(LAW_ALTAR, SPECIAL_AMULET_LINES),

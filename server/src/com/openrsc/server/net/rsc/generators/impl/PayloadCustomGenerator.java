@@ -920,6 +920,23 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 							}
 						}
 					}
+					if (b.balances != null) {
+						builder.writeShort(b.balances.size());
+						for (java.util.Map.Entry<Integer, com.openrsc.server.model.container.ItemCharges> entry : b.balances.entrySet()) {
+							builder.writeShort(entry.getKey());
+							com.openrsc.server.model.container.ItemCharges group = entry.getValue();
+							builder.writeShort(group.capacity());
+							builder.writeInt(group.counts().getOrDefault(0, 0));
+							builder.writeInt(group.counts().getOrDefault(group.capacity(), 0));
+							builder.writeLong(group.total());
+							// One bit for each available charge level, bounded by the definition cap.
+							java.util.BitSet levels = new java.util.BitSet();
+							for (int level : group.counts().keySet()) levels.set(level);
+							byte[] bits = levels.toByteArray();
+							builder.writeByte(bits.length);
+							builder.write(bits);
+						}
+					}
 					break;
 
 				case SEND_BANK_UPDATE:

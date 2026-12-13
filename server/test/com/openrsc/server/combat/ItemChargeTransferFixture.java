@@ -41,6 +41,29 @@ public final class ItemChargeTransferFixture {
             check(balance(bank.get(0))==38 && balance(inv.get(0))==742,"selected instance");
             bank.depositAllFromInventory();
             check(inv.size()==0 && bank.get(0).getItemStatus().getCharges().total()==1780,"grouped deposit");
+            bank.withdrawItemToInventory(NECKLACE,1,false,true,0,742);
+            check(balance(inv.get(0))==742 && bank.get(0).getItemStatus().getCharges().total()==1038,"exact bank balance");
+            bank.withdrawItemToInventory(NECKLACE,1,false,true,0,742);
+            check(inv.size()==1 && bank.get(0).getAmount()==3,"stale balance rejected");
+            bank.withdrawItemToInventory(NECKLACE,1,true,true,0,0);
+            check(inv.get(1).getNoted() && balance(inv.get(1))==0,"exact empty note");
+            bank.depositAllFromInventory();
+            bank.withdrawItemToInventory(NECKLACE,1,false,true,0,742);
+            check(inv.reorderDisplaySlots(0,29,false,NECKLACE),"sparse charge slot");
+            BankPreset preset=bank.getBankPreset(0);
+            preset.captureInventory();
+            check(!preset.getInventory()[29].hasCharges(),"template owns no charges");
+            preset.getEquipment()[Equipment.EquipmentSlot.SLOT_NECK.getIndex()]=BankPreset.template(inv.get(0));
+            for(int reload=0;reload<2;reload++){
+                p.setAccessingBank(true);
+                preset.attemptPresetLoadout();
+                check(eq.getEquippedNeckItem()!=null && balance(eq.getEquippedNeckItem())==38,"preset equips lowest positive");
+                check(inv.size()==1 && balance(inv.get(0))==742 && inv.displaySlots()[0]==29,"preset duplicate in gap");
+                check(bank.get(0).getItemStatus().getCharges().total()==1000 && bank.get(0).getAmount()==2,"preset remainder");
+            }
+            p.setAccessingBank(true);
+            bank.depositAllFromEquipment();
+            bank.depositAllFromInventory();
             bank.withdrawItemToInventory(NECKLACE,3,true);
             check(inv.size()==1 && inv.get(0).getNoted() && inv.get(0).getItemStatus().getCharges().total()==1780,"note conversion");
             check(balance(bank.get(0))==0,"empty last");
@@ -62,9 +85,45 @@ public final class ItemChargeTransferFixture {
             check(balance(eq.getEquippedNeckItem())==38 && balance(b)==742,"selected equipment");
             EnchantingItemEffects.setLawBankingItemCharges(p,eq.getEquippedNeckItem(),37);
             check(EnchantingItemEffects.getLawBankingItemCharges(p,b)==742,"duplicate balance");
+            Item loot=new Item(NECKLACE);
+            loot.setRemainingCharges(13);
+            EnchantingItemEffects.setLawBankingItemCharges(p,eq.getEquippedNeckItem(),1);
+            check(eq.tryBankMonsterLootWithLawNecklace(loot) && !eq.tryBankMonsterLootWithLawNecklace(loot),"last automatic charge");
+            check(balance(eq.getEquippedNeckItem())==0 && balance(b)==742 && balance(bank.get(0))==13,"automatic bank preserves loot");
             p.setAccessingBank(true);
             bank.depositAllFromEquipment();
-            check(balance(bank.get(0))==37,"equipped deposit");
+            check(bank.get(0).getAmount()==2 && bank.get(0).getItemStatus().getCharges().total()==13,"equipped deposit");
+            bank.depositAllFromInventory();
+            p.setAccessingBank(false);
+            int nature=java.util.Arrays.stream(EnchantingItemEffects.rechargeableCatalogs())
+                .filter(EnchantingItemEffects::isNatureAmulet).findFirst().getAsInt();
+            int ring=java.util.Arrays.stream(EnchantingItemEffects.rechargeableCatalogs())
+                .filter(EnchantingItemEffects::isLawRing).findFirst().getAsInt();
+            Item first=new Item(nature);
+            first.setRemainingCharges(0);
+            check(inv.add(first) && inv.add(first) && inv.add(new Item(ring)),"seed ring and bangles");
+            Item source=inv.get(2), target=inv.get(1);
+            source.setRemainingCharges(1);
+            com.openrsc.server.plugins.custom.myworld.skills.enchanting.LawJewelry law=
+                new com.openrsc.server.plugins.custom.myworld.skills.enchanting.LawJewelry();
+            check(!law.tryTelebank(p,source,target.copy()) && balance(source)==1,"stale telebank target");
+            check(law.tryTelebank(p,source,target) && balance(source)==0 && balance(bank.get(1))==0,"last ring charge preserved empty target");
+            check(!law.tryTelebank(p,source,inv.get(0)) && inv.size()==2,"spent ring");
+            com.openrsc.server.plugins.custom.myworld.skills.enchanting.NatureAlchemyAmulet altar=
+                new com.openrsc.server.plugins.custom.myworld.skills.enchanting.NatureAlchemyAmulet();
+            int rune=com.openrsc.server.constants.ItemId.NATURE_RUNE.id();
+            check(!altar.tryRecharge(p,inv.get(0)) && inv.add(new Item(rune,150)),"no free nature recharge");
+            int cap=EnchantingItemEffects.getNatureAlchemyAmuletMaxCharges(nature);
+            check(!altar.tryRecharge(p,target) && altar.tryRecharge(p,inv.get(0)) && balance(inv.get(0))==cap
+                && inv.countId(rune)==150-10*((cap+99)/100) && balance(bank.get(1))==0,"nature exact debit and duplicate");
+            Item natureItem=inv.get(0);
+            natureItem.setRemainingCharges(1);
+            EquipRequest wrist=new EquipRequest(p,natureItem,EquipRequest.RequestType.FROM_INVENTORY,false);
+            wrist.inventorySlot=0;
+            check(eq.equipItem(wrist,false),"equip nature");
+            check(!eq.tryAlchemyMonsterLootWithNatureAmulet(new Item(10)) && balance(eq.getEquippedWristItem())==1,"rejected alchemy");
+            check(eq.tryAlchemyMonsterLootWithNatureAmulet(new Item(rune,10000))
+                && !eq.tryAlchemyMonsterLootWithNatureAmulet(new Item(rune,10000)) && balance(eq.getEquippedWristItem())==0,"last nature charge");
             System.out.println("PASS player inventory, bank groups, notes, ground snapshots, duplicate equip and independent use");
         }
     }

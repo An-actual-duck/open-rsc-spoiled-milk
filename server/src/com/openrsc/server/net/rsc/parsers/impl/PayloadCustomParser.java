@@ -650,8 +650,9 @@ public class PayloadCustomParser implements PayloadParser<OpcodeIn> {
 						b.noted = packet.readByte() == 1;
 					}
 					if (player.getConfig().WANT_CUSTOM_BANKS) {
-						if (opcode == OpcodeIn.BANK_WITHDRAW && packet.getReadableBytes() == 2) {
+						if (opcode == OpcodeIn.BANK_WITHDRAW && (packet.getReadableBytes() == 2 || packet.getReadableBytes() == 4)) {
 							b.sourceSlot = packet.readUnsignedShort();
+							if (packet.getReadableBytes() == 2) b.balance = packet.readUnsignedShort();
 						} else if (opcode == OpcodeIn.BANK_DEPOSIT
 							&& (packet.getReadableBytes() == 3 || packet.getReadableBytes() == 4)) {
 							b.sourceSlot = packet.readUnsignedShort();

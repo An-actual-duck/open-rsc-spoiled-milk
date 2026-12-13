@@ -26,11 +26,22 @@ def main():
             subprocess.run([str(JAVA/"java"), "-Xmx512m", "-Dspoiledmilk.test.itemCharges=true",
                             "-cp", classpath, "com.openrsc.server.combat." + name],
                            cwd=runtime, check=True, timeout=100)
-        env = dict(os.environ, MARKET_TEST_JDBC="jdbc:sqlite:" + str(Path(tmp)/"market.sqlite"),
-                   MARKET_TEST_USER="", MARKET_TEST_PASSWORD="")
-        subprocess.run([str(JAVA/"java"), "-Xmx512m", "-Dspoiledmilk.test.itemCharges=true",
-                        "-cp", classpath, "com.openrsc.server.combat.MarketAtomicityFixture", "charges"],
-                       cwd=runtime, env=env, check=True, timeout=100)
+        for name, enabled, modes in [
+            ("charges", True, ["charges"]),
+            ("trade-before", True, ["crash-trade-before", "recover-trade-before"]),
+            ("trade-after", True, ["crash-trade", "recover-trade"]),
+            ("ordinary", False, ["test", "crash-before", "recover-before", "crash", "recover"]),
+        ]:
+            env = dict(os.environ, MARKET_TEST_JDBC="jdbc:sqlite:" + str(Path(tmp)/(name+".sqlite")),
+                       MARKET_TEST_USER="", MARKET_TEST_PASSWORD="")
+            for mode in modes:
+                status = subprocess.run([str(JAVA/"java"), "-Xmx512m",
+                                         "-Dspoiledmilk.test.itemCharges=" + str(enabled).lower(),
+                                         "-cp", classpath, "com.openrsc.server.combat.MarketAtomicityFixture", mode],
+                                        cwd=runtime, env=env, timeout=100)
+                if status.returncode != (77 if mode.startswith("crash") else 0):
+                    raise RuntimeError(f"{mode} exited with {status.returncode}")
+
 
 
 if __name__ == "__main__":

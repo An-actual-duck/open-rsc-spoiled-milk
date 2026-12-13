@@ -411,6 +411,10 @@ public class Bank {
 	}
 
 	private void removeStack(int bankItemIndex, Item bankItem, int amount, boolean updateClient) {
+		removeStack(bankItemIndex, bankItem, amount, updateClient, null);
+	}
+
+	private void removeStack(int bankItemIndex, Item bankItem, int amount, boolean updateClient, Integer balance) {
 		final int amountToRemove = Math.min(amount, bankItem.getAmount());
 		final int displaySlot = findDisplaySlotByIdentity(bankItem);
 		final boolean removingPinnedItem = displaySlot >= 0 && getDisplaySlotInternal(displaySlot).isPinned();
@@ -432,7 +436,7 @@ public class Bank {
 			refreshItemTabs();
 			updateCustomBankOrSlot(updateClient, bankItemIndex, bankItem, 0);
 		} else {
-			if (bankItem.hasCharges()) bankItem.takePortion(amountToRemove);
+			if (bankItem.hasCharges()) bankItem.getItemStatus().splitCharges(amountToRemove, balance);
 			else bankItem.setAmount(bankItem.getAmount() - amountToRemove);
 			updateCustomBankOrSlot(updateClient, bankItemIndex, bankItem, bankItem.getAmount());
 		}
@@ -877,6 +881,11 @@ public class Bank {
 
 	public void withdrawItemToInventory(final int catalogID, final int requestedAmount,
 										final boolean wantsNotes, final boolean updateClient, final int sourceSlot) {
+		withdrawItemToInventory(catalogID, requestedAmount, wantsNotes, updateClient, sourceSlot, null);
+	}
+
+	public void withdrawItemToInventory(int catalogID, int requestedAmount, boolean wantsNotes,
+			boolean updateClient, int sourceSlot, Integer balance) {
 		if (requestedAmount <= 0) return;
 		synchronized (this.list) {
 			synchronized (this.player.getCarriedItems().getInventory().getItems()) {
@@ -929,11 +938,31 @@ public class Bank {
 					limitedSlots = true;
 				}
 
-				final Item item = copyItemForTransfer(bankItem, amountToWithdraw, withdrawNoted);
-				if (item.hasCharges() && withdrawNoted && !player.getCarriedItems().getInventory().canHold(item)) {
-					player.message("You don't have room to hold everything!");
+				if (balance != null && (sourceSlot < 0 || !bankItem.hasCharges() || requestedAmount != 1
+						|| !bankItem.getItemStatus().getCharges().counts().containsKey(balance))) {
+					player.message("That charge balance is no longer available.");
 					return;
 				}
+				if (bankItem.hasCharges()) {
+					// Prove that every copy fits before changing the stack, tabs or pins.
+					Inventory live = player.getCarriedItems().getInventory();
+					Inventory staged = live.copyForTransaction();
+					Item item = new Item(bankItem.getItemId(), bankItem.getItemStatus().copy().splitCharges(amountToWithdraw, balance));
+					item.setNoted(withdrawNoted);
+					if (!staged.add(item, false)) {
+						player.message("You don't have room to hold everything!");
+						return;
+					}
+					removeStack(bankIndex, bankItem, amountToWithdraw, false, balance);
+					live.publishTransaction(staged);
+					if (updateClient) {
+						ActionSender.sendInventory(player);
+						ActionSender.showBank(player);
+					}
+					if (limitedSlots) player.message("You don't have enough inventory space to withdraw that many.");
+					return;
+				}
+				final Item item = copyItemForTransfer(bankItem, amountToWithdraw, withdrawNoted);
 
 				if (this.player.isUsingCustomClient()) {
 					if (player.getWorld().getPlayer(DataConversions.usernameToHash(player.getUsername())) == null) return;

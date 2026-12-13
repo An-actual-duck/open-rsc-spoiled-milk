@@ -63,12 +63,41 @@ public final class ItemChargeMigration {
         }
     }
 
+    /** Normal startup is read-only. Only an explicit offline migration may grant charges. */
+    public void verifyStartup(boolean enabled) throws SQLException {
+        boolean marker = exists("item_charge_version");
+        if (!enabled) {
+            if (marker || (exists("itemstatuses") && column("itemstatuses")))
+                throw new SQLException("Charge schema detected. Refusing to start a legacy writer over converted or interrupted data.");
+            return;
+        }
+        if (!marker) throw new SQLException("Offline item charge conversion required");
+        try (Statement sql = db.createStatement();
+             ResultSet rows = sql.executeQuery("SELECT version_id FROM " + table("item_charge_version"))) {
+            if (!rows.next() || rows.getInt(1) != 1 || rows.next())
+                throw new SQLException("Incomplete or unknown item charge conversion");
+        }
+        boolean equipment = exists("equipped"), market = exists("auctions");
+        if (market != exists("expired_auctions")) throw new SQLException("Incomplete market schema");
+        for (String name : Arrays.asList("itemstatuses", "invitems", "bank", "item_charge_version", "player_cache"))
+            transactional(name);
+        if (equipment) transactional("equipped");
+        if (market) {
+            transactional("auctions");
+            transactional("expired_auctions");
+        }
+        scan(equipment, market, false);
+    }
+
     public Audit run() throws SQLException {
         if (!db.getAutoCommit()) throw new SQLException("Migration needs a dedicated connection");
         boolean equipment = exists("equipped"), market = exists("auctions");
         if (market != exists("expired_auctions")) throw new SQLException("Incomplete market schema");
         List<String> parents = new ArrayList<>(Collections.singletonList("itemstatuses"));
         if (market) Collections.addAll(parents, "auctions", "expired_auctions");
+        transactional("invitems");
+        transactional("bank");
+        if (equipment) transactional("equipped");
         String version = table("item_charge_version");
         // MySQL DDL implicitly commits. Empty, nullable columns may safely survive a failed run.
         try (Statement sql = db.createStatement()) {

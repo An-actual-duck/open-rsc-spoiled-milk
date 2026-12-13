@@ -6685,9 +6685,21 @@ public final class Player extends Mob {
 			return false;
 		}
 
-		getWorld().unregisterItem(item);
+		if (itemFinal.hasCharges()) {
+			Inventory live = getCarriedItems().getInventory();
+			synchronized (item) {
+				if (item.isRemoved()) return false;
+				Inventory staged = live.copyForTransaction();
+				if (!staged.add(itemFinal, false)) return false;
+				getWorld().unregisterItem(item);
+				live.publishTransaction(staged);
+			}
+			ActionSender.sendInventory(this);
+		} else {
+			getWorld().unregisterItem(item);
+			getCarriedItems().getInventory().add(itemFinal);
+		}
 		this.playSound("takeobject");
-		getCarriedItems().getInventory().add(itemFinal);
 		getWorld().getServer().getGameLogger().addQuery(new GenericLog(this.getWorld(), this.getUsername() + " picked up " + item.getDef().getName() + " x"
 			+ item.getAmount() + " at " + this.getLocation().toString()));
 
