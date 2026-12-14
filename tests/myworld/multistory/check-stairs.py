@@ -1,6 +1,7 @@
 """Summarize the same timed stair or ladder route in control and pilot captures."""
 import argparse
 import json
+import re
 from math import ceil
 from pathlib import Path
 
@@ -9,6 +10,41 @@ ROUTES = {
     'varrock': ((145, 528, 1), (145, 532, 0)),
     'shop': ((327, 537, 1), (327, 537, 0)),
 }
+
+
+def check_walk_up(log):
+    """Require the last movement tick immediately before each Varrock climb."""
+    positions = {}
+    actions = []
+    for line in log.read_text().splitlines():
+        if 'MISMATCH' in line:
+            raise ValueError(f'{log}: lower actor entered gameplay roster')
+        watch = re.fullmatch(
+            r'(\d+) WATCH WorldCoordinate\{x=(\d+), y=(\d+), level=(\d+)\} '
+            r'writable=true subscription=(true|false)', line)
+        if watch:
+            tick, x, y, level = map(int, watch.groups()[:4])
+            if tick in positions:
+                raise ValueError(f'{log}: duplicate tick {tick}, isolate the test session')
+            positions[tick] = (x, y, level, watch[5] == 'true')
+        if ' ACTION ' in line:
+            action = re.fullmatch(r'(\d+) ACTION \(145, 529\) (41|42) busy=false reachable=true', line)
+            if not action:
+                raise ValueError(f'{log}: unexpected action {line}')
+            actions.append(tuple(map(int, action.groups())))
+    if [obj for tick, obj in actions] != [41, 42] * 3:
+        raise ValueError(f'{log}: expected three Varrock round trips')
+    street = (145, 532, 0, False)
+    upstairs = (145, 528, 1, True)
+    for tick, obj in actions:
+        if obj == 41:
+            if positions.get(tick-2) != (147, 532, 0, False) or positions.get(tick-1) != street:
+                raise ValueError(f'{log}: no immediate approach at tick {tick}')
+            before, after = street, upstairs
+        else:
+            before, after = upstairs, street
+        if positions.get(tick) != before or positions.get(tick+1) != after:
+            raise ValueError(f'{log}: unexpected floor or subscription at tick {tick}')
 
 
 def summarize(folder, route='varrock'):
@@ -61,6 +97,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--route', choices=ROUTES, default='varrock')
     parser.add_argument('captures', nargs='+', type=Path)
+    parser.add_argument('--walk-up', action='store_true', help='verify sibling observer.log for each Varrock capture')
     args = parser.parse_args()
+    if args.walk_up and args.route != 'varrock':
+        parser.error('--walk-up requires the Varrock route')
     for path in args.captures:
+        if args.walk_up:
+            check_walk_up(path.parent / 'observer.log')
         summarize(path, args.route)

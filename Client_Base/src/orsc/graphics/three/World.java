@@ -544,6 +544,7 @@ public final class World {
 						worldOffsetX,
 						worldOffsetZ);
 				}
+			stageStreetReturn(nativeTerrainSnapshot, worldOffsetX, worldOffsetZ);
 			syntheticDeepFixtureTerrain = layeredTerrain;
 			nativeLayeredTerrainSnapshot = nativeTerrainSnapshot;
 			presentationHaloMatch = null;
@@ -2157,6 +2158,90 @@ public final class World {
 		if (scope == null) clearSurfaceCollision();
 		else surfaceCollision.install(scope, sectionToLocalBaseTile(sectionX) - syntheticDeepFixtureOffsetX,
 			sectionToLocalBaseTile(sectionZ) - syntheticDeepFixtureOffsetZ, collisionFlags);
+	}
+
+	// A single, one-use street reconstruction. Only immutable CPU inputs cross
+	// the floor boundary. Never retain the live collision grid or scene models.
+	private volatile StreetReturn streetReturn;
+
+	private static final class StreetReturn {
+		final String scope;
+		final int offsetX, offsetZ, x, z;
+		final long revision;
+		final boolean roofs;
+		final CpuSectionWindow window;
+		final WorldModelProduct product;
+		boolean queued;
+		volatile PreparedLocalTerrain ready;
+
+		StreetReturn(String scope, int offsetX, int offsetZ, int x, int z, long revision,
+				boolean roofs, CpuSectionWindow window, WorldModelProduct product) {
+			this.scope = scope;
+			this.offsetX = offsetX;
+			this.offsetZ = offsetZ;
+			this.x = x;
+			this.z = z;
+			this.revision = revision;
+			this.roofs = roofs;
+			this.window = window;
+			this.product = product;
+		}
+	}
+
+	private void stageStreetReturn(NativeLayeredTerrainSnapshot next, int offsetX, int offsetZ) {
+		StreetReturn previous = streetReturn;
+		streetReturn = null;
+		NativeLayeredTerrainSnapshot current = nativeLayeredTerrainSnapshot;
+		if (current == null || next == null || !orsc.BrowserWorldStreaming.enabled()
+				|| !nativeTerrainAuthorityOnlyActive || worldEditorTerrainWasEdited || WorldEditorBuildSettings.isEnabled()
+				|| hasWholeOverworldTerrainPatches() || !current.packageIdentity().equals(next.packageIdentity())
+				|| !"global".equals(current.getWorldSpace()) || !"global".equals(next.getWorldSpace())) return;
+		long revision = worldEditorTerrainRevision.get();
+		if (previous != null && next.getLevel() == 0 && previous.scope.equals(next.scopeIdentity())
+				&& previous.offsetX == offsetX && previous.offsetZ == offsetZ
+				&& revision + 1 == previous.revision && previous.roofs == !Config.C_HIDE_ROOFS) {
+			// installPreparedLocalTerrain independently validates the arriving
+			// plane, section, scope, revision, minimap and roof setting.
+			pendingLocalTerrain = previous.ready;
+			return;
+		}
+		if (current.getLevel() != 0 || next.getLevel() != 1
+				|| current.getCurrentChunkX() != next.getCurrentChunkX()
+				|| current.getCurrentChunkY() != next.getCurrentChunkY()
+				|| UpperWorld.INSTANCE == null || !UpperWorld.INSTANCE.revision.equals(current.getManifestSha256())) return;
+		int x = nativeLayeredTerrainAppliedSectionX, z = nativeLayeredTerrainAppliedSectionY;
+		boolean roofs = !Config.C_HIDE_ROOFS;
+		CpuSectionWindow window;
+		WorldModelProduct product;
+		synchronized (cpuSectionWindowCacheLock) {
+			window = cpuSectionWindowCache.get(sectionWindowKey(0, x, z));
+		}
+		synchronized (worldModelProductCacheLock) {
+			product = worldModelProductCache.get(worldModelProductKey(0, x, z, roofs, false));
+		}
+		if (window == null || !window.hasNativeLayeredTerrain() || product == null
+				|| product.terrainInput == null || product.wallInput == null || product.roofInput == null) return;
+		// One scope change up and exactly one back. Any intermediate travel
+		// discards this candidate, even if it eventually leads to this street.
+		streetReturn = new StreetReturn(current.scopeIdentity(), syntheticDeepFixtureOffsetX,
+			syntheticDeepFixtureOffsetZ, x, z, revision + 2, roofs, window, product);
+	}
+
+	public void prepareStreetReturn() {
+		StreetReturn candidate = streetReturn;
+		if (candidate == null || candidate.queued || activeLower == null) return;
+		candidate.queued = true;
+		sectorPreloadExecutor.execute(() -> {
+			if (candidate != streetReturn) return;
+			try {
+				TerrainPredictionSlice slice = new TerrainPredictionSlice(() -> candidate != streetReturn);
+				PreparedLocalTerrain ready = prepareLocalTerrain(candidate.scope, candidate.revision,
+					candidate.x, candidate.z, candidate.roofs, candidate.window, candidate.product, slice);
+				if (candidate == streetReturn) candidate.ready = ready;
+			} catch (CancellationException superseded) {
+				// A quick reversal uses the normal synchronous install.
+			}
+		});
 	}
 
 	private boolean installPreparedLocalTerrain(int plane, int sectionX, int sectionY) {

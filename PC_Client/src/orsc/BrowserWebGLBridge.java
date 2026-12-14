@@ -428,6 +428,8 @@ public final class BrowserWebGLBridge implements BrowserFrameSinkRegistry.Sink {
             if (progress[1] == BrowserWorldLoadState.WORLD
                 && readySources == requiredSources && remainingRepacks == 0 && geometry.uploadedVertices == 0) {
                 if (client != null && frame.getSignedWorldLevel() == 0) client.prepareNearbyLowerView();
+                if (client != null && frame.getSignedWorldLevel() == 1 && client.getWorld() != null)
+                    client.getWorld().prepareStreetReturn();
                 if (PREUPLOAD_PREDICTED || FIXED_SURFACE_DRAW) preuploadPredictedTerrain(frame, active);
             }
             long stagingEnd = TRAVEL_TRACE || FRAME_STAGE_TRACE ? System.nanoTime() : 0L;
