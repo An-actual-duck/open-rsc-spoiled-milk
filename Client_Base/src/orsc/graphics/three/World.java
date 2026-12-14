@@ -438,6 +438,10 @@ public final class World {
 	}
 
     /** Immutable source metadata for the explicit private full-source GPU prototype. */
+    public boolean isInsideBuildingExterior(int logicalX, int logicalZ) {
+        return BuildingSkin.covers(nativeLayeredTerrainSnapshot, logicalX, logicalZ);
+    }
+
     public NativeLayeredTerrainSnapshot getWholeOverworldSourceSnapshot(){return nativeLayeredTerrainSnapshot;}
     public long getWholeOverworldSourceRevision(){return worldEditorTerrainRevision.get();}
     public NativeLayeredTerrainSnapshot getSurfacePresentationTerrainBasis() { return symmetricNativeLayeredTerrainVisualSnapshot; }
@@ -4399,6 +4403,14 @@ public final class World {
 		RoofModelInput input,
 		int drawOriginX,
 		int drawOriginZ) {
+		if (input.skin != null) {
+			// All upper surfaces follow roof visibility, preserving wall materials and UV ranges.
+			for (BuildingSkin.Face face : input.skin.faces) {
+				builder.addFace(Renderer3DModelKind.ROOF, face.material, face.front, face.back,
+					offsetCoords(drawOriginX + input.skinX * 128, drawOriginZ + input.skinZ * 128, face.xyz),
+					null, null, null, 0, face.start, face.scale);
+			}
+		}
 		for (RoofFaceInput face : input.faces) {
 			builder.addFace(
 				Renderer3DModelKind.ROOF,
@@ -5120,7 +5132,7 @@ public final class World {
 	 * This first path only accepts isolated single-sector buildings.
 	 */
 	BuildingExterior buildBuildingExterior(
-		int sectionX, int sectionY, Sector[] stories, int supportWall) {
+		int sectionX, int sectionY, Sector[] stories, int supportWall, BuildingSkin skin) {
 		if (stories.length == 0 || supportWall <= 0 || supportWall > EntityHandler.doorCount()) {
 			throw new IllegalArgumentException("Missing building or support definition");
 		}
@@ -5153,10 +5165,26 @@ public final class World {
 			Sector[] window = new Sector[ACTIVE_SECTION_GRID * ACTIVE_SECTION_GRID];
 			window[window.length / 2] = floor;
 			WallModelInput walls = buildWallModelInput(window, base);
+			if (story > 0) {
+				for (WallSegmentInput segment : walls.segments) {
+					skin.faces.add(new BuildingSkin.Face(Renderer3DMaterialFamily.WALL,
+						segment.frontTexture, segment.backTexture,
+						offsetCoords(-SECTION_SIZE * 128, -SECTION_SIZE * 128, segment.vertexCoords),
+						WallTextureMapping.start(segment.textureBottom, segment.textureTop, segment.textureHeight),
+						WallTextureMapping.scale(segment.textureBottom, segment.textureTop, segment.textureHeight)));
+				}
+				skin.addFloor(floor, elevation);
+			}
 			result[story] = buildWorldGpuChunkMesh(0, sectionX, sectionY, null,
 				walls, null, false).toRenderer3DWorldChunkMesh();
 			if (story == stories.length - 1) {
 				RoofModelInput roof = buildRoofModelInput(window, base);
+				for (RoofFaceInput face : roof.faces) {
+					skin.faces.add(new BuildingSkin.Face(Renderer3DMaterialFamily.ROOF,
+						face.texture, Scene.TRANSPARENT,
+						offsetCoords(-SECTION_SIZE * 128, -SECTION_SIZE * 128, face.vertexCoords), 0, 1));
+				}
+				for (int i = 0; i < skin.cover.length; i++) skin.cover[i] = floor.getTile(i).roofTexture != 0;
 				if (roof.faces.length == 0) throw new IllegalArgumentException("Missing roof");
 				cap = buildWorldGpuChunkMesh(0, sectionX, sectionY, null,
 					new WallModelInput(new WallSegmentInput[0]), roof, true).toRenderer3DWorldChunkMesh();
@@ -5174,6 +5202,18 @@ public final class World {
 		Sector[] sourceSectors,
 		int[][] structuralBaseElevations) {
 		TerrainModelInputSource source = new TerrainModelInputSource(sourceSectors);
+		// The prepared ground view already owns these upper walls. Active floors
+		// have no stacked base and must retain their interactive wall geometry.
+		if (structuralBaseElevations != null) {
+			for (int i = 0; i < sourceSectors.length; i++) {
+				if (sourceSectors[i] instanceof BuildingSkin.Page && ((BuildingSkin.Page)sourceSectors[i]).level > 0) {
+					Sector[] filtered = sourceSectors.clone();
+					filtered[i] = null;
+					source = new TerrainModelInputSource(filtered);
+					break;
+				}
+			}
+		}
 		List<WallSegmentInput> segments = new ArrayList<WallSegmentInput>();
 		for (int x = 0; x < LOCAL_FACE_TILE_COUNT; ++x) {
 			for (int z = 0; z < LOCAL_FACE_TILE_COUNT; ++z) {
@@ -5471,12 +5511,30 @@ public final class World {
 			this.prepareRoofElevationProduct(source, structuralBaseElevations);
 		List<RoofFaceInput> faces = this.collectRoofFaceInputs(source, elevations);
 		RoofCoverageTiles roofCoverage = collectRoofCoverageTiles(source);
+		BuildingSkin.Page building = null;
+		int buildingX = 0, buildingZ = 0;
+		for (int i = 0; i < sourceSectors.length; i++) {
+			if (!(sourceSectors[i] instanceof BuildingSkin.Page)) continue;
+			BuildingSkin.Page page = (BuildingSkin.Page)sourceSectors[i];
+			if (page.level != 0) continue;
+			building = page;
+			buildingX = i % ACTIVE_SECTION_GRID * SECTION_SIZE;
+			buildingZ = i / ACTIVE_SECTION_GRID * SECTION_SIZE;
+			// Use normal diagonal-cut coverage without modifying the underlying map.
+			Sector[] projected = sourceSectors.clone();
+			projected[i] = page.copy();
+			for (int j = 0; j < page.skin.cover.length; j++) {
+				if (page.skin.cover[j]) projected[i].getTile(j).roofTexture = 1;
+			}
+			roofCoverage = collectRoofCoverageTiles(new TerrainModelInputSource(projected));
+			break;
+		}
 		elevations.clearRoofMarkers();
 		return new RoofModelInput(
 			faces.toArray(new RoofFaceInput[faces.size()]),
 			elevations.copyElevations(),
 			roofCoverage.bits,
-			roofCoverage.count);
+			roofCoverage.count, building == null ? null : building.skin, buildingX, buildingZ);
 	}
 
 	private static RoofCoverageTiles collectRoofCoverageTiles(TerrainModelInputSource source) {
@@ -6663,6 +6721,7 @@ public final class World {
 					tile);
 			}
 		}
+		BuildingSkin.attach(window, snapshot, originX - worldOffsetX, originZ - worldOffsetZ);
 		return new NativeLayeredTerrainApplyResult(
 			appliedTiles, nonVoidTiles);
 	}
@@ -9177,11 +9236,21 @@ public final class World {
 		private final long[] roofCoverageBits;
 		private final int roofCoveredTileCount;
 
+		private final BuildingSkin skin;
+		private final int skinX, skinZ;
+
+		private RoofModelInput(RoofFaceInput[] faces, int[][] elevations, long[] coverage, int count) {
+			this(faces, elevations, coverage, count, null, 0, 0);
+		}
+
 		private RoofModelInput(
 			RoofFaceInput[] faces,
 			int[][] finalElevations,
 			long[] roofCoverageBits,
-			int roofCoveredTileCount) {
+			int roofCoveredTileCount, BuildingSkin skin, int skinX, int skinZ) {
+			this.skin = skin;
+			this.skinX = skinX;
+			this.skinZ = skinZ;
 			this.faces = faces;
 			this.finalElevations = finalElevations;
 			this.roofCoverageBits = roofCoverageBits == null ? new long[0] : roofCoverageBits.clone();

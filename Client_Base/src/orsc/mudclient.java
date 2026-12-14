@@ -35207,7 +35207,8 @@ public final class mudclient implements Runnable {
 				&& tileZ >= 0
 				&& tileZ < this.world.collisionFlags[tileX].length) {
 				playerTileCovered =
-					(this.world.collisionFlags[tileX][tileZ] & CollisionFlag.OBJECT) != 0;
+					(this.world.collisionFlags[tileX][tileZ] & CollisionFlag.OBJECT) != 0
+					|| this.world.isInsideBuildingExterior(this.midRegionBaseX + tileX, this.midRegionBaseZ + tileZ);
 			}
 		}
 		return Renderer3DRoofVisibility.resolve(

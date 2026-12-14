@@ -3,6 +3,7 @@ package orsc.graphics.three;
 import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.model.Sector;
 import orsc.NativeLayeredTerrainChunk;
+import orsc.NativeLayeredTerrainSnapshot;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.lang.reflect.Method;
@@ -13,27 +14,41 @@ public final class TowerFixture {
     }
 
     public static void main(String[] args) throws Exception {
-        for (String name : new String[]{"loadDoorDefinitions", "loadElevationDefinitions"}) {
+        for (String name : new String[]{"loadDoorDefinitions", "loadElevationDefinitions", "loadTileDefinitions"}) {
             Method loader = EntityHandler.class.getDeclaredMethod(name);
             loader.setAccessible(true);
             loader.invoke(null);
         }
+        // The pilot targets one verified map. Reject revised or mixed tower input.
+        String[] expectedHashes = {
+            "f1ebb0e6767262f9211716b082ce984506b881a1a19d1477a3e2435bcda29c0e",
+            "aefdda9517f8f7f579afa4d2dfd8671809dc838dc02b9226e99beb844862abd3",
+            "53d4073636b63f603e112287177b957da2dbbcc608bb2b70dce4192f293be8c5",
+            "86bfd5aeb7fcb19cc0014dffdeef606aff7c70db55c0a8e53d0f9fdd658b3efa",
+            "fbcd5e03febfedf92e5d18db8d05e821dce65ec66f36492383c6acb2eb69d9d2",
+            "52e53b27dfbb1b3be104d0fdcafe562e7c08d3c787450749efe4e1c421ebffb7"
+        };
+        NativeLayeredTerrainChunk ground = null;
         Sector[] floors = new Sector[6];
         for (int n = 0; n < floors.length; n++) {
             byte[] bytes = Files.readAllBytes(Paths.get(args[0], n + ".raw"));
             StringBuilder hash = new StringBuilder();
             for (byte b : MessageDigest.getInstance("SHA-256").digest(bytes))
                 hash.append(String.format("%02x", b & 255));
+            check(expectedHashes[n].equals(hash.toString()), "unreviewed source for level " + n);
             NativeLayeredTerrainChunk chunk = NativeLayeredTerrainChunk.available(
                 48, 0, 9, 0, 9, "raw-layered-sector-v2-u16", hash.toString(), bytes);
+            if (n == 0) ground = chunk;
             floors[n] = Sector.blankLoaded();
             for (int x = 0; x < 48; x++) for (int z = 0; z < 48; z++)
                 floors[n].setTile(x, z, chunk.createTile(x, z + 432));
         }
         orsc.Config.F_CACHE_DIR = Paths.get("Client_Base", "Cache").toAbsolutePath().toString();
         World world = new World(null, null, false);
+        String manifest = "a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38";
+        BuildingSkin skin = new BuildingSkin(manifest, 0, 9, 5);
         long start = System.nanoTime();
-        BuildingExterior building = world.buildBuildingExterior(0, 9, floors, 8);
+        BuildingExterior building = world.buildBuildingExterior(0, 9, floors, 8, skin);
         System.out.println("Cold detached mesh build ms " + (System.nanoTime() - start) / 1e6);
         Renderer3DWorldChunkFrame.ChunkMesh[] meshes = building.outside().getChunks()
             .toArray(new Renderer3DWorldChunkFrame.ChunkMesh[0]);
@@ -87,12 +102,65 @@ public final class TowerFixture {
                 check(frame.getChunks().get(i) == meshes[i], "retained story lost");
         }
         check(floors[5].getTile(6,40).groundOverlay == 8, "opening changed");
+        if (args.length == 2 && args[1].equals("--installed")) {
+            checkInstalled(ground, manifest);
+        } else if (args.length == 2) {
+            write(skin, Paths.get(args[1]));
+        }
         floors[3].getTile(10,10).roofTexture = 3;
         try {
-            world.buildBuildingExterior(0, 9, floors, 8);
+            world.buildBuildingExterior(0, 9, floors, 8, skin);
             throw new AssertionError("Accepted ambiguous intermediate roof");
         } catch (IllegalArgumentException expected) {
             check(expected.getMessage().contains("Intermediate roof"), "unexpected exception");
         }
+    }
+
+    private static void checkInstalled(NativeLayeredTerrainChunk ground, String revision) {
+        NativeLayeredTerrainChunk[] pages = new NativeLayeredTerrainChunk[9];
+        for (int x = -1, i = 0; x < 2; x++) for (int y = 8; y < 11; y++)
+            pages[i++] = x == 0 && y == 9 ? ground : NativeLayeredTerrainChunk.voidChunk(48, x, y);
+        for (int level : new int[]{0, 1, 5, 10, -1}) {
+            for (String hash : new String[]{revision, "0" + revision.substring(1)}) {
+                NativeLayeredTerrainSnapshot snap = new NativeLayeredTerrainSnapshot(8,
+                    "rsc-remastered.spoiled-milk-layered-world", "0.5.0", hash, 48, "global",
+                    level, 0, 9, 1, pages);
+                boolean match = revision.equals(hash);
+                check(BuildingSkin.covers(snap, 22, 473) == (match && level == 0), "interior coverage");
+                check(!BuildingSkin.covers(snap, 22, 474), "outside entrance covered");
+                for (int index = 0; index < 9; index++) {
+                    Sector[] window = new Sector[9];
+                    window[index] = Sector.blankLoaded();
+                    BuildingSkin.attach(window, snap, -48*(index%3), 432-48*(index/3));
+                    boolean tagged = window[index] instanceof BuildingSkin.Page;
+                    check(tagged == (match && level >= 0 && level <= 5), "page selection");
+                }
+            }
+        }
+        System.out.println("Revision, signed levels, door coverage and all nine page positions passed");
+    }
+
+    private static void write(BuildingSkin skin, Path file) throws Exception {
+        Files.createDirectories(file.getParent());
+        try (java.io.DataOutputStream out = new java.io.DataOutputStream(
+                new java.io.BufferedOutputStream(Files.newOutputStream(file)))) {
+            out.writeInt(BuildingSkin.FORMAT);
+            out.writeUTF(skin.revision);
+            out.writeInt(skin.sectorX);
+            out.writeInt(skin.sectorZ);
+            out.writeInt(skin.top);
+            for (boolean covered : skin.cover) out.writeBoolean(covered);
+            out.writeInt(skin.faces.size());
+            for (BuildingSkin.Face face : skin.faces) {
+                out.writeUTF(face.material.name());
+                out.writeInt(face.front);
+                out.writeInt(face.back);
+                out.writeFloat(face.start);
+                out.writeFloat(face.scale);
+                out.writeByte(face.xyz.length);
+                for (int v : face.xyz) out.writeInt(v);
+            }
+        }
+        System.out.println("Pilot faces " + skin.faces.size() + ", file bytes " + Files.size(file));
     }
 }

@@ -27,7 +27,7 @@ public class Sector {
 		this(false);
 	}
 
-	private Sector(boolean loaded) {
+	protected Sector(boolean loaded) {
 		this.loaded = loaded;
 		tiles = new Tile[Sector.WIDTH * Sector.HEIGHT];
 		for (int i = 0; i < tiles.length; i++) {

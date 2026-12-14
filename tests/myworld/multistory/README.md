@@ -18,8 +18,27 @@ Highwall record 8 defines a 275-unit rise above the 384-unit ground base.
 The resulting six wall meshes span 384 through 2034. The separate cap begins at 2034.
 The fixture checks the native mesh, prepared query vertex round trip, selection of retained meshes across ten climbs and descents, and rejection of an intermediate roof.
 
-## Limits and next integration
+## Private in-game preview
 
-This is an isolated geometry test. It does not submit GPU draws, run stair packets, attach floor surfaces or render actors. Prepared query storage excludes render effects and cannot establish GPU cost. The detached builder requires one isolated flat sector, one support type and a single roof. Run it during preparation, never in the frame loop.
+The normal build has no tower resource. To opt in, continue from the commands above with an isolated JAR and its own client directory.
 
-The native client clears the static presentation on a signed scope change in PacketHandler. BrowserWholeZoneBaker and BrowserWholeRamBaker loop over presentation planes 0 through 2. BrowserWholeOverworldZone.filter suppresses ordinary world meshes on those planes. Keep the building's story indices independent of those keys. Before enabling presentation, assign one owner of the original walls and roof per view to prevent duplicates. Preserve indoor coverage when moving the roof. Test visibility and camera transforms in both clients with the same package revision before considering this playable.
+```sh
+java -Djava.awt.headless=true -cp "$out:$jar" orsc.graphics.three.TowerFixture "$fixture" "$out/private/map-runtime/building-pilot.bin"
+cp "$jar" "$out/private-preview.jar"
+jar uf "$out/private-preview.jar" -C "$out/private" map-runtime/building-pilot.bin
+java -Djava.awt.headless=true -cp "$out:$out/private-preview.jar" orsc.graphics.three.TowerFixture "$fixture" --installed
+```
+
+The writer pins six reviewed input hashes. The preview applies only to the installed 0.5.0 package with manifest digest
+`a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38`.
+Its ground and first four upper sectors match the test inputs byte for byte. The top floor differs only in the roof bytes. Use the same private artifact for browser preparation and standalone testing. Never replace a released JAR or server package.
+
+The shared ground mesh supplies the original ground walls. The additional surfaces use roof visibility and retain their wall, floor or roof material. The browser baker skips redundant stacked walls in this sector on planes 1 and 2. Direct upstairs visits still use their ordinary level geometry. No server changes are required for this pilot.
+
+Test on a disposable private account with roofs shown. Approach from (22,479,0). An unranked player must remain outside. Fledgling standing after completing the introduction permits entry. Check that (22,474,0) shows the exterior, (22,473,0) reveals the interior and walking back restores the exterior. Confirm the original character's roof preference is unchanged when the pilot is absent.
+
+## Evidence and limits
+
+Standalone OpenGL and Firefox World Streaming both showed the six-story exterior and ground-floor interior. Firefox passed the rank refusal, enter and exit sequence. A single-sector BrowserWholeZoneBaker run produced 34,428 ground indices and no redundant plane 1 or 2 world indices. The baseline produced 15,870, 1,650 and 1,896 respectively. The bake checks geometry only. Full delivery and timing tests are outstanding.
+
+This first building is a flat, isolated single-sector structure with one support type. The merged upper surfaces follow global roof visibility. Floor openings preserve the authored void tiles. Upper-floor scenery, independently visible neighboring buildings, stair retention and camera height are still pending. The previous cutaway test proves mesh reuse in isolation. The native client still clears static presentation on a signed scope change in PacketHandler.
