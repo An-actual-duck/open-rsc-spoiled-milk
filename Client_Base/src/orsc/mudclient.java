@@ -13455,55 +13455,9 @@ public final class mudclient implements Runnable {
 				scene.drawSprite(5000 + LowerView.BASE + i, sz, 0, sx, depth, 145, 220, (byte)109);
 			}
 			spriteCount++;
-			if (kind != LowerView.DROP && a.assignedProjectile != null)
-				drawLowerSpell(i, a.assignedProjectile, originX, originZ, level);
-			else if (kind != LowerView.DROP && !a.ownsProjectileVisual && a.projectileRange > 0 && a.incomingProjectileSprite != null)
+			if (kind != LowerView.DROP && a.projectileRange > 0 && a.incomingProjectileSprite != null)
 				drawLowerProjectile(i, a, originX, originZ, level, depth);
 		}
-	}
-
-	private static final int LOWER_SPELL_BASE = spriteProjectileStaticMirrorBase + PROJECTILE_STATIC_MIRROR_SLOTS;
-	private final Sprite[] lowerSpellFrames = new Sprite[LowerView.COMBAT_SLOTS];
-
-	void startLowerSpell(ORSCharacter target) {
-		target.assignedProjectile = null;
-		target.ownsProjectileVisual = false;
-		if (target.incomingProjectileSprite == null) return;
-		SpellAnimation sequence = spellCatalog.projectiles.get(target.incomingProjectileSprite.id);
-		if (!spellFrames.containsSequence(sequence)) return;
-		// Lower actors rotate between snapshot buffers. Resolve the caster by transient key each sample.
-		target.assignedProjectile = new SpellAnimation.Playback(sequence, null, target.projectileRange);
-		target.ownsProjectileVisual = true;
-	}
-
-	private int lowerActorHeight(LowerView view, int slot) {
-		return view.kind(slot) == LowerView.NPC ? EntityHandler.getNpcDef(view.get(slot).npcId).getCamera2()
-			: PLAYER_PROJECTILE_SCENE_HEIGHT;
-	}
-
-	private void drawLowerSpell(int slot, SpellAnimation.Playback playback, int ox, int oz, int level) {
-		LowerView view = packetHandler.lowerView;
-		int source = view.source(slot);
-		if (view.get(source) == null) return;
-		SpellAnimation.Step step = playback.step();
-		int first = step.start.caster ? source : slot, last = step.end.caster ? source : slot;
-		ORSCharacter start = view.get(first), end = view.get(last);
-		double t = playback.fraction();
-		int x = interpolateSpell(start.currentX, end.currentX, t) - ox * 128;
-		int z = interpolateSpell(start.currentZ, end.currentZ, t) - oz * 128;
-		if (!canDrawWorldSpriteAtLocalPixel(x, z) || !world.isLowerViewOpening(x >> 7, z >> 7)) return;
-		int h1 = lowerActorHeight(view, first), h2 = lowerActorHeight(view, last);
-		int y1 = world.lowerViewDepth(level, view.story(first), start.currentX, start.currentZ)
-			- h1 * (1 - step.start.zone) / 2;
-		int y2 = world.lowerViewDepth(level, view.story(last), end.currentX, end.currentZ)
-			- h2 * (1 - step.end.zone) / 2;
-		Sprite art = spellFrames.frame(step.sheet, playback.frame());
-		lowerSpellFrames[slot] = art;
-		int height = Math.max(1, Math.round(interpolateSpell(h1, h2, t) * step.percent / 100f));
-		int width = Math.max(1, height * art.getWidth() / art.getHeight());
-		scene.drawSprite(LOWER_SPELL_BASE + slot, z, 0, x, interpolateSpell(y1, y2, t) + height / 2,
-			width, height, (byte)109);
-		spriteCount++;
 	}
 
 	private void drawLowerProjectile(int slot, ORSCharacter victim, int ox, int oz, int level, int depth) {
@@ -28465,8 +28419,7 @@ public final class mudclient implements Runnable {
 	}
 
 	public boolean isProjectileEffectSceneIndex(int sceneIndex) {
-		return (sceneIndex >= LOWER_SPELL_BASE && sceneIndex < LOWER_SPELL_BASE + LowerView.COMBAT_SLOTS)
-			|| (sceneIndex >= spriteProjectileEffectBase
+		return (sceneIndex >= spriteProjectileEffectBase
 				&& sceneIndex < spriteProjectileEffectBase + PROJECTILE_EFFECT_SCENE_RANGE)
 			|| (sceneIndex >= spriteProjectileEffectMirrorBase
 				&& sceneIndex < spriteProjectileEffectMirrorBase + PROJECTILE_EFFECT_SCENE_RANGE)
@@ -28475,8 +28428,6 @@ public final class mudclient implements Runnable {
 	}
 
 	public Sprite getProjectileEffectSpriteForSceneIndex(int sceneIndex) {
-		if (sceneIndex >= LOWER_SPELL_BASE && sceneIndex < LOWER_SPELL_BASE + LowerView.COMBAT_SLOTS)
-			return lowerSpellFrames[sceneIndex - LOWER_SPELL_BASE];
 		if (sceneIndex >= spriteProjectileStaticMirrorBase
 			&& sceneIndex < spriteProjectileStaticMirrorBase + PROJECTILE_STATIC_MIRROR_SLOTS) {
 			return getMirroredStaticProjectileSprite(sceneIndex - spriteProjectileStaticMirrorBase);

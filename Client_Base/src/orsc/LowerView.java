@@ -144,7 +144,7 @@ final class LowerView {
             if (next.key <= 0 || attack > 8 || (held != 0 && (attack == 0 || next.kind != PLAYER
                     || (held >>> 12) >= 12 || (held & 4095) > EntityHandler.animationCount()))) return;
             if (next.sourceSlot >= players + npcs || (next.sourceSlot < 0 ? next.projectile != 0
-                    : next.projectile >= EntityHandler.projectiles.size())) return;
+                    : next.projectile != PacketHandler.SHORTBOW_ARROW && next.projectile >= EntityHandler.projectiles.size())) return;
             for (int j = 0; j < i; j++) if (scratch[j].key == next.key) return;
             ORSCharacter sprite = next.sprite;
             sprite.direction = ORSCharacterDirection.lookup(direction);
@@ -168,8 +168,6 @@ final class LowerView {
             next.started = nanos;
             next.sourceKey = 0;
             sprite.projectileRange = 0;
-            sprite.assignedProjectile = null;
-            sprite.ownsProjectileVisual = false;
             sprite.projectileImpactTime = 0;
             sprite.projectileImpactId = -1;
             sprite.projectileMirrored = false;
@@ -185,8 +183,6 @@ final class LowerView {
                 sprite.incomingProjectileSprite = old.sprite.incomingProjectileSprite;
                 sprite.incomingBowArrow = old.sprite.incomingBowArrow;
                 sprite.projectileRange = old.sprite.projectileRange;
-                sprite.assignedProjectile = old.sprite.assignedProjectile;
-                sprite.ownsProjectileVisual = old.sprite.ownsProjectileVisual;
                 sprite.projectileImpactTime = old.sprite.projectileImpactTime;
                 sprite.projectileImpactId = old.sprite.projectileImpactId;
                 sprite.projectileMirrored = old.sprite.projectileMirrored;
@@ -201,16 +197,16 @@ final class LowerView {
             if (caster.story != victim.story) return;
             victim.sourceKey = caster.key;
             ORSCharacter target = victim.sprite;
-            target.incomingProjectileSprite = EntityHandler.projectiles.get(victim.projectile);
+            boolean shortbow = victim.projectile == PacketHandler.SHORTBOW_ARROW;
+            target.incomingProjectileSprite = EntityHandler.projectiles.get(shortbow ? PROJECTILE_TYPES.ARROW.id() : victim.projectile);
             target.projectileRange = mudclient.PROJECTILE_TICKS;
             target.incomingBowArrow = false;
             target.projectileMirrored = false;
-            client.startLowerSpell(target);
             if (caster.kind == NPC) {
                 caster.sprite.npcProjectileAttackStartedMillis = now;
             } else if (target.incomingProjectileSprite != null && mudclient.isBowProjectile(target.incomingProjectileSprite.id)) {
                 target.incomingBowArrow = true;
-                caster.sprite.shortbowShot = victim.projectile == PROJECTILE_TYPES.SHORTBOW_ARROW.id();
+                caster.sprite.shortbowShot = shortbow;
                 caster.sprite.startBowShot(target);
             }
         }
@@ -237,15 +233,13 @@ final class LowerView {
     private void bindSources() {
         for (int i = 0; i < count && actors[i].kind != DROP; i++) {
             Actor victim = actors[i];
-            if (victim.sprite.projectileRange <= 0 && victim.sprite.assignedProjectile == null) continue;
+            if (victim.sprite.projectileRange <= 0) continue;
             victim.sourceSlot = -1;
             for (int j = 0; j < count && actors[j].kind != DROP; j++) {
                 if (actors[j].key == victim.sourceKey && actors[j].story == victim.story) victim.sourceSlot = j;
             }
             if (victim.sourceSlot < 0) {
                 victim.sprite.projectileRange = 0;
-                victim.sprite.assignedProjectile = null;
-                victim.sprite.ownsProjectileVisual = false;
             }
         }
     }

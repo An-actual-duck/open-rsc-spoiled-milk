@@ -180,19 +180,14 @@ public final class LowerViewFixture {
         check(view.get(1) != null, "invalid source replaced roster");
         ORSCharacter hit = view.get(0);
         hit.projectileRange = 40;
-        hit.assignedProjectile = new SpellAnimation.Playback(new SpellAnimationCatalog(false)
-            .projectiles.get(48), null, 40);
-        hit.ownsProjectileVisual = true;
-        for (int i = 0; i < 40; i++) view.tickCombat();
-        check(hit.projectileRange == 0 && hit.assignedProjectile.step().sheet.path.contains("Hit"),
-            "multi-stage playback stopped before impact");
+        view.tickCombat();
+        check(hit.projectileRange == 39, "projectile timing");
         hit.projectileImpactTime = 9;
         hit.projectileImpactId = 18;
         send(view, scene, npc(npc(header(104, 0, 2, 0), 3), 4));
-        check(view.source(1) == 0 && view.get(1).assignedProjectile == hit.assignedProjectile
+        check(view.source(1) == 0 && view.get(1).projectileRange == 39
             && view.get(1).projectileImpactTime == 9, "arrival lost after reorder");
         send(view, scene, npc(header(105, 0, 1, 0), 4));
-        check(view.get(0).assignedProjectile == null, "hidden source retained assignment");
         check(view.get(0).projectileRange == 0, "hidden projectile source");
         send(view, scene, npc(header(106, 0, 1, 0), 8));
         check(view.get(0).attackFrame(System.currentTimeMillis()) == 0, "replacement inherited attack");
