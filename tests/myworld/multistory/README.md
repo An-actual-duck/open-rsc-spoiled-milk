@@ -130,3 +130,13 @@ Rebuild the private server and observer together for packet 169 v5. Each actor a
 Observe from (22,472,1) with a second, ordinary client at (21,478,0). Start a real NPC fight and check both actors animate. Separately inject an arrow update during the fight to isolate projectile rendering. This does not test bow firing or multi-stage spell effects. Place three public coins at the guest's feet, step aside, return and pick them up. Check both the upstairs view and the guest inventory.
 
 Local evidence under output/tests includes multistory-tower/stairs01/combat-client.log for desktop poses and flight, pickup-proof.log in the same directory for the inventory change from 3 to 6 at tick 151, and browser-gameplay-spike/tower-live-02/route-coins-*.png and combat-00.png through combat-23.png for Firefox. Private loot visibility and a continuous climb to level 5 during combat still need testing.
+
+### Ranged and magic follow-up
+
+Use an attackable giant (61) for normal attacks. Bob (1) rejects regular player spell targeting. Observe from (22,472,1) with the caster at (22,478,0). Give the guest a shortbow and tin arrows, run RangeEvent and check all three bow poses, arrow flight, ammunition and target health. Separately use MagicCombatEvent with Acid Drop and verify travel followed by impact. Check an injected Frost Specter projectile (48) continues through both sheets after flight time reaches zero. Move the caster to (22,472,0) during playback and check the upstairs client drops the caster and sequence while retaining the visible giant.
+
+Local desktop evidence in output/tests/multistory-tower/stairs01 includes giant-client.log and giant-state.log. Samples record attack frame, bow frame, remaining flight ticks, screen anchor, impact ticks and assigned sheet/frame. Server records include giant health and remaining ammunition. The injected effect isolates rendering and does not exercise the Specter's AI.
+
+Check timed and permanent privacy together. Drop three guest-owned coins at (22,478,0) and a guest-owned personal NPC drop at (20,478,0). Move the guest aside. The level 1 observer should see only coins after the 64-second timeout. Return and collect the coins. Verify the inventory count and disappearance on the same server tick.
+
+Firefox evidence under output/tests/browser-gameplay-spike/tower-live-02 includes route-loot-private.png, route-loot-public.png, route-loot-taken.png, acid-*.png and frost-*.png. In stairs01/lootcheck-state.log the visibility change occurred between 63,359 and 64,001 ms. Personal loot stayed private. In lootcheck-receipt.log tick 138 records inventory 0 to 3 and removal together.

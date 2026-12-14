@@ -1,5 +1,8 @@
 package orsc;
 
+import orsc.multiclient.ClientPort;
+import java.lang.reflect.Proxy;
+
 import com.openrsc.client.entityhandling.EntityHandler;
 import orsc.buffers.RSBuffer_Bits;
 import java.lang.reflect.Method;
@@ -30,13 +33,27 @@ public final class LowerViewFixture {
         return sample.putShort((short)x).putShort((short)475).put((byte)0).putShort((short)10);
     }
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
+        // Client initialization starts background threads, including on assertion failure.
+        try {
+            verify();
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            System.exit(1);
+        }
+        System.exit(0);
+    }
+
+    private static void verify() throws Exception {
         for (String name : new String[]{"loadProjectiles", "loadNpcDefinitions1", "loadItemDefinitions", "loadGameObjectDefinitionsA"}) {
             Method load = EntityHandler.class.getDeclaredMethod(name);
             load.setAccessible(true);
             load.invoke(null);
         }
-        LowerView view = new LowerView();
+        ClientPort port = (ClientPort) Proxy.newProxyInstance(LowerViewFixture.class.getClassLoader(),
+            new Class<?>[]{ClientPort.class}, (proxy, method, params) ->
+                method.getName().equals("getCacheLocation") ? "Client_Base/Cache/" : null);
+        LowerView view = new LowerView(new mudclient(port));
         LayeredSceneContextState scene = new LayeredSceneContextState();
         scene.accept(1, 1, 100, "global", 22, 472, 1, 22, 1416);
         ByteBuffer mixed = header(101, 1, 1, 1);
@@ -89,10 +106,25 @@ public final class LowerViewFixture {
         check(view.source(0) == 1 && view.get(0).projectileRange == 39, "roster reorder");
         send(view, scene, npc(header(104, 0, 1, 0), 4).put(28, (byte)2));
         check(view.get(1) != null, "invalid source replaced roster");
-        send(view, scene, npc(header(104, 0, 1, 0), 4));
+        ORSCharacter hit = view.get(0);
+        hit.projectileRange = 40;
+        hit.assignedProjectile = new SpellAnimation.Playback(new SpellAnimationCatalog(false)
+            .projectiles.get(48), null, 40);
+        hit.ownsProjectileVisual = true;
+        for (int i = 0; i < 40; i++) view.tickCombat();
+        check(hit.projectileRange == 0 && hit.assignedProjectile.step().sheet.path.contains("Hit"),
+            "multi-stage playback stopped before impact");
+        hit.projectileImpactTime = 9;
+        hit.projectileImpactId = 18;
+        send(view, scene, npc(npc(header(104, 0, 2, 0), 3), 4));
+        check(view.source(1) == 0 && view.get(1).assignedProjectile == hit.assignedProjectile
+            && view.get(1).projectileImpactTime == 9, "arrival lost after reorder");
+        send(view, scene, npc(header(105, 0, 1, 0), 4));
+        check(view.get(0).assignedProjectile == null, "hidden source retained assignment");
         check(view.get(0).projectileRange == 0, "hidden projectile source");
-        send(view, scene, npc(header(105, 0, 1, 0), 8));
+        send(view, scene, npc(header(106, 0, 1, 0), 8));
         check(view.get(0).attackFrame(System.currentTimeMillis()) == 0, "replacement inherited attack");
+        check(view.get(0).projectileImpactTime == 0, "replacement inherited impact");
         System.out.println("Mixed street samples, rejection, removal and scene change passed");
     }
 }

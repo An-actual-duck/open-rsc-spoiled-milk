@@ -138,7 +138,7 @@ public class PacketHandler {
 	public int getPersistentMovementGeneration() {
 		return persistentMovement.generation();
 	}
-	final LowerView lowerView = new LowerView();
+	final LowerView lowerView;
 	orsc.graphics.three.LowerScenery lowerScenery() { return lowerView.scenery(layeredSceneContextState); }
 	int prepareLowerView() { return lowerView.prepare(layeredSceneContextState); }
 	private final LayeredSceneContextState layeredSceneContextState =
@@ -578,6 +578,7 @@ public class PacketHandler {
 
 
 	public PacketHandler(mudclient mc) {
+		lowerView = new LowerView(mc);
 		this.mc = mc;
 	}
 
