@@ -815,6 +815,10 @@ public final class RSModel {
 		this.renderer3DGlowIntensity = source.renderer3DGlowIntensity;
 	}
 
+	public long streetModelBudgetBytes() {
+		return 2048L + 112L * vertexCount2 + 224L * faceIndices.length;
+	}
+
 	public int getRenderer3DTransformVersion() {
 		return renderer3DTransformVersion;
 	}

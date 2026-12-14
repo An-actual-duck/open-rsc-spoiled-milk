@@ -4476,6 +4476,7 @@ public class PacketHandler {
 		int xTile = record.getX();
 		int zTile = record.getZ();
 		RSModel m = mc.takePreparedIncomingScenery(xTile, zTile, id, dir);
+        if (m == null) m = mc.takeStreetModel(instanceIndex, id, xTile, zTile, dir);
 		if (m == null) {
 			m = mc.cloneBrowserPresentationGameObject(id, BrowserPresentationCloneCache.LEGACY_DELTA);
 			m.addRotation(0, dir * 32, 0);

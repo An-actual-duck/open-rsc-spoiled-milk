@@ -1,9 +1,11 @@
 package orsc.graphics.three;
 
-/** Private exact construction experiment. No retained model/coordinate cache. */
+/** Exact primitive geometry construction for streamed browser views and benchmarks. No retained model/coordinate cache. */
 public final class BrowserRegionBuild {
-    private static final boolean ENABLED = Boolean.getBoolean("spoiledmilk.browserBenchmark")
-        && Boolean.getBoolean("spoiledmilk.browserRegionBuild");
+    private static final boolean ENABLED = (Boolean.getBoolean("spoiledmilk.browserBenchmark")
+        && Boolean.getBoolean("spoiledmilk.browserRegionBuild"))
+        || (Boolean.getBoolean("spoiledmilk.lowerViewPilot")
+            && Boolean.getBoolean("spoiledmilk.browserWorldStreaming"));
     private BrowserRegionBuild() {}
     public static boolean isEnabled() { return ENABLED; }
 
