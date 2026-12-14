@@ -3921,18 +3921,30 @@ public class RegionManager {
 		return openings;
 	}
 
-	public boolean canObserveTower(WorldLocation eye) {
-		return towerOpeningsFor(eye) != null;
+	private UpperFloors upperFloorsFor(WorldLocation eye) {
+		UpperFloors floors = UpperFloors.INSTANCE;
+		if (floors == null || !isLayeredSpatialRuntimeAuthorityEnabled()
+			|| !"global".equals(eye.getWorldSpace().getValue())) return null;
+		NativeLayeredWorldPackage source = findNativeLayeredWorldPackage(eye).orElse(null);
+		return source != null && floors.supports(eye.getCoordinate(), source.getManifestSha256()) ? floors : null;
+	}
+
+	public boolean canObserveLowerWorld(WorldLocation eye) {
+		return towerOpeningsFor(eye) != null || upperFloorsFor(eye) != null;
 	}
 
 	// Same visibility bounds as the full roster, without scanning every region on each movement poll.
-	public boolean towerStepVisible(Player observer, Mob mob) {
+	public boolean lowerStepVisible(Player observer, Mob mob) {
 		WorldLocation eye = observer.getWorldLocation(), location = mob.getWorldLocation();
 		TowerOpenings openings = towerOpeningsFor(eye);
-		if (openings == null || mob.isRemoved() || !eye.getWorldSpace().equals(location.getWorldSpace())) return false;
+		if (mob.isRemoved() || !eye.getWorldSpace().equals(location.getWorldSpace())) return false;
 		WorldCoordinate pos = eye.getCoordinate(), point = location.getCoordinate();
 		int x = point.getX(), y = point.getY();
 		if (Math.abs(pos.getX() - x) > 16 || Math.abs(pos.getY() - y) > 22) return false;
+		if (openings == null) {
+			UpperFloors floors = upperFloorsFor(eye);
+			return floors != null && floors.exposed(pos.getLevel(), point);
+		}
 		return openings.visible(pos.getLevel(), x, y, point.getLevel())
 			|| (point.getLevel() == 0 && streetTile(x, y));
 	}
@@ -3943,11 +3955,36 @@ public class RegionManager {
 		return y >= 475 && x >= 11 && x <= 33;
 	}
 
-	public void visitTowerStreet(Player observer, java.util.function.Consumer<Entity> visitor) {
+	public void visitLowerWorld(Player observer, java.util.function.Consumer<Entity> visitor) {
 		WorldLocation eye = observer.getWorldLocation();
 		WorldCoordinate pos = eye.getCoordinate();
 		TowerOpenings openings = towerOpeningsFor(eye);
-		if (openings == null) return;
+		if (openings == null) {
+			UpperFloors floors = upperFloorsFor(eye);
+			if (floors == null) return;
+			int left = Math.max(0, (pos.getX() & ~7) - 32), north = Math.max(0, (pos.getY() & ~7) - 32);
+			for (int story = pos.getLevel() - 1; story >= 0; story--) {
+				WorldRegionWindow bounds = new WorldRegionWindow(eye.getWorldSpace(), story,
+					left / 48, north / 48, (left+71) / 48, (north+71) / 48);
+				for (Entity e : layeredSpatialEntityIndex.snapshot(bounds).getEntities()) {
+					if (e.isRemoved() || e == observer) continue;
+					WorldLocation loc = e.getWorldLocation();
+					WorldCoordinate p = loc.getCoordinate();
+					if (!eye.getWorldSpace().equals(loc.getWorldSpace()) || p.getLevel() != story
+						|| p.getX() < left || p.getX() >= left+72 || p.getY() < north || p.getY() >= north+72
+						|| !floors.exposed(pos.getLevel(), p)) continue;
+					if (e instanceof GameObject) {
+						GameObject object = (GameObject)e;
+						if (object.getType() == 0 && object.getID() != 41 && object.getID() != 43
+							&& !object.isInvisibleTo(observer)) visitor.accept(object);
+					} else if ((e instanceof Player || e instanceof Npc || e instanceof GroundItem)
+							&& Math.abs(pos.getX()-p.getX()) <= 16 && Math.abs(pos.getY()-p.getY()) <= 22) {
+						visitor.accept(e);
+					}
+				}
+			}
+			return;
+		}
 		for (WorldRegionWindow window : openings.windows(pos.getLevel())) {
 			for (Entity e : layeredSpatialEntityIndex.snapshot(window).getEntities()) {
 				if (e == observer || e.isRemoved()) continue;

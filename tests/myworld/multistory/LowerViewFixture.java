@@ -15,7 +15,7 @@ public final class LowerViewFixture {
     }
 
     private static ByteBuffer header(int tick, int players, int npcs, int drops) {
-        return ByteBuffer.allocate(4096).put((byte)7).putInt(1).putInt(tick).putShort((short)600)
+        return ByteBuffer.allocate(4096).put((byte)8).putInt(1).putInt(tick).putShort((short)600)
             .put((byte)1).put((byte)players).put((byte)npcs).put((byte)drops).putShort((short)65535);
     }
 
@@ -38,7 +38,7 @@ public final class LowerViewFixture {
     }
 
     private static ByteBuffer step(int tick, int serial, int x, int z, int millis) {
-        return ByteBuffer.allocate(64).put((byte)7).putInt(1).putInt(tick).putShort((short)0)
+        return ByteBuffer.allocate(64).put((byte)8).putInt(1).putInt(tick).putShort((short)0)
             .put((byte)1).putShort((short)serial).put((byte)1)
             .putInt(3).putShort((short)x).putShort((short)z).put((byte)0).put((byte)2).putShort((short)millis);
     }

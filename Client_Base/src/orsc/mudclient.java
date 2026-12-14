@@ -4751,7 +4751,12 @@ public final class mudclient implements Runnable {
 	private Renderer3DWorldChunkFrame appendResidentObjectChunkFrame(Renderer3DWorldChunkFrame baseFrame) {
 		Renderer3DWorldChunkFrame frame = appendActiveObjectChunks(baseFrame);
 		if (!LowerView.ENABLED || !Renderer3DSettings.canUseResidentObjectChunks()) return frame;
-		return world.withLowerScenery(frame, packetHandler.lowerScenery(),
+		if (localPlayer != null) {
+            int x = midRegionBaseX + localPlayer.currentX / 128;
+            int z = midRegionBaseZ + localPlayer.currentZ / 128;
+            world.lowerFocus(packetHandler.getLogicalWorldX(x), packetHandler.getLogicalWorldY(x,z));
+        }
+        return world.withLowerScenery(frame, packetHandler.lowerScenery(),
 			id -> cloneBrowserPresentationGameObject(id, BrowserPresentationCloneCache.CANONICAL));
 	}
 
@@ -13402,7 +13407,7 @@ public final class mudclient implements Runnable {
 			a.hasSceneScreenAnchor = false;
 			int sx = a.currentX - originX * 128, sz = a.currentZ - originZ * 128;
 			if (!canDrawWorldSpriteAtLocalPixel(sx, sz)) continue;
-			if (a.currentZ < 475 * 128 && !world.isLowerViewOpening(sx >> 7, sz >> 7)) continue;
+			if (!world.isLowerViewOpening(sx >> 7, sz >> 7)) continue;
 			int depth = world.lowerViewDepth(level, packetHandler.lowerView.story(i), a.currentX, a.currentZ);
 			int kind = packetHandler.lowerView.kind(i);
 			if (kind == LowerView.DROP) {
