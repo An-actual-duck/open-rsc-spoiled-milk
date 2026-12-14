@@ -286,9 +286,12 @@ public final class GameStateUpdater {
 			int id = object.getID(), direction = object.getDirection();
 			if (id < 0 || id > 8191 || direction < 0 || direction > 7) return;
 			com.openrsc.server.model.world.coordinate.WorldCoordinate point = object.getWorldLocation().getCoordinate();
-			// X (6 bits), row (6), story (3), direction (3), model definition (13).
-			work[used++] = (point.getX() << 25) | ((point.getY() - 432) << 19)
-				| (point.getLevel() << 16) | (direction << 13) | id;
+			// One ground rectangle followed by four upper pages. The address
+			// fits in 15 bits, preserving positive sort order and the full model ID.
+			int address = point.getLevel() == 0
+				? (point.getY() - 384) * 96 + point.getX()
+				: 96 * 144 + (point.getLevel() - 1) * 2304 + (point.getY() - 432) * 48 + point.getX();
+			work[used++] = (address << 16) | (direction << 13) | id;
 		}
 
 		void prepareScenery(LowerViewStruct sample) {

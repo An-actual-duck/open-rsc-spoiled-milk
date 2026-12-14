@@ -93,7 +93,7 @@ final class LowerView {
     }
 
     void read(RSBuffer_Bits wire, int end, LayeredSceneContextState scene, long nanos) {
-        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 16 || wire.getUnsignedByte() != 6) return;
+        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 16 || wire.getUnsignedByte() != 7) return;
         int sequence = wire.get32(), time = wire.get32(), duration = wire.getShort();
         int floor = wire.getUnsignedByte();
         if (duration == 0) {
@@ -102,15 +102,16 @@ final class LowerView {
                     && time == tick && period != 0) readSteps(wire, end, nanos);
             return;
         }
+        if (end - wire.packetEnd < 5) return;
         int players = wire.getUnsignedByte();
         int npcs = wire.getUnsignedByte(), drops = wire.getUnsignedByte();
-        int objects = wire.getUnsignedByte();
-        if (objects != 255 && objects > LowerScenery.LIMIT) return;
+        int objects = wire.getShort();
+        if (objects != 65535 && objects > LowerScenery.LIMIT) return;
         int size = players + npcs + drops;
         if (sequence != scene.getSequence() || floor != scene.getLogicalLevel()
                 || !"global".equals(scene.getWorldSpace()) || floor < 1 || floor > 5
                 || players > LIMIT || npcs > LIMIT || drops > LIMIT
-                || end - wire.packetEnd != players * 44 + npcs * 18 + drops * 7 + (objects == 255 ? 0 : objects * 4)
+                || end - wire.packetEnd != players * 44 + npcs * 18 + drops * 7 + (objects == 65535 ? 0 : objects * 4)
                 || duration <= 0 || duration > 2000) return;
         if (context != sequence || level != floor) reset();
         if (period != 0 && ((time - tick) & Integer.MAX_VALUE) >= 0x40000000) return;
@@ -213,7 +214,7 @@ final class LowerView {
                 caster.sprite.startBowShot(target);
             }
         }
-        if (objects != 255) {
+        if (objects != 65535) {
             int[] words = new int[objects];
             for (int i = 0; i < objects; i++) words[i] = wire.get32();
             LowerScenery next = LowerScenery.decode(words, floor);
@@ -273,8 +274,9 @@ final class LowerView {
     }
 
     private static boolean validTile(int x, int z, int story, int floor) {
-        if (story >= floor || x >= 48 || z < 432 || z > 494) return false;
-        return z < 475 || (story == 0 && x >= 1 && x <= 46 && (z >= 477 || (x >= 11 && x <= 33)));
+        if (story >= floor || x >= 95 || z < 384 || z >= 527) return false;
+        if (x >= 48 || z < 432 || z >= 477) return story == 0;
+        return z < 475 || (story == 0 && x >= 11 && x <= 33);
     }
 
     private void readSteps(RSBuffer_Bits wire, int end, long now) {

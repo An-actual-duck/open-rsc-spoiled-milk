@@ -1094,7 +1094,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 					builder.writeByte((byte) view.actors.size());
 					builder.writeByte((byte) view.npcs.size());
 					builder.writeByte((byte) view.drops.size());
-					builder.writeByte((byte) (view.scenery == null ? 255 : view.scenery.length));
+					builder.writeShort(view.scenery == null ? 65535 : view.scenery.length);
 					for (LowerViewStruct.Actor a : view.actors) {
 						builder.writeInt(a.key);
 						builder.writeShort(a.x);
