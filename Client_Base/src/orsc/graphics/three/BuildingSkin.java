@@ -204,6 +204,44 @@ final class BuildingSkin {
         window[index] = new Page(window[index], skin, snapshot.getLevel(), dx, dz, holes);
     }
 
+    // Only enclosed voids have inner sides. Flood from the sector boundary so
+    // open air beside the tower never becomes a solid curtain over the street.
+    static void openingEdges(boolean[] holes, int rise, java.util.function.Consumer<int[]> sink) {
+        boolean[] inside = holes.clone();
+        int[] queue = new int[holes.length];
+        int tail = 0;
+        for (int i = 0; i < holes.length; i++) {
+            int x = i / SIDE, z = i % SIDE;
+            if (inside[i] && (x == 0 || z == 0 || x == SIDE-1 || z == SIDE-1)) {
+                inside[i] = false;
+                queue[tail++] = i;
+            }
+        }
+        int[] steps = {-SIDE, SIDE, -1, 1};
+        for (int head = 0; head < tail; head++) {
+            for (int step : steps) {
+                int next = queue[head] + step;
+                // Both sides of a wrapped row are already outside.
+                if (next >= 0 && next < inside.length && inside[next]) {
+                    inside[next] = false;
+                    queue[tail++] = next;
+                }
+            }
+        }
+        for (int i = 0; i < inside.length; i++) {
+            if (!inside[i]) continue;
+            int x = i / SIDE * 128, z = i % SIDE * 128;
+            for (int step : steps) {
+                if (holes[i + step]) continue;
+                int x0 = step == SIDE ? x + 128 : x;
+                int z0 = step == 1 ? z + 128 : z;
+                int x1 = Math.abs(step) == 1 ? x + 128 : x0;
+                int z1 = Math.abs(step) == SIDE ? z + 128 : z0;
+                sink.accept(new int[]{x0,0,z0, x0,rise,z0, x1,rise,z1, x1,0,z1});
+            }
+        }
+    }
+
     static final class Page extends Sector {
         final BuildingSkin skin;
         final int level, dx, dz;
