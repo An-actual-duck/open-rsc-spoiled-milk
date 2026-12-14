@@ -54,11 +54,19 @@ public final class UpperWorldFixture {
                 BuildingSkin tag = new BuildingSkin(atlas.revision,sx,sz,2);
                 tag.general = true;
                 BuildingSkin.Page page = new BuildingSkin.Page(Sector.blankLoaded(),tag,l,48,48,new boolean[2304]);
+                // Start every independent sector visit detached from the last one.
+                world.lowerFocus(-1,-1);
+                check(build.invoke(world,page)==null, "initial detach");
                 world.lowerFocus(x,z);
                 BuildingSkin.Page prepared = (BuildingSkin.Page)build.invoke(world,page);
                 check(prepared != null && prepared.skin.ground==h, "landing "+x+","+z);
                 check(prepared == build.invoke(world,page), "retained floor");
                 check(world.lowerPresentation(prepared,l) != null, "no mesh");
+                world.lowerFocus(-1,-1);
+                check(build.invoke(world,page)==null, "detached");
+                world.lowerFocus(x,z);
+                BuildingSkin.Page retry = (BuildingSkin.Page)build.invoke(world,page);
+                check(retry!=prepared && retry.skin==prepared.skin, "reuse static geometry only "+sx+","+sz+" prepared "+prepared.skin.sectorX+","+prepared.skin.sectorZ);
             }
         }
         check(seen.size()>=66,"coverage");

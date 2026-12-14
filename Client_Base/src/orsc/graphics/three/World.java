@@ -4149,7 +4149,31 @@ public final class World {
     private BuildingSkin.Page activeLower, regionPage;
     private Renderer3DWorldChunkFrame regionBase, regionOutput;
 
-    public void lowerFocus(int x, int z) {
+    private final BuildingExteriors exteriors = new BuildingExteriors();
+
+    static Renderer3DWorldChunkFrame.ChunkMesh exteriorMesh(int sx, int sz, BuildingSkin.Face[] faces, boolean hideRoofs) {
+        WorldGpuChunkMeshBuilder builder = new WorldGpuChunkMeshBuilder(0, sx + ACTIVE_SECTION_ORIGIN_OFFSET,
+            sz + ACTIVE_SECTION_ORIGIN_OFFSET, sx*6144,sz*6144,false);
+        for (BuildingSkin.Face face : faces) {
+            if (hideRoofs && face.material == Renderer3DMaterialFamily.ROOF) continue;
+            // The component cutaway is selected before submission. Do not let
+            // the occupied room's global roof mask hide a neighboring building.
+            builder.addFace(Renderer3DModelKind.WALL,face.material,face.front,face.back,
+                face.xyz,null,null,null,0,face.start,face.scale);
+        }
+        return builder.build().toRenderer3DWorldChunkMesh();
+    }
+
+    private int viewOriginX, viewOriginZ, playerX, playerZ;
+    public void lowerFocus(int x, int z, int localX, int localZ) {
+        playerX = localX;
+        playerZ = localZ;
+        viewOriginX = x - localX / 128;
+        viewOriginZ = z - localZ / 128;
+        lowerFocus(x,z);
+    }
+
+    void lowerFocus(int x, int z) {
         focusX = x;
         focusZ = z;
     }
@@ -4173,11 +4197,22 @@ public final class World {
         int dz = tag.dz + (sz-tag.skin.sectorZ)*48;
         if (skin == null || skin.sectorX != sx || skin.sectorZ != sz || activeLower.level != tag.level
                 || skin.ground != height) {
-            skin = new BuildingSkin(atlas.revision,sx,sz,2);
-            skin.general = true;
-            skin.ground = height;
-            skin.street = new int[144*144];
-            for (int story=0; story<tag.level; story++) addLowerStory(skin,story,tag.level);
+            // A round trip to street level clears the active page. Reuse only
+            // static geometry already retained by the mesh cache. The new
+            // page supplies its own offsets, holes and live scenery snapshot.
+            synchronized (lowerMeshLock) {
+                skin = retainedSkin;
+                if (skin == null || !skin.general || skin.sectorX != sx || skin.sectorZ != sz
+                        || skin.ground != height || !atlas.revision.equals(skin.revision)
+                        || lowerMeshes[tag.level] == null) skin = null;
+            }
+            if (skin == null) {
+                skin = new BuildingSkin(atlas.revision,sx,sz,2);
+                skin.general = true;
+                skin.ground = height;
+                skin.street = new int[144*144];
+                for (int story=0; story<tag.level; story++) addStory(skin,story,tag.level,false);
+            }
         } else if (activeLower.dx == dx && activeLower.dz == dz) return activeLower;
         return activeLower = new BuildingSkin.Page(tag,skin,tag.level,dx,dz,tag.holes);
     }
@@ -4191,7 +4226,7 @@ public final class World {
         return false;
     }
 
-    private void addLowerStory(BuildingSkin skin, int story, int level) {
+    void addStory(BuildingSkin skin, int story, int level, boolean exterior) {
         UpperWorld atlas = UpperWorld.INSTANCE;
         int ox = (skin.sectorX-1)*48, oz = (skin.sectorZ-1)*48;
         Sector[] window = atlas.window(story,skin.sectorX,skin.sectorZ);
@@ -4202,13 +4237,13 @@ public final class World {
         for (int x=0; x<144; x++) for (int z=0; z<144; z++) {
             // Exterior walls can sit on the empty side of the floor boundary.
             open[x][z] = story == 0 ? atlas.groundVisible(ox+x,oz+z,level)
-                : atlas.height(2,ox+x,oz+z)==0;
+                : exterior || atlas.height(2,ox+x,oz+z)==0;
             if (story == 0) {
                 skin.street[z*144+x] = source.tileElevation(x,z);
                 continue;
             }
             int y = atlas.height(story,ox+x,oz+z);
-            if (y <= 0) continue;
+            if (y <= 0 || (exterior && !atlas.isBuilding(story,ox+x,oz+z))) continue;
             base[x][z] = y;
             if (x<143) base[x+1][z] = y;
             if (z<143) base[x][z+1] = y;
@@ -4247,7 +4282,10 @@ public final class World {
             for (int i=0;i<v.length;i+=3) { x += v[i]; z += v[i+2]; }
             x = x/(v.length/3)/128;
             z = z/(v.length/3)/128;
-            if (x>=0 && z>=0 && x<144 && z<144 && open[x][z] && (story == 0 || atlas.height(story,ox+x,oz+z)>0))
+            if (x<0 || z<0 || x>=144 || z>=144 || !open[x][z]) continue;
+            if (story == 0 || (exterior
+                    ? base[x][z]>0 && atlas.height(story+1,ox+x,oz+z)<=0
+                    : atlas.height(story,ox+x,oz+z)>0))
                 skin.faces.add(new BuildingSkin.Face(story,level,Renderer3DMaterialFamily.ROOF,
                     face.texture,Scene.TRANSPARENT,offsetCoords(-6144,-6144,v),0,1));
         }
@@ -4263,8 +4301,17 @@ public final class World {
 	// Render-only clones. These never enter gameplay object arrays, picking or collision.
 	public Renderer3DWorldChunkFrame withLowerScenery(Renderer3DWorldChunkFrame frame, LowerScenery layout,
 			java.util.function.IntFunction<RSModel> cloneModel) {
-		if (frame == null || sectors == null) return frame;
-		BuildingSkin.Page page = null;
+        if (frame == null || sectors == null) return frame;
+        NativeLayeredTerrainSnapshot current = nativeLayeredTerrainSnapshot;
+        if (scene != null && current != null && current.getLevel() == 0 && nativeTerrainAuthorityOnlyActive
+                && "global".equals(current.getWorldSpace())
+                && UpperWorld.INSTANCE != null && UpperWorld.INSTANCE.revision.equals(current.getManifestSha256())) {
+            int ground = -getElevation(playerX,playerZ);
+            exteriors.sightline(playerX,ground-64,playerZ,scene.viewX(),scene.viewY(),scene.viewZ(),
+                viewOriginX,viewOriginZ);
+            frame = exteriors.append(frame,focusX,focusZ,viewOriginX,viewOriginZ,Config.C_HIDE_ROOFS);
+        } else exteriors.clearView();
+        BuildingSkin.Page page = null;
 		for (Sector sector : sectors) {
 			if (sector instanceof BuildingSkin.Page) {
 				page = (BuildingSkin.Page)sector;

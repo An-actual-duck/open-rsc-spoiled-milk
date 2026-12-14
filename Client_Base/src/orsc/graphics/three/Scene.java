@@ -147,6 +147,10 @@ public final class Scene {
 	private Renderer3DTextureData[] renderer3DTextures = new Renderer3DTextureData[0];
     private final java.util.Set<Integer> rendererAnimatedTextureIntent = new java.util.HashSet<Integer>();
 	private boolean forceLegacyWorldRasterOnce;
+	int viewX() { return rot1024_off_x; }
+	int viewY() { return rot1024_off_y; }
+	int viewZ() { return rot1024_off_z; }
+
 	private int rot1024_off_x;
 	private int rot1024_off_y;
     private int rendererShadowReferenceHeight;

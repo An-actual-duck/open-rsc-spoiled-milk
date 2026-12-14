@@ -4759,7 +4759,8 @@ public final class mudclient implements Runnable {
 		if (localPlayer != null) {
             int x = midRegionBaseX + localPlayer.currentX / 128;
             int z = midRegionBaseZ + localPlayer.currentZ / 128;
-            world.lowerFocus(packetHandler.getLogicalWorldX(x), packetHandler.getLogicalWorldY(x,z));
+            world.lowerFocus(packetHandler.getLogicalWorldX(x), packetHandler.getLogicalWorldY(x,z),
+                localPlayer.currentX, localPlayer.currentZ);
         }
         return world.withLowerScenery(frame, packetHandler.lowerScenery(),
 			id -> cloneBrowserPresentationGameObject(id, BrowserPresentationCloneCache.CANONICAL));
