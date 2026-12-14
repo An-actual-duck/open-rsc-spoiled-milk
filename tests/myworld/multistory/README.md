@@ -183,3 +183,15 @@ Drop ordinary owned coins next to an owner-only NPC drop at the entrance. Check 
 With the observer at (22,472,1), place the guest at (22,478,0) and a giant three tiles away. Set the street projectile flag once per static spell (31, 32 and 40). Check draw calls after projection, then move the guest under cover at (22,472,0) and repeat. In stairs02/beam-client.log all three effects produced 39 draw submissions each in the open and zero further submissions under cover. These are render submissions, not unique animation frames. LowerViewFixture also checks a diagonal span that would cross cover between visible endpoints.
 
 The Chrome control and pilot used the same loopback server, saved character, 1920×1080 and Radeon RX 6700 XT. Compare control and pilot times and frames in browser-gameplay-spike/tower-live-02. Use direct placement every 1.92 s between levels 4 and 5 and discard the cold pair. For each of the next 20 changes take the largest gap between world submissions from 100 ms before to 1450 ms after observing the server change. With the pilot off the p50, p95 and maximum were 313, 394 and 402 ms. With it on they were 169, 199 and 231 ms. Settled p95 was 51 ms for both. This is a controlled local comparison with a moving day cycle, not a hosted benchmark. The floor handoff still interrupts rendering.
+
+## Three observers and delayed playback
+
+In a private copy, connect three viewers at (22,472,5) while a fourth client walks from (19,478,0) to (25,478,0) and back every 3.35 s. Record each lower update as LOOK tick level elapsedNanos and each lower send as SENT tick level context moveSequence playerCount npcCount dropCount sceneryCount bytes. Use -1 when scenery was unchanged. Only enable these diagnostics in a test copy.
+
+Separately put the observer behind a loopback forwarding delay, independently sampling 38–62 ms per direction, serializing at 1,000,000 bytes per second per direction and preserving byte order. Start with a clear view of the walker at zoom 2100. After drawQueuedStaticProjectiles record MOTION nanoTime currentX currentZ stepFrame hasSceneScreenAnchor sceneScreenCenterX for the first lower actor. Do not sample the anchor before projection. Make four full crossings between 19 and 25.
+
+Run from the worker with run pointing to the stairs02 evidence directory.
+
+    python3 tests/myworld/multistory/check-observers.py "$run/multi-server.log" 41 "$run/lag4-client.log"
+
+In ticks 41–115 the three lower updates together took median 0.459 ms, p95 0.872 ms and maximum 0.975 ms. This includes tracing and excludes the rest of the game tick. Total payload was 29,334 bytes including 252 movement packets. In the delayed standalone run the player traveled 24 tiles over 622 moving frames with every anchor projected and maximum displacement 6/128 of a tile per frame. An independent 66-tile run measured the same peak before projection. These are isolated small-group and simulated latency checks, not a busy town or a hosted test.
