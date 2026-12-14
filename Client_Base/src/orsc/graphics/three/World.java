@@ -4165,6 +4165,11 @@ public final class World {
 
     private int viewOriginX, viewOriginZ, playerX, playerZ;
     public void lowerFocus(int x, int z, int localX, int localZ) {
+        if (stoppedSince != 0 && (localX != stoppedX || localZ != stoppedZ)) {
+            stoppedSince = 0;
+            LowerForecast pending = forecast;
+            if (pending != null && pending.ready == null) forecast = null;
+        }
         playerX = localX;
         playerZ = localZ;
         viewOriginX = x - localX / 128;
@@ -4175,6 +4180,96 @@ public final class World {
     void lowerFocus(int x, int z) {
         focusX = x;
         focusZ = z;
+    }
+
+    // Only the immutable, filtered landscape can be predicted. Live objects,
+    // actors and page offsets always come from the arriving scene.
+    private volatile LowerForecast forecast;
+    private int stoppedX, stoppedZ;
+    private long stoppedSince;
+    private boolean checkedAscent;
+
+    private static final class LowerForecast {
+        final BuildingSkin skin;
+        volatile Renderer3DWorldChunkFrame.ChunkMesh ready;
+
+        LowerForecast(String revision, int sx, int sz, int height) {
+            skin = new BuildingSkin(revision, sx, sz, 2);
+            skin.general = true;
+            skin.ground = height;
+            skin.street = new int[144 * 144];
+        }
+
+        boolean matches(String revision, int sx, int sz, int height) {
+            return skin.sectorX == sx && skin.sectorZ == sz && skin.ground == height
+                && skin.revision.equals(revision);
+        }
+    }
+
+    // Called only after the browser has finished the required visible uploads.
+    public void predictLower(java.util.function.BooleanSupplier nearAscent) {
+        UpperWorld atlas = UpperWorld.INSTANCE;
+        if (atlas == null || !orsc.BrowserWorldStreaming.enabled() || worldEditorTerrainWasEdited
+                || WorldEditorBuildSettings.isEnabled() || !nativeTerrainAuthorityOnlyActive) return;
+        NativeLayeredTerrainSnapshot current = nativeLayeredTerrainSnapshot;
+        if (current == null || current.getLevel() != 0 || !"global".equals(current.getWorldSpace())
+                || !atlas.revision.equals(current.getManifestSha256())) return;
+        considerAscent(atlas, nearAscent, System.nanoTime());
+    }
+
+    void considerAscent(UpperWorld atlas, java.util.function.BooleanSupplier nearAscent, long now) {
+        int sx = focusX / 48, sz = focusZ / 48;
+        int height = atlas.height(1, focusX, focusZ);
+        LowerForecast last = forecast;
+        if (last != null && !last.matches(atlas.revision, sx, sz, height)) {
+            forecast = null;
+            stoppedSince = 0;
+        }
+        if (height <= 0 || !atlas.isBuilding(1, focusX, focusZ) || hasWholeOverworldTerrainPatches()) {
+            stoppedSince = 0;
+            return;
+        }
+        if (playerX != stoppedX || playerZ != stoppedZ || stoppedSince == 0) {
+            stoppedSince = now;
+            checkedAscent = false;
+            stoppedX = playerX;
+            stoppedZ = playerZ;
+            return;
+        }
+        if (checkedAscent || forecast != null || now - stoppedSince < 750_000_000L) return;
+        checkedAscent = true;
+        synchronized (lowerMeshLock) {
+            if (retainedSkin != null && retainedSkin.general && retainedSkin.sectorX == sx
+                    && retainedSkin.sectorZ == sz && retainedSkin.ground == height
+                    && retainedSkin.revision.equals(atlas.revision) && lowerMeshes[1] != null) return;
+        }
+        if (!nearAscent.getAsBoolean()) return;
+        LowerForecast next = new LowerForecast(atlas.revision, sx, sz, height);
+        forecast = next;
+        sectorPreloadExecutor.execute(() -> {
+            if (forecast != next) return;
+            TerrainPredictionSlice slice = new TerrainPredictionSlice(() -> forecast != next);
+            try {
+                addStory(next.skin, 0, 1, false, slice);
+                slice.checkpoint();
+                next.ready = buildLowerMesh(next.skin, 1, 1, null, slice);
+            } catch (CancellationException superseded) {
+                // An incomplete forecast is never published or waited on.
+            }
+        });
+    }
+
+    private void adoptForecast(String revision, int sx, int sz, int height, int level) {
+        LowerForecast candidate = forecast;
+        forecast = null;
+        if (level != 1 || candidate == null || !candidate.matches(revision, sx, sz, height)
+                || worldEditorTerrainWasEdited || hasWholeOverworldTerrainPatches()) return;
+        Renderer3DWorldChunkFrame.ChunkMesh ready = candidate.ready;
+        if (ready == null) return;
+        synchronized (lowerMeshLock) {
+            resetLowerMeshes(candidate.skin);
+            lowerMeshes[1] = ready;
+        }
     }
 
     // Logical floor height belongs to the connected landing, not the sector.
@@ -4192,6 +4287,7 @@ public final class World {
             sx = skin.sectorX;
             sz = skin.sectorZ;
         }
+        adoptForecast(atlas.revision, sx, sz, height, tag.level);
         int dx = tag.dx + (sx-tag.skin.sectorX)*48;
         int dz = tag.dz + (sz-tag.skin.sectorZ)*48;
         if (skin == null || skin.sectorX != sx || skin.sectorZ != sz || activeLower.level != tag.level
@@ -4226,6 +4322,10 @@ public final class World {
     }
 
     void addStory(BuildingSkin skin, int story, int level, boolean exterior) {
+        addStory(skin, story, level, exterior, null);
+    }
+
+    private void addStory(BuildingSkin skin, int story, int level, boolean exterior, TerrainPredictionSlice slice) {
         UpperWorld atlas = UpperWorld.INSTANCE;
         int ox = (skin.sectorX-1)*48, oz = (skin.sectorZ-1)*48;
         Sector[] window = atlas.window(story,skin.sectorX,skin.sectorZ);
@@ -4256,12 +4356,15 @@ public final class World {
                 new int[]{a+128,-y,b, a,-y,b, a,-y,b+128, a+128,-y,b+128},0,1));
         }
         if (story == 0) {
-            TerrainModelInput input = buildTerrainModelInput(0,skin.sectorX,skin.sectorZ,window);
+            TerrainModelInput input = buildTerrainModelInput(0,skin.sectorX,skin.sectorZ,window,slice);
             WorldGpuChunkMeshBuilder sink = new WorldGpuChunkMeshBuilder(0,skin.sectorX,skin.sectorZ,0,0,false);
             sink.landscape = skin;
             sink.landscapeThrough = level;
-            for (TerrainTileFaceInput tile : input.tileFaces)
+            int tiles = 0;
+            for (TerrainTileFaceInput tile : input.tileFaces) {
+                if (slice != null && (++tiles & 127) == 0) slice.checkpoint();
                 if (touchesOpen(open,tile.x,tile.z)) addTerrainTileGpuFaces(sink,input,tile,-6144,-6144);
+            }
         }
         for (WallSegmentInput segment : buildWallModelInput(window,base).segments) {
             int[] v = segment.vertexCoords;
@@ -4309,7 +4412,11 @@ public final class World {
             exteriors.sightline(playerX,ground-64,playerZ,scene.viewX(),scene.viewY(),scene.viewZ(),
                 viewOriginX,viewOriginZ);
             frame = exteriors.append(frame,focusX,focusZ,viewOriginX,viewOriginZ,Config.C_HIDE_ROOFS);
-        } else exteriors.clearView();
+        } else {
+            stoppedSince = 0;
+            if (current == null || current.getLevel() != 1 || !"global".equals(current.getWorldSpace())) forecast = null;
+            exteriors.clearView();
+        }
         BuildingSkin.Page page = null;
 		for (Sector sector : sectors) {
 			if (sector instanceof BuildingSkin.Page) {
@@ -4364,36 +4471,48 @@ public final class World {
 		}
 	}
 
+	private void resetLowerMeshes(BuildingSkin skin) {
+		lowerMeshes = new Renderer3DWorldChunkFrame.ChunkMesh[skin.top + 1];
+		lowerScenery = new Renderer3DWorldChunkFrame.ChunkMesh[skin.top + 1][LowerScenery.CELLS];
+		lowerLayouts = new LowerScenery[skin.top + 1];
+		lastLowerInput = lastLowerOutput = null;
+		retainedSkin = skin;
+	}
+
+	private Renderer3DWorldChunkFrame.ChunkMesh buildLowerMesh(BuildingSkin skin, int level,
+			int plane, boolean[] holes, TerrainPredictionSlice slice) {
+		WorldGpuChunkMeshBuilder builder = new WorldGpuChunkMeshBuilder(
+			plane, skin.sectorX + ACTIVE_SECTION_ORIGIN_OFFSET, skin.sectorZ + ACTIVE_SECTION_ORIGIN_OFFSET,
+			skin.sectorX * SECTION_SIZE * 128, skin.sectorZ * SECTION_SIZE * 128, false);
+		int offset = skin.datum(level);
+		int faces = 0;
+		for (BuildingSkin.Face face : skin.faces) {
+			if (slice != null && (++faces & 127) == 0) slice.checkpoint();
+			if (face.story >= level || face.through < level) continue;
+			int[] xyz = face.xyz.clone();
+			for (int i = 1; i < xyz.length; i += 3) xyz[i] += offset;
+			builder.addFace(Renderer3DModelKind.WALL, face.material, face.front, face.back,
+				xyz, face.lights, face.blend, face.strength, face.variation, face.start, face.scale);
+		}
+		// Close oblique sight lines at the column boundary without adding
+		// hidden rooms, collision or interactive scenery to this floor.
+		int shade = GenUtil.colorToResource(56, 48, 40);
+		if (!skin.general) BuildingSkin.openingEdges(holes, skin.rise, xyz ->
+			builder.addFace(Renderer3DModelKind.WALL, Renderer3DMaterialFamily.WALL,
+				Scene.TRANSPARENT, shade, xyz, null));
+		if (slice != null) slice.checkpoint();
+		WorldGpuChunkMesh built = builder.build();
+		if (slice != null) slice.checkpoint();
+		return built.toRenderer3DWorldChunkMesh();
+	}
+
 	Renderer3DWorldChunkFrame.ChunkMesh lowerPresentation(BuildingSkin.Page page, int plane) {
 		synchronized (lowerMeshLock) {
 			BuildingSkin skin = page.skin;
-			if (retainedSkin != skin) {
-				lowerMeshes = new Renderer3DWorldChunkFrame.ChunkMesh[skin.top + 1];
-				lowerScenery = new Renderer3DWorldChunkFrame.ChunkMesh[skin.top + 1][LowerScenery.CELLS];
-				lowerLayouts = new LowerScenery[skin.top + 1];
-				lastLowerInput = lastLowerOutput = null;
-				retainedSkin = skin;
-			}
+			if (retainedSkin != skin) resetLowerMeshes(skin);
 			Renderer3DWorldChunkFrame.ChunkMesh mesh = lowerMeshes[page.level];
 			if (mesh == null || mesh.getPlane() != plane) {
-				WorldGpuChunkMeshBuilder builder = new WorldGpuChunkMeshBuilder(
-					plane, skin.sectorX + ACTIVE_SECTION_ORIGIN_OFFSET, skin.sectorZ + ACTIVE_SECTION_ORIGIN_OFFSET,
-					skin.sectorX * SECTION_SIZE * 128, skin.sectorZ * SECTION_SIZE * 128, false);
-				int offset = skin.datum(page.level);
-				for (BuildingSkin.Face face : skin.faces) {
-					if (face.story >= page.level || face.through < page.level) continue;
-					int[] xyz = face.xyz.clone();
-					for (int i = 1; i < xyz.length; i += 3) xyz[i] += offset;
-					builder.addFace(Renderer3DModelKind.WALL, face.material, face.front, face.back,
-						xyz, face.lights, face.blend, face.strength, face.variation, face.start, face.scale);
-				}
-				// Close oblique sight lines at the column boundary without adding
-				// hidden rooms, collision or interactive scenery to this floor.
-				int shade = GenUtil.colorToResource(56, 48, 40);
-				if (!skin.general) BuildingSkin.openingEdges(page.holes, skin.rise, xyz ->
-					builder.addFace(Renderer3DModelKind.WALL, Renderer3DMaterialFamily.WALL,
-						Scene.TRANSPARENT, shade, xyz, null));
-				mesh = builder.build().toRenderer3DWorldChunkMesh();
+				mesh = buildLowerMesh(skin, page.level, plane, page.holes, null);
 			}
 			return lowerMeshes[page.level] = mesh.rebasePresentation(
 				page.dx * 128 - mesh.getVertexOffsetX(), page.dz * 128 - mesh.getVertexOffsetZ());
@@ -4566,12 +4685,17 @@ public final class World {
 
 	/** CheerpJ can schedule another Java task while this background builder is asleep. */
 	private static final class TerrainPredictionSlice {
+		private final java.util.function.BooleanSupplier cancelled;
 		private long lastYield = System.nanoTime();
 
+		TerrainPredictionSlice() { this(null); }
+		TerrainPredictionSlice(java.util.function.BooleanSupplier cancelled) { this.cancelled = cancelled; }
+
 		private void checkpoint() {
-			if (System.nanoTime() - lastYield < 8_000_000L) return;
+			if (cancelled != null && cancelled.getAsBoolean()) throw new CancellationException();
+			if (System.nanoTime() - lastYield < (cancelled == null ? 8_000_000L : 2_000_000L)) return;
 			try {
-				Thread.sleep(1L);
+				Thread.sleep(cancelled == null ? 1L : 10L);
 			} catch (InterruptedException interrupted) {
 				Thread.currentThread().interrupt();
 				throw new CancellationException("Terrain preparation was superseded");

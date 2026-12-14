@@ -31587,6 +31587,25 @@ public final class mudclient implements Runnable {
 		this.layeredScenePresentationLatch.reset();
 	}
 
+	void prepareNearbyLowerView() {
+		if (LowerView.ENABLED && world != null && localPlayer != null && isRenderer3DWorldReady())
+			world.predictLower(this::nearAscent);
+	}
+
+	private boolean nearAscent() {
+		int x = localPlayer.currentX / 128, z = localPlayer.currentZ / 128;
+		for (int i = 0; i < getGameObjectInstanceCount(); i++) {
+			if (Math.abs(getGameObjectInstanceX(i) - x) > 5 || Math.abs(getGameObjectInstanceZ(i) - z) > 5) continue;
+			GameObjectDef def = EntityHandler.getObjectDef(getGameObjectInstanceID(i));
+			if (def != null && (ascends(def.getCommand1()) || ascends(def.getCommand2()))) return true;
+		}
+		return false;
+	}
+
+	private static boolean ascends(String command) {
+		return "Climb-Up".equalsIgnoreCase(command) || "Go up".equalsIgnoreCase(command);
+	}
+
 	public List<Renderer3DWorldChunkFrame.ChunkMesh> getPreparedTerrainMeshes(boolean includeCenter) {
 		return packetHandler.getPreparedTerrainMeshes(includeCenter);
 	}

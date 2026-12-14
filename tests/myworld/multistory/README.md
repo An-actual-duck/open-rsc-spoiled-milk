@@ -293,3 +293,17 @@ Use the paired atlas and client classpath from the sector sweep. Compile UpperWo
     cmp "$ex/false.signatures" "$ex/true.signatures"
 
 Compare triangle counts, storage signatures and presentation signatures for each independent landing. A single differing row should identify the sector and level to investigate.
+
+## First ascent from the street
+
+Compile AscentFixture with the same paired atlas and client as UpperWorldFixture.
+
+    javac -proc:none -cp "$cp" -d "$ex/test" tests/myworld/multistory/AscentFixture.java
+    java -Xmx1g -Djava.awt.headless=true -Dspoiledmilk.lowerViewPilot=true \
+        -Dspoiledmilk.browserWorldStreaming=true -cp "$ex/test:$cp" orsc.graphics.three.AscentFixture
+
+The test holds the sector preload queue while the player moves or climbs. The normal path must build the correct landing immediately. Releasing the queue must leave both cancelled candidates unpublished. It also tests a wrong-sector candidate, a matching arrival, the destination coverage mask and equality with a cold mesh.
+
+For timing, leave the character still on the ground near each upward object after the world becomes playable. Wait at least five seconds before the first climb. Record a separate immediate climb if testing the fallback. Record the ground frames too. Look for hitches during the rest period, including clicks or camera turns before climbing. A town transfer may still upload a wider street view several seconds after arrival. Compare upload counters before attributing such a gap to background preparation.
+
+The candidate only contains the filtered static landscape. Never use it as the active street draw, as collision, or as an observer subscription. Check that the observer starts only on actual ascent and ends on descent.
