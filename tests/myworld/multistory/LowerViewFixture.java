@@ -96,6 +96,13 @@ public final class LowerViewFixture {
     }
 
     private static void verify() throws Exception {
+        LowerView.Opening gap = (x, z) -> x != 1 || z != 0;
+        check(LowerView.exposedSpan(32, 192, 292, 192, gap), "open beam rejected");
+        check(LowerView.exposedSpan(128, 255, 128, 128, gap), "single tile beam");
+        check(!LowerView.exposedSpan(64, 64, 340, 64, gap), "horizontal cover");
+        check(!LowerView.exposedSpan(320, 320, 64, 64, gap), "diagonal corner");
+        check(!LowerView.exposedSpan(127, 126, 130, 130, gap), "partial step corner");
+        check(!LowerView.exposedSpan(128, 128, 128, 127, gap), "negative boundary");
         for (String name : new String[]{"loadProjectiles", "loadNpcDefinitions1", "loadItemDefinitions", "loadGameObjectDefinitionsA"}) {
             Method load = EntityHandler.class.getDeclaredMethod(name);
             load.setAccessible(true);

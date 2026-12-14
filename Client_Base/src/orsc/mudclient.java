@@ -10867,7 +10867,6 @@ public final class mudclient implements Runnable {
 						}
 					}
 
-					if (LowerView.ENABLED) drawLowerStreet();
 					this.queuedStaticProjectileCount = 0;
 					for (centerX = 0; centerX < this.playerCount; ++centerX) {
 						ORSCharacter var3 = this.players[centerX];
@@ -10967,6 +10966,8 @@ public final class mudclient implements Runnable {
 						}
 					}
 
+					// Give active-floor effects first use of the bounded beam queue.
+					if (LowerView.ENABLED) drawLowerStreet();
 					updateNpcOverlapVisualOffsets();
 
 					for (centerX = 0; this.npcCount > centerX; ++centerX) {
@@ -13420,6 +13421,7 @@ public final class mudclient implements Runnable {
 		if (!world.hasLowerStreet(level)) return;
 		for (int i = 0; i < count; i++) {
 			ORSCharacter a = packetHandler.lowerView.get(i);
+			a.hasSceneScreenAnchor = false;
 			int sx = a.currentX - originX * 128, sz = a.currentZ - originZ * 128;
 			if (!canDrawWorldSpriteAtLocalPixel(sx, sz)) continue;
 			if (a.currentZ < 475 * 128 && !world.isLowerViewOpening(sx >> 7, sz >> 7)) continue;
@@ -13496,6 +13498,14 @@ public final class mudclient implements Runnable {
 		int range = victim.visibleProjectileRange(projectileMaxRange);
 		if (caster == null || range < 0) return;
 		SpriteDef art = victim.incomingProjectileSprite;
+		if (ProjectileStaticAnimationCatalog.getDefinition(art.id) != null) {
+			// The standard beam renderer uses the two actors' projected anchors.
+			// It draws a continuous overlay, so reject any span crossing cover.
+			if (LowerView.exposedSpan(caster.currentX - ox * 128, caster.currentZ - oz * 128,
+					victim.currentX - ox * 128, victim.currentZ - oz * 128, world::isLowerViewOpening))
+				queueStaticProjectile(art, caster, victim, range, 0, 0);
+			return;
+		}
 		int x = getProjectileTravelCoordinate(art, caster.currentX, victim.currentX, range) - ox * 128;
 		int z = getProjectileTravelCoordinate(art, caster.currentZ, victim.currentZ, range) - oz * 128;
 		if (!canDrawWorldSpriteAtLocalPixel(x, z) || !world.isLowerViewOpening(x >> 7, z >> 7)) return;

@@ -249,6 +249,29 @@ final class LowerView {
         }
     }
 
+    interface Opening {
+        boolean visible(int tileX, int tileZ);
+    }
+
+    // Walk the grid at the exact boundary crossings. Sampling at fixed intervals
+    // can miss a covered corner when either actor is partway through a step.
+    static boolean exposedSpan(int x, int z, int endX, int endZ, Opening opening) {
+        int u = x >> 7, v = z >> 7;
+        int sx = Integer.compare(endX, x), sz = Integer.compare(endZ, z);
+        long dx = Math.abs((long)endX - x), dz = Math.abs((long)endZ - z);
+        long nextX = sx > 0 ? 128 - (x & 127) : x & 127;
+        long nextZ = sz > 0 ? 128 - (z & 127) : z & 127;
+        while (opening.visible(u, v)) {
+            boolean moreX = u != (endX >> 7), moreZ = v != (endZ >> 7);
+            if (!moreX && !moreZ) return true;
+            int first = !moreX ? 1 : !moreZ ? -1 : Long.compare(nextX * dz, nextZ * dx);
+            if (first == 0 && (!opening.visible(u + sx, v) || !opening.visible(u, v + sz))) return false;
+            if (first <= 0) { u += sx; nextX += 128; }
+            if (first >= 0) { v += sz; nextZ += 128; }
+        }
+        return false;
+    }
+
     private static boolean validTile(int x, int z, int story, int floor) {
         if (story >= floor || x >= 48 || z < 432 || z > 494) return false;
         return z < 475 || (story == 0 && x >= 1 && x <= 46 && (z >= 477 || (x >= 11 && x <= 33)));
