@@ -485,6 +485,10 @@ public final class World {
         return BuildingSkin.covers(nativeLayeredTerrainSnapshot, logicalX, logicalZ);
     }
 
+    public static boolean isBuildingLanding(NativeLayeredTerrainSnapshot snapshot) {
+        return BuildingSkin.ownsLanding(snapshot);
+    }
+
     public NativeLayeredTerrainSnapshot getWholeOverworldSourceSnapshot(){return nativeLayeredTerrainSnapshot;}
     public long getWholeOverworldSourceRevision(){return worldEditorTerrainRevision.get();}
     public NativeLayeredTerrainSnapshot getSurfacePresentationTerrainBasis() { return symmetricNativeLayeredTerrainVisualSnapshot; }

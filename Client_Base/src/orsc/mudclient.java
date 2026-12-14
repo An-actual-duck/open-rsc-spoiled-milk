@@ -4782,7 +4782,7 @@ public final class mudclient implements Runnable {
 			pendingDistantScenery = null;
 		}
 		List<ResidentObjectChunkInput> objectInputs = buildResidentObjectChunkInputs(baseFrame);
-		restoreBrowserFloorScenery();
+		if (!objectInputs.isEmpty()) restoreBrowserFloorScenery();
         if(orsc.graphics.three.WholeOverworldZoneRegistry.isEnabled())captureWholeOverworldObjectCells(objectInputs);
 		long inputNanos = System.nanoTime() - inputStartNanos;
 		boolean traceHandoffScenery = BrowserRegionHandoffTrace.ENABLED
@@ -5923,12 +5923,12 @@ public final class mudclient implements Runnable {
 		ResidentObjectChunkBuildResult built = buildResidentObjectChunkMeshMeasured(input);
 		if (built.chunk == null) return built;
 		built.chunk.markResidentFishingPose();
-		long bytes = residentFishingPoseCost(built.chunk);
+		long bytes = estimateObjectMeshBytes(built.chunk);
 		long byteLimit = 12L * 1024 * 1024;
 		if (bytes <= byteLimit) {
 			Iterator<ResidentFishingPose> oldest = residentFishingPoses.values().iterator();
 			while (residentFishingPoses.size() >= 96 || residentFishingPoseBytes + bytes > byteLimit) {
-				residentFishingPoseBytes -= residentFishingPoseCost(oldest.next().mesh);
+				residentFishingPoseBytes -= estimateObjectMeshBytes(oldest.next().mesh);
 				oldest.remove();
 			}
 			residentFishingPoses.put(key, new ResidentFishingPose(built.chunk, input.baseX, input.baseZ));
@@ -5937,7 +5937,7 @@ public final class mudclient implements Runnable {
 		return built;
 	}
 
-	private static long residentFishingPoseCost(Renderer3DWorldChunkFrame.ChunkMesh mesh) {
+	private static long estimateObjectMeshBytes(Renderer3DWorldChunkFrame.ChunkMesh mesh) {
 		return 128L * mesh.getVertexCount() + 32L * mesh.getTriangleCount();
 	}
 
@@ -6098,8 +6098,39 @@ public final class mudclient implements Runnable {
 		this.cachedResidentObjectChunkViewBaseZ = Integer.MIN_VALUE;
 	}
 
+	// Only carry immutable draw cells across a stair trip. Live objects, picking
+	// and collision always come from the destination's authoritative scene.
+	private final Map<String, Map<Long, ResidentObjectChunkCacheEntry>> upperFloorCells = new LinkedHashMap<>();
+	private Map<Long, ResidentObjectChunkCacheEntry> returningFloor;
+	private String returningScope;
+	private static final long UPPER_FLOOR_BYTES = 32L * 1024 * 1024;
+
+	private void rememberUpperFloor(String scope) {
+		Map<Long, ResidentObjectChunkCacheEntry> cells = new HashMap<>();
+		copyStaticFloorCells(cells);
+		if (cells.isEmpty()) return;
+		upperFloorCells.remove(scope);
+		upperFloorCells.put(scope, cells);
+		long bytes = 0;
+		for (Map<Long, ResidentObjectChunkCacheEntry> floor : upperFloorCells.values())
+			for (ResidentObjectChunkCacheEntry entry : floor.values()) bytes += estimateObjectMeshBytes(entry.chunk);
+		Iterator<Map<Long, ResidentObjectChunkCacheEntry>> oldest = upperFloorCells.values().iterator();
+		while (bytes > UPPER_FLOOR_BYTES || upperFloorCells.size() > 5) {
+			for (ResidentObjectChunkCacheEntry entry : oldest.next().values()) bytes -= estimateObjectMeshBytes(entry.chunk);
+			oldest.remove();
+		}
+	}
+
+	private void copyStaticFloorCells(Map<Long, ResidentObjectChunkCacheEntry> cells) {
+		for (Long key : cachedResidentObjectChunkCurrentViewCells) {
+			ResidentObjectChunkCacheEntry entry = cachedResidentObjectChunks.get(key);
+			if (entry != null && entry.chunk.getChunkRole() == Renderer3DWorldChunkFrame.CHUNK_ROLE_STATIC_OBJECTS)
+				cells.put(key, entry);
+		}
+	}
+
 	void retainBrowserFloorScenery(NativeLayeredTerrainSnapshot destination) {
-		if (!BrowserWorldStreaming.enabled() || world == null) return;
+		if (world == null || (!BrowserWorldStreaming.enabled() && !LowerView.ENABLED)) return;
 		NativeLayeredTerrainSnapshot current = world.getWholeOverworldSourceSnapshot();
 		if (current == null || destination == null || WorldEditorBuildSettings.isEnabled() || world.hasWholeOverworldTerrainPatches()
 			|| !current.packageIdentity().equals(destination.packageIdentity())
@@ -6107,31 +6138,46 @@ public final class mudclient implements Runnable {
 			clearBrowserFloorScenery();
 			return;
 		}
-		if (current.getLevel() != 0 || destination.getLevel() == 0) return;
-		clearBrowserFloorScenery();
+		boolean tower = LowerView.ENABLED && World.isBuildingLanding(current) && World.isBuildingLanding(destination);
+		if (!tower) upperFloorCells.clear();
+		// Take the arriving floor out of the inactive budget before saving the
+		// departing one. Otherwise two large adjacent floors evict each other.
+		returningScope = tower ? destination.scopeIdentity() : null;
+		returningFloor = tower ? upperFloorCells.remove(returningScope) : null;
+		if (tower && current.getLevel() > 0) rememberUpperFloor(current.scopeIdentity());
+		if (current.getLevel() != 0 || destination.getLevel() == 0 || !BrowserWorldStreaming.enabled()) return;
+		retainedFloorScenery.clear();
 		retainedFloorSceneryScope = current.scopeIdentity();
-		for (Long key : cachedResidentObjectChunkCurrentViewCells) {
-			ResidentObjectChunkCacheEntry entry = cachedResidentObjectChunks.get(key);
-			if (entry != null && entry.chunk.getChunkRole() == Renderer3DWorldChunkFrame.CHUNK_ROLE_STATIC_OBJECTS) {
-				retainedFloorScenery.put(key, entry);
-			}
-		}
+		copyStaticFloorCells(retainedFloorScenery);
 	}
 
 	private void restoreBrowserFloorScenery() {
-		if (retainedFloorSceneryScope == null || !isRenderer3DWorldReady()) return;
+		if ((retainedFloorSceneryScope == null && returningFloor == null) || !isRenderer3DWorldReady()) return;
 		NativeLayeredTerrainSnapshot current = world.getWholeOverworldSourceSnapshot();
-		if (current == null || current.getLevel() != 0) return;
-		if (!WorldEditorBuildSettings.isEnabled() && !world.hasWholeOverworldTerrainPatches()
-			&& retainedFloorSceneryScope.equals(current.scopeIdentity())) {
-			// The normal cache lookup still validates each cell against the current
-			// authoritative scenery and elevation. Only immutable draw meshes are retained.
-			retainedFloorScenery.forEach(cachedResidentObjectChunks::putIfAbsent);
+		if (current == null) return;
+		if (WorldEditorBuildSettings.isEnabled() || world.hasWholeOverworldTerrainPatches()) {
+			clearBrowserFloorScenery();
+			return;
 		}
-		clearBrowserFloorScenery();
+		// Normal cache lookup still validates each cell against current scenery
+		// and elevation. In particular a door may have changed while upstairs.
+		if (returningFloor != null) {
+			if (current.scopeIdentity().equals(returningScope))
+				returningFloor.forEach(cachedResidentObjectChunks::putIfAbsent);
+			returningFloor = null;
+			returningScope = null;
+		}
+		if (current.getLevel() != 0) return;
+		if (current.scopeIdentity().equals(retainedFloorSceneryScope))
+			retainedFloorScenery.forEach(cachedResidentObjectChunks::putIfAbsent);
+		retainedFloorSceneryScope = null;
+		retainedFloorScenery.clear();
 	}
 
 	void clearBrowserFloorScenery() {
+		returningFloor = null;
+		returningScope = null;
+		upperFloorCells.clear();
 		retainedFloorSceneryScope = null;
 		retainedFloorScenery.clear();
 	}
@@ -31667,6 +31713,12 @@ public final class mudclient implements Runnable {
 		if (legacyPlane < 0 || legacyPlane > 3) {
 			throw new IllegalArgumentException(
 				"Unsupported layered scene compatibility plane: " + legacyPlane);
+		}
+		// Horizontal streaming can leave the building without a scope change.
+		if ((!upperFloorCells.isEmpty() || returningFloor != null) && !World.isBuildingLanding(nativeTerrainSnapshot)) {
+			upperFloorCells.clear();
+			returningFloor = null;
+			returningScope = null;
 		}
 		if (scopeChanged) {
             if (this.getScene() != null) this.getScene().advanceRendererShadowContext();
