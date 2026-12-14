@@ -1078,6 +1078,19 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 					builder.writeInt(view.tick);
 					builder.writeShort(view.tickMillis);
 					builder.writeByte((byte) view.level);
+					if (view.tickMillis == 0) {
+						builder.writeShort(view.moveSequence);
+						builder.writeByte((byte) view.actors.size());
+						for (LowerViewStruct.Actor a : view.actors) {
+							builder.writeInt(a.key);
+							builder.writeShort(a.x);
+							builder.writeShort(a.z);
+							builder.writeByte((byte) a.story);
+							builder.writeByte((byte) a.direction);
+							builder.writeShort(a.walkMillis);
+						}
+						break;
+					}
 					builder.writeByte((byte) view.actors.size());
 					builder.writeByte((byte) view.npcs.size());
 					builder.writeByte((byte) view.drops.size());
@@ -1091,6 +1104,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						builder.writeShort(a.heldLayer);
 						builder.writeByte((byte) a.sourceSlot);
 						builder.writeByte((byte) a.projectile);
+						builder.writeShort(a.walkMillis);
 						builder.writeByte((byte) a.hair);
 						builder.writeByte((byte) a.top);
 						builder.writeByte((byte) a.bottom);
@@ -1106,6 +1120,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						builder.writeShort(a.heldLayer);
 						builder.writeByte((byte) a.sourceSlot);
 						builder.writeByte((byte) a.projectile);
+						builder.writeShort(a.walkMillis);
 						builder.writeShort(a.appearance);
 					}
 					for (LowerViewStruct.Drop drop : view.drops) {

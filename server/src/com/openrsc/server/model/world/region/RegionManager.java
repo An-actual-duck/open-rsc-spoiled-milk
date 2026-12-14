@@ -3908,17 +3908,40 @@ public class RegionManager {
 	private volatile TowerOpenings towerOpenings;
 
 	// A projection for the private tower preview. Never insert these actors into ViewArea.
-	public void visitTowerStreet(Player observer, java.util.function.Consumer<Entity> visitor) {
-		WorldLocation eye = observer.getWorldLocation();
+	private TowerOpenings towerOpeningsFor(WorldLocation eye) {
 		WorldCoordinate pos = eye.getCoordinate();
 		if (!isLayeredSpatialRuntimeAuthorityEnabled() || !"global".equals(eye.getWorldSpace().getValue())
 			|| pos.getLevel() < 1 || pos.getLevel() > 5 || pos.getX() < 2 || pos.getX() > 42
-			|| pos.getY() < 432 || pos.getY() > 476) return;
+			|| pos.getY() < 432 || pos.getY() > 476) return null;
 		NativeLayeredWorldPackage source = findNativeLayeredWorldPackage(eye).orElse(null);
 		if (source == null || !source.getManifestSha256().equals(
-				"7e2729e5a56b51519279267a9219a9e44fc09d3c3abcb953389ea274e3814674")) return;
+				"7e2729e5a56b51519279267a9219a9e44fc09d3c3abcb953389ea274e3814674")) return null;
 		TowerOpenings openings = towerOpenings;
 		if (openings == null || openings.source != source) towerOpenings = openings = new TowerOpenings(source);
+		return openings;
+	}
+
+	// Same visibility bounds as the full roster, without scanning every region on each movement poll.
+	public boolean towerStepVisible(Player observer, Mob mob) {
+		WorldLocation eye = observer.getWorldLocation(), location = mob.getWorldLocation();
+		TowerOpenings openings = towerOpeningsFor(eye);
+		if (openings == null || mob.isRemoved() || !eye.getWorldSpace().equals(location.getWorldSpace())) return false;
+		WorldCoordinate pos = eye.getCoordinate(), point = location.getCoordinate();
+		int x = point.getX(), y = point.getY();
+		if (Math.abs(pos.getX() - x) > 16 || Math.abs(pos.getY() - y) > 22) return false;
+		return openings.visible(pos.getLevel(), x, y, point.getLevel())
+			|| (point.getLevel() == 0 && streetTile(x, y));
+	}
+
+	private static boolean streetTile(int x, int y) {
+		return x >= 1 && x <= 46 && y >= 475 && y <= 494 && (y >= 477 || (x >= 11 && x <= 33));
+	}
+
+	public void visitTowerStreet(Player observer, java.util.function.Consumer<Entity> visitor) {
+		WorldLocation eye = observer.getWorldLocation();
+		WorldCoordinate pos = eye.getCoordinate();
+		TowerOpenings openings = towerOpeningsFor(eye);
+		if (openings == null) return;
 		for (WorldRegionWindow window : openings.windows(pos.getLevel())) {
 			for (Entity e : layeredSpatialEntityIndex.snapshot(window).getEntities()) {
 				if (e == observer || e.isRemoved()) continue;
@@ -3958,7 +3981,7 @@ public class RegionManager {
 				continue;
 			}
 			// Reviewed open columns only. The two stair turrets cover the ends of rows 475 and 476.
-			if (x < 1 || x > 46 || y < 475 || y > 494 || (y < 477 && (x < 11 || x > 33))
+			if (!streetTile(x, y)
 					|| Math.abs(pos.getX() - x) > 16 || y - pos.getY() > 22) continue;
 			visitor.accept(e);
 		}

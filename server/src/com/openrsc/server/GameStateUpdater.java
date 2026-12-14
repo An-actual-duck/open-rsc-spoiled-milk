@@ -269,7 +269,7 @@ public final class GameStateUpdater {
 		final java.util.IdentityHashMap<Mob, Integer> keys = new java.util.IdentityHashMap<>();
 		int next = 1;
 		boolean sentDrops;
-		int context, sceneryTick;
+		int context, sceneryTick, sampleTick, moveSequence;
 		int[] scenery;
 		final int[] work = new int[LowerViewStruct.MAX_SCENERY];
 		int used;
@@ -294,6 +294,52 @@ public final class GameStateUpdater {
 			}
 			sample.scenery = java.util.Arrays.copyOf(work, used);
 		}
+	}
+
+	private boolean lowerActorVisible(Player viewer, Mob mob) {
+		if (mob.isTeleporting() || mob.isUnregistering()) return false;
+		if (mob instanceof Npc) return npcAppearanceVisible(viewer, (Npc)mob);
+		Player other = (Player)mob;
+		return other.loggedIn() && other.getPossessing() == null && !other.stateIsInvisible() && !other.isInvisibleTo(viewer);
+	}
+
+	private static void lowerPosition(LowerViewStruct.Actor actor, Mob mob) {
+		com.openrsc.server.model.world.coordinate.WorldCoordinate point = mob.getWorldLocation().getCoordinate();
+		actor.x = point.getX();
+		actor.z = point.getY();
+		actor.story = point.getLevel();
+		actor.direction = mob.getSprite() & 15;
+		actor.walkMillis = Math.max(1, Math.min(2000, mob.getWalkingTick()));
+	}
+
+	private boolean sendLowerSteps(Player viewer, List<Player> players, List<Npc> npcs) {
+		LowerState state = viewer.getAttribute(LOWER_STATE, null);
+		if (state == null || state.keys.isEmpty() || !viewer.isLoggedIn() || viewer.isTeleporting()
+				|| !hasEstablishedLayeredSceneContext(viewer) || !usesWorldStreaming(viewer)
+				|| state.context != requireLayeredSceneContextSequence(viewer)
+				|| !viewer.getChannel().attr(com.openrsc.server.net.RSCConnectionHandler.attachment).get().lowerView) return false;
+		LowerViewStruct delta = null;
+		for (int pass = 0; pass < 2; pass++) {
+			List<? extends Mob> moved = pass == 0 ? players : npcs;
+			for (Mob mob : moved) {
+				Integer key = state.keys.get(mob);
+				if (key == null) continue;
+				if (delta == null) {
+					delta = new LowerViewStruct();
+					delta.context = state.context;
+					delta.tick = state.sampleTick;
+					delta.level = viewer.getWorldLocation().getCoordinate().getLevel();
+					delta.moveSequence = ++state.moveSequence;
+				}
+				LowerViewStruct.Actor step = new LowerViewStruct.Actor();
+				step.key = key;
+				if (lowerActorVisible(viewer, mob) && viewer.getWorld().getRegionManager().towerStepVisible(viewer, mob))
+					lowerPosition(step, mob);
+				else state.keys.remove(mob); // Zero duration withdraws the key without sending hidden coordinates.
+				delta.actors.add(step);
+			}
+		}
+		return delta != null && tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, delta, viewer);
 	}
 
 	private void updateLowerView(Player viewer) {
@@ -335,22 +381,13 @@ public final class GameStateUpdater {
 				return;
 			}
 			Mob mob = (Mob)entity;
-			if (mob.isTeleporting() || mob.isUnregistering()) return;
-			if (mob instanceof Npc) {
-				if (sample.npcs.size() >= LowerViewStruct.LIMIT || !npcAppearanceVisible(viewer, (Npc)mob)) return;
-			} else {
-				Player player = (Player)mob;
-				if (sample.actors.size() >= LowerViewStruct.LIMIT || !player.loggedIn()
-						|| player.getPossessing() != null || player.stateIsInvisible() || player.isInvisibleTo(viewer)) return;
-			}
+			if ((mob instanceof Npc ? sample.npcs : sample.actors).size() >= LowerViewStruct.LIMIT
+					|| !lowerActorVisible(viewer, mob)) return;
 			LowerViewStruct.Actor actor = new LowerViewStruct.Actor();
 			Integer key = state.keys.get(mob);
 			actor.key = key == null ? state.next++ : key;
 			present.put(mob, actor.key);
-			actor.x = mob.getWorldLocation().getCoordinate().getX();
-			actor.z = mob.getWorldLocation().getCoordinate().getY();
-			actor.story = mob.getWorldLocation().getCoordinate().getLevel();
-			actor.direction = mob.getSprite() & 15;
+			lowerPosition(actor, mob);
 			visuals.put(mob, actor);
 			if (mob.getUpdateFlags().hasCombatEffect()) {
 				for (CombatEffect effect : mob.getUpdateFlags().getCombatEffects()) {
@@ -401,6 +438,8 @@ public final class GameStateUpdater {
 		if (present.isEmpty() && state.keys.isEmpty() && sample.drops.isEmpty()
 				&& !state.sentDrops && sample.scenery == null) return;
 		if (tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, sample, viewer)) {
+			state.sampleTick = sample.tick;
+			state.moveSequence = 0;
 			state.keys.clear();
 			state.keys.putAll(present);
 			state.sentDrops = !sample.drops.isEmpty();
@@ -3550,6 +3589,11 @@ public final class GameStateUpdater {
 	}
 
 	public boolean sendMovementUpdatePacket(final Player player, final List<Player> movedPlayers, final List<Npc> movedNpcs) {
+		boolean ordinary = sendSameFloorMovement(player, movedPlayers, movedNpcs);
+		return (LOWER_PILOT && sendLowerSteps(player, movedPlayers, movedNpcs)) || ordinary;
+	}
+
+	private boolean sendSameFloorMovement(final Player player, final List<Player> movedPlayers, final List<Npc> movedNpcs) {
 		if (!player.isUsingCustomClient() || usesIndependentMovement(player)) {
 			return false;
 		}

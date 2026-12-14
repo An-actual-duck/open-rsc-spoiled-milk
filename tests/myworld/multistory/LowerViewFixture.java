@@ -15,22 +15,58 @@ public final class LowerViewFixture {
     }
 
     private static ByteBuffer header(int tick, int players, int npcs, int drops) {
-        return ByteBuffer.allocate(256).put((byte)5).putInt(1).putInt(tick).putShort((short)600)
+        return ByteBuffer.allocate(256).put((byte)6).putInt(1).putInt(tick).putShort((short)600)
             .put((byte)1).put((byte)players).put((byte)npcs).put((byte)drops).put((byte)255);
     }
 
     private static void send(LowerView view, LayeredSceneContextState scene, ByteBuffer sample) {
+        send(view, scene, sample, System.nanoTime());
+    }
+
+    private static void send(LowerView view, LayeredSceneContextState scene, ByteBuffer sample, long nanos) {
         RSBuffer_Bits wire = new RSBuffer_Bits(sample.position());
         System.arraycopy(sample.array(), 0, wire.dataBuffer, 0, sample.position());
-        view.read(wire, sample.position(), scene);
+        view.read(wire, sample.position(), scene, nanos);
     }
 
     private static ByteBuffer npc(ByteBuffer sample, int key) {
-        return sample.putInt(key).putShort((short)23).putShort((short)475).put((byte)0).put((byte)2).putInt(0).putShort((short)1);
+        return sample.putInt(key).putShort((short)23).putShort((short)475).put((byte)0).put((byte)2).putInt(0).putShort((short)430).putShort((short)1);
     }
 
     private static ByteBuffer drop(ByteBuffer sample, int x) {
         return sample.putShort((short)x).putShort((short)475).put((byte)0).putShort((short)10);
+    }
+
+    private static ByteBuffer step(int tick, int serial, int x, int z, int millis) {
+        return ByteBuffer.allocate(64).put((byte)6).putInt(1).putInt(tick).putShort((short)0)
+            .put((byte)1).putShort((short)serial).put((byte)1)
+            .putInt(3).putShort((short)x).putShort((short)z).put((byte)0).put((byte)2).putShort((short)millis);
+    }
+
+    private static void walk(LowerView view, LayeredSceneContextState scene) {
+        long t = 10000000000L;
+        view.reset();
+        send(view, scene, npc(header(201, 0, 1, 0), 3), t);
+        send(view, scene, step(201, 1, 24, 475, 430), t);
+        view.prepare(scene, t + 215000000L);
+        check(view.get(0).currentX == 24 * 128 && view.get(0).stepFrame == 12, "walk midpoint");
+        send(view, scene, step(201, 2, 25, 475, 430), t + 430000000L);
+        send(view, scene, step(201, 1, 23, 475, 430), t + 450000000L);
+        send(view, scene, npc(header(202, 0, 1, 0), 3).putShort(20, (short)25), t + 600000000L);
+        send(view, scene, step(201, 3, 23, 475, 430), t + 620000000L);
+        view.prepare(scene, t + 645000000L);
+        check(view.get(0).currentX == 25 * 128 && view.get(0).stepFrame == 37, "refresh restarted stride");
+        send(view, scene, step(202, 1, 25, 476, 344), t + 860000000L);
+        view.prepare(scene, t + 1032000000L);
+        check(view.get(0).currentX == 25 * 128 + 64 && view.get(0).currentZ == 476 * 128,
+            "corner or accelerated step");
+        send(view, scene, step(202, 2, 90, 476, 430), t + 1040000000L);
+        view.prepare(scene, t + 1204000000L);
+        check(view.get(0).currentZ == 476 * 128 + 64 && view.get(0).stepFrame == 70, "invalid step or stop");
+        send(view, scene, step(202, 2, 0, 0, 0), t + 1210000000L);
+        check(view.prepare(scene, t + 1210000000L) == 0, "covered actor retained");
+        send(view, scene, step(202, 3, 25, 475, 430), t + 1250000000L);
+        check(view.get(0) == null, "delta created an actor");
     }
 
     public static void main(String[] args) {
@@ -57,7 +93,7 @@ public final class LowerViewFixture {
         LayeredSceneContextState scene = new LayeredSceneContextState();
         scene.accept(1, 1, 100, "global", 22, 472, 1, 22, 1416);
         ByteBuffer mixed = header(101, 1, 1, 1);
-        mixed.putInt(1).putShort((short)20).putShort((short)479).put((byte)0).put((byte)1).putInt(0).put(new byte[28]);
+        mixed.putInt(1).putShort((short)20).putShort((short)479).put((byte)0).put((byte)1).putInt(0).putShort((short)430).put(new byte[28]);
         send(view, scene, drop(npc(mixed, 2), 21));
         check(view.prepare(scene) == 3 && view.kind(0) == LowerView.PLAYER
             && view.kind(1) == LowerView.NPC && view.get(1).npcId == 1
@@ -95,7 +131,7 @@ public final class LowerViewFixture {
         scene.accept(1, 1, 100, "global", 22, 472, 1, 22, 1416);
         ByteBuffer fight = npc(npc(header(102, 0, 2, 0), 3), 4);
         // First actor attacks, second receives an arrow from visual slot one.
-        fight.put(25, (byte)0x32).put(44, (byte)1).put(45, (byte)13);
+        fight.put(25, (byte)0x32).put(46, (byte)1).put(47, (byte)13);
         send(view, scene, fight);
         check(view.prepare(scene) == 2 && view.get(0).attackFrame(System.currentTimeMillis()) > 0
             && view.source(1) == 0 && view.get(1).projectileRange == 40, "attack and projectile");
@@ -125,6 +161,7 @@ public final class LowerViewFixture {
         send(view, scene, npc(header(106, 0, 1, 0), 8));
         check(view.get(0).attackFrame(System.currentTimeMillis()) == 0, "replacement inherited attack");
         check(view.get(0).projectileImpactTime == 0, "replacement inherited impact");
-        System.out.println("Mixed street samples, rejection, removal and scene change passed");
+        walk(view, scene);
+        System.out.println("Street motion, combat, rejection, removal and scene change passed");
     }
 }

@@ -79,7 +79,7 @@ Firefox evidence in output/tests/browser-gameplay-spike/tower-live-02 includes s
 
 ## Live entrance activity
 
-Rebuild both sides. BSK7 includes the ground height samples needed for the approach. The private visual packet on 169 now uses version 5. It contains up to 32 appearances per kind, with transient actor keys, NPC types and item pictures. No local gameplay indices are allocated. The observer area remains restricted to the tower pilot. The street window is X 1–46, Y 475–494, narrowed to X 11–33 in rows 475 and 476 to exclude covered columns. The server also limits distance from the observer. Recheck upper coverage before changing the manifest gate.
+Rebuild both sides. BSK7 includes the ground height samples needed for the approach. The private visual packet on 169 now uses version 6. It contains up to 32 appearances per kind, with transient actor keys, NPC types and item pictures. No local gameplay indices are allocated. The observer area remains restricted to the tower pilot. The street window is X 1–46, Y 475–494, narrowed to X 11–33 in rows 475 and 476 to exclude covered columns. The server also limits distance from the observer. Recheck upper coverage before changing the manifest gate.
 
 ```sh
 javac -cp "$jar" -d "$out" tests/myworld/multistory/LowerViewFixture.java
@@ -99,7 +99,7 @@ In output/tests/multistory-tower/stairs01 see tree-history, tree-roles.log and t
 
 ### Intermediate stories and stair openings
 
-Packet 169 version 5 carries a logical story per visual entry. Scenery packs X, row relative to 432, story, direction and object ID into 6/6/3/3/13 bits. The eight-tile cells now start at Y 432. Rebuild both endpoints together. The server indexes the nearest floor below an opening on the reviewed map. Ground stairs use overlay 8 even though the ground has no roof marker. The existing exterior pass still handles the south approach. The active down staircase supplies the flight model.
+Packet 169 version 6 carries a logical story per visual entry. Scenery packs X, row relative to 432, story, direction and object ID into 6/6/3/3/13 bits. The eight-tile cells now start at Y 432. Rebuild both endpoints together. The server indexes the nearest floor below an opening on the reviewed map. Ground stairs use overlay 8 even though the ground has no roof marker. The existing exterior pass still handles the south approach. The active down staircase supplies the flight model.
 
 Use two private clients. For levels 1 through 5 place the observer at (X,471,level) with X 6 on odd floors or 37 on even floors. Place the guest at (X+1,473,level-1). Confirm the guest is visible through the stairwell. On the top flight walk to X+2 on the same row. Reposition the guest with the fixture to return, since stair collision blocks ordinary walking onto the stair model. The observer must lose and regain the guest without a gameplay target. Desktop evidence is in output/tests/multistory-tower/stairs01/flight-1.png through flight-5.png.
 
@@ -125,7 +125,7 @@ In Firefox start on the level 4 landing (37,475,4). Pass the tower room door, go
 
 ### Lower-floor combat and pickup check
 
-Rebuild the private server and observer together for packet 169 v5. Each actor adds four bytes for the held layer, one-based projectile source slot (players then NPCs, zero for none) and projectile type. Attack facing plus one occupies the high nibble of direction. Only link actors on the same visible floor. LowerViewFixture checks pose continuity, duplicate samples, source reordering and disappearance.
+Rebuild the private server and observer together for packet 169 v6. Each actor retains the v5 four bytes for the held layer, one-based projectile source slot (players then NPCs, zero for none) and projectile type. Attack facing plus one occupies the high nibble of direction. Only link actors on the same visible floor. LowerViewFixture checks pose continuity, duplicate samples, source reordering and disappearance.
 
 Observe from (22,472,1) with a second, ordinary client at (21,478,0). Start a real NPC fight and check both actors animate. Separately inject an arrow update during the fight to isolate projectile rendering. This does not test bow firing or multi-stage spell effects. Place three public coins at the guest's feet, step aside, return and pick them up. Check both the upstairs view and the guest inventory.
 
@@ -140,3 +140,15 @@ Local desktop evidence in output/tests/multistory-tower/stairs01 includes giant-
 Check timed and permanent privacy together. Drop three guest-owned coins at (22,478,0) and a guest-owned personal NPC drop at (20,478,0). Move the guest aside. The level 1 observer should see only coins after the 64-second timeout. Return and collect the coins. Verify the inventory count and disappearance on the same server tick.
 
 Firefox evidence under output/tests/browser-gameplay-spike/tower-live-02 includes route-loot-private.png, route-loot-public.png, route-loot-taken.png, acid-*.png and frost-*.png. In stairs01/lootcheck-state.log the visibility change occurred between 63,359 and 64,001 ms. Personal loot stayed private. In lootcheck-receipt.log tick 138 records inventory 0 to 3 and removal together.
+
+### Lower-floor walking cadence
+
+Rebuild both endpoints for private packet 169 v6. Full rosters include the actor's walking interval after the projectile byte. When the header tick duration is zero the packet instead has the last full sample's context, tick and level, a two-byte movement sequence, one byte of step count and up to 64 records of 12 bytes (transient key, X, Y, story, direction, walk milliseconds). A zero interval withdraws an actor without sending its hidden destination. Only full samples introduce actors. A delta cannot extend the full roster timeout. A full update for the same destination must preserve the in-progress stride.
+
+Use an ordinary guest at (22,478,0) and observe at (22,472,1). Walk to X 30, then 14, then 22, waiting for arrival each time. Sample the guest local player and the upstairs visual at 5 ms intervals. In stairs01, walkbase-{client,guest}.log and walkfast-{client,guest}.log record time, roster tick, X and Z in 128-unit tiles, step frame, facing and anchor. Exclude the deliberate rests between legs. These are sampled character states, not displayed frames or a latency benchmark.
+
+Across 32 tiles the old upstairs view had 11 changes of at least 128 units (largest 265). The new run had none (largest 6). The guest had none in either run (largest 9). The new observer advanced the walk counter by 799 against 800 on the guest. LowerViewFixture checks two steps within one roster, mid-step refresh, stale deltas, a turn, a speed change and visibility loss.
+
+Firefox follow-up in output/tests/browser-gameplay-spike/tower-live-02 tracks the guest's blue shirt in walk-level1.txt and walk-level5.txt. The guest walked X 22 to 30 and back while the observer was staged separately on each level at (22,472). Zoom out on level 5 to see the street. The topcast images show Acid Drop fired at the giant. The walk-stair-close, walk-stair-hidden and walk-stair-restored captures show the guest in the level 4 opening, walking under cover and restored by fixture positioning. These checks do not prove a continuous climb.
+
+Keep the test player's HITS level within normal bounds. An artificial 500 HP on the combat guest triggered an out-of-range experience lookup in its classic HUD after gaining XP. Repeat with 70 HP (walkconfirm logs) for normal combat and stairwell tests.
