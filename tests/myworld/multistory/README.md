@@ -112,3 +112,13 @@ Firefox at (6,471,5) showed the guest on level 4. Right-click gave only the stai
 In Firefox with BSK7 and the version 4 feed, place the observer at the bottom of each flight separately. Use Go up and Go down through ordinary pointer input. All five pairs went from Y 471 to 475 and back to 471 on the correct levels. With the default camera, the upper landing looks through the far edge of the opening. Compare route-up1.png before and route-rise1.png after adding the interior shading. The guest on the lower stairs is still partially visible behind the steps. On the top landing turn the camera through both diagonals and descend again. See route-oblique5.png, route-reverse5.png, route-cross5.png and route-cross-down.png under output/tests/browser-gameplay-spike/tower-live-02.
 
 The private mesh adds two triangles per exposed edge once per retained story. The fill uses the flat color fallback. No object, pathing wall or new interaction is created. The flood test excludes exterior air. The current tower only has single-story enclosed openings. A taller shaft needs per-edge depth before generalizing this to arbitrary maps. The lower entrance from level one can still show sky through the doorway, separate from the stairwell. Continuous walking between staircases and the outer edge of the landscape remain separate checks.
+
+### Entrance and continuous tower walk
+
+The door at (22,474,0) is just outside the street pass. Include closed 1337 or open 1338 with direction 6 once, respecting observer visibility and any existing projection from the tower sector. The installed fixture now includes that door alongside the 68 approach props and checks a door swap on level one and a stump swap on level five. Desktop evidence in stairs01 includes gate-level1.png and gate-level3.png. Firefox route-passage1.png shows the first landing with the door.
+
+Walked from the first stair on ground to the dragon room on level four with normal Firefox pointer input. See route-continuous2.png through route-continuous4.png and passage-wall4.png. Browser control reattached twice to the same Firefox session. No repositioning between these flights. Run the following read-only check with the exported fixture.
+
+    python3 -B tests/myworld/multistory/check-route.py "$fixture/4.raw"
+
+The level 4 Highwall runs across Y 453 and down X 20 from Y 453 through 473. Even ignoring other obstacles, the two stairs are disconnected. A potential direct opening crosses X 20 at Y 468. A longer layout crosses Y 453 at X 31 and 14 to use the northern rooms. These are hypothetical wall-only checks. Verify furniture, collapsed walls and gameplay collision in a separate map revision. Do not bypass the route with a renderer or collision change.
