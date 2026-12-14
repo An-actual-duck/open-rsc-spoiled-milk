@@ -4748,6 +4748,13 @@ public final class mudclient implements Runnable {
 	}
 
 	private Renderer3DWorldChunkFrame appendResidentObjectChunkFrame(Renderer3DWorldChunkFrame baseFrame) {
+		Renderer3DWorldChunkFrame frame = appendActiveObjectChunks(baseFrame);
+		if (!LowerView.ENABLED || !Renderer3DSettings.canUseResidentObjectChunks()) return frame;
+		return world.withLowerScenery(frame,
+			id -> cloneBrowserPresentationGameObject(id, BrowserPresentationCloneCache.CANONICAL));
+	}
+
+	private Renderer3DWorldChunkFrame appendActiveObjectChunks(Renderer3DWorldChunkFrame baseFrame) {
 		if (!Renderer3DSettings.canUseResidentObjectChunks()) {
 			clearResidentObjectChunkCache();
 			return baseFrame;
@@ -15112,7 +15119,9 @@ public final class mudclient implements Runnable {
 			boolean nativeTerrainPicking =
 				this.world != null
 					&& this.world.isNativeTerrainAuthorityOnlyActive();
-			if (~var2 != 0 && !nativeTerrainPicking) {
+			if (~var2 != 0 && !nativeTerrainPicking
+				&& !(LowerView.ENABLED && !worldEditorBuildMode
+					&& world.isLowerViewOpening(world.faceTileX[var2], world.faceTileZ[var2]))) {
 				this.menuVisible = true;
 				this.m_rf = this.midRegionBaseX + this.world.faceTileX[var2];
 				this.m_Cg = this.midRegionBaseZ + this.world.faceTileZ[var2];

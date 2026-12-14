@@ -448,7 +448,10 @@ public final class World {
             int u = x - page.dx, v = z - page.dz;
             if (u >= 0 && u < SECTION_SIZE && v >= 0 && v < SECTION_SIZE)
                 return page.holes[u * SECTION_SIZE + v];
-            return getTileDecorationID(sectors, x, z) == 8;
+            int overlay = getTileDecorationID(sectors, x, z);
+            // Beyond the tower sector, the approach lies under blank upper pages.
+            return overlay == 8 || (overlay == 0 && u >= 0 && u < SECTION_SIZE + 24
+                && v >= 0 && v < SECTION_SIZE + 32);
         }
         return false;
     }
@@ -4122,12 +4125,67 @@ public final class World {
 	private final Object lowerMeshLock = new Object();
 	private BuildingSkin retainedSkin;
 	private Renderer3DWorldChunkFrame.ChunkMesh[] lowerMeshes;
+	private Renderer3DWorldChunkFrame.ChunkMesh[] lowerScenery;
+	private Renderer3DWorldChunkFrame lastLowerInput, lastLowerOutput;
+
+	// Render-only clones. These never enter gameplay object arrays, picking or collision.
+	public Renderer3DWorldChunkFrame withLowerScenery(Renderer3DWorldChunkFrame frame,
+			java.util.function.IntFunction<RSModel> cloneModel) {
+		if (frame == null || sectors == null) return frame;
+		BuildingSkin.Page page = null;
+		for (Sector sector : sectors) {
+			if (sector instanceof BuildingSkin.Page) {
+				page = (BuildingSkin.Page)sector;
+				break;
+			}
+		}
+		if (page == null || page.level == 0 || page.skin.scenery.isEmpty()) {
+			lastLowerInput = lastLowerOutput = null;
+			return frame;
+		}
+		synchronized (lowerMeshLock) {
+			if (retainedSkin != page.skin) return frame;
+			int level = page.level;
+			Renderer3DWorldChunkFrame.ChunkMesh anchor = lowerMeshes[level];
+			if (anchor == null || !frame.getChunks().contains(anchor)) return frame;
+			if (frame == lastLowerInput) return lastLowerOutput;
+			Renderer3DWorldChunkFrame.ChunkMesh mesh = lowerScenery[level];
+			if (mesh == null || mesh.getPlane() != anchor.getPlane()) {
+				RSModel[] models = new RSModel[page.skin.scenery.size()];
+				int count = 0;
+				for (BuildingSkin.Placement entry : page.skin.scenery) {
+					if (entry.id >= EntityHandler.objectCount()) continue;
+					com.openrsc.client.entityhandling.defs.GameObjectDef def = EntityHandler.getObjectDef(entry.id);
+					if (def == null || def.modelID < 0) continue;
+					RSModel clone = cloneModel.apply(entry.id);
+					if (clone == null) continue;
+					models[count] = StaticSceneryModels.gameObject(clone, def, entry.id, entry.x, entry.z,
+						entry.direction, 128, count, entry.elevation - page.skin.datum(level));
+					count++;
+				}
+				if (count == 0) return frame;
+				mesh = RSModel.buildRenderer3DObjectChunkMesh(anchor.getPlane(), anchor.getCenterSectionX(),
+					anchor.getCenterSectionY(), anchor.getOriginWorldX(), anchor.getOriginWorldZ(),
+					models, count, Renderer3DWorldChunkFrame.CHUNK_ROLE_STATIC_OBJECTS);
+			}
+			mesh = mesh.rebaseStaticObjectPresentation(anchor.getCenterSectionX(), anchor.getCenterSectionY(),
+				anchor.getVertexOffsetX() - mesh.getVertexOffsetX(), anchor.getVertexOffsetZ() - mesh.getVertexOffsetZ());
+			lowerScenery[level] = mesh;
+			List<Renderer3DWorldChunkFrame.ChunkMesh> chunks = new ArrayList<>(frame.getChunks());
+			chunks.add(mesh);
+			lastLowerInput = frame;
+			lastLowerOutput = Renderer3DWorldChunkFrame.fromChunks(chunks);
+			return lastLowerOutput;
+		}
+	}
 
 	Renderer3DWorldChunkFrame.ChunkMesh lowerPresentation(BuildingSkin.Page page, int plane) {
 		synchronized (lowerMeshLock) {
 			BuildingSkin skin = page.skin;
 			if (retainedSkin != skin) {
 				lowerMeshes = new Renderer3DWorldChunkFrame.ChunkMesh[skin.top + 1];
+				lowerScenery = new Renderer3DWorldChunkFrame.ChunkMesh[skin.top + 1];
+				lastLowerInput = lastLowerOutput = null;
 				retainedSkin = skin;
 			}
 			Renderer3DWorldChunkFrame.ChunkMesh mesh = lowerMeshes[page.level];

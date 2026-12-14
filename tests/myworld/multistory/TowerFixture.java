@@ -14,7 +14,7 @@ public final class TowerFixture {
     }
 
     public static void main(String[] args) throws Exception {
-        for (String name : new String[]{"loadDoorDefinitions", "loadElevationDefinitions", "loadTileDefinitions"}) {
+        for (String name : new String[]{"loadDoorDefinitions", "loadElevationDefinitions", "loadTileDefinitions", "loadGameObjectDefinitionsA", "loadGameObjectDefinitionsB"}) {
             Method loader = EntityHandler.class.getDeclaredMethod(name);
             loader.setAccessible(true);
             loader.invoke(null);
@@ -118,6 +118,7 @@ public final class TowerFixture {
             window[7] = neighbor(0,10,"2b1ef10a5422077708df926775abc53e44549987df4ad512c86352ed53d93a4a");
             window[8] = neighbor(1,10,"a5cf62abea4d1daccf61a783a86dfe20e6211dd46b46f1d4a717bfb5521ea683");
             world.bakeLowerLandscape(skin, window, groundView);
+            bakeApproach(world, skin, window, groundView);
             check(skin.faces.stream().anyMatch(f -> f.lights != null && f.xyz[2] >= 48*128 && f.xyz[1] != -384),
                 "sloped ground outside entrance missing");
             write(skin, Paths.get(args[1]));
@@ -135,6 +136,9 @@ public final class TowerFixture {
         NativeLayeredTerrainChunk[] pages = new NativeLayeredTerrainChunk[9];
         for (int x = -1, i = 0; x < 2; x++) for (int y = 8; y < 11; y++)
             pages[i++] = x == 0 && y == 9 ? ground : NativeLayeredTerrainChunk.voidChunk(48, x, y);
+        int[] cloned = {0};
+        java.lang.reflect.Field field = World.class.getDeclaredField("sectors");
+        field.setAccessible(true);
         Renderer3DWorldChunkFrame.ChunkMesh[] retained = new Renderer3DWorldChunkFrame.ChunkMesh[6];
         for (int level : new int[]{0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 10, -1}) {
             for (String hash : new String[]{revision, "0" + revision.substring(1)}) {
@@ -152,14 +156,15 @@ public final class TowerFixture {
                     for (int x = 0; x < 48; x++) for (int z = 0; z < 48; z++)
                         window[1 + (dz + z)/48*3].setTile(x, (dz+z)%48, floors[level].getTile(x, z));
                     BuildingSkin.attach(window, snap, -48, 432-dz);
-                    java.lang.reflect.Field field = World.class.getDeclaredField("sectors");
-                    field.setAccessible(true);
                     for (int i = 0; i < window.length; i++) window[i] = window[i].copy();
                     field.set(world, window);
                     check(world.hasLowerStreet(level), "split page or copy lost");
                     check(world.lowerStreetDepth(level) == 275 * level, "actor registration");
                     check(!world.isLowerViewOpening(48+22, dz+40), "solid floor rejected");
                     check(world.isLowerViewOpening(48+22, dz+46), "air selectable");
+                    check(world.isLowerViewOpening(48+22, dz+55), "blank approach selectable");
+                    window[7].getTile(22, (dz+55)%48).groundOverlay = 3;
+                    check(!world.isLowerViewOpening(48+22, dz+55), "solid neighboring floor blocked");
                     if (level == 5) check(world.isLowerViewOpening(48+6, dz+40), "stair opening selectable");
                 }
                 for (int index = 0; index < 9; index++) {
@@ -171,6 +176,27 @@ public final class TowerFixture {
                     if (tagged && level > 0) {
                         BuildingSkin.Page page = (BuildingSkin.Page)window[index];
                         Renderer3DWorldChunkFrame.ChunkMesh mesh = world.lowerPresentation(page, 0);
+                        check(page.skin.scenery.size() == 68, "missing approach scenery");
+                        field.set(world, window);
+                        int before = cloned[0];
+                        Renderer3DWorldChunkFrame base = Renderer3DWorldChunkFrame.fromChunks(java.util.Collections.singletonList(mesh));
+                        Renderer3DWorldChunkFrame view = world.withLowerScenery(base, id -> {
+                            cloned[0]++;
+                            RSModel model = new RSModel(3, 1);
+                            model.insertVertex(0, 0, 0);
+                            model.insertVertex(0, -64, 0);
+                            model.insertVertex(64, 0, 0);
+                            model.insertFace(3, new int[]{0,1,2}, -1, -1, false);
+                            return model;
+                        });
+                        check(base.getChunkCount() == 1 && view.getChunkCount() == 2, "draw-only attachment");
+                        Renderer3DWorldChunkFrame.ChunkMesh props = view.getChunks().get(1);
+                        check(props.isObjectChunk() && props.getTriangleCount() > 0, "missing prop mesh");
+                        check(props.getVertexOffsetX() == page.dx * 128 && props.getVertexOffsetZ() == page.dz * 128,
+                            "prop offset drift");
+                        check(world.withLowerScenery(base, id -> null) == view, "frame rebuilt");
+                        int expected = retained[level] == null ? page.skin.scenery.size() : 0;
+                        check(cloned[0] - before == expected, "duplicate prop build");
                         check(mesh == world.lowerPresentation(page, 0), "stationary cutaway rebuilt");
                         check(mesh.getVertexOffsetX() == page.dx * 128 && mesh.getVertexOffsetZ() == page.dz * 128,
                             "cutaway offset drift");
@@ -202,6 +228,41 @@ public final class TowerFixture {
         for (int u = 0; u < 48; u++) for (int v = 0; v < 48; v++)
             result.setTile(u, v, chunk.createTile(x*48+u, z*48+v));
         return result;
+    }
+
+    private static void bakeApproach(World world, BuildingSkin skin, Sector[] window, int[] visibility) throws Exception {
+        Path path = Paths.get("server/world-builder/packages",
+            "63a234c1c90c065902a20597e31aff81b69b97b84baf85e935729f2afa8153ba",
+            "package/placements/global/lp0.json");
+        byte[] bytes = Files.readAllBytes(path);
+        StringBuilder digest = new StringBuilder();
+        for (byte b : MessageDigest.getInstance("SHA-256").digest(bytes))
+            digest.append(String.format("%02x", b & 255));
+        check("a4e58a82945eae8e9a77c8391f3c15831581a519ffb33d415dcbc20dae63e636".equals(digest.toString()),
+            "unreviewed entrance scenery");
+        java.lang.reflect.Field field = World.class.getDeclaredField("sectors");
+        field.setAccessible(true);
+        field.set(world, window);
+        org.json.JSONArray entries = new org.json.JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8))
+            .getJSONArray("scenery");
+        placement: for (int i = 0; i < entries.length(); i++) {
+            org.json.JSONObject row = entries.getJSONObject(i), point = row.getJSONObject("position");
+            int x = point.getInt("x"), z = point.getInt("y") - 432;
+            if (x < 0 || x >= 48 || z < 43 || z >= 63) continue;
+            int id = row.getInt("sceneryId"), dir = row.getInt("direction");
+            com.openrsc.client.entityhandling.defs.GameObjectDef def = EntityHandler.getObjectDef(id);
+            check(def != null && dir >= 0 && dir < 8, "invalid entrance object " + id);
+            boolean straight = dir == 0 || dir == 4;
+            int width = straight ? def.getWidth() : def.getHeight();
+            int depth = straight ? def.getHeight() : def.getWidth();
+            for (int u = x; u < x + width && u < 48; u++)
+                for (int v = z; v < z + depth && v < 48; v++)
+                    if (visibility[u * 48 + v] != skin.top) continue placement;
+            int y = world.getElevation((48 + x) * 128 + width * 64, (48 + z) * 128 + depth * 64);
+            skin.scenery.add(new BuildingSkin.Placement(id, x, z, dir, y));
+        }
+        check(skin.scenery.size() == 68, "unexpected entrance scenery");
+        System.out.println("Entrance placements " + skin.scenery.size());
     }
 
     private static void write(BuildingSkin skin, Path file) throws Exception {
@@ -236,6 +297,14 @@ public final class TowerFixture {
                     }
                     out.writeInt(face.variation);
                 }
+            }
+            out.writeShort(skin.scenery.size());
+            for (BuildingSkin.Placement entry : skin.scenery) {
+                out.writeShort(entry.id);
+                out.writeByte(entry.x);
+                out.writeByte(entry.z);
+                out.writeByte(entry.direction);
+                out.writeShort(entry.elevation);
             }
         }
         System.out.println("Pilot faces " + skin.faces.size() + ", file bytes " + Files.size(file));
