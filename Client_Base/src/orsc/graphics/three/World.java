@@ -463,7 +463,10 @@ public final class World {
 
     public int lowerStreetDepth(int level) {
         for (Sector sector : sectors)
-            if (sector instanceof BuildingSkin.Page) return ((BuildingSkin.Page)sector).skin.rise * level;
+            if (sector instanceof BuildingSkin.Page && ((BuildingSkin.Page)sector).level == level) {
+                BuildingSkin skin = ((BuildingSkin.Page)sector).skin;
+                return level == 0 ? 0 : skin.datum(level) - skin.ground;
+            }
         return 0;
     }
 
@@ -4109,6 +4112,42 @@ public final class World {
 			prepareRenderer3DWorldChunkMesh(product, requireTerrain);
 		if (chunk != null) {
 			chunks.add(chunk);
+			if (requireTerrain && product.wallInput != null && product.wallInput.lower != null) {
+				chunks.add(lowerPresentation(product.wallInput.lower, plane));
+			}
+		}
+	}
+
+	// A single pilot sector can be present in nine overlapping prediction windows.
+	// Own its cutaways here, independently of window products and gameplay state.
+	private final Object lowerMeshLock = new Object();
+	private BuildingSkin retainedSkin;
+	private Renderer3DWorldChunkFrame.ChunkMesh[] lowerMeshes;
+
+	Renderer3DWorldChunkFrame.ChunkMesh lowerPresentation(BuildingSkin.Page page, int plane) {
+		synchronized (lowerMeshLock) {
+			BuildingSkin skin = page.skin;
+			if (retainedSkin != skin) {
+				lowerMeshes = new Renderer3DWorldChunkFrame.ChunkMesh[skin.top + 1];
+				retainedSkin = skin;
+			}
+			Renderer3DWorldChunkFrame.ChunkMesh mesh = lowerMeshes[page.level];
+			if (mesh == null || mesh.getPlane() != plane) {
+				WorldGpuChunkMeshBuilder builder = new WorldGpuChunkMeshBuilder(
+					plane, skin.sectorX + ACTIVE_SECTION_ORIGIN_OFFSET, skin.sectorZ + ACTIVE_SECTION_ORIGIN_OFFSET,
+					skin.sectorX * SECTION_SIZE * 128, skin.sectorZ * SECTION_SIZE * 128, false);
+				int offset = skin.datum(page.level);
+				for (BuildingSkin.Face face : skin.faces) {
+					if (face.story >= page.level || face.through < page.level) continue;
+					int[] xyz = face.xyz.clone();
+					for (int i = 1; i < xyz.length; i += 3) xyz[i] += offset;
+					builder.addFace(Renderer3DModelKind.WALL, face.material, face.front, face.back,
+						xyz, face.lights, face.blend, face.strength, face.variation, face.start, face.scale);
+				}
+				mesh = builder.build().toRenderer3DWorldChunkMesh();
+			}
+			return lowerMeshes[page.level] = mesh.rebasePresentation(
+				page.dx * 128 - mesh.getVertexOffsetX(), page.dz * 128 - mesh.getVertexOffsetZ());
 		}
 	}
 
@@ -4119,8 +4158,10 @@ public final class World {
 		if (product == null || product.gpuChunkMesh == null) {
 			return null;
 		}
+		BuildingSkin.Page page = product.wallInput == null ? null : product.wallInput.lower;
+		int lowerY = page == null ? Integer.MIN_VALUE : page.skin.datum(page.level);
 		PreparedRendererChunkKey key = new PreparedRendererChunkKey(
-			product.gpuChunkMesh,
+			product.gpuChunkMesh, lowerY,
 			includeTerrainGrid);
 		/*
 		 * Keep construction inside the cache monitor. Prediction and activation
@@ -4140,10 +4181,7 @@ public final class World {
 			chunk = preparedRendererChunkCache.get(key);
 			if (chunk == null) {
 				chunk = product.gpuChunkMesh.toRenderer3DWorldChunkMesh();
-				if (product.wallInput != null && product.wallInput.lower != null) {
-					BuildingSkin.Page lower = product.wallInput.lower;
-					chunk.setLowerSurfaceY(lower.skin.ground + lower.skin.rise * lower.level);
-				}
+				chunk.setLowerSurfaceY(lowerY);
 				if (includeTerrainGrid && product.terrainInput != null) {
 					chunk.setWorldEditorTerrainGrid(
 						LOCAL_TILE_COUNT,
@@ -4237,17 +4275,6 @@ public final class World {
 			addTerrainGpuChunkMesh(builder, terrainInput, drawOriginX, drawOriginZ, slice, wallInput);
 		}
 		addWallGpuChunkMesh(builder, wallInput, drawOriginX, drawOriginZ);
-		if (wallInput.lower != null) {
-			BuildingSkin.Page page = wallInput.lower;
-			int offset = page.skin.ground + page.skin.rise * page.level;
-			for (BuildingSkin.Face face : page.skin.faces) {
-				if (face.story >= page.level || face.through < page.level) continue;
-				int[] xyz = offsetCoords(drawOriginX + wallInput.x * 128, drawOriginZ + wallInput.z * 128, face.xyz);
-				for (int i = 1; i < xyz.length; i += 3) xyz[i] += offset;
-				builder.addFace(Renderer3DModelKind.WALL, face.material, face.front, face.back,
-					xyz, face.lights, face.blend, face.strength, face.variation, face.start, face.scale);
-			}
-		}
 		if (slice != null) slice.checkpoint();
 		if (includeRoofGeometry) {
 			addRoofGpuChunkMesh(builder, roofInput, drawOriginX, drawOriginZ);
@@ -7957,10 +7984,12 @@ public final class World {
 		private final int originWorldZ;
 		private final long storageSignature;
 		private final boolean terrainGrid;
+		private final int lowerY;
 
 		private PreparedRendererChunkKey(
-			WorldGpuChunkMesh mesh,
+			WorldGpuChunkMesh mesh, int lowerY,
 			boolean terrainGrid) {
+			this.lowerY = lowerY;
 			this.plane = mesh.plane;
 			this.centerSectionX = mesh.centerSectionX;
 			this.centerSectionY = mesh.centerSectionY;
@@ -7986,6 +8015,7 @@ public final class World {
 				&& originWorldX == key.originWorldX
 				&& originWorldZ == key.originWorldZ
 				&& storageSignature == key.storageSignature
+				&& lowerY == key.lowerY
 				&& terrainGrid == key.terrainGrid;
 		}
 
@@ -7998,6 +8028,7 @@ public final class World {
 			result = 31 * result + originWorldZ;
 			result = 31 * result
 				+ (int) (storageSignature ^ storageSignature >>> 32);
+			result = 31 * result + lowerY;
 			return 31 * result + (terrainGrid ? 1 : 0);
 		}
 	}

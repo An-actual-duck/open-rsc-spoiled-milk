@@ -51,6 +51,11 @@ final class BuildingSkin {
         this.top = top;
     }
 
+    // The ground view keeps authored elevations. Upper floors use a local zero.
+    int datum(int level) {
+        return level == 0 ? 0 : ground + rise * level;
+    }
+
     // First solid tile above each column stops vertical visibility. Keep the full
     // exterior available for the ground view, independent of the cutaway.
     static int[] visibleThrough(Sector[] floors, int story) {
