@@ -131,6 +131,14 @@ public final class TowerFixture {
         }
         check(floors[5].getTile(6,40).groundOverlay == 8, "opening changed");
         if (args.length == 2 && args[1].equals("--installed")) {
+            BuildingExteriors display = new BuildingExteriors();
+            Renderer3DWorldChunkFrame base = Renderer3DWorldChunkFrame.EMPTY;
+            int street = display.append(base,22,478,-48,384,false).getTotalTriangleCount();
+            int full = display.append(base,22,478,-48,384,false,skin).getTotalTriangleCount();
+            int uncapped = display.append(base,22,478,-48,384,true,skin).getTotalTriangleCount();
+            check(full > uncapped && uncapped > street, "tower walls and cap independent");
+            check(display.append(base,22,478,-48,384,false).getTotalTriangleCount()==street,
+                "tower not removed after cutaway");
             checkInstalled(world, floors, ground, manifest);
         } else if (args.length == 2) {
             Sector[] window = new Sector[9];

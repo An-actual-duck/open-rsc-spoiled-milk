@@ -51,6 +51,7 @@ final class RendererSettingsPanel {
 	private static final int ACTION_INTERFACE_TEXT_SIZE = 78;
 	private static final int ACTION_INTERFACE_ELEMENT_SIZE = 1000;
 	private static final int ACTION_TERRAIN_VARIATION = 64;
+	private static final int ACTION_HIDE_UPPER_FLOORS = 81;
 	private static final int ACTION_HIDE_ROOFS = 26;
 	private static final int ACTION_HIDE_UNDERGROUND_FLICKER = 42;
 
@@ -73,6 +74,7 @@ final class RendererSettingsPanel {
 		INTERFACE_SIZE,
 		INTERFACE_TEXT_SIZE,
 		HIDE_ROOFS,
+		HIDE_UPPER_FLOORS,
 		HIDE_UNDERGROUND_FLICKER
 	}
 
@@ -416,6 +418,8 @@ final class RendererSettingsPanel {
 		if (state.roofToggleAvailable) {
 			addRow(rows, "@whi@Hide Roofs - " + (state.roofsHidden ? "@gre@On" : "@red@Off"),
 				ACTION_HIDE_ROOFS);
+			addRow(rows, "@whi@Hide Upper Floors - " + (GameInterfaceSettings.upperFloorsHidden() ? "@gre@On" : "@red@Off"),
+				ACTION_HIDE_UPPER_FLOORS);
 		}
 		if (state.undergroundFlickerToggleAvailable) {
 			addRow(rows, "@whi@Hide Underground Flicker - "
@@ -503,6 +507,9 @@ final class RendererSettingsPanel {
 		if (BrowserPresentationSettings.isAvailable()) {
 			if (selectedAction == ACTION_BROWSER_FIT) return Action.BROWSER_FIT;
 			if (selectedAction == ACTION_BROWSER_FULLSCREEN) return Action.BROWSER_FULLSCREEN;
+		}
+		if (selectedAction == ACTION_HIDE_UPPER_FLOORS && state.roofToggleAvailable) {
+			return Action.HIDE_UPPER_FLOORS;
 		}
 		if (selectedAction == ACTION_HIDE_ROOFS && state.roofToggleAvailable) {
 			return Action.HIDE_ROOFS;

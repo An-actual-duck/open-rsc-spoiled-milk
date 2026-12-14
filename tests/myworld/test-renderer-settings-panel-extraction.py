@@ -84,6 +84,16 @@ public final class RendererSettingsPanelFixture {
 	}
 
 	public static void main(String[] args) {
+		java.util.Properties prefs = new java.util.Properties();
+		GameInterfaceSettings.loadFromClientSettings(prefs);
+		assertTrue(GameInterfaceSettings.upperFloorsHidden(), "old settings default to hidden");
+		GameInterfaceSettings.toggleUpperFloors();
+		GameInterfaceSettings.saveToClientSettings(prefs);
+		GameInterfaceSettings.loadFromClientSettings(new java.util.Properties());
+		assertTrue(GameInterfaceSettings.upperFloorsHidden(), "fresh settings hide upper floors");
+		GameInterfaceSettings.loadFromClientSettings(prefs);
+		assertTrue(!GameInterfaceSettings.upperFloorsHidden(), "remember opted-in floors");
+		GameInterfaceSettings.toggleUpperFloors();
 		assertOpenGLRows();
 		assertWindowModeRows();
 		assertSoftwareRowsAndScroll();
@@ -128,7 +138,7 @@ public final class RendererSettingsPanelFixture {
 		int[] expectedActions = {
 			-1000, 59, 56, 63, 61, 74, 62, 64, 60,
 			-1000, 66, -1000, 67, -1000, 68, -1000, 69,
-			-1000, 70, -1000, 71, -1000, 26, 42
+			-1000, 70, -1000, 71, -1000, 26, 81, 42
 		};
 		String[] expectedFixedLabels = {
 			"@yel@Graphics",
@@ -154,6 +164,7 @@ public final class RendererSettingsPanelFixture {
 			null,
 			"@yel@Visibility",
 			"@whi@Hide Roofs - @red@Off",
+			"@whi@Hide Upper Floors - @gre@On",
 			"@whi@Hide Underground Flicker - @gre@On"
 		};
 		assertEquals(expectedActions.length, rows.size(), "OpenGL row count");
@@ -175,13 +186,14 @@ public final class RendererSettingsPanelFixture {
 
 	private static void assertSoftwareRowsAndScroll() {
 		List<RendererSettingsPanel.Row> rows = RendererSettingsPanel.rows(state(false, true, true));
-		int[] expectedActions = {-1000, 49, 46, -1000, 26, 42};
+		int[] expectedActions = {-1000, 49, 46, -1000, 26, 81, 42};
 		String[] expectedLabels = {
 			"@yel@Graphics",
 			"@whi@Scaling - ",
 			"@whi@Scaling type - @gre@@gre@Integer",
 			"@yel@Visibility",
 			"@whi@Hide Roofs - @red@Off",
+			"@whi@Hide Upper Floors - @gre@On",
 			"@whi@Hide Underground Flicker - @gre@On"
 		};
 		assertEquals(expectedActions.length, rows.size(), "software row count");
@@ -229,7 +241,7 @@ public final class RendererSettingsPanelFixture {
 	}
 
 	private static void assertStableActionDispatch() {
-		int[] ids = {56, 59, 60, 61, 74, 62, 63, 64, 26, 42};
+		int[] ids = {56, 59, 60, 61, 74, 62, 63, 64, 26, 81, 42};
 		RendererSettingsPanel.Action[] expected = {
 			RendererSettingsPanel.Action.RENDER_SURFACE,
 			RendererSettingsPanel.Action.RENDERER_PROFILE,
@@ -240,6 +252,7 @@ public final class RendererSettingsPanelFixture {
 			RendererSettingsPanel.Action.WINDOW_MODE,
 			RendererSettingsPanel.Action.TERRAIN_VARIATION,
 			RendererSettingsPanel.Action.HIDE_ROOFS,
+			RendererSettingsPanel.Action.HIDE_UPPER_FLOORS,
 			RendererSettingsPanel.Action.HIDE_UNDERGROUND_FLICKER
 		};
 		for (int index = 0; index < ids.length; index++) {

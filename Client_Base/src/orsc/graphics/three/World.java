@@ -4498,18 +4498,6 @@ public final class World {
 			java.util.function.IntFunction<RSModel> cloneModel) {
         if (frame == null || sectors == null) return frame;
         NativeLayeredTerrainSnapshot current = nativeLayeredTerrainSnapshot;
-        if (scene != null && current != null && current.getLevel() == 0 && nativeTerrainAuthorityOnlyActive
-                && "global".equals(current.getWorldSpace())
-                && UpperWorld.INSTANCE != null && UpperWorld.INSTANCE.revision.equals(current.getManifestSha256())) {
-            int ground = -getElevation(playerX,playerZ);
-            exteriors.sightline(playerX,ground-64,playerZ,scene.viewX(),scene.viewY(),scene.viewZ(),
-                viewOriginX,viewOriginZ);
-            frame = exteriors.append(frame,focusX,focusZ,viewOriginX,viewOriginZ,Config.C_HIDE_ROOFS);
-        } else {
-            stoppedSince = 0;
-            if (current == null || current.getLevel() != 1 || !"global".equals(current.getWorldSpace())) forecast = null;
-            exteriors.clearView();
-        }
         BuildingSkin.Page page = null;
 		for (Sector sector : sectors) {
 			if (sector instanceof BuildingSkin.Page) {
@@ -4517,6 +4505,23 @@ public final class World {
 				break;
 			}
 		}
+        if (scene != null && current != null && current.getLevel() == 0 && nativeTerrainAuthorityOnlyActive
+                && "global".equals(current.getWorldSpace())
+                && UpperWorld.INSTANCE != null && UpperWorld.INSTANCE.revision.equals(current.getManifestSha256())) {
+            if (!orsc.GameInterfaceSettings.upperFloorsHidden()) {
+                int ground = -getElevation(playerX,playerZ);
+                exteriors.sightline(playerX,ground-64,playerZ,scene.viewX(),scene.viewY(),scene.viewZ(),
+                    viewOriginX,viewOriginZ);
+                frame = exteriors.append(frame,focusX,focusZ,viewOriginX,viewOriginZ,Config.C_HIDE_ROOFS,
+                    page != null && page.level == 0 && !BuildingSkin.covers(current, focusX, focusZ) ? page.skin : null);
+            } else {
+                exteriors.clearView();
+            }
+        } else {
+            stoppedSince = 0;
+            if (current == null || current.getLevel() != 1 || !"global".equals(current.getWorldSpace())) forecast = null;
+            exteriors.clearView();
+        }
 		if (page != null && page.skin.general && !frame.getChunks().isEmpty()) {
             page = prepareLower(page);
             if (page == null) return frame;
@@ -4947,15 +4952,6 @@ public final class World {
 		RoofModelInput input,
 		int drawOriginX,
 		int drawOriginZ) {
-		if (input.skin != null) {
-			// All upper surfaces follow roof visibility, preserving wall materials and UV ranges.
-			for (BuildingSkin.Face face : input.skin.faces) {
-				if (face.story == 0) continue;
-				builder.addFace(Renderer3DModelKind.ROOF, face.material, face.front, face.back,
-					offsetCoords(drawOriginX + input.skinX * 128, drawOriginZ + input.skinZ * 128, face.xyz),
-					null, null, null, 0, face.start, face.scale);
-			}
-		}
 		for (RoofFaceInput face : input.faces) {
 			builder.addFace(
 				Renderer3DModelKind.ROOF,
@@ -6193,15 +6189,10 @@ public final class World {
 			this.prepareRoofElevationProduct(source, structuralBaseElevations);
 		List<RoofFaceInput> faces = this.collectRoofFaceInputs(source, elevations);
 		RoofCoverageTiles roofCoverage = collectRoofCoverageTiles(source);
-		BuildingSkin.Page building = null;
-		int buildingX = 0, buildingZ = 0;
 		for (int i = 0; i < sourceSectors.length; i++) {
 			if (!(sourceSectors[i] instanceof BuildingSkin.Page)) continue;
 			BuildingSkin.Page page = (BuildingSkin.Page)sourceSectors[i];
 			if (page.level != 0) continue;
-			building = page;
-			buildingX = i % ACTIVE_SECTION_GRID * SECTION_SIZE;
-			buildingZ = i / ACTIVE_SECTION_GRID * SECTION_SIZE;
 			// Use normal diagonal-cut coverage without modifying the underlying map.
 			Sector[] projected = sourceSectors.clone();
 			projected[i] = page.copy();
@@ -6216,7 +6207,7 @@ public final class World {
 			faces.toArray(new RoofFaceInput[faces.size()]),
 			elevations.copyElevations(),
 			roofCoverage.bits,
-			roofCoverage.count, building == null ? null : building.skin, buildingX, buildingZ);
+			roofCoverage.count);
 	}
 
 	private static RoofCoverageTiles collectRoofCoverageTiles(TerrainModelInputSource source) {
@@ -9953,21 +9944,8 @@ public final class World {
 		private final long[] roofCoverageBits;
 		private final int roofCoveredTileCount;
 
-		private final BuildingSkin skin;
-		private final int skinX, skinZ;
-
-		private RoofModelInput(RoofFaceInput[] faces, int[][] elevations, long[] coverage, int count) {
-			this(faces, elevations, coverage, count, null, 0, 0);
-		}
-
-		private RoofModelInput(
-			RoofFaceInput[] faces,
-			int[][] finalElevations,
-			long[] roofCoverageBits,
-			int roofCoveredTileCount, BuildingSkin skin, int skinX, int skinZ) {
-			this.skin = skin;
-			this.skinX = skinX;
-			this.skinZ = skinZ;
+		private RoofModelInput(RoofFaceInput[] faces, int[][] finalElevations,
+				long[] roofCoverageBits, int roofCoveredTileCount) {
 			this.faces = faces;
 			this.finalElevations = finalElevations;
 			this.roofCoverageBits = roofCoverageBits == null ? new long[0] : roofCoverageBits.clone();

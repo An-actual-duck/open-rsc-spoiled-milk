@@ -13,6 +13,8 @@ final class BuildingExteriors {
     private Renderer3DWorldChunkFrame input, output;
     private int sx, sz, originX, originZ;
     private Shell hidden;
+    private BuildingSkin tower;
+    private ChunkMesh towerMesh;
     private boolean roofsHidden;
     private final BitSet obscuring = new BitSet(), previous = new BitSet();
 
@@ -103,6 +105,17 @@ final class BuildingExteriors {
     }
 
     Renderer3DWorldChunkFrame append(Renderer3DWorldChunkFrame frame,int x,int z,int ox,int oz,boolean hideRoofs) {
+        return append(frame,x,z,ox,oz,hideRoofs,null);
+    }
+
+    Renderer3DWorldChunkFrame append(Renderer3DWorldChunkFrame frame,int x,int z,int ox,int oz,
+            boolean hideRoofs, BuildingSkin visibleTower) {
+        // Keep the tower out of cached terrain so toggling never needs a region reload.
+        if (tower != visibleTower || roofsHidden != hideRoofs) {
+            tower = visibleTower;
+            towerMesh = null;
+            input = output = null;
+        }
         if (DATA==null || x<0 || z<0) return frame;
         if (roofsHidden!=hideRoofs) {
             roofsHidden=hideRoofs;
@@ -131,6 +144,18 @@ final class BuildingExteriors {
             meshes.put(shell,mesh);
             if (chunks==null) chunks = new ArrayList<>(frame.getChunks());
             chunks.add(mesh);
+        }
+        if (tower != null) {
+            if (towerMesh == null) {
+                BuildingSkin.Face[] upper = tower.faces.stream().filter(face -> face.story > 0)
+                    .toArray(BuildingSkin.Face[]::new);
+                towerMesh = World.exteriorMesh(tower.sectorX,tower.sectorZ,upper,hideRoofs);
+            }
+            int dx = (tower.sectorX*48-ox)*128 - towerMesh.getVertexOffsetX();
+            int dz = (tower.sectorZ*48-oz)*128 - towerMesh.getVertexOffsetZ();
+            if (dx!=0 || dz!=0) towerMesh = towerMesh.rebasePresentation(dx,dz);
+            if (chunks==null) chunks = new ArrayList<>(frame.getChunks());
+            chunks.add(towerMesh);
         }
         input=frame;
         return output = chunks==null ? frame : Renderer3DWorldChunkFrame.fromChunks(chunks);
