@@ -425,9 +425,10 @@ public final class BrowserWebGLBridge implements BrowserFrameSinkRegistry.Sink {
                 overlayDeltaReset=true;if(loadProfile!=null){loadProfile.progress(progress);loadProfile.enter(BrowserLoadProfile.TERMINAL);}worldProgress(progress);holdWorld();if(loadProfile!=null)loadProfile.values[BrowserLoadProfile.PATH]=2;return;
             }
             long stagingStart = FRAME_STAGE_TRACE ? System.nanoTime() : 0L;
-            if ((PREUPLOAD_PREDICTED || FIXED_SURFACE_DRAW) && progress[1] == BrowserWorldLoadState.WORLD
+            if (progress[1] == BrowserWorldLoadState.WORLD
                 && readySources == requiredSources && remainingRepacks == 0 && geometry.uploadedVertices == 0) {
-                preuploadPredictedTerrain(frame, active);
+                if (client != null && frame.getSignedWorldLevel() == 0) client.prepareNearbyLowerView();
+                if (PREUPLOAD_PREDICTED || FIXED_SURFACE_DRAW) preuploadPredictedTerrain(frame, active);
             }
             long stagingEnd = TRAVEL_TRACE || FRAME_STAGE_TRACE ? System.nanoTime() : 0L;
             float[] view=OpenGLWorldChunkRenderer.backendWorldViewMatrix(frame);
