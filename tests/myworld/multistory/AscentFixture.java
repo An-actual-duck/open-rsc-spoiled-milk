@@ -2,6 +2,8 @@ package orsc.graphics.three;
 
 import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.model.Sector;
+import orsc.NativeLayeredTerrainChunk;
+import orsc.NativeLayeredTerrainSnapshot;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.concurrent.CountDownLatch;
@@ -18,6 +20,82 @@ public final class AscentFixture {
         Field f = target.getClass().getDeclaredField(name);
         f.setAccessible(true);
         return f.get(target);
+    }
+
+    private static void set(World world, String name, Object value) throws Exception {
+        Field f = World.class.getDeclaredField(name);
+        f.setAccessible(true);
+        f.set(world, value);
+    }
+
+    private static NativeLayeredTerrainSnapshot snapshot(UpperWorld atlas, int level) throws Exception {
+        java.util.Map<?,?> data = (java.util.Map<?,?>)get(atlas, "data");
+        NativeLayeredTerrainChunk[] chunks = new NativeLayeredTerrainChunk[9];
+        int i = 0;
+        for (int x=2; x<=4; x++) for (int z=10; z<=12; z++) {
+            byte[] bytes = (byte[])data.get(level << 16 | x << 8 | z);
+            chunks[i++] = bytes == null ? NativeLayeredTerrainChunk.voidChunk(48,x,z)
+                : NativeLayeredTerrainChunk.available(48,x,z,x,z,
+                    bytes.length == 23040 ? "raw-layered-sector-v1" : "raw-layered-sector-v2-u16",
+                    atlas.revision,bytes);
+        }
+        return new NativeLayeredTerrainSnapshot(8,"rsc-remastered.spoiled-milk-layered-world",
+            "0.5.0",atlas.revision,48,"global",level,3,11,1,chunks);
+    }
+
+    // Compare all static tile flags against the normal foreground builders.
+    private static void checkCollision(World world, Object product, Object prepared) throws Exception {
+        Object terrain = get(product,"terrainInput"), walls = get(product,"wallInput");
+        Class<?> raster = Class.forName(World.class.getName()+"$NativeMinimapRaster");
+        Method ground = World.class.getDeclaredMethod("publishTerrainAuthorityProduct",terrain.getClass(),raster);
+        Method boundaries = World.class.getDeclaredMethod("emitWallProduct",walls.getClass(),boolean.class,raster);
+        ground.setAccessible(true);
+        boundaries.setAccessible(true);
+        Field size = World.class.getDeclaredField("MODEL_BUFFER_CAPACITY");
+        size.setAccessible(true);
+        int capacity = size.getInt(null);
+        set(world,"modelAccumulate",new RSModel(capacity,capacity,true,true,false,false,true));
+        set(world,"sectors",get(prepared,"tiles"));
+        ground.invoke(world,terrain,null);
+        boundaries.invoke(world,walls,true,null);
+        int[][] actual = (int[][])get(prepared,"collision");
+        int[][] reference = (int[][])get(world,"collisionFlags");
+        check(java.util.Arrays.deepEquals(actual,reference),"static street collision differs");
+        check(java.util.Arrays.stream(reference).flatMapToInt(java.util.Arrays::stream).anyMatch(v -> v!=0),
+            "empty collision comparison");
+    }
+
+    private static void checkReturn(World world, UpperWorld atlas, ExecutorService executor) throws Exception {
+        NativeLayeredTerrainSnapshot street = snapshot(atlas,0), upper = snapshot(atlas,1);
+        world.setLayeredTerrainScope(false,street,0,0,null);
+        set(world,"nativeTerrainAuthorityOnlyActive",true);
+        set(world,"nativeLayeredTerrainAppliedSectionX",3);
+        set(world,"nativeLayeredTerrainAppliedSectionY",11);
+        for (String test : new String[]{"immediate", "ready", "roofs", "offset"}) {
+            world.setLayeredTerrainScope(false,upper,0,0,null);
+            Object request = get(world,"streetReturn");
+            check(request!=null,"street source missing");
+            if (!test.equals("immediate")) {
+                world.prepareStreetReturn();
+                executor.submit(() -> {}).get(10,TimeUnit.SECONDS);
+                check(get(request,"ready")!=null,"street build failed");
+            }
+            boolean roofs = orsc.Config.C_HIDE_ROOFS;
+            try {
+                if (test.equals("roofs")) orsc.Config.C_HIDE_ROOFS = !roofs;
+                world.setLayeredTerrainScope(false,street,test.equals("offset") ? 48 : 0,0,null);
+            } finally {
+                orsc.Config.C_HIDE_ROOFS = roofs;
+            }
+            Object installed = get(world,"pendingLocalTerrain");
+            check(get(world,"streetReturn")==null,"request not consumed");
+            if (test.equals("ready")) {
+                check(installed==get(request,"ready"),"missed prepared street");
+                checkCollision(world,get(request,"product"),installed);
+                check(get(installed,"collision")!=get(world,"collisionFlags"),"shared live collision grid");
+                check((long)get(installed,"revision")==world.getWholeOverworldSourceRevision(),"stale revision");
+            } else check(installed==null,"accepted invalid return " + test);
+        }
     }
 
     private static void rest(World world, UpperWorld atlas, boolean stairs) {
@@ -99,9 +177,10 @@ public final class AscentFixture {
             check(get(fresh,"forecast")==null,"forecast not consumed");
             check(landed.holes==page.holes,"coverage did not come from destination");
             check(fresh.lowerPresentation(landed,1).getStorageSignature()==expected,"mesh changed");
+            checkReturn(fresh,atlas,executor);
         } finally {
             executor.shutdownNow();
         }
-        System.out.println("Ascent timing, movement, early climb, wrong sector, adoption and geometry passed");
+        System.out.println("Ascent timing, movement, early climb, wrong sector, adoption, street collision and geometry passed");
     }
 }

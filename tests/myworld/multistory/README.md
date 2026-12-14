@@ -307,3 +307,34 @@ The test holds the sector preload queue while the player moves or climbs. The no
 For timing, leave the character still on the ground near each upward object after the world becomes playable. Wait at least five seconds before the first climb. Record a separate immediate climb if testing the fallback. Record the ground frames too. Look for hitches during the rest period, including clicks or camera turns before climbing. A town transfer may still upload a wider street view several seconds after arrival. Compare upload counters before attributing such a gap to background preparation.
 
 The candidate only contains the filtered static landscape. Never use it as the active street draw, as collision, or as an observer subscription. Check that the observer starts only on actual ascent and ends on descent.
+
+### Immediate Varrock approach
+
+Run a separate browser session for the walk-up case. Start outside the
+Varrock sector to clear any prepared landing, then enter at (147,532,0).
+While the view settles, walk between X 147 and 145 along Y 532. As soon as
+the server reports X 145, request the stairs at (145,529) on the next tick.
+Wait six seconds upstairs, descend, and wait six seconds before repeating.
+Record three pairs. Keep the server's WATCH and ACTION lines for this run
+alone in observer.log alongside the stairs directory. Run
+`python3 tests/myworld/multistory/check-stairs.py --walk-up RUN/stairs`.
+The check requires the last two-tile approach, the reachable action, and
+the correct arrival and lower-view subscription on the following tick.
+Server ticks establish movement timing. Only client instrumentation can
+show whether speculative work completed. Keep these measurements separate
+from climbs after an extended pause.
+
+### Returning to street level
+
+The browser can prepare a single return from level one after visible
+uploads finish. The worker reads the cached terrain inputs from the street
+that the player just left. It builds fresh local tiles, wall and roof
+models, static collision flags and minimap data. Current object placement
+and movement still come from the arriving scene. The first subsequent
+scope change consumes or discards the preparation.
+
+AscentFixture also checks the immediate return, a completed return, a
+changed roof setting and a different coordinate origin. It compares the
+static collision grid at Varrock tile by tile with the foreground build.
+Trace the active plane in loadSections separately from object uploads
+when comparing cold and repeat descents.
