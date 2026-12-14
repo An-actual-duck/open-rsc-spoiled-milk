@@ -1073,12 +1073,14 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 
 				case SEND_LOWER_VIEW: {
 					LowerViewStruct view = (LowerViewStruct) payload;
-					builder.writeByte((byte) 1);
+					builder.writeByte((byte) LowerViewStruct.VERSION);
 					builder.writeInt(view.context);
 					builder.writeInt(view.tick);
 					builder.writeShort(view.tickMillis);
 					builder.writeByte((byte) view.level);
 					builder.writeByte((byte) view.actors.size());
+					builder.writeByte((byte) view.npcs.size());
+					builder.writeByte((byte) view.drops.size());
 					for (LowerViewStruct.Actor a : view.actors) {
 						builder.writeInt(a.key);
 						builder.writeShort(a.x);
@@ -1089,6 +1091,18 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						builder.writeByte((byte) a.bottom);
 						builder.writeByte((byte) a.skin);
 						for (int layer : a.layers) builder.writeShort(layer);
+					}
+					for (LowerViewStruct.Actor a : view.npcs) {
+						builder.writeInt(a.key);
+						builder.writeShort(a.x);
+						builder.writeShort(a.z);
+						builder.writeByte((byte) a.direction);
+						builder.writeShort(a.appearance);
+					}
+					for (LowerViewStruct.Drop drop : view.drops) {
+						builder.writeShort(drop.x);
+						builder.writeShort(drop.z);
+						builder.writeShort(drop.appearance);
 					}
 					break;
 				}

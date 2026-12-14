@@ -445,6 +445,7 @@ class LayeredProtocolClientAuthorityTest(unittest.TestCase):
                 str(CLIENT_TILE),
                 str(NATIVE_CHUNK),
                 str(NATIVE_TERRAIN),
+                str(NATIVE_TERRAIN.with_name("BrowserWorldStreaming.java")),
                 str(CLIENT_STATE),
                 str(fixture),
             ],

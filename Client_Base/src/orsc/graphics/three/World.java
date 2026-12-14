@@ -464,6 +464,15 @@ public final class World {
         return false;
     }
 
+    public int lowerStreetDepth(int level, int x, int z) {
+        for (Sector sector : sectors)
+            if (sector instanceof BuildingSkin.Page && ((BuildingSkin.Page)sector).level == level) {
+                BuildingSkin skin = ((BuildingSkin.Page)sector).skin;
+                return skin.datum(level) - skin.streetHeight(x, z);
+            }
+        return 0;
+    }
+
     public int lowerStreetDepth(int level) {
         for (Sector sector : sectors)
             if (sector instanceof BuildingSkin.Page && ((BuildingSkin.Page)sector).level == level) {

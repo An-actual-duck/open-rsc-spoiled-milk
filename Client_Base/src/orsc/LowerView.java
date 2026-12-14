@@ -8,13 +8,15 @@ import orsc.enumerations.ORSCharacterDirection;
 final class LowerView {
     static final boolean ENABLED = Boolean.getBoolean("spoiledmilk.lowerViewPilot");
     static final int BASE = 500;
+    static final int VISUAL_ITEM = -2;
     private static final int LIMIT = 32;
+    static final int PLAYER = 0, NPC = 1, DROP = 2;
     private static final class Actor {
         final ORSCharacter sprite = new ORSCharacter();
-        int key, x, z, fromX, fromZ, phase;
+        int key, x, z, fromX, fromZ, phase, kind, item;
     }
-    private Actor[] actors = new Actor[LIMIT];
-    private Actor[] scratch = new Actor[LIMIT];
+    private Actor[] actors = new Actor[3 * LIMIT];
+    private Actor[] scratch = new Actor[3 * LIMIT];
     private int count, context, tick, period, level;
     private long received;
 
@@ -24,38 +26,60 @@ final class LowerView {
     }
 
     void read(RSBuffer_Bits wire, int end, LayeredSceneContextState scene) {
-        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 13 || wire.getUnsignedByte() != 1) return;
+        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 15 || wire.getUnsignedByte() != 2) return;
         int sequence = wire.get32(), time = wire.get32(), duration = wire.getShort();
-        int floor = wire.getUnsignedByte(), size = wire.getUnsignedByte();
+        int floor = wire.getUnsignedByte(), players = wire.getUnsignedByte();
+        int npcs = wire.getUnsignedByte(), drops = wire.getUnsignedByte();
+        int size = players + npcs + drops;
         if (sequence != scene.getSequence() || floor != scene.getLogicalLevel()
                 || !"global".equals(scene.getWorldSpace()) || floor < 1 || floor > 5
-                || size > LIMIT || end - wire.packetEnd != size * 37 || duration <= 0 || duration > 2000) return;
+                || players > LIMIT || npcs > LIMIT || drops > LIMIT
+                || end - wire.packetEnd != players * 37 + npcs * 11 + drops * 6
+                || duration <= 0 || duration > 2000) return;
         if (context != sequence || level != floor) reset();
         if (period != 0 && ((time - tick) & Integer.MAX_VALUE) >= 0x40000000) return;
         for (int i = 0; i < size; i++) {
             if (scratch[i] == null) scratch[i] = new Actor();
             Actor next = scratch[i];
-            next.key = wire.get32();
-            int x = wire.getShort(), z = wire.getShort(), direction = wire.getUnsignedByte();
-            if (x < 1 || x > 46 || z < 477 || z > 479 || direction > 15 || next.key <= 0) return;
+            next.sprite.hasSceneScreenAnchor = false;
+            next.sprite.npcId = 0;
+            next.kind = i < players ? PLAYER : i < players + npcs ? NPC : DROP;
+            next.key = next.kind == DROP ? 0 : wire.get32();
+            int x = wire.getShort(), z = wire.getShort();
+            if (x < 1 || x > 46 || z < 475 || z > 494 || (z < 477 && (x < 11 || x > 33))) return;
+            if (next.kind == DROP) {
+                next.item = wire.getShort();
+                if (next.item == 65535) next.item = -1;
+                else if (next.item >= EntityHandler.itemCount() || next.item >= 10000) return;
+                next.fromX = next.x = x * 128 + 64;
+                next.fromZ = next.z = z * 128 + 64;
+                continue;
+            }
+            int direction = wire.getUnsignedByte();
+            if (direction > 15 || next.key <= 0) return;
             for (int j = 0; j < i; j++) if (scratch[j].key == next.key) return;
             ORSCharacter sprite = next.sprite;
             sprite.direction = ORSCharacterDirection.lookup(direction);
-            sprite.colourHair = wire.getUnsignedByte();
-            sprite.colourTop = wire.getUnsignedByte();
-            sprite.colourBottom = wire.getUnsignedByte();
-            sprite.colourSkin = wire.getUnsignedByte();
-            for (int j = 0; j < 12; j++) {
-                int layer = wire.getShort();
-                if (layer > EntityHandler.animationCount()) return;
-                sprite.layerAnimation[j] = layer;
+            if (next.kind == NPC) {
+                sprite.npcId = wire.getShort();
+                if (sprite.npcId >= EntityHandler.npcCount() || EntityHandler.getNpcDef(sprite.npcId) == null) return;
+            } else {
+                sprite.colourHair = wire.getUnsignedByte();
+                sprite.colourTop = wire.getUnsignedByte();
+                sprite.colourBottom = wire.getUnsignedByte();
+                sprite.colourSkin = wire.getUnsignedByte();
+                for (int j = 0; j < 12; j++) {
+                    int layer = wire.getShort();
+                    if (layer > EntityHandler.animationCount()) return;
+                    sprite.layerAnimation[j] = layer;
+                }
             }
             next.fromX = next.x = x * 128 + 64;
             next.fromZ = next.z = z * 128 + 64;
             next.phase = 0;
             for (int j = 0; j < count; j++) {
                 Actor old = actors[j];
-                if (old.key != next.key || ((time - tick) & Integer.MAX_VALUE) != 1
+                if (old.kind != next.kind || old.key != next.key || old.sprite.npcId != next.sprite.npcId || ((time - tick) & Integer.MAX_VALUE) != 1
                         || Math.abs(old.x - next.x) > 128 || Math.abs(old.z - next.z) > 128) continue;
                 next.fromX = old.x;
                 next.fromZ = old.z;
@@ -90,10 +114,14 @@ final class LowerView {
             Actor a = actors[i];
             a.sprite.currentX = a.fromX + (a.x - a.fromX) * elapsed / period;
             a.sprite.currentZ = a.fromZ + (a.z - a.fromZ) * elapsed / period;
+            a.sprite.waypointIndexNext = distance(a) == 0 ? 1 : 0;
             a.sprite.stepFrame = distance(a) == 0 ? 0 : a.phase + distance(a) * elapsed / period / 16;
         }
         return count;
     }
+
+    int kind(int slot) { return actors[slot].kind; }
+    int item(int slot) { return actors[slot].item; }
 
     ORSCharacter get(int slot) {
         return slot < 0 || slot >= count ? null : actors[slot].sprite;
