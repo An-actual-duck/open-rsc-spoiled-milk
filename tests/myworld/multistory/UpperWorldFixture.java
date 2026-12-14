@@ -12,6 +12,31 @@ public final class UpperWorldFixture {
         if (!value) throw new AssertionError(why);
     }
 
+    private static void checkCastleCorners(World world, UpperWorld atlas) {
+        BuildingSkin skin = new BuildingSkin(atlas.revision,2,13,2);
+        // Four exposed corners of the southern turret and an intact tile inside it.
+        int[][] samples = {{137,664,0}, {140,664,1}, {137,669,2}, {140,669,3}, {139,667,-1}};
+        world.addStory(skin,2,3,true);
+        for (int[] sample : samples) {
+            int x = (sample[0]-96)*128, z = (sample[1]-624)*128;
+            int expected = sample[2]<0 ? 15 : 15 ^ (1 << sample[2]);
+            int found = 0;
+            for (BuildingSkin.Face face : skin.faces) {
+                if (face.material != Renderer3DMaterialFamily.TERRAIN) continue;
+                int mask = 0;
+                for (int i=0; i<face.xyz.length; i+=3) {
+                    int dx = face.xyz[i]-x, dz = face.xyz[i+2]-z;
+                    if ((dx!=0 && dx!=128) || (dz!=0 && dz!=128)) { mask=0; break; }
+                    mask |= 1 << (dx/128 + 2*(dz/128));
+                }
+                if (mask==0) continue;
+                check(mask==expected, "wrong castle corner at "+sample[0]+","+sample[1]);
+                found++;
+            }
+            check(found==1, "missing or duplicated castle floor at "+sample[0]+","+sample[1]);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         for (String name : new String[]{"loadDoorDefinitions", "loadElevationDefinitions", "loadTileDefinitions",
                 "loadGameObjectDefinitionsA", "loadGameObjectDefinitionsB"}) {
@@ -41,6 +66,7 @@ public final class UpperWorldFixture {
         check(LowerScenery.decode(new int[]{marker,5184<<16},1)==null, "out of range story");
         orsc.Config.F_CACHE_DIR = java.nio.file.Paths.get("Client_Base","Cache").toAbsolutePath().toString();
         World world = new World(null,null,false);
+        checkCastleCorners(world,atlas);
         Method build = World.class.getDeclaredMethod("prepareLower",BuildingSkin.Page.class);
         build.setAccessible(true);
         HashSet<Integer> seen = new HashSet<>();

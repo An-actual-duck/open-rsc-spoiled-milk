@@ -4414,6 +4414,24 @@ public final class World {
         return false;
     }
 
+    // Same winding as addTerrainTileGpuFaces. Only trim when the missing
+    // corner agrees with the wall diagonal. Interior partitions keep both halves.
+    private static int[] upperFloorVertices(TerrainModelInputSource source, int x, int z, int y) {
+        int a = (x-48)*128, b = (z-48)*128;
+        int wall = source.wallDiagonal(x,z);
+        if (wall > 0 && wall < 24000 && wall != 12000) {
+            FloorCut cut = source.floorCut(x,z,source.tileType2(x,z));
+            if (wall > 12000) {
+                if (cut == FloorCut.OMIT_00) return new int[]{a,-y,b+128, a+128,-y,b+128, a+128,-y,b};
+                if (cut == FloorCut.OMIT_11) return new int[]{a+128,-y,b, a,-y,b, a,-y,b+128};
+            } else {
+                if (cut == FloorCut.OMIT_10) return new int[]{a,-y,b+128, a+128,-y,b+128, a,-y,b};
+                if (cut == FloorCut.OMIT_01) return new int[]{a+128,-y,b, a,-y,b, a+128,-y,b+128};
+            }
+        }
+        return new int[]{a+128,-y,b, a,-y,b, a,-y,b+128, a+128,-y,b+128};
+    }
+
     void addStory(BuildingSkin skin, int story, int level, boolean exterior) {
         addStory(skin, story, level, exterior, null);
     }
@@ -4444,9 +4462,8 @@ public final class World {
             int overlay = source.tileDecorationID(x,z);
             if (overlay <= 0 || overlay == 250 || overlay == 8) continue;
             int color = EntityHandler.getTileDef(overlay-1).getColour();
-            int a = (x-48)*128, b = (z-48)*128;
             skin.faces.add(new BuildingSkin.Face(story,level,Renderer3DMaterialFamily.TERRAIN,Scene.TRANSPARENT,color,
-                new int[]{a+128,-y,b, a,-y,b, a,-y,b+128, a+128,-y,b+128},0,1));
+                upperFloorVertices(source,x,z,y),0,1));
         }
         if (story == 0) {
             TerrainModelInput input = buildTerrainModelInput(0,skin.sectorX,skin.sectorZ,window,slice);
@@ -5419,22 +5436,12 @@ public final class World {
 						}
 					} else if (!blendedColour && (!featheredTexture || decorType == 2) && (decorType != 2
 						|| source.wallDiagonal(x, z) > 0 && source.wallDiagonal(x, z) < 24000)) {
-						if (decorType2 != source.tileType2(x - 1, z)
-							&& source.tileType2(x, z - 1) != decorType2) {
-							colorResource = defaultVal;
-							bridge00_11 = 0;
-						} else if (decorType2 != source.tileType2(x + 1, z)
-							&& source.tileType2(x, z + 1) != decorType2) {
-							bridge00_11 = 0;
-							res01 = defaultVal;
-						} else if (decorType2 != source.tileType2(x + 1, z)
-							&& source.tileType2(x, z - 1) != decorType2) {
-							res01 = defaultVal;
-							bridge00_11 = 1;
-						} else if (decorType2 != source.tileType2(x - 1, z)
-							&& decorType2 != source.tileType2(x, z + 1)) {
-							colorResource = defaultVal;
-							bridge00_11 = 1;
+						switch (source.floorCut(x, z, decorType2)) {
+							case OMIT_00: colorResource = defaultVal; break;
+							case OMIT_11: res01 = defaultVal; break;
+							case OMIT_10: res01 = defaultVal; bridge00_11 = 1; break;
+							case OMIT_01: colorResource = defaultVal; bridge00_11 = 1; break;
+							case NONE: break;
 						}
 					}
 
@@ -9743,6 +9750,9 @@ public final class World {
 		}
 	}
 
+	// Corner suffixes are local x,z offsets. Preserve terrain's tie order.
+	private enum FloorCut { NONE, OMIT_00, OMIT_11, OMIT_10, OMIT_01 }
+
 	private static final class TerrainModelInputSource {
 		private final Sector[] sectors;
 
@@ -9786,6 +9796,14 @@ public final class World {
 			return sector == null
 				? 0
 				: sector.getTile(tileInSector(tileX), tileInSector(tileZ)).groundElevation * 3;
+		}
+
+		private FloorCut floorCut(int x, int z, int type) {
+			if (type != tileType2(x - 1, z) && type != tileType2(x, z - 1)) return FloorCut.OMIT_00;
+			if (type != tileType2(x + 1, z) && type != tileType2(x, z + 1)) return FloorCut.OMIT_11;
+			if (type != tileType2(x + 1, z) && type != tileType2(x, z - 1)) return FloorCut.OMIT_10;
+			if (type != tileType2(x - 1, z) && type != tileType2(x, z + 1)) return FloorCut.OMIT_01;
+			return FloorCut.NONE;
 		}
 
 		private int tileType2(int tileX, int tileZ) {
