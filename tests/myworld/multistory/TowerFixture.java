@@ -25,7 +25,7 @@ public final class TowerFixture {
             "aefdda9517f8f7f579afa4d2dfd8671809dc838dc02b9226e99beb844862abd3",
             "53d4073636b63f603e112287177b957da2dbbcc608bb2b70dce4192f293be8c5",
             "86bfd5aeb7fcb19cc0014dffdeef606aff7c70db55c0a8e53d0f9fdd658b3efa",
-            "fbcd5e03febfedf92e5d18db8d05e821dce65ec66f36492383c6acb2eb69d9d2",
+            "85edd7283679832c2847e847e3dc496384ac5847547873e188a8a5aa83f6a9d9",
             "52e53b27dfbb1b3be104d0fdcafe562e7c08d3c787450749efe4e1c421ebffb7"
         };
         NativeLayeredTerrainChunk ground = null;
@@ -45,7 +45,7 @@ public final class TowerFixture {
         }
         orsc.Config.F_CACHE_DIR = Paths.get("Client_Base", "Cache").toAbsolutePath().toString();
         World world = new World(null, null, false);
-        String manifest = "a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38";
+        String manifest = "7e2729e5a56b51519279267a9219a9e44fc09d3c3abcb953389ea274e3814674";
         BuildingSkin skin = new BuildingSkin(manifest, 0, 9, 5);
         int[] groundView = BuildingSkin.visibleThrough(floors, 0);
         check(groundView[22*48 + 40] == 0, "solid interior floor exposed");
@@ -260,7 +260,7 @@ public final class TowerFixture {
 
     private static Sector neighbor(int x, int z, String hash) throws Exception {
         Path path = Paths.get("Client_Base", "world-builder", "packages",
-            "63a234c1c90c065902a20597e31aff81b69b97b84baf85e935729f2afa8153ba",
+            "c89888c8ace60ffe630f680e8f80eaa77a89d82afed723ab3e9be84be8068c26",
             "package/terrain/global/lp0", "xp"+x+"-yp"+z+".raw");
         byte[] bytes = Files.readAllBytes(path);
         StringBuilder digest = new StringBuilder();
@@ -295,7 +295,7 @@ public final class TowerFixture {
 
     private static int[] approachWords() throws Exception {
         Path path = Paths.get("server/world-builder/packages",
-            "63a234c1c90c065902a20597e31aff81b69b97b84baf85e935729f2afa8153ba",
+            "c89888c8ace60ffe630f680e8f80eaa77a89d82afed723ab3e9be84be8068c26",
             "package/placements/global/lp0.json");
         byte[] bytes = Files.readAllBytes(path);
         StringBuilder digest = new StringBuilder();

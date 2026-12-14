@@ -48,9 +48,16 @@ def prepare(source, destination):
         offset = i * tile.size + 4
         levels[5][offset] = levels[0][offset]
         levels[0][offset] = 0
+    # The saved editor generation predates the two approved passages.
+    # Mirror their nonblocking stone headers in the detached render input.
+    if hashes[4] != "fbcd5e03febfedf92e5d18db8d05e821dce65ec66f36492383c6acb2eb69d9d2":
+        raise ValueError("Review level 4 before baking the double doors")
+    for x in (6, 7, 37, 38):
+        index = (x * 48 + 453 - 432) * tile.size + 5
+        levels[4][index] = 215
     receipt = dict(manifestSha256=sha(manifest), source=hashes, openings=holes,
                    fixture={n: sha(page) for n, page in levels.items()})
-    folder = destination / sha(manifest)
+    folder = destination / (sha(manifest) + "-doors")
     folder.mkdir(parents=True, exist_ok=True)
     for n, page in levels.items():
         (folder / f"{n}.raw").write_bytes(page)
