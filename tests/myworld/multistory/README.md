@@ -13,9 +13,18 @@ general="$out/general"
 python3 scripts/prepare-upper-views.py "$package" "$general/map-runtime"
 mkdir -p "$general/test"
 jar=Client_Base/Open_RSC_Client.jar
-javac -proc:none -cp "$jar" -d "$general/test" tests/myworld/multistory/UpperWorldFixture.java
+javac -proc:none -cp "$jar" -d "$general/test" tests/myworld/multistory/UpperWorldFixture.java tests/myworld/multistory/ExteriorBake.java
+pilot() {
+    java -Xmx1g -Djava.awt.headless=true -Dspoiledmilk.lowerViewPilot=true -cp "$general:$general/test:$jar" "orsc.graphics.three.$@"
+}
+pilot ExteriorBake "$general/map-runtime/upper-exteriors.bin"
+pilot ExteriorBake
 java -Xmx1g -Djava.awt.headless=true -Dspoiledmilk.lowerViewPilot=true -cp "$general:$general/test:$jar" orsc.graphics.three.UpperWorldFixture
 ```
+
+UPX1 is the client-only street view. Bake it from the matched level 1 and 2 terrain pages, using the exact client definitions intended for play. A second invocation in a new JVM reads the result, sweeps sectors and checks building cutaway, camera occlusion, restoration and origin changes. The doorway map yields 122 connected groups and 18,639 faces. Open decks and the dedicated tower are separate. A missing exterior file leaves the lower-world pilot available.
+
+The street cutaway uses the occupied footprint and the segment from the player to the camera. Hide Roofs suppresses the caps while retaining upper walls. Check (131,668,0) outside Lumbridge Castle, (139,665,0) inside and the foreground at (143,532,0) in Varrock. Turn the camera away and back. Headless checks cover both roof settings, reuse after a second visit, and rebuilding after crossing sectors.
 
 For private play include the general directory on the client classpath and its map-runtime/upper-views.bin under the same path on the server classpath. Include the tower resource below for the dedicated six-story case. Build again when the map changes.
 
@@ -244,3 +253,14 @@ Run from the worker with run pointing to the stairs02 evidence directory.
     python3 tests/myworld/multistory/check-observers.py "$run/multi-server.log" 41 "$run/lag4-client.log"
 
 In ticks 41–115 the three lower updates together took median 0.459 ms, p95 0.872 ms and maximum 0.975 ms. This includes tracing and excludes the rest of the game tick. Total payload was 29,334 bytes including 252 movement packets. In the delayed standalone run the player traveled 24 tiles over 622 moving frames with every anchor projected and maximum displacement 6/128 of a tile per frame. An independent 66-tile run measured the same peak before projection. These are isolated small-group and simulated latency checks, not a busy town or a hosted test.
+
+
+## Browser stairs comparison
+
+Use two fresh Chrome sessions on the same private server with the same map, account, camera and 1920×1080 display. Set Hide Roofs off in both. Start at (145,532,0). Disable the private pilot for the control. After login settles, interact with the stairs at (145,529) up and down three times. Wait six seconds after each confirmed arrival.
+
+In each capture folder record changes as pairs of lines. The first has the request timestamp in Unix milliseconds, the word to and destination level. The second has the arrival timestamp followed by server status JSON with online, x, y and level. Capture gpu-frames.json as world submissions with epoch milliseconds at index 0, browser monotonic milliseconds at index 1 and tracked WebGL buffer bytes at index 9. Run the following from the worker.
+
+    python3 tests/myworld/multistory/check-stairs.py "$control" "$pilot"
+
+Compare maximum submission gaps during the first 5.7 seconds after each request. These include scheduling and scene changes. They do not measure the time spent by the renderer alone. Compare cold and repeat visits separately. Verify the expected lower observer subscription and check for entries from other floors in the gameplay view during the same trip.

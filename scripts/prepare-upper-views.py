@@ -165,7 +165,7 @@ def prepare(package, destination):
     for (l,x,y), h in sorted(records.items()):
         index += struct.pack('>BHHH', l, x, y, h)
     (destination / 'upper-views.bin').write_bytes(index)
-    selected = {(l, sx+u, sy+v) for sx,sy in centers for u in (-1,0,1) for v in (-1,0,1) for l in (0,1)}
+    selected = {(l, sx+u, sy+v) for sx,sy in centers for u in (-1,0,1) for v in (-1,0,1) for l in (0,1,2)}
     # Client-only terrain apertures never alter server visibility.
     data = bytearray(b'UPT2' + struct.pack('>I',len(decks)))
     for l,x,y in sorted(decks):

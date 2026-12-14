@@ -58,7 +58,7 @@ public final class UpperWorld {
                 for (int l; (l = pages.read()) >= 0;) {
                     int sx = pages.readUnsignedShort(), sz = pages.readUnsignedShort();
                     int stride = pages.readUnsignedByte();
-                    if (l > 1 || sx > 170 || sz > 170 || (stride != 10 && stride != 11)) throw new IOException("atlas range");
+                    if (l > 2 || sx > 170 || sz > 170 || (stride != 10 && stride != 11)) throw new IOException("atlas range");
                     byte[] packed = new byte[pages.readUnsignedShort()];
                     pages.readFully(packed);
                     byte[] bytes = new byte[2304 * stride];
@@ -101,6 +101,12 @@ public final class UpperWorld {
     boolean visible(int x, int z, int story, int level) {
         for (int l = level; l > story; l--) if (height(l,x,z) != 0) return false;
         return story == 0 || height(story,x,z) > 0;
+    }
+
+    boolean isBuilding(int l,int x,int z) {
+        if (height(l,x,z) <= 0) return false;
+        java.util.BitSet deck = decks.get(key(l,x,z));
+        return deck == null || !deck.get(x%48*48+z%48);
     }
 
     boolean groundVisible(int x, int z, int level) {
