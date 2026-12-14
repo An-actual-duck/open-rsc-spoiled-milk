@@ -96,7 +96,7 @@ public final class StagedLoginSession {
                 }
                 attachment.stagedLoginAdvertised.set(true);
             }
-            attachment.lowerView = lower && Boolean.getBoolean("spoiledmilk.lowerViewPilot");
+            attachment.lowerView = lower && Boolean.parseBoolean(System.getProperty("spoiledmilk.lowerViewPilot", "true"));
             channel.writeAndFlush(StagedLoginProtocol.packet(requested).toPacket());
         }catch(RuntimeException invalid){channel.close();}
         return true;

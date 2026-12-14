@@ -8,7 +8,7 @@ import orsc.enumerations.ORSCharacterDirection;
 
 /** Private Slayer Tower pilot. Draw slots are deliberately separate from all gameplay rosters. */
 final class LowerView {
-    static final boolean ENABLED = Boolean.getBoolean("spoiledmilk.lowerViewPilot");
+    static final boolean ENABLED = Boolean.parseBoolean(System.getProperty("spoiledmilk.lowerViewPilot", "true"));
     static final int BASE = 500;
     static final int VISUAL_ITEM = -2;
     private static final int LIMIT = 32;
@@ -99,7 +99,7 @@ final class LowerView {
         if (duration == 0) {
             if (floor == level && level == scene.getLogicalLevel() && context == sequence
                     && sequence == scene.getSequence() && "global".equals(scene.getWorldSpace())
-                    && time == tick && period != 0) readSteps(wire, end, nanos);
+                    && time == tick && period != 0) readSteps(wire, end, nanos, scene);
             return;
         }
         if (end - wire.packetEnd < 5) return;
@@ -126,7 +126,7 @@ final class LowerView {
             next.key = next.kind == DROP ? 0 : wire.get32();
             int x = wire.getShort(), z = wire.getShort();
             next.story = wire.getUnsignedByte();
-            if (!validTile(x, z, next.story, floor)) return;
+            if (!validTile(scene, x, z, next.story, floor)) return;
             if (next.kind == DROP) {
                 next.item = wire.getShort();
                 if (next.item == 65535) next.item = -1;
@@ -273,14 +273,18 @@ final class LowerView {
         return false;
     }
 
-    private static boolean validTile(int x, int z, int story, int floor) {
-        if (orsc.graphics.three.UpperWorld.valid(x,z,story,floor)) return true;
+    private static boolean validTile(LayeredSceneContextState scene, int x, int z, int story, int floor) {
+        // Use the observer's projection, matching RegionManager. The general
+        // atlas treats the dedicated tower as empty and vice versa.
+        if (scene.getLogicalX() < 2 || scene.getLogicalX() > 42
+                || scene.getLogicalY() < 432 || scene.getLogicalY() > 476)
+            return orsc.graphics.three.UpperWorld.valid(x, z, story, floor);
         if (story >= floor || x >= 95 || z < 384 || z >= 527) return false;
         if (x >= 48 || z < 432 || z >= 477) return story == 0;
         return z < 475 || (story == 0 && x >= 11 && x <= 33);
     }
 
-    private void readSteps(RSBuffer_Bits wire, int end, long now) {
+    private void readSteps(RSBuffer_Bits wire, int end, long now, LayeredSceneContextState scene) {
         int serial = wire.getShort(), size = wire.getUnsignedByte();
         if (serial <= moveSequence || size < 1 || size > COMBAT_SLOTS || end - wire.packetEnd != size * 12) return;
         // Validate the entire batch before touching a live actor.
@@ -294,7 +298,7 @@ final class LowerView {
             int direction = wire.getUnsignedByte();
             step.walkMillis = wire.getShort();
             if (step.key <= 0 || direction > 15 || step.walkMillis > 2000
-                    || (step.walkMillis != 0 && !validTile(step.x, step.z, step.story, level))) return;
+                    || (step.walkMillis != 0 && !validTile(scene, step.x, step.z, step.story, level))) return;
             for (int j = 0; j < i; j++) if (scratch[j].key == step.key) return;
             step.sprite.direction = ORSCharacterDirection.lookup(direction);
         }

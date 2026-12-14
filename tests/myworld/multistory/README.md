@@ -1,8 +1,14 @@
 # Upper-world rendering
 
-## General private build (UPV1, UPT2, packet 169 version 8)
+## Release verification
 
-Use a matched server and client with the private lower-view flag. Browser and desktop request staged actions 12 and 13. Standard clients use 6 and 7. The tower keeps its BSK8 geometry. The map-wide index uses the same manifest as the server and client. The compressed terrain companion belongs only on the client. No additional terrain or gameplay interactions are registered on the active plane.
+Build the server and the release client, then run `bash tests/myworld/multistory/verify-release.sh` from the repository root. It uses the packaged assets without experimental flags, rebuilds the geometry separately and compares all four files byte for byte. Run this again on the scoped release source. A changed map requires review and a matching bake. Never reuse the previous manifest hash.
+
+The shared floor index lives in runtime-contract. The three client files live in dev/myworld/assets/runtime/world/multistory. Both clients request lower views by default. Older servers can reject the new support probe, so clients reconnect once with the original streaming action before sending credentials. Older clients keep receiving the original stream. Set -Dspoiledmilk.lowerViewPilot=false on both ends to disable lower views for comparison.
+
+## Geometry development (UPV1, UPT2, packet 169 version 8)
+
+Use a matched server and client. Browser and desktop request staged actions 12 and 13. Standard clients use 6 and 7. The tower keeps its BSK8 geometry. The map-wide index uses the same manifest as the server and client. The compressed terrain companion belongs only on the client. No additional terrain or gameplay interactions are registered on the active plane.
 
 Run these steps after the normal server and client builds. Use a separate private directory. The commands below test the general geometry independently of the tower resource.
 
@@ -338,3 +344,21 @@ changed roof setting and a different coordinate origin. It compares the
 static collision grid at Varrock tile by tile with the foreground build.
 Trace the active plane in loadSections separately from object uploads
 when comparing cold and repeat descents.
+
+### Secondary scenery uploads
+
+Keep recording through the full 5.7-second window. The Varrock staircase
+can trigger a second pause after the first playable upstairs frame, when
+the wider terrain supplies elevations for more scenery. The checker
+reports the largest subsequent gap after the first upload of at least
+8 MiB, the bytes and new chunks across that gap, and the final triangle
+count. The 8 MiB threshold identifies this cold route in recorded tests.
+It has no effect on the renderer. A warm route can have no such sample.
+
+For a matched camera and position, compare the final geometry with the
+original build and inspect the intervening frames. New distant scenery
+can arrive gradually. A cell with live objects, an existing visible mesh,
+or any placement within 40 tiles must keep the normal upstairs path.
+Confirm that changing floors during preparation cannot publish a stale
+cell. Also check the street frames before triggering the first ascent
+to catch work moved earlier by prediction.

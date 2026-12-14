@@ -4,7 +4,7 @@ package orsc.graphics.three;
 public final class BrowserRegionBuild {
     private static final boolean ENABLED = (Boolean.getBoolean("spoiledmilk.browserBenchmark")
         && Boolean.getBoolean("spoiledmilk.browserRegionBuild"))
-        || (Boolean.getBoolean("spoiledmilk.lowerViewPilot")
+        || (Boolean.parseBoolean(System.getProperty("spoiledmilk.lowerViewPilot", "true"))
             && Boolean.getBoolean("spoiledmilk.browserWorldStreaming"));
     private BrowserRegionBuild() {}
     public static boolean isEnabled() { return ENABLED; }

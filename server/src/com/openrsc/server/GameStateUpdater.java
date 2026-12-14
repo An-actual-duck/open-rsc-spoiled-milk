@@ -262,7 +262,7 @@ public final class GameStateUpdater {
 		}
 	}
 
-	private static final boolean LOWER_PILOT = Boolean.getBoolean("spoiledmilk.lowerViewPilot");
+	private static final boolean LOWER_PILOT = Boolean.parseBoolean(System.getProperty("spoiledmilk.lowerViewPilot", "true"));
 	private static final String LOWER_STATE = "tower.lower.observer";
 
 	private static final class LowerState {

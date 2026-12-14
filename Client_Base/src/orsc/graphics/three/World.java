@@ -4344,6 +4344,13 @@ public final class World {
         });
     }
 
+    /** An idle renderer may pack this mesh. Only the arriving page can authorize a draw. */
+    public Renderer3DWorldChunkFrame.ChunkMesh idleLowerMesh() {
+        LowerForecast candidate = forecast;
+        return candidate != null && stoppedSince != 0 && !worldEditorTerrainWasEdited
+            && System.nanoTime() - stoppedSince >= 750_000_000L ? candidate.ready : null;
+    }
+
     private void adoptForecast(String revision, int sx, int sz, int height, int level) {
         LowerForecast candidate = forecast;
         forecast = null;

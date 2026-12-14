@@ -13,7 +13,7 @@ import java.util.Map;
 
 /** Sparse floor coverage. Unsupported footprints still block the view through them. */
 public final class UpperWorld {
-    static final UpperWorld INSTANCE = Boolean.getBoolean("spoiledmilk.lowerViewPilot") ? load() : null;
+    static final UpperWorld INSTANCE = Boolean.parseBoolean(System.getProperty("spoiledmilk.lowerViewPilot", "true")) ? load() : null;
     final String revision;
     private final Map<Integer, java.util.BitSet> decks = new HashMap<>();
     private final Map<Integer, byte[]> data = new HashMap<>();

@@ -411,6 +411,7 @@ public final class BrowserWebGLBridge implements BrowserFrameSinkRegistry.Sink {
             boolean authority=client!=null&&(client.isRenderer3DWorldReady()||client.isBrowserStagedSceneReady());
             // The destination is covered until its floor is ready. Use fewer large
             // upload batches there while keeping the walking budget for live frames.
+            if (frame.getSignedWorldLevel() != 0) lowerPack = null;
             boolean floorLoad=BrowserWorldStreaming.enabled()&&authority&&presentedWorldLevel!=null
                 &&frame.getSignedWorldLevel()!=presentedWorldLevel.intValue();
             ChunkDraws geometry=prepareChunks(frame,presentationChunks,active,required,
@@ -427,7 +428,10 @@ public final class BrowserWebGLBridge implements BrowserFrameSinkRegistry.Sink {
             long stagingStart = FRAME_STAGE_TRACE ? System.nanoTime() : 0L;
             if (progress[1] == BrowserWorldLoadState.WORLD
                 && readySources == requiredSources && remainingRepacks == 0 && geometry.uploadedVertices == 0) {
-                if (client != null && frame.getSignedWorldLevel() == 0) client.prepareNearbyLowerView();
+                if (client != null && frame.getSignedWorldLevel() == 0) {
+                    client.prepareNearbyLowerView();
+                    if (client.getWorld() != null) stageLowerView(frame, client.getWorld().idleLowerMesh());
+                }
                 if (client != null && frame.getSignedWorldLevel() == 1 && client.getWorld() != null)
                     client.getWorld().prepareStreetReturn();
                 if (PREUPLOAD_PREDICTED || FIXED_SURFACE_DRAW) preuploadPredictedTerrain(frame, active);
@@ -768,6 +772,35 @@ public final class BrowserWebGLBridge implements BrowserFrameSinkRegistry.Sink {
             || chunks.size() - reclaimableChunks >= MAX_CHUNKS * 2) return false;
         makeRoom(retained, bytes);
         return true;
+    }
+
+    private PendingStagePack lowerPack;
+
+    // Only use spare capacity. A forecast must never evict the visible street
+    // or any walking prediction. The normal draw path validates materials and
+    // settings again before using this immutable buffer on the arriving floor.
+    private void stageLowerView(Renderer3DFrame frame, Renderer3DWorldChunkFrame.ChunkMesh mesh) {
+        if (mesh == null || ACTIVE_ONLY || pendingStagePack != null || pendingOptionalDrawPack != null
+                || chunks.size() >= MAX_CHUNKS * 2 || mesh.getVertexCount() > MAX_VERTICES
+                || residentChunkBytes + legacyChunkBytes(mesh) > CHUNK_BUDGET) {
+            lowerPack = null;
+            return;
+        }
+        WorldChunkBufferKey key = chunkKey(mesh);
+        if (chunks.containsKey(key)) {
+            lowerPack = null;
+            return;
+        }
+        if (!matchesPack(lowerPack, key)) {
+            lowerPack = beginPack(mesh, key);
+            return;
+        }
+        CachedChunk cached = advancePack(frame, mesh, lowerPack, System.nanoTime());
+        if (cached != null) {
+            chunks.put(key, cached);
+            residentChunkBytes += cached.bytes;
+            lowerPack = null;
+        }
     }
 
     private void advanceStagePack(Renderer3DFrame frame, Renderer3DWorldChunkFrame.ChunkMesh chunk, WorldChunkBufferKey key) {

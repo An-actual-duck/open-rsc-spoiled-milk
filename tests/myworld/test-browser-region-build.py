@@ -10,7 +10,8 @@ subprocess.run(['javac','-source','8','-target','8','-d',str(classes)]+[str(root
 results=[]
 for flags,expected in [
  (['-Dspoiledmilk.lowerViewPilot=true'],False),
- (['-Dspoiledmilk.browserWorldStreaming=true'],False),
+ (['-Dspoiledmilk.browserWorldStreaming=true'],True),
+ (['-Dspoiledmilk.lowerViewPilot=false','-Dspoiledmilk.browserWorldStreaming=true'],False),
  (['-Dspoiledmilk.lowerViewPilot=true','-Dspoiledmilk.browserWorldStreaming=true'],True),
  ([],False),(['-Dspoiledmilk.browserRegionBuild=true'],False),(['-Dspoiledmilk.browserBenchmark=true'],False),(['-Dspoiledmilk.browserRegionBuild=true','-Dspoiledmilk.browserBenchmark=true'],True)]:
  p=subprocess.run(['java','-Xmx256m']+flags+['-cp',str(classes),'orsc.graphics.three.BrowserRegionBuildFixture',str(expected).lower()],check=True,text=True,capture_output=True)

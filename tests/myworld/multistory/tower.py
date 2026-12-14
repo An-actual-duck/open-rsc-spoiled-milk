@@ -32,7 +32,15 @@ def prepare(source, destination):
     if len(levels) != 6:
         raise ValueError("Missing tower levels")
     records = [list(tile.iter_unpack(levels[n])) for n in range(6)]
-    footprint = {i for i, row in enumerate(records[0]) if row[3] == 3}
+    installed = sha(manifest) == "7e2729e5a56b51519279267a9219a9e44fc09d3c3abcb953389ea274e3814674"
+    # The release map has no roof on the ground plane. Project the first
+    # floor footprint (including stair openings) onto the visual cap only.
+    if installed:
+        if any(row[3] for row in records[0]):
+            raise ValueError("Unexpected ground roof")
+        footprint = {i for i, row in enumerate(records[1]) if row[2] in (1, 8)}
+    else:
+        footprint = {i for i, row in enumerate(records[0]) if row[3] == 3}
     if len(footprint) != 1381 or any(row[3] for rows in records[1:] for row in rows):
         raise ValueError("Roof layout changed. Review the new save before using this pilot.")
     holes = []
@@ -46,15 +54,16 @@ def prepare(source, destination):
         raise ValueError("Unexpected top-floor opening")
     for i in footprint:
         offset = i * tile.size + 4
-        levels[5][offset] = levels[0][offset]
+        levels[5][offset] = 3
         levels[0][offset] = 0
-    # The saved editor generation predates the two approved passages.
-    # Mirror their nonblocking stone headers in the detached render input.
-    if hashes[4] != "fbcd5e03febfedf92e5d18db8d05e821dce65ec66f36492383c6acb2eb69d9d2":
-        raise ValueError("Review level 4 before baking the double doors")
-    for x in (6, 7, 37, 38):
-        index = (x * 48 + 453 - 432) * tile.size + 5
-        levels[4][index] = 215
+    if not installed:
+        # The saved editor generation predates the two approved passages.
+        # Mirror their nonblocking stone headers in the detached render input.
+        if hashes[4] != "fbcd5e03febfedf92e5d18db8d05e821dce65ec66f36492383c6acb2eb69d9d2":
+            raise ValueError("Review level 4 before baking the double doors")
+        for x in (6, 7, 37, 38):
+            index = (x * 48 + 453 - 432) * tile.size + 5
+            levels[4][index] = 215
     receipt = dict(manifestSha256=sha(manifest), source=hashes, openings=holes,
                    fixture={n: sha(page) for n, page in levels.items()})
     folder = destination / (sha(manifest) + "-doors")
