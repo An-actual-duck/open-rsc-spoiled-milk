@@ -42,6 +42,20 @@ public final class ExteriorBake {
         if (open.getMaterialFamilyTriangleCount(Renderer3DMaterialFamily.ROOF)!=0 ||
                 open.getMaterialFamilyTriangleCount(Renderer3DMaterialFamily.WALL)==0 ||
                 outside.getTotalTriangleCount()<=open.getTotalTriangleCount()) throw new AssertionError("roof setting");
+        // Same camera and input frame. Toggle twice without a sector change.
+        for (int i=0; i<3; i++) {
+            Renderer3DWorldChunkFrame restored = scene.append(empty,131,668,96,624,false);
+            if (restored.getTotalTriangleCount()!=outside.getTotalTriangleCount()
+                    || restored.getStaticPresentationSignature()!=outside.getStaticPresentationSignature()
+                    || restored.getObjectShadowCasterSignature()!=outside.getObjectShadowCasterSignature())
+                throw new AssertionError("roof restore after toggle");
+            Renderer3DWorldChunkFrame hidden = scene.append(empty,131,668,96,624,true);
+            if (hidden.getStaticPresentationSignature()!=open.getStaticPresentationSignature()
+                    || hidden.getMaterialFamilyTriangleCount(Renderer3DMaterialFamily.ROOF)!=0
+                    || hidden.getMaterialFamilyTriangleCount(Renderer3DMaterialFamily.WALL)
+                        !=outside.getMaterialFamilyTriangleCount(Renderer3DMaterialFamily.WALL))
+                throw new AssertionError("walls or roof changed across toggles");
+        }
         int x=143*128+64, z=532*128+64;
         int street=scene.append(empty,143,532,0,0,false).getChunks().size();
         scene.sightline(x,-64,z,x,-564,z-1024,0,0);
