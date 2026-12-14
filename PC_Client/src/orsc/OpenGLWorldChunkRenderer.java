@@ -3228,7 +3228,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 		values[at++] = chunk.getVertexNormalY(vertex) / 256.0f;
 		values[at++] = chunk.getVertexNormalZ(vertex) / 256.0f;
 		Renderer3DModelKind modelKind = triangle >= 0 && triangle < chunk.getTriangleCount()
-			? chunk.getTriangleModelKind(triangle)
+			? chunk.getTriangleShadingKind(triangle)
 			: Renderer3DModelKind.UNCLASSIFIED;
 		values[at++] = (float) modelKind.ordinal();
 		Renderer3DMaterialFamily materialFamily = triangle >= 0 && triangle < chunk.getTriangleCount()
@@ -3312,7 +3312,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 		Map<ChunkVertexKey, SmoothDiffuseAccumulator> terrainDiffuseByVertex =
 			new HashMap<ChunkVertexKey, SmoothDiffuseAccumulator>();
 		for (int triangle = 0; triangle < triangleCount; triangle++) {
-			if (chunk.getTriangleModelKind(triangle) != Renderer3DModelKind.TERRAIN) {
+			if (chunk.getTriangleShadingKind(triangle) != Renderer3DModelKind.TERRAIN) {
 				continue;
 			}
 			int diffuse = chunkFaceDiffuseLight(chunk, triangle);
@@ -3333,7 +3333,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 		}
 
 		for (int triangle = 0; triangle < triangleCount; triangle++) {
-			boolean smoothTerrain = chunk.getTriangleModelKind(triangle) == Renderer3DModelKind.TERRAIN;
+			boolean smoothTerrain = chunk.getTriangleShadingKind(triangle) == Renderer3DModelKind.TERRAIN;
 			int faceDiffuse = smoothTerrain ? 0 : chunkFaceDiffuseLight(chunk, triangle);
 			int sourceIndex = triangle * 3;
 			for (int i = 0; i < 3; i++) {

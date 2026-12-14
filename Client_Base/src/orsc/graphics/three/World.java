@@ -9164,7 +9164,8 @@ public final class World {
 			}
             WallTextureMapping.apply(textureU, textureUStart, textureUScale);
 			int terrainTexture = texture == Scene.TRANSPARENT ? fallbackColor : texture;
-			if (kind == Renderer3DModelKind.TERRAIN && EntityHandler.isTriplanarTerrainTexture(terrainTexture)) {
+			if ((kind == Renderer3DModelKind.TERRAIN || family == Renderer3DMaterialFamily.TERRAIN)
+				&& EntityHandler.isTriplanarTerrainTexture(terrainTexture)) {
 				terrainVariationMask |= Renderer3DWorldChunkFrame.TRIPLANAR_TERRAIN_FLAG;
 			}
 			for (int vertex = 1; vertex < vertexCount - 1; vertex++) {
