@@ -67,6 +67,21 @@ public final class LowerViewFixture {
         check(view.prepare(scene, t + 1210000000L) == 0, "covered actor retained");
         send(view, scene, step(202, 3, 25, 475, 430), t + 1250000000L);
         check(view.get(0) == null, "delta created an actor");
+
+        // A blocked output channel skips samples. The first full snapshot after
+        // recovery and the empty withdrawal may both keep the old scene ID.
+        long recovered = t + 5000000000L;
+        send(view, scene, npc(header(203, 0, 1, 0), 3), t + 1400000000L);
+        check(view.prepare(scene, recovered) == 0, "expired actor survived congestion");
+        send(view, scene, npc(header(211, 0, 1, 0), 9).putShort(20, (short)28)
+            .put(15, (byte)1).putInt(24 << 25 | 55 << 19), recovered);
+        Object restored = view.scenery(scene);
+        check(view.prepare(scene, recovered) == 1 && view.get(0).currentX == 28 * 128 + 64
+            && restored != null, "snapshot did not restore current state");
+        send(view, scene, header(212, 0, 0, 0).put(15, (byte)0), recovered);
+        send(view, scene, step(211, 1, 27, 475, 430), recovered);
+        check(view.prepare(scene, recovered) == 0 && restored != view.scenery(scene),
+            "withdrawal failed inside the same scene");
     }
 
     public static void main(String[] args) {

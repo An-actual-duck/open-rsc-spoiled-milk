@@ -274,6 +274,13 @@ public final class GameStateUpdater {
 		final int[] work = new int[LowerViewStruct.MAX_SCENERY];
 		int used;
 
+		// The next writable tick publishes a fresh snapshot, never a backlog
+		// of moves. Null scenery forces a full replacement, even if empty.
+		void suspend() {
+			keys.clear();
+			scenery = null;
+		}
+
 		void addScenery(GameObject object) {
 			if (used == work.length) return;
 			int id = object.getID(), direction = object.getDirection();
@@ -318,6 +325,10 @@ public final class GameStateUpdater {
 				|| !hasEstablishedLayeredSceneContext(viewer) || !usesWorldStreaming(viewer)
 				|| state.context != requireLayeredSceneContextSequence(viewer)
 				|| !viewer.getChannel().attr(com.openrsc.server.net.RSCConnectionHandler.attachment).get().lowerView) return false;
+		if (!viewer.getChannel().isWritable()) {
+			state.suspend();
+			return false;
+		}
 		LowerViewStruct delta = null;
 		for (int pass = 0; pass < 2; pass++) {
 			List<? extends Mob> moved = pass == 0 ? players : npcs;
@@ -339,7 +350,10 @@ public final class GameStateUpdater {
 				delta.actors.add(step);
 			}
 		}
-		return delta != null && tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, delta, viewer);
+		if (delta == null) return false;
+		if (tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, delta, viewer)) return true;
+		state.suspend();
+		return false;
 	}
 
 	private void updateLowerView(Player viewer) {
@@ -348,17 +362,39 @@ public final class GameStateUpdater {
 		com.openrsc.server.model.world.coordinate.WorldLocation location = viewer.getWorldLocation();
 		int level = location.getCoordinate().getLevel();
 		if (level < 1 || level > 5 || !"global".equals(location.getWorldSpace().getValue())
-				|| !viewer.isLoggedIn() || viewer.isTeleporting()) {
+				|| !viewer.isLoggedIn()) {
 			viewer.removeAttribute(LOWER_STATE);
 			return;
 		}
 		LowerState prior = viewer.getAttribute(LOWER_STATE, null);
-		final LowerState state = prior == null ? new LowerState() : prior;
+		// A short teleport can keep the existing scene sequence. Remember that
+		// the client needs a replacement or withdrawal when the move settles.
+		if (viewer.isTeleporting() || !viewer.getChannel().isWritable()) {
+			if (prior != null) prior.suspend();
+			return;
+		}
+		boolean observing = viewer.getWorld().getRegionManager().canObserveTower(location);
+		if (!observing && prior == null) return;
+		final int context = requireLayeredSceneContextSequence(viewer);
+		if (!observing && prior.context != context) {
+			viewer.removeAttribute(LOWER_STATE);
+			return;
+		}
 		final LowerViewStruct sample = new LowerViewStruct();
-		sample.context = requireLayeredSceneContextSequence(viewer);
+		sample.context = context;
 		sample.tick = (int)(getServer().getCurrentTick() & 0x7fffffff);
 		sample.tickMillis = getServer().getConfig().GAME_TICK;
 		sample.level = level;
+		if (!observing) {
+			// Leaving the footprint can be an ordinary walk within one context.
+			// Explicitly withdraw actors, items and scenery once before unsubscribing.
+			prior.suspend();
+			sample.scenery = new int[0];
+			if (tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, sample, viewer))
+				viewer.removeAttribute(LOWER_STATE);
+			return;
+		}
+		final LowerState state = prior == null ? new LowerState() : prior;
 		final java.util.IdentityHashMap<Mob, Integer> present = new java.util.IdentityHashMap<>();
 		final java.util.IdentityHashMap<Mob, LowerViewStruct.Actor> visuals = new java.util.IdentityHashMap<>();
 		state.used = 0;
@@ -449,7 +485,7 @@ public final class GameStateUpdater {
 				state.context = sample.context;
 			}
 			if (prior == null) viewer.setAttribute(LOWER_STATE, state);
-		}
+		} else state.suspend();
 	}
 
 	private void sendNormalUpdatePackets(final Player player, final boolean allowTickSnapshotCache) {
@@ -468,7 +504,6 @@ public final class GameStateUpdater {
 
 		recordUpdatePlayers(() -> updatePlayers(player, visiblePlayers));
 		recordUpdatePlayerAppearances(() -> updatePlayerAppearances(player));
-		if (LOWER_PILOT) updateLowerView(player);
 		recordUpdateNpcs(() -> updateNpcs(player, visibleNpcs));
 		recordUpdateNpcAppearances(() -> updateNpcAppearances(player));
 		publishTravelBaseline(player);
@@ -498,6 +533,7 @@ public final class GameStateUpdater {
 			staticPresentation);
 		recordUpdateTimeouts(() -> updateTimeouts(player));
 		sendWorldTimeIfNeeded(player);
+		if (LOWER_PILOT) updateLowerView(player);
 	}
 
     /** Detached browser login preparation: terrain/static packets only, never actors or timers. */

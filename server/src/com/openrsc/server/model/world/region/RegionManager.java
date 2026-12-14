@@ -3921,6 +3921,10 @@ public class RegionManager {
 		return openings;
 	}
 
+	public boolean canObserveTower(WorldLocation eye) {
+		return towerOpeningsFor(eye) != null;
+	}
+
 	// Same visibility bounds as the full roster, without scanning every region on each movement poll.
 	public boolean towerStepVisible(Player observer, Mob mob) {
 		WorldLocation eye = observer.getWorldLocation(), location = mob.getWorldLocation();
