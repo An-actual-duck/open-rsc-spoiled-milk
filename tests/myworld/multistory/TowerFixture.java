@@ -135,7 +135,8 @@ public final class TowerFixture {
         NativeLayeredTerrainChunk[] pages = new NativeLayeredTerrainChunk[9];
         for (int x = -1, i = 0; x < 2; x++) for (int y = 8; y < 11; y++)
             pages[i++] = x == 0 && y == 9 ? ground : NativeLayeredTerrainChunk.voidChunk(48, x, y);
-        for (int level : new int[]{0, 1, 5, 10, -1}) {
+        Renderer3DWorldChunkFrame.ChunkMesh[] retained = new Renderer3DWorldChunkFrame.ChunkMesh[6];
+        for (int level : new int[]{0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 10, -1}) {
             for (String hash : new String[]{revision, "0" + revision.substring(1)}) {
                 NativeLayeredTerrainSnapshot snap = new NativeLayeredTerrainSnapshot(8,
                     "rsc-remastered.spoiled-milk-layered-world", "0.5.0", hash, 48, "global",
@@ -167,6 +168,19 @@ public final class TowerFixture {
                     BuildingSkin.attach(window, snap, -48*(index%3), 432-48*(index/3));
                     boolean tagged = window[index] instanceof BuildingSkin.Page;
                     check(tagged == (match && level >= 0 && level <= 5), "page selection");
+                    if (tagged && level > 0) {
+                        BuildingSkin.Page page = (BuildingSkin.Page)window[index];
+                        Renderer3DWorldChunkFrame.ChunkMesh mesh = world.lowerPresentation(page, 0);
+                        check(mesh == world.lowerPresentation(page, 0), "stationary cutaway rebuilt");
+                        check(mesh.getVertexOffsetX() == page.dx * 128 && mesh.getVertexOffsetZ() == page.dz * 128,
+                            "cutaway offset drift");
+                        check(mesh.getTriangleCount() > 0 && page.skin.datum(level) == 384 + level * 275, "cutaway height");
+                        if (retained[level] != null) {
+                            check(mesh.getStorageSignature() == retained[level].getStorageSignature(), "storage changed");
+                            check(mesh.getVertexCoord(0) == retained[level].getVertexCoord(0) + page.dx * 128, "vertex drift");
+                        }
+                        if (index == 0) retained[level] = mesh;
+                    }
                 }
             }
         }

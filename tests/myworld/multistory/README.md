@@ -57,6 +57,14 @@ The offline writer checks the entrance, covered room, street-facing wall and sta
 
 The private run under output/tests/multistory-tower/live02 used controlled level changes and login upstairs. Check landscape.log for separate movement and regular roster counts, and landscape1.png through landscape5.png for the views. For Firefox, stage the same private JAR, set the Java pilot property in that stage only and connect World Streaming to the private test server. Check the entrance from level 5 with the camera zoomed out. Right-click the walker, empty air and a solid upstairs floor separately.
 
-The live feed still covers only ground players along the entrance strip Y 477–479. Browser and desktop smoothness, more camera angles, normal stair travel, persistent mesh reuse, NPCs, drops, effects and scenery remain open. Do not ship this fixture as a general building system.
+The live feed still covers only ground players along the entrance strip Y 477–479. Browser and desktop smoothness, more camera angles, stair travel across the other floors, NPCs, drops, effects and scenery remain open. Do not ship this fixture as a general building system.
 
 Firefox World Streaming verified the view from level 5 against the second desktop client. In output/tests/browser-gameplay-spike/tower-live-02 compare actor-before.png (walk action over the street) with blocked.png (no action over the walker at 25,478,0), active.png (normal menu on the occupied floor) and resumed.png (movement resumed). These are controlled private tests with the camera zoomed out. The active terrain grid still owns all movement.
+
+## Upper staircase and retention
+
+Use a disposable Hero-ranked character at (6,471,4). Select Go up on object 43 at (6,472,4), check arrival at (6,475,5), then select Go down on object 44 at (6,472,5). Verify return to (6,471,4). Test the actual object command because a forced floor change bypasses both quest interception and Slayer access checks.
+
+The installed fixture exercises all five upper cutaways across nine window placements and a return down the tower. In the standalone trace count lower mesh construction and non-object GL uploads separately. After visiting both levels, repeat ten up/down pairs. Expect no more lower builds or terrain and structure uploads for this pair. This does not measure total frame time, scenery or actor uploads.
+
+Private evidence is in output/tests/multistory-tower/stairs01 (baseline.log and roundtrips.txt) and output/tests/browser-gameplay-spike/tower-live-02 (stairs-4.png, stairs-5.png and stairs-return.png). Desktop used an instrumented menu action. Firefox used pointer clicks with the uninstrumented private JAR.
