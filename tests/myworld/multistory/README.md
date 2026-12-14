@@ -257,11 +257,17 @@ In ticks 41–115 the three lower updates together took median 0.459 ms, p95 0.8
 
 ## Browser stairs comparison
 
-Use two fresh Chrome sessions on the same private server with the same map, account, camera and 1920×1080 display. Set Hide Roofs off in both. Start at (145,532,0). Disable the private pilot for the control. After login settles, interact with the stairs at (145,529) up and down three times. Wait six seconds after each confirmed arrival.
+Use two fresh sessions in the same browser (Chrome or Firefox) on the same private server with the same map, account, camera and 1920×1080 display. Set Hide Roofs off in both. Start at (145,532,0). Disable the private pilot for the control. After login settles, interact with the stairs at (145,529) up and down three times. Wait six seconds after each confirmed arrival.
 
 In each capture folder record changes as pairs of lines. The first has the request timestamp in Unix milliseconds, the word to and destination level. The second has the arrival timestamp followed by server status JSON with online, x, y and level. Capture gpu-frames.json as world submissions with epoch milliseconds at index 0, browser monotonic milliseconds at index 1 and tracked WebGL buffer bytes at index 9. Run the following from the worker.
 
     python3 tests/myworld/multistory/check-stairs.py "$control" "$pilot"
+
+For a second building, place the same character at (327,537,0) after finishing Varrock. Wait ten seconds. Use the ladder at (328,538) in both directions three times, recording another changes file. The arrival stays at (327,537) on both levels. Run the checker separately so the transfer between towns is excluded.
+
+    python3 tests/myworld/multistory/check-stairs.py --route shop "$control/shop" "$pilot/shop"
+
+Use the same JAR in both sessions and change only the pilot flag. Run each route in the same order. The shop's first visit has warm shared code. The checker reports nearest-rank percentiles and counts of long intervals across the six observation windows. Peak tracked GPU bytes are limited to those windows as well. Reject mismatched arrival coordinates, overlapping actions and incomplete captures.
 
 Compare maximum submission gaps during the first 5.7 seconds after each request. These include scheduling and scene changes. They do not measure the time spent by the renderer alone. Compare cold and repeat visits separately. Verify the expected lower observer subscription and check for entries from other floors in the gameplay view during the same trip.
 
