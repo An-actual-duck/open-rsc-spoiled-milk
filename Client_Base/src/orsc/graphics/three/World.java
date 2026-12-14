@@ -437,7 +437,22 @@ public final class World {
 		}
 	}
 
-    /** Immutable source metadata for the explicit private full-source GPU prototype. */
+    // The screen ray still intersects the active height grid over empty air.
+    // Suppress fallback walk and cast targets only where the cutaway removed a face.
+    public boolean isLowerViewOpening(int x, int z) {
+        if (sectors == null || !isLocalFaceTile(x, z)) return false;
+        for (Sector sector : sectors) {
+            if (!(sector instanceof BuildingSkin.Page)) continue;
+            BuildingSkin.Page page = (BuildingSkin.Page)sector;
+            if (page.level == 0) return false;
+            int u = x - page.dx, v = z - page.dz;
+            if (u >= 0 && u < SECTION_SIZE && v >= 0 && v < SECTION_SIZE)
+                return page.holes[u * SECTION_SIZE + v];
+            return getTileDecorationID(sectors, x, z) == 8;
+        }
+        return false;
+    }
+
     public boolean hasLowerStreet(int level) {
         if (sectors == null) return false;
         for (Sector sector : sectors)
@@ -4124,6 +4139,10 @@ public final class World {
 			chunk = preparedRendererChunkCache.get(key);
 			if (chunk == null) {
 				chunk = product.gpuChunkMesh.toRenderer3DWorldChunkMesh();
+				if (product.wallInput != null && product.wallInput.lower != null) {
+					BuildingSkin.Page lower = product.wallInput.lower;
+					chunk.setLowerSurfaceY(lower.skin.ground + lower.skin.rise * lower.level);
+				}
 				if (includeTerrainGrid && product.terrainInput != null) {
 					chunk.setWorldEditorTerrainGrid(
 						LOCAL_TILE_COUNT,
@@ -4221,11 +4240,11 @@ public final class World {
 			BuildingSkin.Page page = wallInput.lower;
 			int offset = page.skin.ground + page.skin.rise * page.level;
 			for (BuildingSkin.Face face : page.skin.faces) {
-				if (face.story >= page.level) continue;
+				if (face.story >= page.level || face.through < page.level) continue;
 				int[] xyz = offsetCoords(drawOriginX + wallInput.x * 128, drawOriginZ + wallInput.z * 128, face.xyz);
 				for (int i = 1; i < xyz.length; i += 3) xyz[i] += offset;
 				builder.addFace(Renderer3DModelKind.WALL, face.material, face.front, face.back,
-					xyz, null, null, null, 0, face.start, face.scale);
+					xyz, face.lights, face.blend, face.strength, face.variation, face.start, face.scale);
 			}
 		}
 		if (slice != null) slice.checkpoint();
@@ -5201,22 +5220,22 @@ public final class World {
 				skin.ground = elevation;
 				skin.rise = rise;
 			}
-			{
-				for (WallSegmentInput segment : walls.segments) {
-					skin.faces.add(new BuildingSkin.Face(story, Renderer3DMaterialFamily.WALL,
-						segment.frontTexture, segment.backTexture,
-						offsetCoords(-SECTION_SIZE * 128, -SECTION_SIZE * 128, segment.vertexCoords),
-						WallTextureMapping.start(segment.textureBottom, segment.textureTop, segment.textureHeight),
-						WallTextureMapping.scale(segment.textureBottom, segment.textureTop, segment.textureHeight)));
-				}
-				skin.addFloor(floor, elevation, story, colorToResource);
+			int[] visibility = BuildingSkin.visibleThrough(stories, story);
+			for (WallSegmentInput segment : walls.segments) {
+				int[] xyz = offsetCoords(-SECTION_SIZE * 128, -SECTION_SIZE * 128, segment.vertexCoords);
+				int through = BuildingSkin.wallThrough(visibility, xyz, skin.top);
+				skin.faces.add(new BuildingSkin.Face(story, through, Renderer3DMaterialFamily.WALL,
+					segment.frontTexture, segment.backTexture, xyz,
+					WallTextureMapping.start(segment.textureBottom, segment.textureTop, segment.textureHeight),
+					WallTextureMapping.scale(segment.textureBottom, segment.textureTop, segment.textureHeight)));
 			}
+			skin.addFloor(floor, elevation, story, colorToResource, visibility);
 			result[story] = buildWorldGpuChunkMesh(0, sectionX, sectionY, null,
 				walls, null, false).toRenderer3DWorldChunkMesh();
 			if (story == stories.length - 1) {
 				RoofModelInput roof = buildRoofModelInput(window, base);
 				for (RoofFaceInput face : roof.faces) {
-					skin.faces.add(new BuildingSkin.Face(story + 1, Renderer3DMaterialFamily.ROOF,
+					skin.faces.add(new BuildingSkin.Face(story + 1, story + 1, Renderer3DMaterialFamily.ROOF,
 						face.texture, Scene.TRANSPARENT,
 						offsetCoords(-SECTION_SIZE * 128, -SECTION_SIZE * 128, face.vertexCoords), 0, 1));
 				}
@@ -5228,6 +5247,30 @@ public final class World {
 			elevation = Math.addExact(elevation, rise);
 		}
 		return new BuildingExterior(result, cap);
+	}
+
+	// Offline pilot bake. Reuse the native terrain triangulation, materials and
+	// vertex shading. No ground-sector lookup or map decoding on stair changes.
+	void bakeLowerLandscape(BuildingSkin skin, Sector[] window, int[] visibility) {
+		TerrainModelInput input = buildTerrainModelInput(0, skin.sectorX, skin.sectorZ, window);
+		WorldGpuChunkMeshBuilder sink = new WorldGpuChunkMeshBuilder(0, skin.sectorX, skin.sectorZ, 0, 0, false);
+		sink.landscape = skin;
+		skin.faces.removeIf(f -> f.story == 0 && f.material == Renderer3DMaterialFamily.TERRAIN);
+		for (TerrainTileFaceInput tile : input.tileFaces) {
+			int x = tile.x - SECTION_SIZE, z = tile.z - SECTION_SIZE;
+			if (x < 0 || z < 0 || x >= SECTION_SIZE + 24 || z >= SECTION_SIZE + 32) continue;
+			int through = skin.top;
+			if (x < SECTION_SIZE && z < SECTION_SIZE) {
+				through = visibility[x * SECTION_SIZE + z];
+				// Retain one ring under exposed edges, including the diagonal tower bases.
+				for (int u = Math.max(0, x-1); u <= Math.min(SECTION_SIZE-1, x+1); u++)
+					for (int v = Math.max(0, z-1); v <= Math.min(SECTION_SIZE-1, z+1); v++)
+						through = Math.max(through, visibility[u * SECTION_SIZE + v]);
+			}
+			if (through == 0) continue;
+			sink.landscapeThrough = through;
+			addTerrainTileGpuFaces(sink, input, tile, -SECTION_SIZE * 128, -SECTION_SIZE * 128);
+		}
 	}
 
 	private WallModelInput buildWallModelInput(Sector[] sourceSectors) {
@@ -8379,6 +8422,8 @@ public final class World {
 	}
 
 	private static final class WorldGpuChunkMeshBuilder {
+		private BuildingSkin landscape;
+		private int landscapeThrough;
 		private static final long FNV_OFFSET_BASIS = -3750763034362895579L;
 		private static final long FNV_PRIME = 1099511628211L;
 
@@ -8503,6 +8548,14 @@ public final class World {
 				return;
 			}
 
+			if (landscape != null) {
+				BuildingSkin.Face terrain = new BuildingSkin.Face(0, landscapeThrough, family,
+					texture, fallbackColor, faceVertexCoords, textureUStart, textureUScale);
+				terrain.shading(faceVertexLights, faceVertexTerrainBlendColors,
+					faceVertexTerrainBlendStrengths, terrainVariationMask);
+				landscape.faces.add(terrain);
+				return;
+			}
 			addWallShadowCaster(kind, faceVertexCoords);
 			float[] textureU = new float[vertexCount];
 			float[] textureV = new float[vertexCount];

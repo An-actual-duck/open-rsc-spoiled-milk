@@ -14594,6 +14594,10 @@ public final class mudclient implements Runnable {
 				"projection-"+scene.getTerrainProjectionDiagnostic());
 			return false;
 		}
+		if (!editorOpen && LowerView.ENABLED && world.isLowerViewOpening(tile[0], tile[1])) {
+			clearTerrainNavigationReject();
+			return false;
+		}
 		if(!world.isPresentationTerrainFaceTile(tile[0],tile[1])){
 			rememberTerrainNavigationReject(
 				"tile-outside-field tile="+tile[0]+","+tile[1]);

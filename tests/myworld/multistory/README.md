@@ -33,7 +33,7 @@ The writer pins six reviewed input hashes. The preview applies only to the insta
 `a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38`.
 Its ground and first four upper sectors match the test inputs byte for byte. The top floor differs only in the roof bytes. Use the same private artifact for browser preparation and standalone testing. Never replace a released JAR or server package.
 
-The shared ground mesh supplies the original ground walls. The additional surfaces use roof visibility and retain their wall, floor or roof material. The browser baker skips redundant stacked walls in this sector on planes 1 and 2. Direct upstairs visits still use their ordinary level geometry. No server changes are required for this pilot.
+The shared ground mesh supplies the original ground walls. The additional surfaces use roof visibility and retain their wall, floor or roof material. The browser baker skips redundant stacked walls in this sector on planes 1 and 2. The exterior alone requires no server changes. See below for the two-player test.
 
 Test on a disposable private account with roofs shown. Approach from (22,479,0). An unranked player must remain outside. Fledgling standing after completing the introduction permits entry. Check that (22,474,0) shows the exterior, (22,473,0) reveals the interior and walking back restores the exterior. Confirm the original character's roof preference is unchanged when the pilot is absent.
 
@@ -45,8 +45,18 @@ This first building is a flat, isolated single-sector structure with one support
 
 ## Two-player street pilot checkpoint
 
-Rebuild both sides and regenerate the private preview JAR above. Format BSK2 adds per-face stories, ground height and story rise. Use a disposable local streaming server with the matching map and set `-Dspoiledmilk.lowerViewPilot=true` on the server and observing JVM. Leave the flag off for unrelated builds. Staged actions 8 and 9 request browser and desktop lower views respectively. The observer receives bounded visual samples on 169. Regular gameplay rosters stay on the active level.
+Rebuild both sides and regenerate the private preview JAR above. Format BSK4 also carries per-face coverage and shaded terrain from three hash-checked neighboring sectors of the installed map. Regenerate the binary after upgrading. Use a disposable local streaming server with the matching map and set `-Dspoiledmilk.lowerViewPilot=true` on the server and observing JVM. Leave the flag off for unrelated builds. Staged actions 8 and 9 request browser and desktop lower views respectively. The observer receives bounded visual samples on 169. Regular gameplay rosters stay on the active level.
 
 The desktop test used a zoomed-out observer at (22,472,5) and a second signed-in player walking between (19,478,0) and (25,478,0). The observer drew the moving player while the normal client roster remained at one. Closing the second client cleared the visual sample. Level 1 also showed movement after accounting for the split sector. The test used controlled level changes and a direct upstairs login. The private fixture and capture are under output/tests/multistory-tower/live01 on the worker.
 
-Still incomplete. The black below-terrain fill masks lower geometry on desktop. Disabling the fill exposed the stacked walls but the street surface still needs work. Counting structural floor triangles in the depth pass did not resolve the default case. Check the terrain grid branch and actual floor material before expanding. This pilot samples only players on the entrance strip at Y 477–479. Browser parity, click isolation, occlusion, stair retention, performance, lower scenery, NPCs, combat and drops still need verification or implementation.
+## Street and visibility checks
+
+The private fixture bakes a 72 by 80 tile area. Only the exterior terrain and tower structure are included below. The blue sky or dark margin beyond that extent is the end of the fixture. No live map or editor save changes. Standalone uses a separate lower-surface depth bound to put the black backdrop below the landscape without modifying the playable height grid.
+
+The offline writer checks the entrance, covered room, street-facing wall and stair opening. The installed test also copies the detached windows for levels 1 and 5 and verifies active floor targeting, including the 16-tile offset on level 1. Lower geometry under continuous floors is removed from the upstairs draw, with a one-tile ground margin at exposed edges to support diagonal walls. Diagonal walls themselves are retained conservatively.
+
+The private run under output/tests/multistory-tower/live02 used controlled level changes and login upstairs. Check landscape.log for separate movement and regular roster counts, and landscape1.png through landscape5.png for the views. For Firefox, stage the same private JAR, set the Java pilot property in that stage only and connect World Streaming to the private test server. Check the entrance from level 5 with the camera zoomed out. Right-click the walker, empty air and a solid upstairs floor separately.
+
+The live feed still covers only ground players along the entrance strip Y 477–479. Browser and desktop smoothness, more camera angles, normal stair travel, persistent mesh reuse, NPCs, drops, effects and scenery remain open. Do not ship this fixture as a general building system.
+
+Firefox World Streaming verified the view from level 5 against the second desktop client. In output/tests/browser-gameplay-spike/tower-live-02 compare actor-before.png (walk action over the street) with blocked.png (no action over the walker at 25,478,0), active.png (normal menu on the occupied floor) and resumed.png (movement resumed). These are controlled private tests with the camera zoomed out. The active terrain grid still owns all movement.

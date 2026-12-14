@@ -47,6 +47,12 @@ public final class TowerFixture {
         World world = new World(null, null, false);
         String manifest = "a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38";
         BuildingSkin skin = new BuildingSkin(manifest, 0, 9, 5);
+        int[] groundView = BuildingSkin.visibleThrough(floors, 0);
+        check(groundView[22*48 + 40] == 0, "solid interior floor exposed");
+        check(groundView[22*48 + 46] == 5, "entrance street hidden");
+        check(BuildingSkin.visibleThrough(floors, 4)[6*48+40] == 5, "opening blocked");
+        check(BuildingSkin.wallThrough(groundView, new int[]{22*128,0,42*128,0,0,0,0,0,0,23*128,0,42*128},5) == 5,
+            "outside wall masked");
         long start = System.nanoTime();
         BuildingExterior building = world.buildBuildingExterior(0, 9, floors, 8, skin);
         System.out.println("Cold detached mesh build ms " + (System.nanoTime() - start) / 1e6);
@@ -103,8 +109,17 @@ public final class TowerFixture {
         }
         check(floors[5].getTile(6,40).groundOverlay == 8, "opening changed");
         if (args.length == 2 && args[1].equals("--installed")) {
-            checkInstalled(ground, manifest);
+            checkInstalled(world, floors, ground, manifest);
         } else if (args.length == 2) {
+            Sector[] window = new Sector[9];
+            for (int i = 0; i < 9; i++) window[i] = Sector.blankLoaded();
+            window[4] = floors[0];
+            window[5] = neighbor(1,9,"7c3be8c3706f632068004b3b58ad9ca9b308634705589faeb8b5c42317be7c54");
+            window[7] = neighbor(0,10,"2b1ef10a5422077708df926775abc53e44549987df4ad512c86352ed53d93a4a");
+            window[8] = neighbor(1,10,"a5cf62abea4d1daccf61a783a86dfe20e6211dd46b46f1d4a717bfb5521ea683");
+            world.bakeLowerLandscape(skin, window, groundView);
+            check(skin.faces.stream().anyMatch(f -> f.lights != null && f.xyz[2] >= 48*128 && f.xyz[1] != -384),
+                "sloped ground outside entrance missing");
             write(skin, Paths.get(args[1]));
         }
         floors[3].getTile(10,10).roofTexture = 3;
@@ -116,7 +131,7 @@ public final class TowerFixture {
         }
     }
 
-    private static void checkInstalled(NativeLayeredTerrainChunk ground, String revision) {
+    private static void checkInstalled(World world, Sector[] floors, NativeLayeredTerrainChunk ground, String revision) throws Exception {
         NativeLayeredTerrainChunk[] pages = new NativeLayeredTerrainChunk[9];
         for (int x = -1, i = 0; x < 2; x++) for (int y = 8; y < 11; y++)
             pages[i++] = x == 0 && y == 9 ? ground : NativeLayeredTerrainChunk.voidChunk(48, x, y);
@@ -128,6 +143,24 @@ public final class TowerFixture {
                 boolean match = revision.equals(hash);
                 check(BuildingSkin.covers(snap, 22, 473) == (match && level == 0), "interior coverage");
                 check(!BuildingSkin.covers(snap, 22, 474), "outside entrance covered");
+                if (match && (level == 1 || level == 5)) {
+                    // The legacy presentation of level one shifts logical tiles by 16.
+                    int dz = level == 1 ? 64 : 48;
+                    Sector[] window = new Sector[9];
+                    for (int i = 0; i < 9; i++) window[i] = Sector.blankLoaded();
+                    for (int x = 0; x < 48; x++) for (int z = 0; z < 48; z++)
+                        window[1 + (dz + z)/48*3].setTile(x, (dz+z)%48, floors[level].getTile(x, z));
+                    BuildingSkin.attach(window, snap, -48, 432-dz);
+                    java.lang.reflect.Field field = World.class.getDeclaredField("sectors");
+                    field.setAccessible(true);
+                    for (int i = 0; i < window.length; i++) window[i] = window[i].copy();
+                    field.set(world, window);
+                    check(world.hasLowerStreet(level), "split page or copy lost");
+                    check(world.lowerStreetDepth(level) == 275 * level, "actor registration");
+                    check(!world.isLowerViewOpening(48+22, dz+40), "solid floor rejected");
+                    check(world.isLowerViewOpening(48+22, dz+46), "air selectable");
+                    if (level == 5) check(world.isLowerViewOpening(48+6, dz+40), "stair opening selectable");
+                }
                 for (int index = 0; index < 9; index++) {
                     Sector[] window = new Sector[9];
                     window[index] = Sector.blankLoaded();
@@ -138,6 +171,23 @@ public final class TowerFixture {
             }
         }
         System.out.println("Revision, signed levels, door coverage and all nine page positions passed");
+    }
+
+    private static Sector neighbor(int x, int z, String hash) throws Exception {
+        Path path = Paths.get("Client_Base", "world-builder", "packages",
+            "63a234c1c90c065902a20597e31aff81b69b97b84baf85e935729f2afa8153ba",
+            "package/terrain/global/lp0", "xp"+x+"-yp"+z+".raw");
+        byte[] bytes = Files.readAllBytes(path);
+        StringBuilder digest = new StringBuilder();
+        for (byte b : MessageDigest.getInstance("SHA-256").digest(bytes))
+            digest.append(String.format("%02x", b & 255));
+        check(hash.equals(digest.toString()), "unreviewed neighboring sector");
+        NativeLayeredTerrainChunk chunk = NativeLayeredTerrainChunk.available(
+            48, x, z, x, z, "raw-layered-sector-v2-u16", hash, bytes);
+        Sector result = Sector.blankLoaded();
+        for (int u = 0; u < 48; u++) for (int v = 0; v < 48; v++)
+            result.setTile(u, v, chunk.createTile(x*48+u, z*48+v));
+        return result;
     }
 
     private static void write(BuildingSkin skin, Path file) throws Exception {
@@ -155,6 +205,7 @@ public final class TowerFixture {
             out.writeInt(skin.faces.size());
             for (BuildingSkin.Face face : skin.faces) {
                 out.writeByte(face.story);
+                out.writeByte(face.through);
                 out.writeUTF(face.material.name());
                 out.writeInt(face.front);
                 out.writeInt(face.back);
@@ -162,6 +213,15 @@ public final class TowerFixture {
                 out.writeFloat(face.scale);
                 out.writeByte(face.xyz.length);
                 for (int v : face.xyz) out.writeInt(v);
+                out.writeBoolean(face.lights != null);
+                if (face.lights != null) {
+                    for (int i = 0; i < face.lights.length; i++) {
+                        out.writeInt(face.lights[i]);
+                        out.writeInt(face.blend[i]);
+                        out.writeInt(face.strength[i]);
+                    }
+                    out.writeInt(face.variation);
+                }
             }
         }
         System.out.println("Pilot faces " + skin.faces.size() + ", file bytes " + Files.size(file));
