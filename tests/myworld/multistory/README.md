@@ -1,6 +1,6 @@
 # Slayer Tower geometry pilot
 
-Run from the Core worker with an exported package containing the generation 9054 tower layout. Pass the package directory containing manifest.json. The script checks page hashes and writes six detached sectors to the test directory. Only the roof bytes move in the detached copy. These files are test inputs and cannot be installed as a map.
+Run from the Core worker with an exported package containing the generation 9054 tower layout. Pass the package directory containing manifest.json. The script checks page hashes and writes six detached sectors to the test directory. The detached copy moves roof bytes and matches the four doorway headers installed on level 4. These files are test inputs and cannot be installed as a map.
 
 ```sh
 set -e
@@ -30,7 +30,7 @@ java -Djava.awt.headless=true -cp "$out:$out/private-preview.jar" orsc.graphics.
 ```
 
 The writer pins six reviewed input hashes. The preview applies only to the installed 0.5.0 package with manifest digest
-`a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38`.
+`7e2729e5a56b51519279267a9219a9e44fc09d3c3abcb953389ea274e3814674`.
 Its ground and first four upper sectors match the test inputs byte for byte. The top floor differs only in the roof bytes. Use the same private artifact for browser preparation and standalone testing. Never replace a released JAR or server package.
 
 The shared ground mesh supplies the original ground walls. The additional surfaces use roof visibility and retain their wall, floor or roof material. The browser baker skips redundant stacked walls in this sector on planes 1 and 2. The exterior alone requires no server changes. See below for the two-player test.
@@ -117,8 +117,8 @@ The private mesh adds two triangles per exposed edge once per retained story. Th
 
 The door at (22,474,0) is just outside the street pass. Include closed 1337 or open 1338 with direction 6 once, respecting observer visibility and any existing projection from the tower sector. The installed fixture now includes that door alongside the 68 approach props and checks a door swap on level one and a stump swap on level five. Desktop evidence in stairs01 includes gate-level1.png and gate-level3.png. Firefox route-passage1.png shows the first landing with the door.
 
-Walked from the first stair on ground to the dragon room on level four with normal Firefox pointer input. See route-continuous2.png through route-continuous4.png and passage-wall4.png. Browser control reattached twice to the same Firefox session. No repositioning between these flights. Run the following read-only check with the exported fixture.
+The original run reached the level 4 dragon room but could not reach the last staircase. The revised package adds closed double doors (1337, direction 6) anchored at (37,453,4) and (6,453,4). Four stone headers (215) replace high walls at X 37–38 and 6–7. The door objects own passage. Keep these placements and headers together on future editor exports.
 
-    python3 -B tests/myworld/multistory/check-route.py "$fixture/4.raw"
+    python3 -B tests/myworld/multistory/check-route.py server/world-builder/packages/c89888*/package
 
-The level 4 Highwall runs across Y 453 and down X 20 from Y 453 through 473. Even ignoring other obstacles, the two stairs are disconnected. A potential direct opening crosses X 20 at Y 468. A longer layout crosses Y 453 at X 31 and 14 to use the northern rooms. These are hypothetical wall-only checks. Verify furniture, collapsed walls and gameplay collision in a separate map revision. Do not bypass the route with a renderer or collision change.
+In Firefox start on the level 4 landing (37,475,4). Pass the tower room door, go north through the first double door, cross the northern rooms, pass south through the other double door and use the stairs at (6,472,4). Verified arrival at (6,475,5) without repositioning from the level 4 landing. Separate checks crossed each of the four lanes in both directions. See route-from4.png, route-north4.png, route-through-north.png, route-exit6.png and route-completed5.png in output/tests/browser-gameplay-spike/tower-live-02.
