@@ -79,7 +79,7 @@ Firefox evidence in output/tests/browser-gameplay-spike/tower-live-02 includes s
 
 ## Live entrance activity
 
-Rebuild both sides. BSK7 includes the ground height samples needed for the approach. The private visual packet on 169 now uses version 4. It contains up to 32 appearances per kind, with transient actor keys, NPC types and item pictures. No local gameplay indices are allocated. The observer area remains restricted to the tower pilot. The street window is X 1–46, Y 475–494, narrowed to X 11–33 in rows 475 and 476 to exclude covered columns. The server also limits distance from the observer. Recheck upper coverage before changing the manifest gate.
+Rebuild both sides. BSK7 includes the ground height samples needed for the approach. The private visual packet on 169 now uses version 5. It contains up to 32 appearances per kind, with transient actor keys, NPC types and item pictures. No local gameplay indices are allocated. The observer area remains restricted to the tower pilot. The street window is X 1–46, Y 475–494, narrowed to X 11–33 in rows 475 and 476 to exclude covered columns. The server also limits distance from the observer. Recheck upper coverage before changing the manifest gate.
 
 ```sh
 javac -cp "$jar" -d "$out" tests/myworld/multistory/LowerViewFixture.java
@@ -99,7 +99,7 @@ In output/tests/multistory-tower/stairs01 see tree-history, tree-roles.log and t
 
 ### Intermediate stories and stair openings
 
-Packet 169 version 4 carries a logical story per visual entry. Scenery packs X, row relative to 432, story, direction and object ID into 6/6/3/3/13 bits. The eight-tile cells now start at Y 432. Rebuild both endpoints together. The server indexes the nearest floor below an opening on the reviewed map. Ground stairs use overlay 8 even though the ground has no roof marker. The existing exterior pass still handles the south approach. The active down staircase supplies the flight model.
+Packet 169 version 5 carries a logical story per visual entry. Scenery packs X, row relative to 432, story, direction and object ID into 6/6/3/3/13 bits. The eight-tile cells now start at Y 432. Rebuild both endpoints together. The server indexes the nearest floor below an opening on the reviewed map. Ground stairs use overlay 8 even though the ground has no roof marker. The existing exterior pass still handles the south approach. The active down staircase supplies the flight model.
 
 Use two private clients. For levels 1 through 5 place the observer at (X,471,level) with X 6 on odd floors or 37 on even floors. Place the guest at (X+1,473,level-1). Confirm the guest is visible through the stairwell. On the top flight walk to X+2 on the same row. Reposition the guest with the fixture to return, since stair collision blocks ordinary walking onto the stair model. The observer must lose and regain the guest without a gameplay target. Desktop evidence is in output/tests/multistory-tower/stairs01/flight-1.png through flight-5.png.
 
@@ -122,3 +122,11 @@ The original run reached the level 4 dragon room but could not reach the last st
     python3 -B tests/myworld/multistory/check-route.py server/world-builder/packages/c89888*/package
 
 In Firefox start on the level 4 landing (37,475,4). Pass the tower room door, go north through the first double door, cross the northern rooms, pass south through the other double door and use the stairs at (6,472,4). Verified arrival at (6,475,5) without repositioning from the level 4 landing. Separate checks crossed each of the four lanes in both directions. See route-from4.png, route-north4.png, route-through-north.png, route-exit6.png and route-completed5.png in output/tests/browser-gameplay-spike/tower-live-02.
+
+### Lower-floor combat and pickup check
+
+Rebuild the private server and observer together for packet 169 v5. Each actor adds four bytes for the held layer, one-based projectile source slot (players then NPCs, zero for none) and projectile type. Attack facing plus one occupies the high nibble of direction. Only link actors on the same visible floor. LowerViewFixture checks pose continuity, duplicate samples, source reordering and disappearance.
+
+Observe from (22,472,1) with a second, ordinary client at (21,478,0). Start a real NPC fight and check both actors animate. Separately inject an arrow update during the fight to isolate projectile rendering. This does not test bow firing or multi-stage spell effects. Place three public coins at the guest's feet, step aside, return and pick them up. Check both the upstairs view and the guest inventory.
+
+Local evidence under output/tests includes multistory-tower/stairs01/combat-client.log for desktop poses and flight, pickup-proof.log in the same directory for the inventory change from 3 to 6 at tick 151, and browser-gameplay-spike/tower-live-02/route-coins-*.png and combat-00.png through combat-23.png for Firefox. Private loot visibility and a continuous climb to level 5 during combat still need testing.

@@ -314,6 +314,7 @@ public final class GameStateUpdater {
 		sample.tickMillis = getServer().getConfig().GAME_TICK;
 		sample.level = level;
 		final java.util.IdentityHashMap<Mob, Integer> present = new java.util.IdentityHashMap<>();
+		final java.util.IdentityHashMap<Mob, LowerViewStruct.Actor> visuals = new java.util.IdentityHashMap<>();
 		state.used = 0;
 		viewer.getWorld().getRegionManager().visitTowerStreet(viewer, entity -> {
 			if (entity instanceof GameObject) {
@@ -350,6 +351,16 @@ public final class GameStateUpdater {
 			actor.z = mob.getWorldLocation().getCoordinate().getY();
 			actor.story = mob.getWorldLocation().getCoordinate().getLevel();
 			actor.direction = mob.getSprite() & 15;
+			visuals.put(mob, actor);
+			if (mob.getUpdateFlags().hasCombatEffect()) {
+				for (CombatEffect effect : mob.getUpdateFlags().getCombatEffects()) {
+					int facing = effect.getEffectType() - CombatEffect.ATTACK_POSE_BASE;
+					if (facing < 0 || facing >= 8 || effect.getTarget() != mob || !effect.isVisibleTo(viewer)) continue;
+					actor.attack = facing + 1;
+					if (mob.isPlayer() && Projectile.supportsRangedPoses(viewer.getClientVersion()))
+						actor.heldLayer = effect.getHeldLayer();
+				}
+			}
 			if (mob instanceof Npc) {
 				actor.appearance = ((Npc)mob).getID();
 				sample.npcs.add(actor);
@@ -371,6 +382,21 @@ public final class GameStateUpdater {
 			sample.actors.add(actor);
 		});
 		if (state.used == 0 && prior == null && present.isEmpty() && sample.drops.isEmpty()) return;
+		// Resolve only after visibility and roster limits. Never transmit a gameplay
+		// index or an endpoint hidden on another floor. As in the normal client,
+		// the last visible incoming projectile wins for each victim.
+		visuals.forEach((victim, actor) -> {
+			if (!victim.getUpdateFlags().hasFiredProjectile()) return;
+			for (Projectile shot : victim.getUpdateFlags().getProjectiles()) {
+				LowerViewStruct.Actor source = visuals.get(shot.getCaster());
+				if (shot.getVictim() != victim || source == null || source.story != actor.story) continue;
+				int id = com.openrsc.server.content.GodCrossbows.projectileForViewer(shot.getType(), viewer);
+				if (id < 0 || id > 255) continue;
+				actor.sourceSlot = shot.getCaster().isPlayer() ? 1 + sample.actors.indexOf(source)
+					: 1 + sample.actors.size() + sample.npcs.indexOf(source);
+				actor.projectile = id;
+			}
+		});
 		state.prepareScenery(sample);
 		if (present.isEmpty() && state.keys.isEmpty() && sample.drops.isEmpty()
 				&& !state.sentDrops && sample.scenery == null) return;

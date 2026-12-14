@@ -646,7 +646,8 @@ public final class mudclient implements Runnable {
 	};
 
 	private final boolean[] prayerOn = new boolean[50];
-	private final int projectileMaxRange = 40;
+	static final int PROJECTILE_TICKS = 40;
+	private final int projectileMaxRange = PROJECTILE_TICKS;
 	private final int[] shopItemCount = new int[256];
 	private final int[] shopCategoryID = new int[256];
 	private final int[] shopItemPrice = new int[256];
@@ -13369,7 +13370,31 @@ public final class mudclient implements Runnable {
 				scene.drawSprite(5000 + LowerView.BASE + i, sz, 0, sx, depth, 145, 220, (byte)109);
 			}
 			spriteCount++;
+			if (kind != LowerView.DROP && a.projectileRange > 0 && a.incomingProjectileSprite != null)
+				drawLowerProjectile(i, a, originX, originZ, level, depth);
 		}
+	}
+
+	private void drawLowerProjectile(int slot, ORSCharacter victim, int ox, int oz, int level, int depth) {
+		LowerView view = packetHandler.lowerView;
+		int source = view.source(slot);
+		ORSCharacter caster = view.get(source);
+		int range = victim.visibleProjectileRange(projectileMaxRange);
+		if (caster == null || range < 0) return;
+		SpriteDef art = victim.incomingProjectileSprite;
+		int x = getProjectileTravelCoordinate(art, caster.currentX, victim.currentX, range) - ox * 128;
+		int z = getProjectileTravelCoordinate(art, caster.currentZ, victim.currentZ, range) - oz * 128;
+		if (!canDrawWorldSpriteAtLocalPixel(x, z) || !world.isLowerViewOpening(x >> 7, z >> 7)) return;
+		boolean fromNpc = view.kind(source) == LowerView.NPC;
+		int from = world.lowerViewDepth(level, view.story(source), caster.currentX, caster.currentZ)
+			- (fromNpc ? EntityHandler.getNpcDef(caster.npcId).getCamera2() : PLAYER_PROJECTILE_SCENE_HEIGHT) / 2;
+		int to = depth - (view.kind(slot) == LowerView.NPC ? EntityHandler.getNpcDef(victim.npcId).getCamera2()
+			: PLAYER_PROJECTILE_SCENE_HEIGHT) / 2;
+		int size = getProjectileSceneSize(art, fromNpc);
+		int y = getProjectileSpriteBottomY(getProjectileTravelCoordinate(art, from, to, range), size);
+		int sprite = getProjectileSceneSpriteIndex(art, range, shouldMirrorProjectile(art, caster, victim));
+		scene.drawSprite(sprite, z, 0, x, y, size, size, (byte)109);
+		spriteCount++;
 	}
 
 	public final void drawPlayer(int index, int x, int y, int width, int height, int topPixelSkew, int var3,
@@ -22748,6 +22773,7 @@ public final class mudclient implements Runnable {
 					MiscFunctions.netsock_s_M = 0;
 				}
 
+				if (LowerView.ENABLED) packetHandler.lowerView.tickCombat();
 				if (localPlayer != null && localPlayer.clericBuffPlayback != null) localPlayer.clericBuffPlayback.tick();
 				for (updateIndex = 0; updateIndex < this.playerCount; ++updateIndex) {
 					updateEntity = this.players[updateIndex];
@@ -31289,13 +31315,15 @@ public final class mudclient implements Runnable {
 		return this.npcsServer[i];
 	}
 
+	static boolean isBowProjectile(int id) {
+		return id == PROJECTILE_TYPES.BOLT.id() || id == PROJECTILE_TYPES.ARROW.id()
+			|| id >= PROJECTILE_TYPES.SARADOMIN_BOLT.id() && id <= PROJECTILE_TYPES.GUTHIX_BOLT.id();
+	}
+
 	boolean startBowShot(int serverIndex, ORSCharacter target, boolean shortbow) {
 		if (target.incomingProjectileSprite == null) return false;
 		int id = target.incomingProjectileSprite.id;
-		boolean bolt = id == PROJECTILE_TYPES.BOLT.id()
-			|| id >= PROJECTILE_TYPES.SARADOMIN_BOLT.id() && id <= PROJECTILE_TYPES.GUTHIX_BOLT.id();
-		if ((!bolt && id != PROJECTILE_TYPES.ARROW.id())
-			|| serverIndex < 0 || serverIndex >= playerServer.length || playerServer[serverIndex] == null) return false;
+		if (!isBowProjectile(id) || serverIndex < 0 || serverIndex >= playerServer.length || playerServer[serverIndex] == null) return false;
 		playerServer[serverIndex].shortbowShot = shortbow;
 		playerServer[serverIndex].startBowShot(target);
 		return true;
