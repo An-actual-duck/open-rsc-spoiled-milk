@@ -12003,6 +12003,7 @@ public final class mudclient implements Runnable {
 			this.getSurface().drawSpriteClipping(sprite, x, y, width, height, mask, 0,
 				renderItemDef.getBlueMask(), false, 0, 1);
 
+			if (groundItemIndex == LowerView.VISUAL_ITEM) return;
 			if (this.isValidGroundItemIndex(groundItemIndex)) {
 				groundItems.add(new GroundItem(id, x, y, width, height, nameplateItemDef, sprite,
 					this.groundItemX[groundItemIndex], this.groundItemZ[groundItemIndex]));
@@ -12051,6 +12052,7 @@ public final class mudclient implements Runnable {
 	}
 
 	public int getGroundItemIndexFromScenePickIndex(int scenePickIndex) {
+		if (LowerView.ENABLED && scenePickIndex == 0) return LowerView.VISUAL_ITEM;
 		int groundItemIndex = scenePickIndex - GROUND_ITEM_PICK_INDEX_BASE;
 		return this.isValidGroundItemIndex(groundItemIndex) ? groundItemIndex : -1;
 	}
@@ -13060,12 +13062,14 @@ public final class mudclient implements Runnable {
 	public final void drawNPC(int npcIndex, int x, int y, int width1, int height, int topPixelSkew, int var3,
 							  int overlayMovement) {
 		try {
-			ORSCharacter npc = this.npcs[npcIndex];
+			boolean below = npcIndex >= LowerView.BASE;
+			ORSCharacter npc = below ? packetHandler.lowerView.get(npcIndex - LowerView.BASE) : this.npcs[npcIndex];
+			if (below && npc == null) return;
 			npc.hasSceneScreenAnchor = true;
 			npc.sceneScreenCenterX = x + width1 / 2;
 			npc.sceneScreenCenterY = y + height / 2;
             npc.sceneScreenHeight = height;
-			queueProjectileImpactOverlay(npc, x, y, width1, height);
+			if (!below) queueProjectileImpactOverlay(npc, x, y, width1, height);
 			NPCDef def = EntityHandler.getNpcDef(npc.npcId);
 			int npcColourTransform = getNpcSpriteColourTransform(npc);
 			int var11 = 7 & npc.direction.rsDir + (this.cameraRotation + 16) / 32;
@@ -13156,6 +13160,7 @@ public final class mudclient implements Runnable {
             }
             }
 
+			if (below) return;
 			drawCombatEffectOverlay(npc, x, y, width1, height);
 			drawClericCurseOverlay(npc, x, y, width1, height);
 
@@ -13348,8 +13353,20 @@ public final class mudclient implements Runnable {
 			ORSCharacter a = packetHandler.lowerView.get(i);
 			int sx = a.currentX - originX * 128, sz = a.currentZ - originZ * 128;
 			if (!canDrawWorldSpriteAtLocalPixel(sx, sz)) continue;
-			scene.drawSprite(5000 + LowerView.BASE + i, sz, 0, sx, world.lowerStreetDepth(level),
-				145, 220, (byte)109);
+			int depth = world.lowerStreetDepth(level, a.currentX, a.currentZ);
+			int kind = packetHandler.lowerView.kind(i);
+			if (kind == LowerView.DROP) {
+				int id = packetHandler.lowerView.item(i);
+				if (id == -1 && !S_WANT_BANK_NOTES) continue;
+				int face = scene.drawSprite(id < 0 ? -1 : 40000 + id, sz, 0, sx, depth, 96, 64, (byte)109);
+				scene.tagGroundItemSprite(face, id, -1, id < 0);
+			} else if (kind == LowerView.NPC) {
+				NPCDef def = EntityHandler.getNpcDef(a.npcId);
+				scene.drawSprite(20000 + LowerView.BASE + i, sz, 0, sx, depth,
+					def.getCamera1(), def.getCamera2(), (byte)109);
+			} else {
+				scene.drawSprite(5000 + LowerView.BASE + i, sz, 0, sx, depth, 145, 220, (byte)109);
+			}
 			spriteCount++;
 		}
 	}

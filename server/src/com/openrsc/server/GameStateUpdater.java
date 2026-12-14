@@ -266,8 +266,9 @@ public final class GameStateUpdater {
 	private static final String LOWER_STATE = "tower.lower.observer";
 
 	private static final class LowerState {
-		final java.util.IdentityHashMap<Player, Integer> keys = new java.util.IdentityHashMap<>();
+		final java.util.IdentityHashMap<Mob, Integer> keys = new java.util.IdentityHashMap<>();
 		int next = 1;
+		boolean sentDrops;
 	}
 
 	private void updateLowerView(Player viewer) {
@@ -287,16 +288,42 @@ public final class GameStateUpdater {
 		sample.tick = (int)(getServer().getCurrentTick() & 0x7fffffff);
 		sample.tickMillis = getServer().getConfig().GAME_TICK;
 		sample.level = level;
-		final java.util.IdentityHashMap<Player, Integer> present = new java.util.IdentityHashMap<>();
-		viewer.getWorld().getRegionManager().visitTowerStreet(viewer, other -> {
-			if (sample.actors.size() >= LowerViewStruct.LIMIT) return;
+		final java.util.IdentityHashMap<Mob, Integer> present = new java.util.IdentityHashMap<>();
+		viewer.getWorld().getRegionManager().visitTowerStreet(viewer, entity -> {
+			if (entity instanceof GroundItem) {
+				GroundItem item = (GroundItem)entity;
+				// GroundItem overloads isInvisibleTo(Player), so keep the concrete type.
+				if (sample.drops.size() >= LowerViewStruct.LIMIT || item.isInvisibleTo(viewer)
+						|| item.getID() < 0 || item.getID() > viewer.getClientLimitations().maxItemId) return;
+				LowerViewStruct.Drop drop = new LowerViewStruct.Drop();
+				drop.x = item.getWorldLocation().getCoordinate().getX();
+				drop.z = item.getWorldLocation().getCoordinate().getY();
+				drop.appearance = item.getNoted() && getServer().getConfig().WANT_BANK_NOTES ? 65535 : item.getID();
+				sample.drops.add(drop);
+				return;
+			}
+			Mob mob = (Mob)entity;
+			if (mob.isTeleporting() || mob.isUnregistering()) return;
+			if (mob instanceof Npc) {
+				if (sample.npcs.size() >= LowerViewStruct.LIMIT || !npcAppearanceVisible(viewer, (Npc)mob)) return;
+			} else {
+				Player player = (Player)mob;
+				if (sample.actors.size() >= LowerViewStruct.LIMIT || !player.loggedIn()
+						|| player.getPossessing() != null || player.stateIsInvisible() || player.isInvisibleTo(viewer)) return;
+			}
 			LowerViewStruct.Actor actor = new LowerViewStruct.Actor();
-			Integer key = state.keys.get(other);
+			Integer key = state.keys.get(mob);
 			actor.key = key == null ? state.next++ : key;
-			present.put(other, actor.key);
-			actor.x = other.getWorldLocation().getCoordinate().getX();
-			actor.z = other.getWorldLocation().getCoordinate().getY();
-			actor.direction = other.getSprite() & 15;
+			present.put(mob, actor.key);
+			actor.x = mob.getWorldLocation().getCoordinate().getX();
+			actor.z = mob.getWorldLocation().getCoordinate().getY();
+			actor.direction = mob.getSprite() & 15;
+			if (mob instanceof Npc) {
+				actor.appearance = ((Npc)mob).getID();
+				sample.npcs.add(actor);
+				return;
+			}
+			Player other = (Player)mob;
 			PlayerAppearance appearance = other.getSettings().getAppearance();
 			actor.hair = appearance.getHairColour();
 			actor.top = appearance.getTopColour();
@@ -311,10 +338,11 @@ public final class GameStateUpdater {
 			}
 			sample.actors.add(actor);
 		});
-		if (present.isEmpty() && state.keys.isEmpty()) return;
+		if (present.isEmpty() && state.keys.isEmpty() && sample.drops.isEmpty() && !state.sentDrops) return;
 		if (tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, sample, viewer)) {
 			state.keys.clear();
 			state.keys.putAll(present);
+			state.sentDrops = !sample.drops.isEmpty();
 			if (prior == null) viewer.setAttribute(LOWER_STATE, state);
 		}
 	}
@@ -3871,6 +3899,10 @@ public final class GameStateUpdater {
 	}
 
 	private static boolean canSendNpcToPlayer(final Player player, final Npc npc) {
+		return npcAppearanceVisible(player, npc) && isWithinMobPacketRange(player, npc);
+	}
+
+	private static boolean npcAppearanceVisible(final Player player, final Npc npc) {
 		if (npc.isInvisibleTo(player)) {
 			return false;
 		}
@@ -3878,8 +3910,7 @@ public final class GameStateUpdater {
 			return false;
 		}
 		return !npc.isRemoved()
-			&& !npc.isRespawning()
-			&& isWithinMobPacketRange(player, npc);
+			&& !npc.isRespawning();
 	}
 
 	private static List<Npc> prioritizeVisibleNpcs(final Player player, final Collection<Npc> visibleNpcs) {

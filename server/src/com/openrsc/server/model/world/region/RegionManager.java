@@ -3905,7 +3905,7 @@ public class RegionManager {
 	}
 
 	// A projection for the private tower preview. Never insert these actors into ViewArea.
-	public void visitTowerStreet(Player observer, java.util.function.Consumer<Player> visitor) {
+	public void visitTowerStreet(Player observer, java.util.function.Consumer<Entity> visitor) {
 		WorldLocation eye = observer.getWorldLocation();
 		WorldCoordinate pos = eye.getCoordinate();
 		if (!isLayeredSpatialRuntimeAuthorityEnabled() || !"global".equals(eye.getWorldSpace().getValue())
@@ -3913,18 +3913,18 @@ public class RegionManager {
 			|| pos.getY() < 461 || pos.getY() > 476
 			|| !findNativeLayeredWorldPackage(eye).map(p -> p.getManifestSha256().equals(
 				"a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38")).orElse(false)) return;
-		WorldLocation street = WorldLocation.global(new WorldCoordinate(pos.getX(), 478, 0));
+		WorldLocation street = WorldLocation.global(new WorldCoordinate(pos.getX(), 484, 0));
 		for (Entity e : layeredSpatialEntityIndex.snapshot(WorldRegionWindow.around(street, 16)).getEntities()) {
-			if (!(e instanceof Player) || e == observer) continue;
-			Player other = (Player)e;
-			WorldLocation location = other.getWorldLocation();
+			if (!(e instanceof Player || e instanceof Npc || e instanceof GroundItem)
+					|| e == observer || e.isRemoved()) continue;
+			WorldLocation location = e.getWorldLocation();
 			WorldCoordinate point = location.getCoordinate();
+			int x = point.getX(), y = point.getY();
+			// Reviewed open columns only. The two stair turrets cover the ends of rows 475 and 476.
 			if (!eye.getWorldSpace().equals(location.getWorldSpace()) || point.getLevel() != 0
-				|| point.getX() < 1 || point.getX() > 46 || point.getY() < 477 || point.getY() > 479
-				|| Math.abs(pos.getX() - point.getX()) > 16 || point.getY() - pos.getY() > 22
-				|| !other.loggedIn() || other.isRemoved() || other.isUnregistering() || other.isTeleporting()
-				|| other.getPossessing() != null || other.stateIsInvisible() || other.isInvisibleTo(observer)) continue;
-			visitor.accept(other);
+					|| x < 1 || x > 46 || y < 475 || y > 494 || (y < 477 && (x < 11 || x > 33))
+					|| Math.abs(pos.getX() - x) > 16 || y - pos.getY() > 22) continue;
+			visitor.accept(e);
 		}
 	}
 

@@ -8,10 +8,19 @@ import java.util.List;
 /** Complete, bounded visual sample. No target, account or interaction identifiers. */
 public final class LowerViewStruct extends AbstractStruct<OpcodeOut> {
     public static final int LIMIT = 32;
+    public static final int VERSION = 2;
     public int context, level, tick, tickMillis;
     public final List<Actor> actors = new ArrayList<>();
 
+    public final List<Actor> npcs = new ArrayList<>();
+    public final List<Drop> drops = new ArrayList<>();
+
+    public static final class Drop {
+        public int x, z, appearance;
+    }
+
     public static final class Actor {
+        public int appearance;
         public int key, x, z, direction, hair, top, bottom, skin;
         public final int[] layers = new int[12];
     }

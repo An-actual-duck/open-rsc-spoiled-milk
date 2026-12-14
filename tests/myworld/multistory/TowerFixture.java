@@ -243,6 +243,18 @@ public final class TowerFixture {
         java.lang.reflect.Field field = World.class.getDeclaredField("sectors");
         field.setAccessible(true);
         field.set(world, window);
+        for (int x = 0; x < 48; x++) for (int z = 475; z <= 495; z++) {
+            if (z < 480 && (z >= 477 || (x >= 11 && x <= 33)))
+                check(visibility[x * 48 + z - 432] == skin.top, "covered street column");
+            skin.street[(z - 475) * 48 + x] = world.getElevation((48 + x) * 128, (48 + z - 432) * 128);
+        }
+        for (int x = 1; x <= 46; x++) for (int z = 475; z <= 494; z++) {
+            for (int f : new int[]{16, 64, 112}) {
+                int px = x * 128 + f, pz = z * 128 + f;
+                check(skin.streetHeight(px, pz) == world.getElevation(px + 48 * 128, pz - 384 * 128),
+                    "street elevation disagrees with ground");
+            }
+        }
         org.json.JSONArray entries = new org.json.JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8))
             .getJSONArray("scenery");
         placement: for (int i = 0; i < entries.length(); i++) {
@@ -298,6 +310,7 @@ public final class TowerFixture {
                     out.writeInt(face.variation);
                 }
             }
+            for (int height : skin.street) out.writeShort(height);
             out.writeShort(skin.scenery.size());
             for (BuildingSkin.Placement entry : skin.scenery) {
                 out.writeShort(entry.id);
