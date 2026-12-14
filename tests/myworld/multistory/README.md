@@ -51,13 +51,13 @@ The desktop test used a zoomed-out observer at (22,472,5) and a second signed-in
 
 ## Street and visibility checks
 
-The private fixture bakes a 72 by 80 tile area. Only the exterior terrain and tower structure are included below. The blue sky or dark margin beyond that extent is the end of the fixture. No live map or editor save changes. Standalone uses a separate lower-surface depth bound to put the black backdrop below the landscape without modifying the playable height grid.
+The private fixture bakes a 72 by 80 tile area. The lower scene includes the terrain, tower structure and a static preview of the entrance scenery. The blue sky or dark margin beyond that extent is the end of the fixture. No live map or editor save changes. Standalone uses a separate lower-surface depth bound to put the black backdrop below the landscape without modifying the playable height grid.
 
 The offline writer checks the entrance, covered room, street-facing wall and stair opening. The installed test also copies the detached windows for levels 1 and 5 and verifies active floor targeting, including the 16-tile offset on level 1. Lower geometry under continuous floors is removed from the upstairs draw, with a one-tile ground margin at exposed edges to support diagonal walls. Diagonal walls themselves are retained conservatively.
 
 The private run under output/tests/multistory-tower/live02 used controlled level changes and login upstairs. Check landscape.log for separate movement and regular roster counts, and landscape1.png through landscape5.png for the views. For Firefox, stage the same private JAR, set the Java pilot property in that stage only and connect World Streaming to the private test server. Check the entrance from level 5 with the camera zoomed out. Right-click the walker, empty air and a solid upstairs floor separately.
 
-The live feed still covers only ground players along the entrance strip Y 477–479. Browser and desktop smoothness, more camera angles, stair travel across the other floors, NPCs, drops, effects and scenery remain open. Do not ship this fixture as a general building system.
+The live feed still covers only ground players along the entrance strip Y 477–479. Browser and desktop smoothness, more camera angles, continuous traversal between stairs, NPCs, drops, effects and live scenery changes remain open. Do not ship this fixture as a general building system.
 
 Firefox World Streaming verified the view from level 5 against the second desktop client. In output/tests/browser-gameplay-spike/tower-live-02 compare actor-before.png (walk action over the street) with blocked.png (no action over the walker at 25,478,0), active.png (normal menu on the occupied floor) and resumed.png (movement resumed). These are controlled private tests with the camera zoomed out. The active terrain grid still owns all movement.
 
@@ -68,3 +68,11 @@ Use a disposable Hero-ranked character at (6,471,4). Select Go up on object 43 a
 The installed fixture exercises all five upper cutaways across nine window placements and a return down the tower. In the standalone trace count lower mesh construction and non-object GL uploads separately. After visiting both levels, repeat ten up/down pairs. Expect no more lower builds or terrain and structure uploads for this pair. This does not measure total frame time, scenery or actor uploads.
 
 Private evidence is in output/tests/multistory-tower/stairs01 (baseline.log and roundtrips.txt) and output/tests/browser-gameplay-spike/tower-live-02 (stairs-4.png, stairs-5.png and stairs-return.png). Desktop used an instrumented menu action. Firefox used pointer clicks with the uninstrumented private JAR.
+
+## Camera and approach scenery
+
+The private desktop camera trace used separate round trips on each staircase. For levels 0 through 4, set up at Y 471 and X 6 for even levels or 37 for odd levels. Use the real Go up and Go down commands. The upper landing is Y 475. The lower landing is Y 471. Verify the camera targets 180 units above the local ground and the entrance appears 275 units lower per story. The trace is in output/tests/multistory-tower/stairs01/camera.log, alongside cam-*-43.png and cam-*-44.png. Setup between staircases used the fixture teleport.
+
+BSK5 adds 68 placements from the reviewed ground package in X 0–47 and Y 475–494. The offline bake rejects a changed input digest and omits covered footprints. It samples the same ground height as normal object placement. Only the private client with the lower view enabled draws these clones. The installed fixture checks their rebase and reuse with triangle models. See scenery-l1.png for the actual desktop models. These are static snapshots. Depletion and respawns need a live path before rollout.
+
+Firefox evidence in output/tests/browser-gameplay-spike/tower-live-02 includes scenery-before.png (walk action over the lower tree), scenery-blocked.png (same tree after excluding blank upper pages) and scenery-stairs.png (active stairs still offer Go down and Examine).

@@ -8,7 +8,7 @@ import java.util.*;
 
 /** Optional private pilot resource. Faces use sector-local coordinates, with absolute elevation. */
 final class BuildingSkin {
-    static final int FORMAT = 0x42534b34;
+    static final int FORMAT = 0x42534b35;
     private static final int SIDE = World.SECTION_SIZE;
     private static final BuildingSkin INSTALLED = readResource();
     final int sectorX, sectorZ, top;
@@ -16,6 +16,20 @@ final class BuildingSkin {
     final String revision;
     final boolean[] cover = new boolean[SIDE * SIDE];
     final List<Face> faces = new ArrayList<>();
+
+    final List<Placement> scenery = new ArrayList<>();
+
+    static final class Placement {
+        final int id, x, z, direction, elevation;
+
+        Placement(int id, int x, int z, int direction, int elevation) {
+            this.id = id;
+            this.x = x;
+            this.z = z;
+            this.direction = direction;
+            this.elevation = elevation;
+        }
+    }
 
     static final class Face {
         final int story, through, front, back;
@@ -140,6 +154,15 @@ final class BuildingSkin {
                     face.shading(lights, blend, strength, in.readInt());
                 }
                 skin.faces.add(face);
+            }
+            int size = in.readUnsignedShort();
+            if (size > 256) throw new IOException("scenery count");
+            for (int i = 0; i < size; i++) {
+                Placement entry = new Placement(in.readUnsignedShort(), in.readUnsignedByte(),
+                    in.readUnsignedByte(), in.readUnsignedByte(), in.readUnsignedShort());
+                if (entry.x >= SIDE || entry.z < 43 || entry.z >= 63 || entry.direction > 7)
+                    throw new IOException("outside tower approach");
+                skin.scenery.add(entry);
             }
             if (in.read() != -1) throw new IOException("trailing data");
             return skin;
