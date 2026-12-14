@@ -274,6 +274,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			textureCache.uploadReferencedTextures(frame, chunkFrame);
 		}
 
+		boolean hasLowerSurface = false;
 		int requestedChunks = 0;
 		int uploadedChunks = 0;
 		int reusedChunks = 0;
@@ -316,6 +317,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 				continue;
 			}
 
+			hasLowerSurface |= chunk.getLowerSurfaceY() != Integer.MIN_VALUE;
 			requestedChunks++;
 			int roleIndex =
 				OpenGLWorldChunkUploadStats.roleIndex(
@@ -475,7 +477,8 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			}
 		}
 
-		int evictedChunks = evictOverflow();
+		int evictedChunks = evictOverflow(requestedChunks, hasLowerSurface || previousLowerSurface);
+		previousLowerSurface = hasLowerSurface;
 		return new OpenGLWorldChunkUploadStats(
 			requestedChunks,
 			uploadedChunks,
@@ -3764,9 +3767,26 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 		indexUploadBuffer.flip();
 	}
 
-	private int evictOverflow() throws Exception {
+	private boolean previousLowerSurface;
+
+	private int evictOverflow(int requested, boolean towerTransition) throws Exception {
+		if (residentChunks.size() <= MAX_RESIDENT_CHUNKS) return 0;
 		int evictedChunks = 0;
 		Iterator<Map.Entry<WorldChunkBufferKey, WorldChunkBuffer>> iterator = residentChunks.entrySet().iterator();
+		if (towerTransition) {
+			// Animated geometry is rewritten on its next visit. Reclaim those
+			// buffers before evicting the street on a tall climb. Access order
+			// keeps all keys touched by this upload in the protected suffix.
+			int inactive = residentChunks.size() - requested;
+			while (residentChunks.size() > MAX_RESIDENT_CHUNKS && inactive-- > 0 && iterator.hasNext()) {
+				Map.Entry<WorldChunkBufferKey, WorldChunkBuffer> entry = iterator.next();
+				if (entry.getKey().chunkRole != Renderer3DWorldChunkFrame.CHUNK_ROLE_ANIMATED_OBJECTS) continue;
+				entry.getValue().close(gl);
+				iterator.remove();
+				evictedChunks++;
+			}
+			iterator = residentChunks.entrySet().iterator();
+		}
 		while (residentChunks.size() > MAX_RESIDENT_CHUNKS && iterator.hasNext()) {
 			Map.Entry<WorldChunkBufferKey, WorldChunkBuffer> eldest = iterator.next();
 			eldest.getValue().close(gl);
@@ -3802,6 +3822,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			buffer.close(gl);
 		}
 		residentChunks.clear();
+		previousLowerSurface = false;
 		if (remasterShadowMaskTextureId != 0) {
 			gl.glDeleteTextures(remasterShadowMaskTextureId);
 			remasterShadowMaskTextureId = 0;
