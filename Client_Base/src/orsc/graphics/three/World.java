@@ -5113,6 +5113,59 @@ public final class World {
 		return cached;
 	}
 
+	/**
+	 * Compose an explicitly selected flat building in a common surface frame.
+	 * Inputs are detached visual sectors, one per story, never collision pages.
+	 * The active signed level is deliberately independent of the draw plane.
+	 * This first path only accepts isolated single-sector buildings.
+	 */
+	BuildingExterior buildBuildingExterior(
+		int sectionX, int sectionY, Sector[] stories, int supportWall) {
+		if (stories.length == 0 || supportWall <= 0 || supportWall > EntityHandler.doorCount()) {
+			throw new IllegalArgumentException("Missing building or support definition");
+		}
+		int rise = EntityHandler.getDoorDef(supportWall - 1).getWallObjectHeight();
+		if (rise <= 0) throw new IllegalArgumentException("Invalid story height");
+		Renderer3DWorldChunkFrame.ChunkMesh[] result =
+			new Renderer3DWorldChunkFrame.ChunkMesh[stories.length];
+		int[][] base = new int[LOCAL_TILE_COUNT][LOCAL_TILE_COUNT];
+		Renderer3DWorldChunkFrame.ChunkMesh cap = null;
+		int elevation = 0;
+		for (int story = 0; story < stories.length; story++) {
+			Sector floor = Objects.requireNonNull(stories[story]);
+			int localHeight = floor.getTile(0).groundElevation;
+			boolean supported = false;
+			for (int i = 0; i < SECTION_SIZE * SECTION_SIZE; i++) {
+				Tile tile = floor.getTile(i);
+				if (tile.groundElevation != localHeight || (story > 0 && localHeight != 0)) {
+					throw new IllegalArgumentException("Building requires a flat floor");
+				}
+				if (story + 1 < stories.length && tile.roofTexture != 0) {
+					throw new IllegalArgumentException("Intermediate roof requires a separate section");
+				}
+				supported |= (tile.verticalWall & 255) == supportWall
+					|| (tile.horizontalWall & 255) == supportWall
+					|| tile.diagonalWalls == supportWall || tile.diagonalWalls == 12000 + supportWall;
+			}
+			if (!supported) throw new IllegalArgumentException("Missing story support");
+			if (story == 0) elevation = Math.multiplyExact(localHeight, 3);
+			for (int[] column : base) Arrays.fill(column, elevation);
+			Sector[] window = new Sector[ACTIVE_SECTION_GRID * ACTIVE_SECTION_GRID];
+			window[window.length / 2] = floor;
+			WallModelInput walls = buildWallModelInput(window, base);
+			result[story] = buildWorldGpuChunkMesh(0, sectionX, sectionY, null,
+				walls, null, false).toRenderer3DWorldChunkMesh();
+			if (story == stories.length - 1) {
+				RoofModelInput roof = buildRoofModelInput(window, base);
+				if (roof.faces.length == 0) throw new IllegalArgumentException("Missing roof");
+				cap = buildWorldGpuChunkMesh(0, sectionX, sectionY, null,
+					new WallModelInput(new WallSegmentInput[0]), roof, true).toRenderer3DWorldChunkMesh();
+			}
+			elevation = Math.addExact(elevation, rise);
+		}
+		return new BuildingExterior(result, cap);
+	}
+
 	private WallModelInput buildWallModelInput(Sector[] sourceSectors) {
 		return buildWallModelInput(sourceSectors, null);
 	}
