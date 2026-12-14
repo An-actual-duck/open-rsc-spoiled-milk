@@ -168,6 +168,14 @@ final class BuildingSkin {
         }
     }
 
+    static boolean ownsLanding(NativeLayeredTerrainSnapshot snapshot) {
+        BuildingSkin skin = INSTALLED;
+        return skin != null && snapshot != null && snapshot.getLevel() >= 0 && snapshot.getLevel() <= skin.top
+            && skin.revision.equals(snapshot.getManifestSha256()) && "global".equals(snapshot.getWorldSpace())
+            && snapshot.getPresentationChunkSize() == SIDE
+            && snapshot.getCurrentChunkX() == skin.sectorX && snapshot.getCurrentChunkY() == skin.sectorZ;
+    }
+
     static boolean covers(NativeLayeredTerrainSnapshot snapshot, int tileX, int tileZ) {
         BuildingSkin skin = INSTALLED;
         if (skin == null || snapshot == null || snapshot.getLevel() != 0
