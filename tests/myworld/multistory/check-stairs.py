@@ -54,6 +54,7 @@ def summarize(folder, route='varrock'):
         raise ValueError(f'{folder}: incomplete route')
     results = {1: [], 0: []}
     uploads = {1: [], 0: []}
+    followup = None
     durations = []
     peak = 0
     previous_end = -1
@@ -83,10 +84,25 @@ def summarize(folder, route='varrock'):
         if len(a) > 8 and len(b) > 8 and all(isinstance(f[k], (float, int)) for f in (a,b) for k in (7,8)):
             if b[7] >= a[7] and b[8] >= a[8]:
                 uploads[level].append((round((b[7]-a[7])/1048576, 2), b[8]-a[8]))
+        # Identify the cold landing by the first large upload. A later stall
+        # may actually be larger, so the maximum alone cannot identify it.
+        if i == 0 and all(isinstance(row[k], (int, float))
+                          for pair in samples for row in pair for k in (7, 8)):
+            for index, (before, after) in enumerate(samples):
+                if after[7] - before[7] < 8 * 1048576:
+                    continue
+                later = samples[index+1:]
+                if later:
+                    x, y = max(later, key=lambda pair: pair[1][1] - pair[0][1])
+                    followup = (round(y[1]-x[1]), round((y[7]-x[7])/1048576, 2),
+                                y[8]-x[8], samples[-1][1][6])
+                break
     print(folder, 'up', results[1], 'down', results[0], 'ms, peak tracked GPU',
           round(peak/1048576,1), 'MiB')
     if len(uploads[1]) == len(uploads[0]) == 3:
         print('  uploads across largest gap (MiB, chunks) up', uploads[1], 'down', uploads[0])
+    if followup:
+        print('  after first large climb upload (max gap ms, MiB, chunks, final triangles)', followup)
     durations.sort()
     print('  submission intervals', len(durations), 'p50/p95/p99 ms',
           [round(durations[ceil(len(durations)*q)-1], 1) for q in (.5, .95, .99)],

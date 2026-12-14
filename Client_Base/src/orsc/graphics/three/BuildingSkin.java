@@ -136,6 +136,7 @@ final class BuildingSkin {
     }
 
     private static BuildingSkin readResource() {
+        if (!Boolean.parseBoolean(System.getProperty("spoiledmilk.lowerViewPilot", "true"))) return null;
         InputStream resource = BuildingSkin.class.getResourceAsStream("/map-runtime/building-pilot.bin");
         if (resource == null) return null;
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(resource))) {

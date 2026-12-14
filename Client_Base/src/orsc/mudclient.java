@@ -4774,6 +4774,19 @@ public final class mudclient implements Runnable {
 			id -> cloneBrowserPresentationGameObject(id, BrowserPresentationCloneCache.CANONICAL));
 	}
 
+	// The wider field arrives after the landing. Pace new, distant scenery
+	// through the walking queue, never a replacement for a visible cell.
+	private boolean isNewDistantCell(ResidentObjectChunkInput input) {
+		if (cachedResidentObjectChunks.containsKey(input.cellKey)) return false;
+		int x = midRegionBaseX + localPlayer.currentX / tileSize;
+		int z = midRegionBaseZ + localPlayer.currentZ / tileSize;
+		for (ResidentObjectCanonicalIdentity placement : input.canonicalIdentities) {
+			if (Math.abs(placement.worldTileX - x) < 40 && Math.abs(placement.worldTileZ - z) < 40)
+				return false;
+		}
+		return true;
+	}
+
 	private Renderer3DWorldChunkFrame appendActiveObjectChunks(Renderer3DWorldChunkFrame baseFrame) {
 		if (!Renderer3DSettings.canUseResidentObjectChunks()) {
 			clearResidentObjectChunkCache();
@@ -4792,6 +4805,11 @@ public final class mudclient implements Runnable {
 					!= this.midRegionBaseZ;
 		long inputStartNanos = System.nanoTime();
 		boolean liveSurface = LIVE_SURFACE_HANDOFF && packetHandler.getVerifiedLiveSurfaceContext() > 0;
+		NativeLayeredTerrainSnapshot visual = LowerView.ENABLED && BrowserWorldStreaming.enabled()
+			&& Renderer3DSettings.isBrowserPresentationAvailable() && !WorldEditorBuildSettings.isEnabled()
+			? world.getSurfacePresentationTerrainBasis() : null;
+		boolean upstairs = visual != null && visual.getLevel() > 0 && "global".equals(visual.getWorldSpace())
+			&& world.hasLowerStreet(visual.getLevel()) && localPlayer != null && isRenderer3DWorldReady();
 		ResidentObjectChunkInput distantInput = null;
 		ResidentObjectChunkBuildResult distantBuild = null;
 		if (pendingDistantScenery != null && pendingDistantScenery.isDone()) {
@@ -4976,8 +4994,8 @@ public final class mudclient implements Runnable {
 						continue;
 					}
 				}
-				if (liveSurface && input.chunkRole == Renderer3DWorldChunkFrame.CHUNK_ROLE_STATIC_OBJECTS
-					&& input.liveModelCount == 0) {
+				if (input.chunkRole == Renderer3DWorldChunkFrame.CHUNK_ROLE_STATIC_OBJECTS
+					&& input.liveModelCount == 0 && (liveSurface || upstairs && isNewDistantCell(input))) {
 					if (distantInput != null && distantInput.cellKey == input.cellKey && matchingStaticScenery(input, distantInput)) {
 						if (distantBuild != null && distantBuild.chunk != null) {
 							Renderer3DWorldChunkFrame.ChunkMesh mesh = distantBuild.chunk.rebaseStaticObjectPresentation(
@@ -28957,29 +28975,31 @@ public final class mudclient implements Runnable {
 
 						this.closeClientStreamOnly();
 
-						String ip;
-						if ((Config.SERVER_IP != null)) {
-							ip = Config.SERVER_IP; // allows override if manually set in Config code
-							int port = Config.SERVER_PORT; // allows override if manually set in Config code
+						boolean override = Config.SERVER_IP != null;
+						String ip = override ? Config.SERVER_IP : Config.getServerIp();
+						int port = override ? Config.SERVER_PORT : Config.getServerPort();
+						boolean stagedLoginRequested = BrowserStagedLogin.enabled();
+						boolean desktop = !stagedLoginRequested && (Boolean.getBoolean("spoiledmilk.releaseBuild")
+							|| Boolean.getBoolean("spoiledmilk.desktopWorldStreaming"));
+						boolean browser = stagedLoginRequested && BrowserWorldStreaming.enabled();
+						// Old private servers close the socket on an unknown support action.
+						// Retry just the streaming probe before sending any login details.
+						boolean lower = LowerView.ENABLED;
+						while (true) {
 							this.packetHandler.setClientStream(new Network_Socket(this.packetHandler.openSocket(port, ip), this.packetHandler));
-							this.packetHandler.getClientStream().m_d = MiscFunctions.maxReadTries;
-						} else {
-							ip = Config.getServerIp(); // loads cached server IP addressed
-							int port = Config.getServerPort(); // loads cached port
-							this.packetHandler.setClientStream(new Network_Socket(this.packetHandler.openSocket(port, ip), this.packetHandler));
-							this.packetHandler.getClientStream().m_d = MiscFunctions.maxReadTries;
-						}
-
-						boolean stagedLoginRequested=BrowserStagedLogin.enabled();
-						if (!stagedLoginRequested && (Boolean.getBoolean("spoiledmilk.releaseBuild")
-							|| Boolean.getBoolean("spoiledmilk.desktopWorldStreaming"))
-							&& !BrowserStagedLogin.supportDesktopWorldStreaming(this.packetHandler.getClientStream())) {
+							Network_Socket stream = this.packetHandler.getClientStream();
+							stream.m_d = MiscFunctions.maxReadTries;
+							if (!desktop && !browser) break;
+							if (BrowserStagedLogin.supportStreaming(stream, desktop, lower)) break;
 							this.closeClientStreamOnly();
-							this.showLoginScreenStatus("World Streaming is unavailable.", "Check for an update and try again.");
-							return;
+							if (!lower) {
+								this.showLoginScreenStatus("World Streaming is unavailable.",
+									desktop ? "Check for an update and try again." : "Refresh the game and try again.");
+								return;
+							}
+							lower = false;
 						}
-						if (BrowserWorldStreaming.enabled()
-							&& (!stagedLoginRequested || !BrowserStagedLogin.supportWorldStreaming(this.packetHandler.getClientStream()))) {
+						if (BrowserWorldStreaming.enabled() && !stagedLoginRequested) {
 							this.closeClientStreamOnly();
 							this.showLoginScreenStatus("World Streaming is unavailable.", "Refresh the game and try again.");
 							return;

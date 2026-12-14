@@ -36,6 +36,7 @@
         <mkdir dir="${build}"/>
         <copy todir="${build}/map-runtime">
             <fileset dir="../runtime-contract"/>
+            <fileset dir="../dev/myworld/assets/runtime/world/multistory" includes="*.bin"/>
         </copy>
         <copy file="${release.marker.file}"
               tofile="${build}/spoiled-milk-release-build.marker"

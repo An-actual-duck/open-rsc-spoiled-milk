@@ -43,11 +43,8 @@ public final class BrowserStagedLogin {
     static boolean support(Network_Socket stream)throws IOException {
         return support(stream,0);
     }
-    static boolean supportWorldStreaming(Network_Socket stream)throws IOException {
-        return support(stream,LowerView.ENABLED ? 12 : 6);
-    }
-    static boolean supportDesktopWorldStreaming(Network_Socket stream) throws IOException {
-        return support(stream,LowerView.ENABLED ? 13 : 7);
+    static boolean supportStreaming(Network_Socket stream, boolean desktop, boolean lower) throws IOException {
+        return support(stream, (desktop ? 7 : 6) + (lower ? 6 : 0));
     }
     private static boolean support(Network_Socket stream,int action)throws IOException {
         int readLimit=stream.m_d;stream.m_d=0;
