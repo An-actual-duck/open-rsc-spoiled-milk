@@ -4205,6 +4205,12 @@ public final class World {
 					builder.addFace(Renderer3DModelKind.WALL, face.material, face.front, face.back,
 						xyz, face.lights, face.blend, face.strength, face.variation, face.start, face.scale);
 				}
+				// Close oblique sight lines at the column boundary without adding
+				// hidden rooms, collision or interactive scenery to this floor.
+				int shade = GenUtil.colorToResource(56, 48, 40);
+				BuildingSkin.openingEdges(page.holes, skin.rise, xyz ->
+					builder.addFace(Renderer3DModelKind.WALL, Renderer3DMaterialFamily.WALL,
+						Scene.TRANSPARENT, shade, xyz, null));
 				mesh = builder.build().toRenderer3DWorldChunkMesh();
 			}
 			return lowerMeshes[page.level] = mesh.rebasePresentation(

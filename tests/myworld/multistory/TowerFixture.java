@@ -52,6 +52,21 @@ public final class TowerFixture {
         check(groundView[22*48 + 46] == 5, "entrance street hidden");
         for (int level = 1; level <= 5; level++) {
             int x = level % 2 == 1 ? 6 : 37;
+            boolean[] holes = new boolean[48 * 48];
+            for (int i = 0; i < holes.length; i++) {
+                int overlay = floors[level].getTile(i).groundOverlay & 255;
+                holes[i] = overlay == 0 || overlay == 8;
+            }
+            java.util.List<int[]> edges = new java.util.ArrayList<>();
+            BuildingSkin.openingEdges(holes, 275, edges::add);
+            check(edges.size() == (level == 4 ? 18 : 10), "unexpected edges on " + level + " count " + edges.size());
+            for (int[] e : edges) {
+                check(e[1] == 0 && e[4] == 275 && e[7] == 275 && e[10] == 0, "edge height");
+                check(Math.abs(e[0]-e[6]) + Math.abs(e[2]-e[8]) == 128, "edge width");
+                int u = Math.min(e[0], e[6])/128, v = Math.min(e[2], e[8])/128;
+                int index = u*48 + v;
+                check(holes[index] != holes[index - (e[0] == e[6] ? 48 : 1)], "internal edge");
+            }
             int[] visible = BuildingSkin.visibleThrough(floors, level - 1);
             for (int i = x; i <= x + 1; i++) for (int z = 40; z <= 42; z++)
                 check(visible[i*48 + z] == level, "blocked flight " + level);
@@ -178,13 +193,17 @@ public final class TowerFixture {
                 }
                 for (int index = 0; index < 9; index++) {
                     Sector[] window = new Sector[9];
-                    window[index] = Sector.blankLoaded();
+                    window[index] = level >= 0 && level < floors.length ? floors[level].copy() : Sector.blankLoaded();
                     BuildingSkin.attach(window, snap, -48*(index%3), 432-48*(index/3));
                     boolean tagged = window[index] instanceof BuildingSkin.Page;
                     check(tagged == (match && level >= 0 && level <= 5), "page selection");
                     if (tagged && level > 0) {
                         BuildingSkin.Page page = (BuildingSkin.Page)window[index];
                         Renderer3DWorldChunkFrame.ChunkMesh mesh = world.lowerPresentation(page, 0);
+                        // Each staircase has ten exposed edges.
+                        for (int t = mesh.getTriangleCount()-20; t < mesh.getTriangleCount(); t++)
+                            check(mesh.getTriangleTexture(t) == Scene.TRANSPARENT
+                                && mesh.getTriangleFallbackColor(t) == 0x383028, "opening edge missing solid color");
                         field.set(world, window);
                         int before = cloned[0];
                         Renderer3DWorldChunkFrame base = Renderer3DWorldChunkFrame.fromChunks(java.util.Collections.singletonList(mesh));
