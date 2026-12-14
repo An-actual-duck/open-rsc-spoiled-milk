@@ -4750,7 +4750,7 @@ public final class mudclient implements Runnable {
 	private Renderer3DWorldChunkFrame appendResidentObjectChunkFrame(Renderer3DWorldChunkFrame baseFrame) {
 		Renderer3DWorldChunkFrame frame = appendActiveObjectChunks(baseFrame);
 		if (!LowerView.ENABLED || !Renderer3DSettings.canUseResidentObjectChunks()) return frame;
-		return world.withLowerScenery(frame,
+		return world.withLowerScenery(frame, packetHandler.lowerScenery(),
 			id -> cloneBrowserPresentationGameObject(id, BrowserPresentationCloneCache.CANONICAL));
 	}
 

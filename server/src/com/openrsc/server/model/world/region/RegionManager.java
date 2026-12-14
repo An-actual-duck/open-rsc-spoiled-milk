@@ -3913,16 +3913,23 @@ public class RegionManager {
 			|| pos.getY() < 461 || pos.getY() > 476
 			|| !findNativeLayeredWorldPackage(eye).map(p -> p.getManifestSha256().equals(
 				"a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38")).orElse(false)) return;
-		WorldLocation street = WorldLocation.global(new WorldCoordinate(pos.getX(), 484, 0));
-		for (Entity e : layeredSpatialEntityIndex.snapshot(WorldRegionWindow.around(street, 16)).getEntities()) {
-			if (!(e instanceof Player || e instanceof Npc || e instanceof GroundItem)
+		WorldLocation street = WorldLocation.global(new WorldCoordinate(24, 484, 0));
+		for (Entity e : layeredSpatialEntityIndex.snapshot(WorldRegionWindow.around(street, 24)).getEntities()) {
+			if (!(e instanceof Player || e instanceof Npc || e instanceof GroundItem || e instanceof GameObject)
 					|| e == observer || e.isRemoved()) continue;
 			WorldLocation location = e.getWorldLocation();
 			WorldCoordinate point = location.getCoordinate();
 			int x = point.getX(), y = point.getY();
+			if (!eye.getWorldSpace().equals(location.getWorldSpace()) || point.getLevel() != 0) continue;
+			if (e instanceof GameObject) {
+				// The entire approach is drawn, including its edges beyond actor range.
+				GameObject object = (GameObject)e;
+				if (x >= 0 && x < 48 && y >= 477 && y <= 494 && object.getType() == 0
+						&& !object.isInvisibleTo(observer)) visitor.accept(object);
+				continue;
+			}
 			// Reviewed open columns only. The two stair turrets cover the ends of rows 475 and 476.
-			if (!eye.getWorldSpace().equals(location.getWorldSpace()) || point.getLevel() != 0
-					|| x < 1 || x > 46 || y < 475 || y > 494 || (y < 477 && (x < 11 || x > 33))
+			if (x < 1 || x > 46 || y < 475 || y > 494 || (y < 477 && (x < 11 || x > 33))
 					|| Math.abs(pos.getX() - x) > 16 || y - pos.getY() > 22) continue;
 			visitor.accept(e);
 		}

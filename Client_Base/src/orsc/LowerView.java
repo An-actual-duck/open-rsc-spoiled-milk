@@ -1,6 +1,7 @@
 package orsc;
 
 import com.openrsc.client.entityhandling.EntityHandler;
+import orsc.graphics.three.LowerScenery;
 import orsc.buffers.RSBuffer_Bits;
 import orsc.enumerations.ORSCharacterDirection;
 
@@ -19,22 +20,31 @@ final class LowerView {
     private Actor[] scratch = new Actor[3 * LIMIT];
     private int count, context, tick, period, level;
     private long received;
+    private LowerScenery scenery;
+
+    LowerScenery scenery(LayeredSceneContextState scene) {
+        return scene.hasContext() && scene.getSequence() == context && scene.getLogicalLevel() == level
+            ? scenery : null;
+    }
 
     void reset() {
         count = 0;
         period = 0;
+        scenery = null;
     }
 
     void read(RSBuffer_Bits wire, int end, LayeredSceneContextState scene) {
-        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 15 || wire.getUnsignedByte() != 2) return;
+        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 16 || wire.getUnsignedByte() != 3) return;
         int sequence = wire.get32(), time = wire.get32(), duration = wire.getShort();
         int floor = wire.getUnsignedByte(), players = wire.getUnsignedByte();
         int npcs = wire.getUnsignedByte(), drops = wire.getUnsignedByte();
+        int objects = wire.getUnsignedByte();
+        if (objects != 255 && objects > LowerScenery.LIMIT) return;
         int size = players + npcs + drops;
         if (sequence != scene.getSequence() || floor != scene.getLogicalLevel()
                 || !"global".equals(scene.getWorldSpace()) || floor < 1 || floor > 5
                 || players > LIMIT || npcs > LIMIT || drops > LIMIT
-                || end - wire.packetEnd != players * 37 + npcs * 11 + drops * 6
+                || end - wire.packetEnd != players * 37 + npcs * 11 + drops * 6 + (objects == 255 ? 0 : objects * 4)
                 || duration <= 0 || duration > 2000) return;
         if (context != sequence || level != floor) reset();
         if (period != 0 && ((time - tick) & Integer.MAX_VALUE) >= 0x40000000) return;
@@ -85,6 +95,13 @@ final class LowerView {
                 next.fromZ = old.z;
                 next.phase = (old.phase + distance(old) / 16) % 24;
             }
+        }
+        if (objects != 255) {
+            int[] words = new int[objects];
+            for (int i = 0; i < objects; i++) words[i] = wire.get32();
+            LowerScenery next = LowerScenery.decode(words);
+            if (next == null) return;
+            scenery = next;
         }
         Actor[] old = actors;
         actors = scratch;
