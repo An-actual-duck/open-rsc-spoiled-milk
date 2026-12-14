@@ -17,6 +17,7 @@ def summarize(folder, route='varrock'):
     if len(events) != 12 or len(frames) < 2:
         raise ValueError(f'{folder}: incomplete route')
     results = {1: [], 0: []}
+    uploads = {1: [], 0: []}
     durations = []
     peak = 0
     previous_end = -1
@@ -41,9 +42,15 @@ def summarize(folder, route='varrock'):
             raise ValueError(f'{folder}: invalid clock or unfinished stall at action {i//2+1}')
         durations.extend(intervals)
         peak = max(peak, max(b[9] for a,b in samples))
-        results[level].append(round(max(intervals)))
+        a, b = max(samples, key=lambda pair: pair[1][1] - pair[0][1])
+        results[level].append(round(b[1]-a[1]))
+        if len(a) > 8 and len(b) > 8 and all(isinstance(f[k], (float, int)) for f in (a,b) for k in (7,8)):
+            if b[7] >= a[7] and b[8] >= a[8]:
+                uploads[level].append((round((b[7]-a[7])/1048576, 2), b[8]-a[8]))
     print(folder, 'up', results[1], 'down', results[0], 'ms, peak tracked GPU',
           round(peak/1048576,1), 'MiB')
+    if len(uploads[1]) == len(uploads[0]) == 3:
+        print('  uploads across largest gap (MiB, chunks) up', uploads[1], 'down', uploads[0])
     durations.sort()
     print('  submission intervals', len(durations), 'p50/p95/p99 ms',
           [round(durations[ceil(len(durations)*q)-1], 1) for q in (.5, .95, .99)],

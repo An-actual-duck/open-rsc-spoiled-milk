@@ -259,7 +259,7 @@ In ticks 41–115 the three lower updates together took median 0.459 ms, p95 0.8
 
 Use two fresh sessions in the same browser (Chrome or Firefox) on the same private server with the same map, account, camera and 1920×1080 display. Set Hide Roofs off in both. Start at (145,532,0). Disable the private pilot for the control. After login settles, interact with the stairs at (145,529) up and down three times. Wait six seconds after each confirmed arrival.
 
-In each capture folder record changes as pairs of lines. The first has the request timestamp in Unix milliseconds, the word to and destination level. The second has the arrival timestamp followed by server status JSON with online, x, y and level. Capture gpu-frames.json as world submissions with epoch milliseconds at index 0, browser monotonic milliseconds at index 1 and tracked WebGL buffer bytes at index 9. Run the following from the worker.
+In each capture folder record changes as pairs of lines. The first has the request timestamp in Unix milliseconds, the word to and destination level. The second has the arrival timestamp followed by server status JSON with online, x, y and level. Capture gpu-frames.json as world submissions with epoch milliseconds at index 0, browser monotonic milliseconds at index 1 cumulative uploaded bytes and chunks at indices 7 and 8 (or null if unavailable), and tracked WebGL buffer bytes at index 9. Run the following from the worker.
 
     python3 tests/myworld/multistory/check-stairs.py "$control" "$pilot"
 
@@ -280,3 +280,16 @@ Compile StreetModelsFixture.java with the built client alongside the other fixtu
     python3 tests/myworld/test-browser-region-build.py
 
 Check that the same static placement can be reclaimed once. Changed source, transform, position, order or terrain scope must miss. Rebuild collision and object membership from the server on every trip. Keep recording frames through the wider scenery publication after arrival. A short first gap can hide a second rebuild. Run UpperWorldFixture with the pilot both alone and with -Dspoiledmilk.browserWorldStreaming=true to cover both geometry builders.
+
+## Lower landscape geometry equality
+
+Use the paired atlas and client classpath from the sector sweep. Compile UpperWorldFixture with the current client. Compare the desktop path with the streamed browser path in separate JVMs.
+
+    for mode in false true; do
+        java -Xmx1g -Djava.awt.headless=true -Dspoiledmilk.lowerViewPilot=true \
+            -Dspoiledmilk.browserWorldStreaming="$mode" -Dtest.meshSignatures=true \
+            -cp "$cp" orsc.graphics.three.UpperWorldFixture > "$ex/$mode.signatures"
+    done
+    cmp "$ex/false.signatures" "$ex/true.signatures"
+
+Compare triangle counts, storage signatures and presentation signatures for each independent landing. A single differing row should identify the sector and level to investigate.
