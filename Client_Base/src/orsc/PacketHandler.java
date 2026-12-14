@@ -139,6 +139,7 @@ public class PacketHandler {
 		return persistentMovement.generation();
 	}
 	final LowerView lowerView = new LowerView();
+	orsc.graphics.three.LowerScenery lowerScenery() { return lowerView.scenery(layeredSceneContextState); }
 	int prepareLowerView() { return lowerView.prepare(layeredSceneContextState); }
 	private final LayeredSceneContextState layeredSceneContextState =
 		new LayeredSceneContextState();

@@ -1081,6 +1081,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 					builder.writeByte((byte) view.actors.size());
 					builder.writeByte((byte) view.npcs.size());
 					builder.writeByte((byte) view.drops.size());
+					builder.writeByte((byte) (view.scenery == null ? 255 : view.scenery.length));
 					for (LowerViewStruct.Actor a : view.actors) {
 						builder.writeInt(a.key);
 						builder.writeShort(a.x);
@@ -1104,6 +1105,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						builder.writeShort(drop.z);
 						builder.writeShort(drop.appearance);
 					}
+					if (view.scenery != null) for (int entry : view.scenery) builder.writeInt(entry);
 					break;
 				}
 				case SEND_SURFACE_SCENERY_CELL:

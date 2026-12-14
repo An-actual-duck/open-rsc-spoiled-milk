@@ -12,8 +12,8 @@ public final class LowerViewFixture {
     }
 
     private static ByteBuffer header(int tick, int players, int npcs, int drops) {
-        return ByteBuffer.allocate(256).put((byte)2).putInt(1).putInt(tick).putShort((short)600)
-            .put((byte)1).put((byte)players).put((byte)npcs).put((byte)drops);
+        return ByteBuffer.allocate(256).put((byte)3).putInt(1).putInt(tick).putShort((short)600)
+            .put((byte)1).put((byte)players).put((byte)npcs).put((byte)drops).put((byte)255);
     }
 
     private static void send(LowerView view, LayeredSceneContextState scene, ByteBuffer sample) {
@@ -31,7 +31,7 @@ public final class LowerViewFixture {
     }
 
     public static void main(String[] args) throws Exception {
-        for (String name : new String[]{"loadNpcDefinitions1", "loadItemDefinitions"}) {
+        for (String name : new String[]{"loadNpcDefinitions1", "loadItemDefinitions", "loadGameObjectDefinitionsA"}) {
             Method load = EntityHandler.class.getDeclaredMethod(name);
             load.setAccessible(true);
             load.invoke(null);
@@ -56,8 +56,17 @@ public final class LowerViewFixture {
         check(view.prepare(scene) == 0, "empty sample retained actors");
         send(view, scene, drop(header(104, 0, 0, 1), 22));
         check(view.prepare(scene) == 1 && view.kind(0) == LowerView.DROP, "drop only");
-        scene.accept(1, 2, 105, "global", 22, 472, 0, 22, 472);
-        check(view.prepare(scene) == 0 && view.get(0) == null, "old scene leaked");
+        send(view, scene, header(105, 0, 0, 0).put(15, (byte)1).putInt(24 << 24 | 10 << 19));
+        Object tree = view.scenery(scene);
+        check(tree != null, "missing scenery");
+        send(view, scene, header(106, 0, 0, 0));
+        check(tree == view.scenery(scene), "unchanged scenery discarded");
+        send(view, scene, header(107, 0, 0, 0).put(15, (byte)1).putInt(48 << 24));
+        check(tree == view.scenery(scene), "out-of-window scenery accepted");
+        send(view, scene, header(108, 0, 0, 0).put(15, (byte)0));
+        check(tree != view.scenery(scene), "empty scenery ignored");
+        scene.accept(1, 2, 109, "global", 22, 472, 0, 22, 472);
+        check(view.prepare(scene) == 0 && view.get(0) == null && view.scenery(scene) == null, "old scene leaked");
         System.out.println("Mixed street samples, rejection, removal and scene change passed");
     }
 }

@@ -45,19 +45,19 @@ This first building is a flat, isolated single-sector structure with one support
 
 ## Two-player street pilot checkpoint
 
-Rebuild both sides and regenerate the private preview JAR above. Format BSK6 carries per-face coverage and shaded terrain from three hash-checked neighboring sectors of the installed map. Regenerate the binary after upgrading. Use a disposable local streaming server with the matching map and set `-Dspoiledmilk.lowerViewPilot=true` on the server and observing JVM. Leave the flag off for unrelated builds. Staged actions 8 and 9 request browser and desktop lower views respectively. The observer receives bounded visual samples on 169. Regular gameplay rosters stay on the active level.
+Rebuild both sides and regenerate the private preview JAR above. Format BSK7 carries per-face coverage and shaded terrain from three hash-checked neighboring sectors of the installed map. Regenerate the binary after upgrading. Use a disposable local streaming server with the matching map and set `-Dspoiledmilk.lowerViewPilot=true` on the server and observing JVM. Leave the flag off for unrelated builds. Staged actions 8 and 9 request browser and desktop lower views respectively. The observer receives bounded visual samples on 169. Regular gameplay rosters stay on the active level.
 
 The desktop test used a zoomed-out observer at (22,472,5) and a second signed-in player walking between (19,478,0) and (25,478,0). The observer drew the moving player while the normal client roster remained at one. Closing the second client cleared the visual sample. Level 1 also showed movement after accounting for the split sector. The test used controlled level changes and a direct upstairs login. The private fixture and capture are under output/tests/multistory-tower/live01 on the worker.
 
 ## Street and visibility checks
 
-The private fixture bakes a 72 by 80 tile area. The lower scene includes the terrain, tower structure and a static preview of the entrance scenery. The blue sky or dark margin beyond that extent is the end of the fixture. No live map or editor save changes. Standalone uses a separate lower-surface depth bound to put the black backdrop below the landscape without modifying the playable height grid.
+The private fixture bakes a 72 by 80 tile area. The lower scene includes the terrain, tower structure and live entrance scenery. The blue sky or dark margin beyond that extent is the end of the fixture. No live map or editor save changes. Standalone uses a separate lower-surface depth bound to put the black backdrop below the landscape without modifying the playable height grid.
 
 The offline writer checks the entrance, covered room, street-facing wall and stair opening. The installed test also copies the detached windows for levels 1 and 5 and verifies active floor targeting, including the 16-tile offset on level 1. Lower geometry under continuous floors is removed from the upstairs draw, with a one-tile ground margin at exposed edges to support diagonal walls. Diagonal walls themselves are retained conservatively.
 
 The private run under output/tests/multistory-tower/live02 used controlled level changes and login upstairs. Check landscape.log for separate movement and regular roster counts, and landscape1.png through landscape5.png for the views. For Firefox, stage the same private JAR, set the Java pilot property in that stage only and connect World Streaming to the private test server. Check the entrance from level 5 with the camera zoomed out. Right-click the walker, empty air and a solid upstairs floor separately.
 
-Browser and desktop smoothness, more camera angles, continuous traversal between stairs, effects and live scenery changes remain open. Do not ship this fixture as a general building system.
+Browser and desktop smoothness, more camera angles, continuous traversal between stairs, effects and wider scenery coverage remain open. Do not ship this fixture as a general building system.
 
 Firefox World Streaming verified the view from level 5 against the second desktop client. In output/tests/browser-gameplay-spike/tower-live-02 compare actor-before.png (walk action over the street) with blocked.png (no action over the walker at 25,478,0), active.png (normal menu on the occupied floor) and resumed.png (movement resumed). These are controlled private tests with the camera zoomed out. The active terrain grid still owns all movement.
 
@@ -73,13 +73,13 @@ Private evidence is in output/tests/multistory-tower/stairs01 (baseline.log and 
 
 The private desktop camera trace used separate round trips on each staircase. For levels 0 through 4, set up at Y 471 and X 6 for even levels or 37 for odd levels. Use the real Go up and Go down commands. The upper landing is Y 475. The lower landing is Y 471. Verify the camera targets 180 units above the local ground and the entrance appears 275 units lower per story. The trace is in output/tests/multistory-tower/stairs01/camera.log, alongside cam-*-43.png and cam-*-44.png. Setup between staircases used the fixture teleport.
 
-The preview includes 68 placements from the reviewed ground package in X 0–47 and Y 475–494. The offline bake rejects a changed input digest and omits covered footprints. It samples the same ground height as normal object placement. Only the private client with the lower view enabled draws these clones. The installed fixture checks their rebase and reuse with triangle models. See scenery-l1.png for the actual desktop models. These are static snapshots. Depletion and respawns need a live path before rollout.
+The preview includes 68 placements from the reviewed ground package in X 0–47 and Y 477–494. The offline fixture checks the placement digest and verifies the ground height grid. Only the private client with the lower view enabled draws these clones. The installed fixture checks their rebase and reuse with triangle models. See scenery-l1.png for the actual desktop models.
 
 Firefox evidence in output/tests/browser-gameplay-spike/tower-live-02 includes scenery-before.png (walk action over the lower tree), scenery-blocked.png (same tree after excluding blank upper pages) and scenery-stairs.png (active stairs still offer Go down and Examine).
 
 ## Live entrance activity
 
-Rebuild both sides. BSK6 includes the ground height samples needed for the approach. The private visual packet on 169 now uses version 2. It contains up to 32 appearances per kind, with transient actor keys, NPC types and item pictures. No local gameplay indices are allocated. The observer area remains restricted to the tower pilot. The new ground window is X 1–46, Y 475–494, narrowed to X 11–33 in rows 475 and 476 to exclude covered columns. The server also limits distance from the observer. Recheck upper coverage before changing the manifest gate.
+Rebuild both sides. BSK7 includes the ground height samples needed for the approach. The private visual packet on 169 now uses version 2. It contains up to 32 appearances per kind, with transient actor keys, NPC types and item pictures. No local gameplay indices are allocated. The observer area remains restricted to the tower pilot. The new ground window is X 1–46, Y 475–494, narrowed to X 11–33 in rows 475 and 476 to exclude covered columns. The server also limits distance from the observer. Recheck upper coverage before changing the manifest gate.
 
 ```sh
 javac -cp "$jar" -d "$out" tests/myworld/multistory/LowerViewFixture.java
@@ -87,4 +87,12 @@ java -Dspoiledmilk.lowerViewPilot=true -Djava.awt.headless=true -cp "$out:$jar" 
 python3 tests/myworld/test-layered-protocol-client-authority.py
 ```
 
-On a disposable server stand at (22,472,1). Walk a second client along Y 478. Check NPC 871 at (23,475,0), public item 10 at (20,478,0) and item 21 at (24,482,0). Place a personal drop invisible to this observer at (24,477,0), a covered drop at (6,475,0) and an out-of-window drop at (22,496,0). Only the two public, exposed items should appear. Remove the items and switch levels. On ground level the ordinary roster takes over. Check entities.log in the stairs01 test directory and mixed-view.png, visible-npc.png, visible-coins.png and removed-coins.png in the tower-live-02 browser directory. The test covers the approach only. Scenery updates and other stories still require work.
+On a disposable server stand at (22,472,1). Walk a second client along Y 478. Check NPC 871 at (23,475,0), public item 10 at (20,478,0) and item 21 at (24,482,0). Place a personal drop invisible to this observer at (24,477,0), a covered drop at (6,475,0) and an out-of-window drop at (22,496,0). Only the two public, exposed items should appear. Remove the items and switch levels. On ground level the ordinary roster takes over. Check entities.log in the stairs01 test directory and mixed-view.png, visible-npc.png, visible-coins.png and removed-coins.png in the tower-live-02 browser directory. The test covers the approach only. Other stories still require work.
+
+## Scenery replacement and regrowth
+
+BSK7 contains heights including the east edge and no baked scenery list. The server sends a sorted snapshot of visible ground scenery on context changes, on changes to the object list and periodically after 16 ticks. The private payload allows up to 192 placements. The count 255 means unchanged and zero clears the approach. The live layout is scoped to the active context. Each level retains independent eight-tile sections. The fixture replaces the pine at (24,487,0) with its stump and checks that exactly one mesh changes.
+
+For a disposable test stand at (22,472,1), zoom out and observe the tree south of the path. On the private server use World.replaceGameObject with stump 4 and the original direction, then World.delayedSpawnObject with the original location. This exercises the same world mutations as woodcutting without rolling a chop. Verify the stump offers no action upstairs. Repeat with the stump in place before login.
+
+In output/tests/multistory-tower/stairs01 see tree-history, tree-roles.log and tree-before.png, tree-cut.png and tree-after.png. The desktop trace shows section 9 rebuilding twice, one new static upload for the stump and no terrain uploads after warmup. Animated object uploads continued separately. Browser images in output/tests/browser-gameplay-spike/tower-live-02 include the same three filenames plus tree-login.png and tree-login-regrown.png from a fresh login with BSK7.

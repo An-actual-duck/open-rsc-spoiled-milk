@@ -269,6 +269,30 @@ public final class GameStateUpdater {
 		final java.util.IdentityHashMap<Mob, Integer> keys = new java.util.IdentityHashMap<>();
 		int next = 1;
 		boolean sentDrops;
+		int context, sceneryTick;
+		int[] scenery;
+		final int[] work = new int[LowerViewStruct.MAX_SCENERY];
+		int used;
+
+		void addScenery(GameObject object) {
+			if (used == work.length) return;
+			int id = object.getID(), direction = object.getDirection();
+			if (id < 0 || id > 65535 || direction < 0 || direction > 7) return;
+			com.openrsc.server.model.world.coordinate.WorldCoordinate point = object.getWorldLocation().getCoordinate();
+			// X (6 bits), row (5), direction (3), model definition (16).
+			work[used++] = (point.getX() << 24) | ((point.getY() - 477) << 19) | (direction << 16) | id;
+		}
+
+		void prepareScenery(LowerViewStruct sample) {
+			java.util.Arrays.sort(work, 0, used);
+			if (scenery != null && context == sample.context && scenery.length == used
+					&& (used == 0 || ((sample.tick - sceneryTick) & Integer.MAX_VALUE) < 16)) {
+				int i = 0;
+				while (i < used && scenery[i] == work[i]) i++;
+				if (i == used) return;
+			}
+			sample.scenery = java.util.Arrays.copyOf(work, used);
+		}
 	}
 
 	private void updateLowerView(Player viewer) {
@@ -289,7 +313,12 @@ public final class GameStateUpdater {
 		sample.tickMillis = getServer().getConfig().GAME_TICK;
 		sample.level = level;
 		final java.util.IdentityHashMap<Mob, Integer> present = new java.util.IdentityHashMap<>();
+		state.used = 0;
 		viewer.getWorld().getRegionManager().visitTowerStreet(viewer, entity -> {
+			if (entity instanceof GameObject) {
+				state.addScenery((GameObject)entity);
+				return;
+			}
 			if (entity instanceof GroundItem) {
 				GroundItem item = (GroundItem)entity;
 				// GroundItem overloads isInvisibleTo(Player), so keep the concrete type.
@@ -338,11 +367,19 @@ public final class GameStateUpdater {
 			}
 			sample.actors.add(actor);
 		});
-		if (present.isEmpty() && state.keys.isEmpty() && sample.drops.isEmpty() && !state.sentDrops) return;
+		if (state.used == 0 && prior == null && present.isEmpty() && sample.drops.isEmpty()) return;
+		state.prepareScenery(sample);
+		if (present.isEmpty() && state.keys.isEmpty() && sample.drops.isEmpty()
+				&& !state.sentDrops && sample.scenery == null) return;
 		if (tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, sample, viewer)) {
 			state.keys.clear();
 			state.keys.putAll(present);
 			state.sentDrops = !sample.drops.isEmpty();
+			if (sample.scenery != null) {
+				state.scenery = sample.scenery;
+				state.sceneryTick = sample.tick;
+				state.context = sample.context;
+			}
 			if (prior == null) viewer.setAttribute(LOWER_STATE, state);
 		}
 	}
