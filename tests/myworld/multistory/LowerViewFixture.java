@@ -12,7 +12,7 @@ public final class LowerViewFixture {
     }
 
     private static ByteBuffer header(int tick, int players, int npcs, int drops) {
-        return ByteBuffer.allocate(256).put((byte)4).putInt(1).putInt(tick).putShort((short)600)
+        return ByteBuffer.allocate(256).put((byte)5).putInt(1).putInt(tick).putShort((short)600)
             .put((byte)1).put((byte)players).put((byte)npcs).put((byte)drops).put((byte)255);
     }
 
@@ -23,7 +23,7 @@ public final class LowerViewFixture {
     }
 
     private static ByteBuffer npc(ByteBuffer sample, int key) {
-        return sample.putInt(key).putShort((short)23).putShort((short)475).put((byte)0).put((byte)2).putShort((short)1);
+        return sample.putInt(key).putShort((short)23).putShort((short)475).put((byte)0).put((byte)2).putInt(0).putShort((short)1);
     }
 
     private static ByteBuffer drop(ByteBuffer sample, int x) {
@@ -31,7 +31,7 @@ public final class LowerViewFixture {
     }
 
     public static void main(String[] args) throws Exception {
-        for (String name : new String[]{"loadNpcDefinitions1", "loadItemDefinitions", "loadGameObjectDefinitionsA"}) {
+        for (String name : new String[]{"loadProjectiles", "loadNpcDefinitions1", "loadItemDefinitions", "loadGameObjectDefinitionsA"}) {
             Method load = EntityHandler.class.getDeclaredMethod(name);
             load.setAccessible(true);
             load.invoke(null);
@@ -40,7 +40,7 @@ public final class LowerViewFixture {
         LayeredSceneContextState scene = new LayeredSceneContextState();
         scene.accept(1, 1, 100, "global", 22, 472, 1, 22, 1416);
         ByteBuffer mixed = header(101, 1, 1, 1);
-        mixed.putInt(1).putShort((short)20).putShort((short)479).put((byte)0).put((byte)1).put(new byte[28]);
+        mixed.putInt(1).putShort((short)20).putShort((short)479).put((byte)0).put((byte)1).putInt(0).put(new byte[28]);
         send(view, scene, drop(npc(mixed, 2), 21));
         check(view.prepare(scene) == 3 && view.kind(0) == LowerView.PLAYER
             && view.kind(1) == LowerView.NPC && view.get(1).npcId == 1
@@ -74,6 +74,25 @@ public final class LowerViewFixture {
                 .putShort((short)38).putShort((short)473).put((byte)story).putShort((short)10));
             check(view.prepare(upper) == 1 && view.story(0) == 1, "intermediate story validation");
         }
+        scene = new LayeredSceneContextState();
+        scene.accept(1, 1, 100, "global", 22, 472, 1, 22, 1416);
+        ByteBuffer fight = npc(npc(header(102, 0, 2, 0), 3), 4);
+        // First actor attacks, second receives an arrow from visual slot one.
+        fight.put(25, (byte)0x32).put(44, (byte)1).put(45, (byte)13);
+        send(view, scene, fight);
+        check(view.prepare(scene) == 2 && view.get(0).attackFrame(System.currentTimeMillis()) > 0
+            && view.source(1) == 0 && view.get(1).projectileRange == 40, "attack and projectile");
+        view.tickCombat();
+        send(view, scene, fight);
+        check(view.get(1).projectileRange == 39, "duplicate tick replayed projectile");
+        send(view, scene, npc(npc(header(103, 0, 2, 0), 4), 3));
+        check(view.source(0) == 1 && view.get(0).projectileRange == 39, "roster reorder");
+        send(view, scene, npc(header(104, 0, 1, 0), 4).put(28, (byte)2));
+        check(view.get(1) != null, "invalid source replaced roster");
+        send(view, scene, npc(header(104, 0, 1, 0), 4));
+        check(view.get(0).projectileRange == 0, "hidden projectile source");
+        send(view, scene, npc(header(105, 0, 1, 0), 8));
+        check(view.get(0).attackFrame(System.currentTimeMillis()) == 0, "replacement inherited attack");
         System.out.println("Mixed street samples, rejection, removal and scene change passed");
     }
 }
