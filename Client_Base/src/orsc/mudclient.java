@@ -13353,7 +13353,8 @@ public final class mudclient implements Runnable {
 			ORSCharacter a = packetHandler.lowerView.get(i);
 			int sx = a.currentX - originX * 128, sz = a.currentZ - originZ * 128;
 			if (!canDrawWorldSpriteAtLocalPixel(sx, sz)) continue;
-			int depth = world.lowerStreetDepth(level, a.currentX, a.currentZ);
+			if (a.currentZ < 475 * 128 && !world.isLowerViewOpening(sx >> 7, sz >> 7)) continue;
+			int depth = world.lowerViewDepth(level, packetHandler.lowerView.story(i), a.currentX, a.currentZ);
 			int kind = packetHandler.lowerView.kind(i);
 			if (kind == LowerView.DROP) {
 				int id = packetHandler.lowerView.item(i);

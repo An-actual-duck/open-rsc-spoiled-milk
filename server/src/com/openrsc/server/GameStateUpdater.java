@@ -277,10 +277,11 @@ public final class GameStateUpdater {
 		void addScenery(GameObject object) {
 			if (used == work.length) return;
 			int id = object.getID(), direction = object.getDirection();
-			if (id < 0 || id > 65535 || direction < 0 || direction > 7) return;
+			if (id < 0 || id > 8191 || direction < 0 || direction > 7) return;
 			com.openrsc.server.model.world.coordinate.WorldCoordinate point = object.getWorldLocation().getCoordinate();
-			// X (6 bits), row (5), direction (3), model definition (16).
-			work[used++] = (point.getX() << 24) | ((point.getY() - 477) << 19) | (direction << 16) | id;
+			// X (6 bits), row (6), story (3), direction (3), model definition (13).
+			work[used++] = (point.getX() << 25) | ((point.getY() - 432) << 19)
+				| (point.getLevel() << 16) | (direction << 13) | id;
 		}
 
 		void prepareScenery(LowerViewStruct sample) {
@@ -327,6 +328,7 @@ public final class GameStateUpdater {
 				LowerViewStruct.Drop drop = new LowerViewStruct.Drop();
 				drop.x = item.getWorldLocation().getCoordinate().getX();
 				drop.z = item.getWorldLocation().getCoordinate().getY();
+				drop.story = item.getWorldLocation().getCoordinate().getLevel();
 				drop.appearance = item.getNoted() && getServer().getConfig().WANT_BANK_NOTES ? 65535 : item.getID();
 				sample.drops.add(drop);
 				return;
@@ -346,6 +348,7 @@ public final class GameStateUpdater {
 			present.put(mob, actor.key);
 			actor.x = mob.getWorldLocation().getCoordinate().getX();
 			actor.z = mob.getWorldLocation().getCoordinate().getY();
+			actor.story = mob.getWorldLocation().getCoordinate().getLevel();
 			actor.direction = mob.getSprite() & 15;
 			if (mob instanceof Npc) {
 				actor.appearance = ((Npc)mob).getID();
