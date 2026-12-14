@@ -264,3 +264,13 @@ In each capture folder record changes as pairs of lines. The first has the reque
     python3 tests/myworld/multistory/check-stairs.py "$control" "$pilot"
 
 Compare maximum submission gaps during the first 5.7 seconds after each request. These include scheduling and scene changes. They do not measure the time spent by the renderer alone. Compare cold and repeat visits separately. Verify the expected lower observer subscription and check for entries from other floors in the gameplay view during the same trip.
+
+## Returning to street level
+
+Compile StreetModelsFixture.java with the built client alongside the other fixtures. Run it as a separate JVM since the test client starts a timer.
+
+    javac -proc:none -cp Client_Base/Open_RSC_Client.jar -d "$classes" tests/myworld/multistory/StreetModelsFixture.java
+    java -Djava.awt.headless=true -Dspoiledmilk.lowerViewPilot=true -cp "$classes:Client_Base/Open_RSC_Client.jar" orsc.StreetModelsFixture
+    python3 tests/myworld/test-browser-region-build.py
+
+Check that the same static placement can be reclaimed once. Changed source, transform, position, order or terrain scope must miss. Rebuild collision and object membership from the server on every trip. Keep recording frames through the wider scenery publication after arrival. A short first gap can hide a second rebuild. Run UpperWorldFixture with the pilot both alone and with -Dspoiledmilk.browserWorldStreaming=true to cover both geometry builders.
