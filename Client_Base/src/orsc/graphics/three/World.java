@@ -4200,7 +4200,7 @@ public final class World {
         boolean[][] open = new boolean[144][144];
         for (int x=0; x<144; x++) for (int z=0; z<144; z++) {
             // Exterior walls can sit on the empty side of the floor boundary.
-            open[x][z] = story == 0 ? atlas.visible(ox+x,oz+z,story,level)
+            open[x][z] = story == 0 ? atlas.groundVisible(ox+x,oz+z,level)
                 : atlas.height(2,ox+x,oz+z)==0;
             if (story == 0) {
                 skin.street[z*144+x] = source.tileElevation(x,z);
