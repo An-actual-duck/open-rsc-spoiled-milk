@@ -233,8 +233,6 @@ final class OpenGLFramePresenter implements AutoCloseable {
 		UNIT_QUAD_POSITION_COMPONENTS * 4;
 	private static final int UNIT_QUAD_STRIDE_BYTES =
 		UNIT_QUAD_FLOATS_PER_VERTEX * 4;
-	private static final int TILE_SIZE = 128;
-	private static final int UNDERGROUND_WORLD_TILE_Z_THRESHOLD = 3000;
 	private final Object frameLock = new Object();
 	private final String title;
 	private final boolean inputEnabled;
@@ -1154,47 +1152,7 @@ final class OpenGLFramePresenter implements AutoCloseable {
 	}
 
 	private boolean shouldDrawSkyBackdrop(Frame frame) {
-		return !isUndergroundFrame(frame);
-	}
-
-	private boolean isUndergroundFrame(Frame frame) {
-		if (frame == null || frame.renderer3DFrame == null) {
-			return false;
-		}
-        if (frame.renderer3DFrame.isUnderground()) return true;
-		Renderer3DWorldChunkFrame worldChunkFrame = frame.renderer3DFrame.getWorldChunkFrame();
-		if (worldChunkFrame == null) {
-			return false;
-		}
-		Renderer3DWorldChunkFrame.ChunkMesh primaryWorldChunk = findPrimaryWorldChunk(worldChunkFrame);
-		return primaryWorldChunk != null && isUndergroundPrimaryWorldChunk(primaryWorldChunk);
-	}
-
-	private Renderer3DWorldChunkFrame.ChunkMesh findPrimaryWorldChunk(Renderer3DWorldChunkFrame worldChunkFrame) {
-		Renderer3DWorldChunkFrame.ChunkMesh firstWorldChunk = null;
-		for (Renderer3DWorldChunkFrame.ChunkMesh chunk : worldChunkFrame.getChunks()) {
-			if (chunk.getChunkRole() != Renderer3DWorldChunkFrame.CHUNK_ROLE_WORLD) {
-				continue;
-			}
-			if (firstWorldChunk == null) {
-				firstWorldChunk = chunk;
-			}
-			// Overworld frames intentionally include upper-plane support chunks; the active
-			// terrain chunk is the reliable sky/underground owner.
-			if (chunk.getTerrainTriangles() > 0) {
-				return chunk;
-			}
-		}
-		return firstWorldChunk;
-	}
-
-	private boolean isUndergroundPrimaryWorldChunk(Renderer3DWorldChunkFrame.ChunkMesh chunk) {
-		return chunk.getPlane() != 0
-			|| worldUnitToTile(chunk.getOriginWorldZ()) >= UNDERGROUND_WORLD_TILE_Z_THRESHOLD;
-	}
-
-	private static int worldUnitToTile(int worldUnit) {
-		return Math.floorDiv(worldUnit, TILE_SIZE);
+		return frame == null || frame.renderer3DFrame == null || frame.renderer3DFrame.hasOutdoorSky();
 	}
 
 	private void drawSkyBackdrop(Frame frame, RendererDayNightCycle.Presentation presentation) throws Exception {

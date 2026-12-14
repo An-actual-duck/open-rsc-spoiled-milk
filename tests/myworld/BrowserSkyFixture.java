@@ -60,6 +60,19 @@ public final class BrowserSkyFixture {
             OpenGLSkySettings.setMode(OpenGLSkySettings.Mode.SCREEN);require(!sky.prepare(frame).enabled,"unported legacy screen mode silently substituted");OpenGLSkySettings.setMode(OpenGLSkySettings.Mode.WORLD_DOME);
             require(sky.prepare(frame).geometry==null,"temporary disabled state discarded valid bounded geometry");int builds=sky.geometryBuilds();sky.clear();require(sky.prepare(frame).geometry!=null&&sky.geometryBuilds()==builds+1,"session clear failed to restore geometry");
         }
+        BrowserSkyData stairs = new BrowserSkyData();
+        for (int level : new int[]{0,1,2,3,4,5,2,1,0,-1,-2,1,0}) {
+            int plane = level==1 || level==2 ? level : level==-1 ? 3 : 0;
+            Renderer3DFrame floor=frame(level,7000,0,0);
+            floor.setWorldChunkFrame(Renderer3DWorldChunkFrame.fromChunks(Arrays.asList(
+                chunk(3,3300*128,true,11),chunk(plane,(624+plane*944)*128,false,12))));
+            require(floor.hasOutdoorSky()==(level>=0),"native sky on level "+level);
+            require(stairs.prepare(floor).enabled==(level>=0),"browser sky on level "+level);
+        }
+        require(stairs.geometryBuilds()==1,"stair transitions rebuilt the sky");
+        Renderer3DFrame dungeon=frame(1,7000,0,0);
+        dungeon.setWorldChunkFrame(Renderer3DWorldChunkFrame.fromChunks(Collections.singletonList(chunk(1,3000*128,false,13))));
+        require(!stairs.prepare(dungeon).enabled,"legacy dungeon band exposed sky");
         Renderer3DFrame policy=frame(0,7000,0,0);policy.setWorldChunkFrame(Renderer3DWorldChunkFrame.fromChunks(Arrays.asList(chunk(2,0,true,1),chunk(0,0,false,2),chunk(1,0,false,3))));require(BrowserSkyData.enabled(policy),"support/object planes hid surface terrain sky");
         policy.setWorldChunkFrame(Renderer3DWorldChunkFrame.fromChunks(Collections.singletonList(chunk(1,0,false,4))));require(!BrowserSkyData.enabled(policy),"legacy upper primary heuristic changed");
         policy.setWorldChunkFrame(Renderer3DWorldChunkFrame.fromChunks(Collections.singletonList(chunk(0,3000*128,false,5))));require(!BrowserSkyData.enabled(policy),"legacy underground coordinate heuristic changed");
