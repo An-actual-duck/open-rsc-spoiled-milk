@@ -20,14 +20,60 @@ final class LowerView {
     }
 
     static final int PLAYER = 0, NPC = 1, DROP = 2;
+    // A multiple of the 24-frame player cycle and common four-pose NPC cycles.
+    private static final int PHASE_WRAP = 100800;
     private static final class Actor {
         final ORSCharacter sprite = new ORSCharacter();
         int sourceKey, sourceSlot, projectile;
         int key, x, z, fromX, fromZ, phase, kind, item, story;
+        int walkMillis, stride;
+        long started;
+
+        int elapsed(long now) {
+            return (int)Math.min(walkMillis, Math.max(0, (now - started) / 1000000L));
+        }
+
+        void position(long now) {
+            int t = elapsed(now);
+            sprite.currentX = fromX + (x - fromX) * t / walkMillis;
+            sprite.currentZ = fromZ + (z - fromZ) * t / walkMillis;
+            sprite.waypointIndexNext = stride != 0 && t < walkMillis ? 0 : 1;
+            sprite.stepFrame = phase + stride * t / walkMillis;
+        }
+
+        // Only interpolate a confirmed adjacent step. A roster refresh can arrive mid-stride.
+        void moveFrom(Actor old, int destX, int destZ, int millis, long now) {
+            int dx = Math.abs(old.x - destX), dz = Math.abs(old.z - destZ);
+            if (dx == 0 && dz == 0) {
+                fromX = old.fromX;
+                fromZ = old.fromZ;
+                phase = old.phase;
+                stride = old.stride;
+                started = old.started;
+                walkMillis = old.walkMillis;
+            } else if (dx <= 128 && dz <= 128) {
+                int t = old.elapsed(now);
+                fromX = old.fromX + (old.x - old.fromX) * t / old.walkMillis;
+                fromZ = old.fromZ + (old.z - old.fromZ) * t / old.walkMillis;
+                phase = (old.phase + old.stride * t / old.walkMillis) % PHASE_WRAP;
+                // Street actors advance one walk frame per axis per 60 Hz update.
+                stride = Math.max(1, millis * 60 / 1000) * (dx != 0 && dz != 0 ? 2 : 1);
+                started = now;
+                walkMillis = millis;
+            } else {
+                fromX = destX;
+                fromZ = destZ;
+                phase = stride = 0;
+                walkMillis = millis;
+            }
+            x = destX;
+            z = destZ;
+            position(now);
+        }
     }
     private Actor[] actors = new Actor[3 * LIMIT];
     private Actor[] scratch = new Actor[3 * LIMIT];
-    private int count, context, tick, period, level;
+    private int count, context, tick, period, level, moveSequence;
     private long received;
     private LowerScenery scenery;
 
@@ -43,9 +89,20 @@ final class LowerView {
     }
 
     void read(RSBuffer_Bits wire, int end, LayeredSceneContextState scene) {
-        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 16 || wire.getUnsignedByte() != 5) return;
+        read(wire, end, scene, System.nanoTime());
+    }
+
+    void read(RSBuffer_Bits wire, int end, LayeredSceneContextState scene, long nanos) {
+        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 16 || wire.getUnsignedByte() != 6) return;
         int sequence = wire.get32(), time = wire.get32(), duration = wire.getShort();
-        int floor = wire.getUnsignedByte(), players = wire.getUnsignedByte();
+        int floor = wire.getUnsignedByte();
+        if (duration == 0) {
+            if (floor == level && level == scene.getLogicalLevel() && context == sequence
+                    && sequence == scene.getSequence() && "global".equals(scene.getWorldSpace())
+                    && time == tick && period != 0) readSteps(wire, end, nanos);
+            return;
+        }
+        int players = wire.getUnsignedByte();
         int npcs = wire.getUnsignedByte(), drops = wire.getUnsignedByte();
         int objects = wire.getUnsignedByte();
         if (objects != 255 && objects > LowerScenery.LIMIT) return;
@@ -53,7 +110,7 @@ final class LowerView {
         if (sequence != scene.getSequence() || floor != scene.getLogicalLevel()
                 || !"global".equals(scene.getWorldSpace()) || floor < 1 || floor > 5
                 || players > LIMIT || npcs > LIMIT || drops > LIMIT
-                || end - wire.packetEnd != players * 42 + npcs * 16 + drops * 7 + (objects == 255 ? 0 : objects * 4)
+                || end - wire.packetEnd != players * 44 + npcs * 18 + drops * 7 + (objects == 255 ? 0 : objects * 4)
                 || duration <= 0 || duration > 2000) return;
         if (context != sequence || level != floor) reset();
         if (period != 0 && ((time - tick) & Integer.MAX_VALUE) >= 0x40000000) return;
@@ -68,9 +125,7 @@ final class LowerView {
             next.key = next.kind == DROP ? 0 : wire.get32();
             int x = wire.getShort(), z = wire.getShort();
             next.story = wire.getUnsignedByte();
-            if (next.story >= floor || x >= 48 || z < 432 || z > 494) return;
-            if (z >= 475 && (next.story != 0 || x < 1 || x > 46
-                    || (z < 477 && (x < 11 || x > 33)))) return;
+            if (!validTile(x, z, next.story, floor)) return;
             if (next.kind == DROP) {
                 next.item = wire.getShort();
                 if (next.item == 65535) next.item = -1;
@@ -83,6 +138,8 @@ final class LowerView {
             int held = wire.getShort();
             next.sourceSlot = wire.getUnsignedByte() - 1;
             next.projectile = wire.getUnsignedByte();
+            next.walkMillis = wire.getShort();
+            if (next.walkMillis < 1 || next.walkMillis > 2000) return;
             if (next.key <= 0 || attack > 8 || (held != 0 && (attack == 0 || next.kind != PLAYER
                     || (held >>> 12) >= 12 || (held & 4095) > EntityHandler.animationCount()))) return;
             if (next.sourceSlot >= players + npcs || (next.sourceSlot < 0 ? next.projectile != 0
@@ -106,7 +163,8 @@ final class LowerView {
             }
             next.fromX = next.x = x * 128 + 64;
             next.fromZ = next.z = z * 128 + 64;
-            next.phase = 0;
+            next.phase = next.stride = 0;
+            next.started = nanos;
             next.sourceKey = 0;
             sprite.projectileRange = 0;
             sprite.assignedProjectile = null;
@@ -131,9 +189,7 @@ final class LowerView {
                 sprite.projectileImpactTime = old.sprite.projectileImpactTime;
                 sprite.projectileImpactId = old.sprite.projectileImpactId;
                 sprite.projectileMirrored = old.sprite.projectileMirrored;
-                next.fromX = old.x;
-                next.fromZ = old.z;
-                next.phase = (old.phase + distance(old) / 16) % 24;
+                next.moveFrom(old, next.x, next.z, next.walkMillis, nanos);
             }
             if (attack != 0) sprite.startThrowPose(attack - 1, now, held);
         }
@@ -171,13 +227,18 @@ final class LowerView {
         tick = time;
         period = duration;
         level = floor;
-        received = System.nanoTime();
+        received = nanos;
+        moveSequence = 0;
         count = size;
-        for (int i = 0; i < players + npcs; i++) {
+        bindSources();
+    }
+
+    private void bindSources() {
+        for (int i = 0; i < count && actors[i].kind != DROP; i++) {
             Actor victim = actors[i];
             if (victim.sprite.projectileRange <= 0 && victim.sprite.assignedProjectile == null) continue;
             victim.sourceSlot = -1;
-            for (int j = 0; j < players + npcs; j++) {
+            for (int j = 0; j < count && actors[j].kind != DROP; j++) {
                 if (actors[j].key == victim.sourceKey && actors[j].story == victim.story) victim.sourceSlot = j;
             }
             if (victim.sourceSlot < 0) {
@@ -188,25 +249,69 @@ final class LowerView {
         }
     }
 
-    private static int distance(Actor a) {
-        return Math.max(Math.abs(a.x - a.fromX), Math.abs(a.z - a.fromZ));
+    private static boolean validTile(int x, int z, int story, int floor) {
+        if (story >= floor || x >= 48 || z < 432 || z > 494) return false;
+        return z < 475 || (story == 0 && x >= 1 && x <= 46 && (z >= 477 || (x >= 11 && x <= 33)));
+    }
+
+    private void readSteps(RSBuffer_Bits wire, int end, long now) {
+        int serial = wire.getShort(), size = wire.getUnsignedByte();
+        if (serial <= moveSequence || size < 1 || size > COMBAT_SLOTS || end - wire.packetEnd != size * 12) return;
+        // Validate the entire batch before touching a live actor.
+        for (int i = 0; i < size; i++) {
+            if (scratch[i] == null) scratch[i] = new Actor();
+            Actor step = scratch[i];
+            step.key = wire.get32();
+            step.x = wire.getShort();
+            step.z = wire.getShort();
+            step.story = wire.getUnsignedByte();
+            int direction = wire.getUnsignedByte();
+            step.walkMillis = wire.getShort();
+            if (step.key <= 0 || direction > 15 || step.walkMillis > 2000
+                    || (step.walkMillis != 0 && !validTile(step.x, step.z, step.story, level))) return;
+            for (int j = 0; j < i; j++) if (scratch[j].key == step.key) return;
+            step.sprite.direction = ORSCharacterDirection.lookup(direction);
+        }
+        moveSequence = serial;
+        boolean removed = false;
+        for (int i = 0; i < size; i++) {
+            Actor step = scratch[i];
+            for (int j = 0; j < count && actors[j].kind != DROP; j++) {
+                Actor actor = actors[j];
+                if (actor.key != step.key) continue;
+                if (step.walkMillis == 0 || actor.story != step.story) {
+                    count--;
+                    System.arraycopy(actors, j + 1, actors, j, count - j);
+                    actors[count] = actor;
+                    removed = true;
+                } else {
+                    actor.sprite.direction = step.sprite.direction;
+                    actor.moveFrom(actor, step.x * 128 + 64, step.z * 128 + 64, step.walkMillis, now);
+                }
+                break;
+            }
+        }
+        if (removed) bindSources();
     }
 
     int prepare(LayeredSceneContextState scene) {
+        return prepare(scene, System.nanoTime());
+    }
+
+    int prepare(LayeredSceneContextState scene, long now) {
         if (count == 0) return 0;
-        long age = (System.nanoTime() - received) / 1000000L;
+        long age = (now - received) / 1000000L;
         if (!scene.hasContext() || scene.getSequence() != context || level != scene.getLogicalLevel()
                 || age > Math.max(2000, period * 3)) {
             reset();
             return 0;
         }
-        int elapsed = (int)Math.min(period, age);
         for (int i = 0; i < count; i++) {
             Actor a = actors[i];
-            a.sprite.currentX = a.fromX + (a.x - a.fromX) * elapsed / period;
-            a.sprite.currentZ = a.fromZ + (a.z - a.fromZ) * elapsed / period;
-            a.sprite.waypointIndexNext = distance(a) == 0 ? 1 : 0;
-            a.sprite.stepFrame = distance(a) == 0 ? 0 : a.phase + distance(a) * elapsed / period / 16;
+            if (a.kind == DROP) {
+                a.sprite.currentX = a.x;
+                a.sprite.currentZ = a.z;
+            } else a.position(now);
         }
         return count;
     }
