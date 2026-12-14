@@ -1078,6 +1078,7 @@ public final class SkillGuideInterface {
 				skillMenuEntries.add(new SkillMenuItem(2113, "54", "Ebony trees"));
 				skillMenuEntries.add(new SkillMenuItem(636, "62", "Magic trees"));
 				skillMenuEntries.add(new SkillMenuItem(2114, "70", "Blood trees"));
+				skillMenuEntries.add(new SkillMenuItem(3494, "90", "Ice crystal trees"));
 			} else if (curTab == 1) {
 				skillMenuEntries.add(new SkillMenuItem(2001, "1", "Tin hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(2012, "8", "Copper hatchet"));
@@ -1541,6 +1542,7 @@ public final class SkillGuideInterface {
 			addRangedBowGuide("Ebony", 54, 2126, 2125);
 			addRangedBowGuide("Magic", 62, 657, 656);
 			addRangedBowGuide("Blood", 70, 2130, 2129);
+			skillMenuEntries.add(new SkillMenuItem(3496, "90", "Ice Crystal Bow - exclusive use of ice scale-tipped arrows"));
 		} else if (curTab == 1) {
 			addRangedCrossbowGuide("Logs", 1, 60, "Tin bolts");
 			addRangedCrossbowGuide("Pine", 8, 59, "Copper bolts");
@@ -1872,6 +1874,7 @@ public final class SkillGuideInterface {
 			addLeatherGuide(3317, "70", "King black dragon hide armor");
 			addLeatherGuide(1949, "80", "Balrog hide armor");
 			addLeatherGuide(1954, "80", "Elder green dragon hide armor");
+			addLeatherGuide(3493, "80", "Mystic Blue Dragon hide armor");
 		} else if (curTab == 1) {
 			skillMenuEntries.add(new SkillMenuItem(2050, "1", "Wool hat - 1 ball of wool"));
 			skillMenuEntries.add(new SkillMenuItem(2051, "1", "Wool robe top - 4 balls of wool"));
@@ -1935,6 +1938,8 @@ public final class SkillGuideInterface {
 			addAmmoMouldGuide("Adamantite", 54, 2190, 673, 644, 1069, 1079, 3215);
 			addAmmoMouldGuide("Orichalcum", 62, 2192, 2037, 2042, 2046, 2029, 3216);
 			addAmmoMouldGuide("Rune", 70, 2194, 674, 646, 1070, 1080, 3217);
+			addGuideRecipe("Arrows", 3498, 90, "Chisel one Frozen scale into 10 Ice Scale Arrowheads");
+			addGuideRecipe("Arrows", 3497, 90, "Attach Ice Scale Arrowheads to headless arrows");
 		} else if (curTab == 5) {
 			addWoodcraftGuide("Basic", 10, 1, 277, 5, 276, 8, 60, 9, 100, 1, 377, 1);
 			addWoodcraftGuide("Pine", 15, 8, 2116, 12, 2115, 15, 59, 16, 2131, 8, 2682, 8);
@@ -1946,6 +1951,7 @@ public final class SkillGuideInterface {
 			addWoodcraftGuide("Ebony", 45, 54, 2124, 54, 2123, 57, 2174, 58, 2141, 54, 2688, 54);
 			addWoodcraftGuide("Magic", 50, 62, 667, 61, 666, 64, 2175, 65, 1784, 62, 2689, 62);
 			addWoodcraftGuide("Blood", 55, 70, 2128, 67, 2127, 70, 2176, 72, 2146, 70, 2690, 70);
+			addGuideRecipe("Bows", 3495, 90, "Shape an Ice Crystal Log with a knife, then add a bowstring");
 		} else if (curTab == 6) {
 			addContextNote("Leather", "More info", new SkillMenuItem(1839, "", "Leather armor has set effects if all five pieces are worn"));
 			addContextNote("Leather", "More info", new SkillMenuItem(1839, "", "Leather armor mimics the defenses of its creature"));

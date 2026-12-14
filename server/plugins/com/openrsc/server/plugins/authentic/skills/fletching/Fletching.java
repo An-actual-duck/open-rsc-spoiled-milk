@@ -3,6 +3,7 @@ package com.openrsc.server.plugins.authentic.skills.fletching;
 import com.openrsc.server.ServerConfiguration;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.Skill;
+import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.content.production.ProductionRecipe;
 import com.openrsc.server.content.production.ProductionSession;
 import com.openrsc.server.content.production.ProductionStarter;
@@ -104,7 +105,8 @@ public class Fletching implements UseInvTrigger {
 		ItemId.UNSTRUNG_MAGIC_SHORTBOW.id(),
 		ItemId.UNSTRUNG_MAGIC_LONGBOW.id(),
 		ItemId.UNSTRUNG_BLOOD_SHORTBOW.id(),
-		ItemId.UNSTRUNG_BLOOD_LONGBOW.id()
+		ItemId.UNSTRUNG_BLOOD_LONGBOW.id(),
+		MyWorldItemId.UNSTRUNG_ICE_CRYSTAL_BOW
 	};
 
 	private static final int[] arrowHeads = {
@@ -118,6 +120,7 @@ public class Fletching implements UseInvTrigger {
 		ItemId.ADAMANTITE_ARROW_HEADS.id(),
 		ItemId.ORICHALCUM_ARROW_HEADS.id(),
 		ItemId.RUNE_ARROW_HEADS.id(),
+		MyWorldItemId.ICE_SCALE_ARROWHEADS,
 	};
 
 	private static final int[] logIds = {
@@ -138,6 +141,8 @@ public class Fletching implements UseInvTrigger {
 		int item1ID = item1.getCatalogId();
 		int item2ID = item2.getCatalogId();
 
+		if (cutsFrozenScale(item1ID, item2ID)) return true;
+
 		// Adding feathers to shafts.
 		if (item1ID == ItemId.FEATHER.id() && DataConversions.inArray(attachmentIds, item2.getCatalogId())) {
 			return true;
@@ -157,9 +162,9 @@ public class Fletching implements UseInvTrigger {
 			return true;
 
 			// Use knife on logs.
-		} else if (item1ID == ItemId.KNIFE.id() && DataConversions.inArray(logIds, item2.getCatalogId()) && Skill.CRAFTING.id() != Skill.NONE.id()) {
+		} else if (item1ID == ItemId.KNIFE.id() && isCarvableLog(item2ID) && Skill.CRAFTING.id() != Skill.NONE.id()) {
 			return true;
-		} else if (item2ID == ItemId.KNIFE.id() && DataConversions.inArray(logIds, item1.getCatalogId()) && Skill.CRAFTING.id() != Skill.NONE.id()) {
+		} else if (item2ID == ItemId.KNIFE.id() && isCarvableLog(item1ID) && Skill.CRAFTING.id() != Skill.NONE.id()) {
 			return true;
 
 		}
@@ -171,6 +176,11 @@ public class Fletching implements UseInvTrigger {
 	public void onUseInv(Player player, Integer invIndex, Item item1, Item item2) {
 		int item1ID = item1.getCatalogId();
 		int item2ID = item2.getCatalogId();
+
+		if (cutsFrozenScale(item1ID, item2ID)) {
+			cutFrozenScale(player, item1ID == MyWorldItemId.FROZEN_SCALE ? item1 : item2);
+			return;
+		}
 
 		// Adding feathers to shafts.
 		if (item1ID == ItemId.FEATHER.id() && DataConversions.inArray(attachmentIds, item2.getCatalogId())) {
@@ -191,9 +201,9 @@ public class Fletching implements UseInvTrigger {
 			doArrowHeads(player, item2, item1);
 
 			// Use knife on logs.
-		} else if (item1ID == ItemId.KNIFE.id() && DataConversions.inArray(logIds, item2.getCatalogId()) && Skill.CRAFTING.id() != Skill.NONE.id()) {
+		} else if (item1ID == ItemId.KNIFE.id() && isCarvableLog(item2ID) && Skill.CRAFTING.id() != Skill.NONE.id()) {
 			doLogCut(player, item1, item2);
-		} else if (item2ID == ItemId.KNIFE.id() && DataConversions.inArray(logIds, item1.getCatalogId()) && Skill.CRAFTING.id() != Skill.NONE.id()) {
+		} else if (item2ID == ItemId.KNIFE.id() && isCarvableLog(item1ID) && Skill.CRAFTING.id() != Skill.NONE.id()) {
 			doLogCut(player, item2, item1);
 
 		}
@@ -277,6 +287,33 @@ public class Fletching implements UseInvTrigger {
 		}
 	}
 
+	private static boolean cutsFrozenScale(int first, int second) {
+		return (first == ItemId.CHISEL.id() && second == MyWorldItemId.FROZEN_SCALE)
+			|| (second == ItemId.CHISEL.id() && first == MyWorldItemId.FROZEN_SCALE);
+	}
+
+	private void cutFrozenScale(Player player, Item scale) {
+		if (!config().MEMBER_WORLD) {
+			player.sendMemberErrorMessage();
+			return;
+		}
+		if (player.getSkills().getLevel(Skill.CRAFTING.id()) < 90) {
+			player.message("You need level 90 Crafting to cut a Frozen scale");
+			return;
+		}
+		if (scale.getNoted() || checkFatigue(player)) return;
+		Item tips = new Item(MyWorldItemId.ICE_SCALE_ARROWHEADS, 10);
+		CarriedItems items = player.getCarriedItems();
+		if (!canReceive(player, tips) || !items.getInventory().canHold(tips, scale.getAmount() == 1 ? 1 : 0)) {
+			player.message("You need room for the ice scale arrowheads");
+			return;
+		}
+		if (items.remove(new Item(MyWorldItemId.FROZEN_SCALE, 1)) < 0) return;
+		items.getInventory().add(tips);
+		player.incExp(Skill.CRAFTING.id(), 120, true);
+		player.message("You chisel the Frozen scale into 10 ice scale arrowheads");
+	}
+
 	private void doArrowHeads(Player player, final Item headlessArrows, final Item arrowHeads) {
 		if (!config().MEMBER_WORLD) {
 			player.sendMemberErrorMessage();
@@ -338,6 +375,12 @@ public class Fletching implements UseInvTrigger {
 					return;
 				}
 
+				if (headDef.getArrowID() == MyWorldItemId.ICE_SCALE_ARROWS
+						&& !ci.getInventory().canHold(new Item(headDef.getArrowID(), skillCapeMultiplier),
+							headlessArrows.getAmount() == 1 || arrowHeads.getAmount() == 1 ? 1 : 0)) {
+					player.message("You need room for the ice scale arrows");
+					return;
+				}
 				ci.remove(new Item(headlessArrows.getCatalogId(), 1), authenticClientUpdates);
 				ci.remove(new Item(arrowHeads.getCatalogId(), 1), authenticClientUpdates);
 				ci.getInventory().add(new Item(headDef.getArrowID(), skillCapeMultiplier), authenticClientUpdates);
@@ -409,6 +452,11 @@ public class Fletching implements UseInvTrigger {
 		}
 	}
 
+	// Ice crystal has one recipe and no index in the ordinary wood product tables.
+	private static boolean isCarvableLog(int id) {
+		return id == MyWorldItemId.ICE_CRYSTAL_LOGS || DataConversions.inArray(logIds, id);
+	}
+
 	private void doLogCut(final Player player, final Item knife,
 						  final Item log) {
 		if (!config().MEMBER_WORLD) {
@@ -432,6 +480,15 @@ public class Fletching implements UseInvTrigger {
 				ActionSender.showProductionInterface(player, session);
 				return;
 			}
+		}
+
+		if (log.getCatalogId() == MyWorldItemId.ICE_CRYSTAL_LOGS) {
+			if (multi(player, "Make Ice Crystal Bow", "Cancel") == 0) {
+				startbatch(1);
+				batchLogCutting(player, log, cutDef.getLongbowID(), cutDef.getLongbowLvl(),
+					cutDef.getLongbowExp(), "You shape the ice crystal into a bow", true);
+			}
+			return;
 		}
 
 		boolean logConfig = config().MORE_SHAFTS_PER_BETTER_LOG;
@@ -585,6 +642,11 @@ public class Fletching implements UseInvTrigger {
 
 	private List<LogCutRecipe> getLogCutRecipes(final Player player, final int logId, final ItemLogCutDef cutDef) {
 		List<LogCutRecipe> recipes = new ArrayList<>();
+		if (logId == MyWorldItemId.ICE_CRYSTAL_LOGS) {
+			recipes.add(new LogCutRecipe(cutDef.getLongbowID(), cutDef.getLongbowLvl(),
+				cutDef.getLongbowExp(), "You shape the ice crystal into a bow", true));
+			return recipes;
+		}
 		boolean logConfig = player.getConfig().MORE_SHAFTS_PER_BETTER_LOG;
 		boolean canMakeShafts = logConfig || logId == ItemId.LOGS.id();
 		if (canMakeShafts) {

@@ -123,6 +123,18 @@ public final class MyWorldItemId {
 	public static final int ICE_FIEND_CUIRASS = 3485;
 	public static final int MYSTIC_BLUE_DRAGON_HIDE = 3486;
 	public static final int FROZEN_SCALE = 3487;
+	public static final int MYSTIC_BLUE_DRAGON_LEATHER = 3488;
+	public static final int MYSTIC_BLUE_DRAGON_COIF = 3489;
+	public static final int MYSTIC_BLUE_DRAGON_GLOVES = 3490;
+	public static final int MYSTIC_BLUE_DRAGON_BOOTS = 3491;
+	public static final int MYSTIC_BLUE_DRAGON_CHAPS = 3492;
+	public static final int MYSTIC_BLUE_DRAGON_CUIRASS = 3493;
+	public static final int ICE_CRYSTAL_LOGS = 3494;
+	public static final int UNSTRUNG_ICE_CRYSTAL_BOW = 3495;
+	public static final int ICE_CRYSTAL_BOW = 3496;
+	// Classic quest Ice Arrows are a separate item.
+	public static final int ICE_SCALE_ARROWS = 3497;
+	public static final int ICE_SCALE_ARROWHEADS = 3498;
     public static final int BUG_OFF=3462, BUG_OFF_TWO=3463, BUG_OFF_ONE=3464, EMPTY_BUG_OFF_CAN=3465, SANGUINARY_GLAND=3466;
     public static final int NAGA_SCALES = 3470;
     public static final int GROUND_NAGA_SCALE = 3471;

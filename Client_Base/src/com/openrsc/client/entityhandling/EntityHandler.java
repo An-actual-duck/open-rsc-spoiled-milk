@@ -528,7 +528,8 @@ public class EntityHandler {
         SHORTBOW_ARROW(46),
         ICE_FIEND(47),
         FROST_SPECTER(48),
-        MYSTIC_BLUE_ICE(49);
+        MYSTIC_BLUE_ICE(49),
+        KING_BLACK_ACID(50);
 
 		private final int value;
 
@@ -601,6 +602,7 @@ public class EntityHandler {
         projectiles.add(new SpriteDef("ice fiend frost", mudclient.spriteProjectile + 1, "projectiles:1", 47));
         projectiles.add(new SpriteDef("specter icefall", mudclient.spriteProjectile + 1, "projectiles:1", 48));
         projectiles.add(new SpriteDef("mystic blue ice", mudclient.spriteProjectile + 1, "projectiles:1", 49));
+        projectiles.add(new SpriteDef("king black acid", mudclient.spriteProjectile + 1, "projectiles:1", 50));
 
 	}
 
@@ -5659,7 +5661,7 @@ public class EntityHandler {
 		addSlayerLeatherDefinitions();
 		applyMyWorldLeatherArmorDescriptions();
 		final int colour = 0x2B2A1A;
-		final String setDescription = "Full KBD-hide set: 40% chance for True Dragon's Breath: up to 10 bonus damage, 20 poison (max 40), and one elemental debuff.";
+		final String setDescription = "Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.";
 		setCustomItemDefinition(3311, new ItemDef("King black dragon hide", "A heavy hide from the king black dragon", "",
 			36, 69, "items:69", false, false, 0, colour, false, false, true, 3311));
 		setCustomItemDefinition(3312, new ItemDef("King black dragon leather", "Processed king black dragon hide", "",
@@ -6934,8 +6936,8 @@ public class EntityHandler {
 		setLeatherSetDescription(1935, 1939, "Full black-demon-hide set: 20% chance for infernal fire, max hit 12.");
 		setLeatherSetDescription(1940, 1944, "Full black-dragon-hide set: 20% chance for dragon breath, max hit 30.");
 		setLeatherSetDescription(1945, 1949, "Full balrog-hide set: 40% chance for Hell's Inferno, max hit 18, with AOE splash.");
-		setLeatherSetDescription(1950, 1954, "Full elder-green-dragon-hide set: 60% Elder Breath; up to 10 true damage, half in radius 2, then five 1-damage burn pulses.");
-		setLeatherSetDescription(3313, 3317, "Full KBD-hide set: 40% chance for True Dragon's Breath: up to 10 bonus damage, 20 poison (max 40), and one elemental debuff.");
+		setLeatherSetDescription(1950, 1954, "Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.");
+		setLeatherSetDescription(3313, 3317, "Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.");
 	}
 
 	private static void setLeatherSetDescription(int firstItemId, int lastItemId, String description) {
@@ -8451,6 +8453,12 @@ public class EntityHandler {
 		SlayerMovementPreview dragon = SlayerMovementPreview.MYSTIC_BLUE_DRAGON;
 		slayerPreviewAnimations.put(dragon, animations.size());
 		animations.add(new AnimationDef(dragon.animationName(), "npc", 0, 0, true, false, 0));
+		if (Config.S_WANT_CUSTOM_SPRITES) {
+			if (animations.size() != 1254) throw new IllegalStateException("Mystic leather appearance IDs moved");
+			for (String family : new String[]{"mediumhelm", "hidegloves", "hideboots", "chainmaillegs", "chainmail"})
+				animations.add(new AnimationDef(family, "equipment", 0x61b9ec, 0, true, false, 0));
+			animations.add(new AnimationDef("longbow", "equipment", 0x72D6FA, 0, false, false, 0)); // appearance 1260
+		}
 		ClueArmourDefinitions.appendAnimations(animations);
 	}
 
@@ -10593,6 +10601,8 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Mountain handholds (upper)", "Handholds leading off the log ledge.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_holds_upper", ++i));
 		objects.add(new GameObjectDef("Mountain handholds (long)", "A long climb above the upper ledge.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_holds_long", ++i));
 		objects.add(new GameObjectDef("Mountain climbing rope", "A rope hanging from a wooden support.", "Climb", "Examine", 0, 1, 1, 0, "sm_mountain_rope", ++i));
+		objects.add(new GameObjectDef("Ice Crystal Tree", "A tree of blue crystal covered in frost.", "Chop", "Examine", 1, 2, 2, 0, "sm_ice_crystal_tree", ++i));
+		objects.add(new GameObjectDef("Ice Crystal Stump", "The fractured stump of an ice crystal tree.", "WalkTo", "Examine", 1, 2, 2, 0, "sm_ice_crystal_stump", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
@@ -10641,6 +10651,30 @@ public class EntityHandler {
 			36, 69, "items:69", false, false, 0, 0x61b9ec, false, false, true, 3486));
 		setCustomItemDefinition(3487, new ItemDef("Frozen scale", "A glacial scale from a Mystic Blue Dragon.", "",
 			50, 146, "items:146", true, false, 0, 0, 0x85dfff, false, false, false, 3487));
+		String mysticSet = "Full set: resists movement locks and Slow. Enemies within 2 tiles suffer Slow I. Damaging hits have a 10% chance to deal 5-20 extra non-magic damage.";
+		setCustomItemDefinition(3488, new ItemDef("Mystic Blue Dragon leather", "Tanned Mystic Blue Dragon hide.", "",
+			20000, 69, "items:69", false, false, 0, 0x61b9ec, false, false, true, 3488));
+		setCustomItemDefinition(3489, new ItemDef("Mystic Blue Dragon hide coif", mysticSet, "",
+			18750, 5, "items:5", false, true, 32, 0x61b9ec, false, false, true, 3489));
+		setCustomItemDefinition(3490, new ItemDef("Mystic Blue Dragon hide gloves", mysticSet, "",
+			37500, 17, "items:17", false, true, 256, 0x61b9ec, false, false, true, 3490));
+		setCustomItemDefinition(3491, new ItemDef("Mystic Blue Dragon hide boots", mysticSet, "",
+			37500, 223, "items:223", false, true, 512, 0x61b9ec, false, false, true, 3491));
+		setCustomItemDefinition(3492, new ItemDef("Mystic Blue Dragon hide chaps", mysticSet, "",
+			56250, 590, "items:590", false, true, 128, 0x61b9ec, false, false, true, 3492));
+		setCustomItemDefinition(3493, new ItemDef("Mystic Blue Dragon hide cuirass", mysticSet, "",
+			75000, 7, "items:7", false, true, 64, 0x61b9ec, false, false, true, 3493));
+		setCustomItemDefinition(3494, new ItemDef("Ice Crystal Logs", "Logs cut from an ice crystal tree.", "",
+			1600, -1, "external-png:log-wood-base@44x30", false, false, 0, 0x72D6FA, true, false, true, 3494));
+		setCustomItemDefinition(3495, new ItemDef("Unstrung Ice Crystal Bow", "This ice crystal bow needs a bowstring.", "",
+			3200, 119, "items:119", false, false, 0, 0x72D6FA, 0x378ABF, true, false, true, 3495));
+		setCustomItemDefinition(3496, new ItemDef("Ice Crystal Bow", "The only bow that can fire ice scale-tipped arrows.", "",
+			6400, 54, "items:54", false, true, 24, 0x72D6FA, 0x378ABF, true, false, true, 3496));
+		setCustomItemDefinition(3497, new ItemDef("Ice Scale Arrows", "For the Ice Crystal Bow. Damaging hits inflict Slow I.", "",
+			6500, 11, "items:11", true, Config.S_WANT_EQUIPMENT_TAB, Config.S_WANT_EQUIPMENT_TAB ? 1000 : 0,
+			0x72D6FA, true, false, false, 3497));
+		setCustomItemDefinition(3498, new ItemDef("Ice Scale Arrowheads", "Attach these frozen tips to headless arrows.", "",
+			6400, 207, "items:207", true, false, 0, 0x72D6FA, true, false, false, 3498));
 		ClueArmourDefinitions.addItems(id -> items.get(id), item -> setCustomItemDefinition(item.id, item));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();

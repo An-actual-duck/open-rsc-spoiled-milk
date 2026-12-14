@@ -59,7 +59,8 @@ final class CurrentCombatHitSplatSourceCharacterization {
 
         Player elderArmor = h.player("color elder", 760, 900);
         Npc burned = target(h, 761);
-        ElderGreenDragonArmorEffect.applyProc(elderArmor, burned, 4);
+        ElderGreenDragonArmorEffect.inflictTrueDamage(elderArmor, burned, 4);
+        ElderGreenDragonArmorEffect.applyBurn(elderArmor, burned);
         assertOneHit(burned, HitSplat.TYPE_ARMOR_PROC, "initial Elder armor hit purple");
         Object burn = burned.getAttribute("elder_green_dragon_armor_burn_event", null);
         if (burn == null) throw new AssertionError("Elder armor burn event missing");

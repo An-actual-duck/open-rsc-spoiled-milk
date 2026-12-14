@@ -12,11 +12,11 @@ import java.util.*;
 
 /** Exercises existing tanning, production recipes, actual crafting and equipment with new materials. */
 public final class SlayerLeatherFixture {
-	private static final int[] HIDE = {3333,3335,3336,3337,3338,3392,3476};
-	private static final int[] BASE = {3356,3368,3374,3380,3386,3393,3480};
-	private static final int[] TIER = {2,5,6,6,7,4,6}, LEVEL = {8,30,38,38,46,22,38};
+	private static final int[] HIDE = {3333,3335,3336,3337,3338,3392,3476,3486};
+	private static final int[] BASE = {3356,3368,3374,3380,3386,3393,3480,3488};
+	private static final int[] TIER = {2,5,6,6,7,4,6,11}, LEVEL = {8,30,38,38,46,22,38,80};
 	private static final int[] COST = {1,2,2,3,4}, OFFSET = {0,1,1,2,3}, SLOT = {5,8,9,7,6};
-	private static final int[][] PROFILE = {{10,20,35},{20,65,95},{55,55,55},{30,30,30},{120,100,120},{45,4,4},{42,14,70}};
+	private static final int[][] PROFILE = {{10,20,35},{20,65,95},{55,55,55},{30,30,30},{120,100,120},{45,4,4},{42,14,70},{250,245,260}};
 	public static void main(String[] args) throws Exception {
 		try(CurrentCombatHarness h = new CurrentCombatHarness()) {
 			com.openrsc.server.model.entity.npc.Npc fiend = h.npc(893,450,452);
@@ -50,8 +50,9 @@ public final class SlayerLeatherFixture {
 				p.getCarriedItems().getInventory().add(new Item(hide,12));
 				Object process=find.invoke(rack,hide); check(process!=null,"tanning registered");
 				Method tan=rackType.getDeclaredMethod("beginTanning",Player.class,process.getClass(),int.class); tan.setAccessible(true);
-				check(field(process,"levelRequired")==LEVEL[family] && field(process,"experience")==5*(TIER[family]+1),"standard tanning rung");
-				p.getSkills().setTemporaryLevelAndMaxStat(Skill.CRAFTING.id(),LEVEL[family]-1,LEVEL[family]-1,false);
+				int tanLevel = hide == MyWorldItemId.MYSTIC_BLUE_DRAGON_HIDE ? 70 : LEVEL[family];
+				check(field(process,"levelRequired")==tanLevel && field(process,"experience")==5*(Math.min(10,TIER[family])+1),"standard tanning rung");
+				p.getSkills().setTemporaryLevelAndMaxStat(Skill.CRAFTING.id(),tanLevel-1,tanLevel-1,false);
 				tan.invoke(rack,p,process,Integer.MAX_VALUE); check(p.getCarriedItems().getInventory().countId(hide)==12,"low level cannot tan");
 				p.getSkills().setTemporaryLevelAndMaxStat(Skill.CRAFTING.id(),99,99,false);
 				tan.invoke(rack,p,process,Integer.MAX_VALUE);
@@ -73,6 +74,8 @@ public final class SlayerLeatherFixture {
 					check(Arrays.equals(recipe.getIngredientItemIds(),new int[]{base,ItemId.THREAD.id()})
 						&& Arrays.equals(recipe.getIngredientAmounts(),new int[]{COST[piece],2*COST[piece]}),"materials and thread uses");
 					ItemDefinition d=h.server().getEntityHandler().getItemDef(id);
+					if (hide == MyWorldItemId.MYSTIC_BLUE_DRAGON_HIDE && h.server().getConfig().WANT_CUSTOM_SPRITES)
+						check(d.getAppearanceId() == 1255 + piece, "Mystic worn appearance " + id);
 					if (hide == MyWorldItemId.ICE_FIEND_HIDE && h.server().getConfig().WANT_CUSTOM_SPRITES)
 						check(d.getAppearanceId() == 1248 + piece, "Ice Fiend worn appearance " + id);
 					check(d.getWieldPosition()==SLOT[piece] && d.isWieldable() && !d.isUntradable() && !d.isStackable(),"slot and trading");
@@ -122,7 +125,7 @@ public final class SlayerLeatherFixture {
 			}
 			check(retired.getCarriedItems().getInventory().countId(MyWorldItemId.BANSHEE_LEATHER)==4
 				&& retired.getCarriedItems().getInventory().countId(ItemId.THREAD.id())==5, "rejected production consumes nothing");
-			System.out.println("PASS Slayer leather: 7 tanning families, 35 crafted pieces, Ugthanki drops/source defenses, tier budgets/source ratios, levels, thread use, equipment slots, no borrowed bonuses and Banshee withdrawal/preservation");
+			System.out.println("PASS Slayer leather: 8 tanning families, 40 crafted pieces, Ugthanki drops/source defenses, tier budgets/source ratios, levels, thread use, equipment slots, no borrowed bonuses and Banshee withdrawal/preservation");
 		}
 	}
 	private static int field(Object object,String name)throws Exception { Field f=object.getClass().getDeclaredField(name);f.setAccessible(true);return f.getInt(object); }

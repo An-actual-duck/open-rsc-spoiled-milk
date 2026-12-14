@@ -51,10 +51,12 @@ final class LeatherGuideTopics {
 		add(bonuses, "Black demon hide", "Hell's Blaze deals more fire damage and weakens defenses more than Hell's Fire.");
 		add(bonuses, "Black dragon hide", "Poisonous Dragon Breath can deal extra damage and inflict strong poison.");
 		add(bonuses, "King black dragon hide",
-			"True Dragon's Breath can deal extra damage, poison an enemy and apply one of three elemental weaknesses.");
+			"Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.");
 		add(bonuses, "Balrog hide", "Hell's Inferno can deal extra fire damage, weaken the target's defenses and hit nearby enemies.");
 		add(bonuses, "Elder green dragon hide",
-			"Elder Breath can burn the target and nearby enemies. Its initial damage bypasses defense.");
+			"Adjacent attackers suffer Burn I, even if they hit zero. It deals 1 damage every two ticks and reduces their damage by 20%. Each nearby burn tick has a 5% chance to deal 0-5 damage to the burning enemy and foes within one tile of it.");
+		add(bonuses, "Mystic Blue Dragon hide",
+			"Resist movement locks and Slow, including Slayer effects. Enemies within two tiles suffer Slow I. Each damaging hit has a 10% chance to strike that enemy for 5–20 extra non-magic damage.");
 		topics.put("Set bonuses", bonuses);
 	}
 

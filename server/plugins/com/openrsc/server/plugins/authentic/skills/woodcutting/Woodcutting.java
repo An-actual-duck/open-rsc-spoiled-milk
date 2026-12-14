@@ -1,6 +1,7 @@
 package com.openrsc.server.plugins.authentic.skills.woodcutting;
 
 import com.openrsc.server.constants.ItemId;
+import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.constants.Skills;
 import com.openrsc.server.constants.custom.MyWorldItemId;
@@ -317,6 +318,9 @@ public class Woodcutting implements OpLocTrigger, UseLocTrigger {
 	}
 
 	private int getTreeStumpId(GameObject object, ObjectWoodcuttingDef def) {
+		if (object.getID() == SceneryId.ICE_CRYSTAL_TREE.id()) {
+			return SceneryId.ICE_CRYSTAL_STUMP.id();
+		}
 		if (def.getLogId() == ItemId.PALM_LOGS.id()) {
 			return -1;
 		}

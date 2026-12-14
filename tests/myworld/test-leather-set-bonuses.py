@@ -22,7 +22,6 @@ BLUE_DRAGON_WATER_PROC_PATH = ROOT / "server/src/com/openrsc/server/model/combat
 EARTH_DRAGON_SLOW_PROC_PATH = ROOT / "server/src/com/openrsc/server/model/combat/EarthDragonSlowProc.java"
 RED_DRAGON_FIRE_PROC_PATH = ROOT / "server/src/com/openrsc/server/model/combat/RedDragonFireProc.java"
 INFERNAL_FIRE_PROC_PATH = ROOT / "server/src/com/openrsc/server/model/combat/InfernalFireProc.java"
-ELDER_GREEN_ARMOR_PROC_PATH = ROOT / "server/src/com/openrsc/server/model/combat/ElderGreenDragonArmorProc.java"
 BEAR_MAUL_SECOND_HIT_PATH = ROOT / "server/src/com/openrsc/server/model/combat/BearMaulSecondHit.java"
 DRAGON_MELEE_BREATH_PATH = ROOT / "server/src/com/openrsc/server/model/combat/DragonMeleeBreathFollowup.java"
 ELEMENTAL_SWORD_PROC_PATH = ROOT / "server/src/com/openrsc/server/model/combat/ElementalSwordProc.java"
@@ -95,7 +94,6 @@ def main() -> None:
     expect_contains(EQUIPMENT_PATH, "hasFullBlackDragonSet()", "equipment black dragon set")
     expect_contains(EQUIPMENT_PATH, "hasFullKingBlackDragonSet()", "equipment KBD set")
     expect_contains(EQUIPMENT_PATH, "hasFullElderGreenDragonSet()", "equipment elder green dragon set")
-    expect_contains(EQUIPMENT_PATH, "getElderGreenDragonArmorProcChance()", "equipment elder green dragon proc")
     expect_contains(EQUIPMENT_PATH, "hasFullCowHideSet()", "cow full-set detection")
     expect_contains(EQUIPMENT_PATH, "hasFullGoblinHideSet()", "goblin full-set detection")
     expect_contains(EQUIPMENT_PATH, "hasFullUnicornHideSet()", "unicorn full-set detection")
@@ -121,7 +119,7 @@ def main() -> None:
     expect_contains(PLAYER_PATH, 'setAttribute("cow_hide_hits_bonus"', "cow hits tracking")
     expect_contains(PLAYER_PATH, "applyBearMaulDamage", "player bear maul damage")
     expect_contains(PLAYER_PATH, "applyGoblinTenacity", "player goblin tenacity")
-    expect_contains(SKILLS_PATH, "applyGoblinTenacity(amount)", "shared lethal damage tenacity hook")
+    expect_contains(SKILLS_PATH, "applyGoblinTenacity(amount,combatLuck)", "shared lethal damage tenacity hook")
     expect_contains(PLAYER_PATH, "applyElementalGiantMightDebuff", "player elemental giant might")
     expect_contains(PLAYER_PATH, "syncGiantMightEquipmentBonuses()", "player giant skill synchronization")
     expect_contains(PLAYER_PATH, "getEquipmentAdjustedNormalLevel", "player equipment-adjusted normal level")
@@ -182,18 +180,18 @@ def main() -> None:
         expect_contains(path, "EarthDragonSlowProc.tryApply", f"{label} shared Earth Dragon slow proc")
         expect_contains(path, "RedDragonFireProc.tryApply", f"{label} shared Red Dragon fire proc")
         expect_contains(path, "InfernalFireProc.tryApply", f"{label} shared Infernal Fire proc")
-        expect_contains(path, "ElderGreenDragonArmorProc.tryApply", f"{label} shared Elder Green armor trigger")
+        expect_not_contains(path, "ElderGreenDragonArmorProc.tryApply", f"{label} retired breath")
         expect_contains(path, "BlackDragonBreathFollowup.tryApply", f"{label} shared Black Dragon follow-up")
         expect_contains(path, "KingBlackDragonBreathFollowup.tryApply", f"{label} shared King Black Dragon follow-up")
     expect_contains(OGRE_STAGGER_PROC_PATH, "if (!source.hasFullOgreSet())", "Ogre complete-set gate")
-    expect_contains(OGRE_STAGGER_PROC_PATH, "random.nextDouble()", "Ogre single random draw")
+    expect_contains(OGRE_STAGGER_PROC_PATH, "CombatLuck.roll(source,", "Ogre luck-aware random draw")
     expect_contains(OGRE_STAGGER_PROC_PATH, "source.getOgreStaggeringBlowProcChance()", "Ogre configured chance")
     expect_contains(OGRE_STAGGER_PROC_PATH, "return target.applyStagger(1);", "Ogre shared one-attack Stagger")
     expect_contains(STAGGER_STATE_PATH, "RECOVERY_ATTACKS = 5", "shared five-attack Stagger recovery")
     expect_contains(BABY_DRAGON_SMOKE_PROC_PATH,
                     "source.getBabyDragonSmokeAccuracyDebuffPercent()",
                     "Baby Dragon equipment effect gate")
-    expect_contains(BABY_DRAGON_SMOKE_PROC_PATH, "random.nextDouble()", "Baby Dragon single random draw")
+    expect_contains(BABY_DRAGON_SMOKE_PROC_PATH, "CombatLuck.roll(source,", "Baby Dragon luck-aware random draw")
     expect_contains(BABY_DRAGON_SMOKE_PROC_PATH,
                     "source.getBabyDragonSmokeProcChance()",
                     "Baby Dragon configured chance")
@@ -204,9 +202,9 @@ def main() -> None:
     expect_contains(BLUE_DRAGON_WATER_PROC_PATH,
                     "if (!source.hasFullBlueDragonSet())",
                     "Blue Dragon complete-set gate")
-    expect_contains(BLUE_DRAGON_WATER_PROC_PATH, "random.nextDouble()", "Blue Dragon chance draw")
+    expect_contains(BLUE_DRAGON_WATER_PROC_PATH, "CombatLuck.roll(source,PROC_CHANCE,random)", "Blue Dragon chance draw")
     expect_contains(BLUE_DRAGON_WATER_PROC_PATH,
-                    "random.nextIntInclusive(0, MAX_PROC_DAMAGE)",
+                    "random.nextIntInclusive(0,MAX_PROC_DAMAGE)",
                     "Blue Dragon inclusive damage draw")
     expect_contains(BLUE_DRAGON_WATER_PROC_PATH,
                     "auxiliaryTrueDamage.apply(rolledDamage);",
@@ -221,9 +219,9 @@ def main() -> None:
     expect_contains(EARTH_DRAGON_SLOW_PROC_PATH,
                     "if (!source.hasFullEarthDragonSet())",
                     "Earth Dragon complete-set gate")
-    expect_contains(EARTH_DRAGON_SLOW_PROC_PATH, "random.nextDouble()", "Earth Dragon chance draw")
+    expect_contains(EARTH_DRAGON_SLOW_PROC_PATH, "CombatLuck.roll(source,PROC_CHANCE,random)", "Earth Dragon chance draw")
     expect_contains(EARTH_DRAGON_SLOW_PROC_PATH,
-                    "random.nextIntInclusive(0, MAX_PROC_DAMAGE)",
+                    "random.nextIntInclusive(0,MAX_PROC_DAMAGE)",
                     "Earth Dragon inclusive damage draw")
     expect_contains(EARTH_DRAGON_SLOW_PROC_PATH,
                     "auxiliaryTrueDamage.apply(rolledDamage);",
@@ -238,9 +236,9 @@ def main() -> None:
     expect_contains(RED_DRAGON_FIRE_PROC_PATH,
                     "if (!source.hasFullRedDragonSet())",
                     "Red Dragon complete-set gate")
-    expect_contains(RED_DRAGON_FIRE_PROC_PATH, "random.nextDouble()", "Red Dragon chance draw")
+    expect_contains(RED_DRAGON_FIRE_PROC_PATH, "CombatLuck.roll(source,PROC_CHANCE,random)", "Red Dragon chance draw")
     expect_contains(RED_DRAGON_FIRE_PROC_PATH,
-                    "random.nextIntInclusive(0, MAX_PROC_DAMAGE)",
+                    "random.nextIntInclusive(0,MAX_PROC_DAMAGE)",
                     "Red Dragon inclusive damage draw")
     expect_contains(RED_DRAGON_FIRE_PROC_PATH,
                     "auxiliaryTrueDamage.apply(rolledDamage);",
@@ -256,7 +254,7 @@ def main() -> None:
                     "random.nextDouble()",
                     "Infernal Fire chance draw")
     expect_contains(INFERNAL_FIRE_PROC_PATH,
-                    "random.nextIntInclusive(0, maxHit)",
+                    "random.nextIntInclusive(0,maxHit)",
                     "Infernal Fire inclusive payload draw")
     expect_contains(INFERNAL_FIRE_PROC_PATH,
                     "auxiliaryMagicDamage.apply(rolledDamage)",
@@ -272,14 +270,6 @@ def main() -> None:
                   "target.applyInfernalFireDefenseDebuff(",
                   "postDamageFollowup.apply(damageDealt)",
                   "Infernal Fire debuff-before-followup policy")
-    expect_contains(ELDER_GREEN_ARMOR_PROC_PATH,
-                    "primaryDamage <= 0", "Elder positive-primary gate")
-    expect_contains(ELDER_GREEN_ARMOR_PROC_PATH,
-                    "random.nextDouble()", "Elder chance draw")
-    expect_contains(ELDER_GREEN_ARMOR_PROC_PATH,
-                    "random.nextIntInclusive(0,", "Elder inclusive payload draw")
-    expect_contains(ELDER_GREEN_ARMOR_PROC_PATH,
-                    "procPayload.apply", "Elder owner-content callback")
     expect_contains(BEAR_MAUL_SECOND_HIT_PATH,
                     "hasFullBearHideSet()", "Bear complete-set gate")
     expect_contains(BEAR_MAUL_SECOND_HIT_PATH,
@@ -315,49 +305,26 @@ def main() -> None:
                         "random.nextDouble()",
                         "Black Dragon event-owned chance draw")
     expect_contains(BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
-                    "random.nextIntInclusive(0, MAX_PROC_DAMAGE)",
+                    "random.nextIntInclusive(0,MAX_PROC_DAMAGE)",
                     "Black Dragon inclusive payload draw")
     expect_contains(BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
                     "auxiliaryTrueDamage.apply(rolledDamage);",
                     "Black Dragon event-owned true-damage callback")
-    expect_contains(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
-                    "!source.hasFullKingBlackDragonSet()\n\t\t\t\t|| !KING_BLACK_MARKER.equals(marker)",
-                    "KBD set and marker gate")
-    expect_not_contains(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
-                        "random.nextDouble()",
-                        "KBD event-owned chance draw")
-    expect_contains(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
-                    "random.nextIntInclusive(0, MAX_PROC_DAMAGE)",
-                    "KBD inclusive payload draw")
-    expect_contains(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
-                    "auxiliaryTrueDamage.apply(rolledDamage);",
-                    "KBD event-owned true-damage callback")
-    expect_contains(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
-                    "switch (random.nextIntInclusive(0, 2))",
-                    "KBD elemental selection draw")
-    expect_contains(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
-                    "target.applyDragonWaterMaxHitDebuff(",
-                    "KBD water debuff")
-    expect_contains(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
-                    "Slow.apply(target, 12, com.openrsc.server.content.Slow.CAP_TWO)",
-                    "KBD earth debuff")
-    expect_contains(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
-                    "target.applyDragonFireDefenseDebuff(",
-                    "KBD fire debuff")
-    expect_before(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH,
-                  "auxiliaryTrueDamage.apply(rolledDamage);",
-                  "switch (random.nextIntInclusive(0, 2))",
-                  "KBD damage-before-element policy")
-    for path, label in ((COMBAT_EVENT_PATH, "combat"),
-                        (PVM_MELEE_PATH, "pvm"),
-                        (PROJECTILE_EVENT_PATH, "projectile")):
-        expect_contains(path, "ElderGreenDragonArmorEffect.applyProc", f"{label} elder armor proc")
+    for snippet in ('!"king_black".equals(marker)', "!source.hasFullKingBlackDragonSet()",
+                    "random.nextIntInclusive(0, 10)", "magicDamage.accept(damage)",
+                    "poison.corrode()", "Projectile.KING_BLACK_ACID"):
+        expect_contains(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH, snippet, "KBD acid")
+    for snippet in ("applyDragonWaterMaxHitDebuff", "Slow.apply", "applyDragonFireDefenseDebuff"):
+        expect_not_contains(KING_BLACK_DRAGON_BREATH_FOLLOWUP_PATH, snippet, "retired KBD debuffs")
+    transaction = ROOT / "server/src/com/openrsc/server/runtime/ResolvedDamageTransaction.java"
+    expect_contains(transaction, "ElderGreenDragonArmorEffect.afterHit(result)", "retaliation")
+    expect_contains(transaction, "ElderGreenDragonArmorEffect.weaken(checkedRequest)", "Burn penalty")
     expect_contains(ELDER_ARMOR_EFFECT_PATH, "findPlayerOwnedNpcSplashTargets", "elder NPC AOE policy")
     expect_contains(ELDER_ARMOR_EFFECT_PATH, "findPlayerOwnedPvpSplashTargets", "elder PvP AOE policy")
     expect_contains(ELDER_ARMOR_EFFECT_PATH, "BURN_PULSES = 5", "elder reduced burn duration")
     expect_contains(ELDER_ARMOR_EFFECT_PATH, "BURN_DAMAGE = 1", "elder reduced burn damage")
     expect_contains(ELDER_ARMOR_EFFECT_PATH, "target.setAttribute(BURN_STATE_KEY, ElderArmorBurnState.of(", "elder burn provenance refresh")
-    expect_contains(ELDER_ARMOR_EFFECT_PATH, "existing.refresh()", "elder burn refresh without stacking")
+    expect_not_contains(ELDER_ARMOR_EFFECT_PATH, "resetCountdown()", "preserve burn cadence")
     expect_contains(CLIENT_ENTITY_HANDLER_PATH, "applyMyWorldLeatherArmorDescriptions();", "client leather examine descriptions hook")
     expect_contains(CLIENT_ENTITY_HANDLER_PATH, "Full cow-hide set: +5 Hits.", "cow leather examine description")
     expect_contains(CLIENT_ENTITY_HANDLER_PATH, "Full unicorn-hide set: +10 Prayer.", "unicorn leather examine description")
@@ -366,8 +333,8 @@ def main() -> None:
     expect_not_contains(CLIENT_ENTITY_HANDLER_PATH, "Full unicorn-hide set: +10 Prayer while worshipping Saradomin.", "old unicorn leather examine description")
     expect_not_contains(CLIENT_ENTITY_HANDLER_PATH, "Full black unicorn-hide set: +10 Prayer while worshipping Zamorak.", "old black unicorn leather examine description")
     expect_contains(CLIENT_ENTITY_HANDLER_PATH, "Full black-dragon-hide set: 20% chance for dragon breath, max hit 30.", "black dragon leather examine description")
-    expect_contains(CLIENT_ENTITY_HANDLER_PATH, "Full KBD-hide set: 40% chance for True Dragon's Breath", "KBD leather examine description")
-    expect_contains(CLIENT_ENTITY_HANDLER_PATH, "Full elder-green-dragon-hide set: 60% Elder Breath; up to 10 true damage, half in radius 2, then five 1-damage burn pulses.", "elder green dragon leather examine description")
+    expect_contains(CLIENT_ENTITY_HANDLER_PATH, "Full KBD-hide set: 40% chance to deal 0-10 acid damage", "KBD leather examine description")
+    expect_contains(CLIENT_ENTITY_HANDLER_PATH, "Full set: adjacent attackers suffer Burn I", "elder green dragon leather examine description")
     expect_contains(CLIENT_ENTITY_HANDLER_PATH, "Goblin's Tenacity: 5% chance for lethal damage to leave you at 1 Hit.", "goblin leather examine description")
     expect_contains(CLIENT_ENTITY_HANDLER_PATH, "Bear's Maul: melee hits become two hits for 60% damage each.", "bear leather examine description")
     expect_contains(CLIENT_ENTITY_HANDLER_PATH, "Giant's Might: +10% of base Melee and Ranged levels.", "giant leather examine description")

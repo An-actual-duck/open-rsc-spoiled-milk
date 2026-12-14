@@ -2812,10 +2812,6 @@ public final class Player extends Mob {
 		return getCarriedItems().getEquipment().getDragonBreathArmorProcKey();
 	}
 
-	public double getElderGreenDragonArmorProcChance() {
-		return getCarriedItems().getEquipment().getElderGreenDragonArmorProcChance();
-	}
-
 	public boolean hasFullFireGiantSet() {
 		return getCarriedItems().getEquipment().hasFullFireGiantSet();
 	}
@@ -4644,6 +4640,7 @@ public final class Player extends Mob {
 
 	public void processTick() {
 		SemiTutorialIsland.updatePrayerPractice(this);
+		com.openrsc.server.content.monsterslayer.MysticDragonArmor.tick(this);
 		getWorld().getServer().incrementLastIncomingPacketsDuration(processIncomingPackets());
 		getWorld().getServer().incrementLastExecuteWalkToActionsDuration(
 			getWorld().getServer().getGameUpdater().executeWalkToActions(this));
@@ -5125,6 +5122,7 @@ public final class Player extends Mob {
 	}
 
 	public void setAccessingBank(final boolean b) {
+		if (b && !inBank) getBank().selectItemTab(0);
 		inBank = b;
 	}
 

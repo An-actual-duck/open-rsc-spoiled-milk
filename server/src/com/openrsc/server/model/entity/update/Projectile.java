@@ -56,6 +56,7 @@ public class Projectile {
 	public static final int ICE_FIEND = 47;
 	public static final int FROST_SPECTER = 48;
 	public static final int MYSTIC_BLUE_ICE = 49;
+	public static final int KING_BLACK_ACID = 50;
 
 	/**
 	 * Who fired the projectile

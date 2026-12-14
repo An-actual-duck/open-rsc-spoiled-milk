@@ -14854,4 +14854,16 @@
     <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_mountain_rope</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Ice Crystal Tree</name><description>A tree of blue crystal covered in frost.</description>
+    <command1>Chop</command1><command2>Examine</command2>
+    <type>1</type><width>2</width><height>2</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_ice_crystal_tree</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Ice Crystal Stump</name><description>The fractured stump of an ice crystal tree.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>2</width><height>2</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_ice_crystal_stump</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

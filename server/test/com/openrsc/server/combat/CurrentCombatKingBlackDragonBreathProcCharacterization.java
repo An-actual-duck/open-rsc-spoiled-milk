@@ -1,7 +1,12 @@
 package com.openrsc.server.combat;
 
+import java.lang.reflect.Method;
+import com.openrsc.server.event.rsc.impl.combat.PvmMeleeEvent;
+import com.openrsc.server.model.entity.Mob;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.Skill;
+import com.openrsc.server.event.rsc.impl.PoisonEvent;
+import com.openrsc.server.model.entity.update.Projectile;
 import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.model.combat.KingBlackDragonBreathFollowup;
 import com.openrsc.server.model.entity.npc.Npc;
@@ -17,69 +22,65 @@ final class CurrentCombatKingBlackDragonBreathProcCharacterization {
 
 	static void kingBlackDragonBreathPolicies(
 			final CurrentCombatHarness harness) throws Exception {
-		for (int element = 0; element < 3; element++) {
-			assertPayloadAndElement(harness, element);
-		}
-		assertZeroPayloadStillAppliesElement(harness);
 		assertIneligibleCallsConsumeNoDraw(harness);
-	}
+		Player source = kbdPlayer(harness, "KBD acid", 410, 450);
+		Npc enemy = harness.npc(3, 411, 450);
+		enemy.getSkills().setTemporaryLevelAndMaxStat(3, 100, 100, false);
+		enemy.applyPoison(20, 40, source);
+		PoisonEvent poison = enemy.getAttribute("poisonEvent", null);
+		poison.doRun();
+		poison.doRun();
+		assertEquals(6, (int) poison.getTicksBeforeRun(), "ordinary cadence");
+		int[] damage = {0};
+		ScriptedRandom random = new ScriptedRandom(7, 0);
+		assertTrue(KingBlackDragonBreathFollowup.tryApply(source, enemy, KBD_MARKER,
+			random, n -> damage[0] = n), "acid proc");
+		assertEquals(7, damage[0], "acid hit");
+		assertEquals(Projectile.KING_BLACK_ACID, enemy.getUpdateFlags().getProjectile().get().getType(), "acid visual");
+		assertEquals(5, (int) poison.getTicksBeforeRun(), "advance next pulse");
+		enemy.applyPoison(20, 40, source);
+		KingBlackDragonBreathFollowup.tryApply(source, enemy, KBD_MARKER,
+			random, n -> { throw new AssertionError("zero acid damage"); });
+		assertEquals(2, random.draws, "no random element");
+		assertEquals(0, enemy.getWaterMaxHitDebuffPercent() + enemy.getFireDefenseDebuffPercent()
+			+ com.openrsc.server.content.Slow.power(enemy), "no old debuffs");
+		assertEquals(5, (int) poison.getTicksBeforeRun(), "no stacking or reset");
+		for (int i = 0; i < 5; i++) poison.doRun();
+		assertTrue(enemy.getLevel(3) < 100, "accelerated poison tick");
+		assertEquals(7, (int) poison.getTicksBeforeRun(), "accelerated cadence");
+		enemy.curePoison();
+		harness.advanceOneCombatTick();
+		enemy.applyPoison(20, 40, source);
+		PoisonEvent ordinary = enemy.getAttribute("poisonEvent", null);
+		assertEquals(8, (int) ordinary.getDelayTicks(), "cure clears corrosion");
 
-	private static void assertPayloadAndElement(
-			final CurrentCombatHarness harness, final int element)
-			throws Exception {
-		final Player source = kbdPlayer(harness, "KBD " + element,
-			900 + element * 4, 700);
-		final Npc target = target(harness, 901 + element * 4, 700);
-		final int[] callback = {0};
-		final ScriptedRandom random = new ScriptedRandom(7, element);
-
-		assertTrue(KingBlackDragonBreathFollowup.tryApply(source, target,
-			KBD_MARKER, random, damage -> callback[0] = damage),
-			"full KBD set and KBD marker activate " + element);
-		assertEquals(7, callback[0], "KBD payload " + element);
-		assertEquals(2, random.draws, "KBD payload and element draws " + element);
-		assertElement(target, element, "KBD element " + element);
-		for (int attack = 0; attack < 5; attack++) {
-			target.consumeAttackBasedDebuffs();
-		}
-		assertEquals(0, target.getWaterMaxHitDebuffPercent(),
-			"KBD water expires");
-		assertEquals(0, target.getEarthAttackSpeedDebuffPercent(),
-			"KBD no longer writes percentage Slow");
-		assertEquals(element == 1 ? 12 : 0, com.openrsc.server.content.Slow.power(target),
-			"KBD Slow survives attack consumption");
-		for (int tick = 0; tick < 25; tick++) harness.advanceOneCombatTick();
-		assertEquals(0, com.openrsc.server.content.Slow.power(target), "KBD Slow decays over time");
-		assertEquals(0, target.getFireDefenseDebuffPercent(),
-			"KBD fire expires");
-	}
-
-	private static void assertZeroPayloadStillAppliesElement(
-			final CurrentCombatHarness harness) throws Exception {
-		final Player source = kbdPlayer(harness, "KBD zero", 920, 700);
-		final Npc target = target(harness, 921, 700);
-		final int[] callbacks = {0};
-		final ScriptedRandom random = new ScriptedRandom(0, 2);
-
-		assertTrue(KingBlackDragonBreathFollowup.tryApply(source, target,
-			KBD_MARKER, random, damage -> callbacks[0]++),
-			"zero KBD payload still activates");
-		assertEquals(0, callbacks[0], "zero KBD payload skips damage adapter");
-		assertEquals(2, random.draws, "zero KBD payload still selects element");
-		assertElement(target, 2, "zero KBD payload fire element");
+		// Exercise the real armor roll and follow-up together, including marker consumption.
+		PvmMeleeEvent event = new PvmMeleeEvent(harness.world(), source, enemy);
+		Method roll = PvmMeleeEvent.class.getDeclaredMethod("applyWeaponPoison", Mob.class, Mob.class, int.class);
+		Method effects = PvmMeleeEvent.class.getDeclaredMethod("applyLeatherSetOnHitEffects", Mob.class, Mob.class, int.class);
+		roll.setAccessible(true);
+		effects.setAccessible(true);
+		int hp = enemy.getLevel(3);
+		harness.random().reset(17);
+		harness.random().scriptDoubles(0.0D).scriptInts(10);
+		roll.invoke(event, source, enemy, 1);
+		effects.invoke(event, source, enemy, 1);
+		effects.invoke(event, source, enemy, 1);
+		assertEquals(hp - 10, enemy.getLevel(3), "one acid hit per successful armor roll");
+		assertEquals(7, (int) ordinary.getDelayTicks(), "armor roll corrodes active poison");
 	}
 
 	private static void assertIneligibleCallsConsumeNoDraw(
 			final CurrentCombatHarness harness) throws Exception {
-		final Player partial = harness.player("KBD partial", 930, 700);
+		final Player partial = harness.player("KBD partial", 420, 450);
 		equipKbdSet(harness, partial, 4);
-		final Npc target = target(harness, 931, 700);
+		final Npc target = target(harness, 421, 450);
 		ScriptedRandom random = new ScriptedRandom(7, 1);
 		assertFalse(KingBlackDragonBreathFollowup.tryApply(partial, target,
 			KBD_MARKER, random, damage -> { }), "partial KBD set rejected");
 		assertEquals(0, random.draws, "partial KBD set consumes no draw");
 
-		final Player full = kbdPlayer(harness, "KBD marker", 940, 700);
+		final Player full = kbdPlayer(harness, "KBD marker", 430, 450);
 		random = new ScriptedRandom(7, 1);
 		assertFalse(KingBlackDragonBreathFollowup.tryApply(full, target,
 			"black", random, damage -> { }), "Black marker rejected by KBD");
@@ -112,18 +113,6 @@ final class CurrentCombatKingBlackDragonBreathProcCharacterization {
 		target.getSkills().setTemporaryLevelAndMaxStat(Skill.HITS.id(), 20, 20,
 			false);
 		return target;
-	}
-
-	private static void assertElement(final Npc target, final int element,
-			final String label) {
-		assertEquals(element == 0 ? 10 : 0,
-			target.getWaterMaxHitDebuffPercent(), label + " water");
-		assertEquals(element == 1 ? 12 : 0,
-			com.openrsc.server.content.Slow.power(target), label + " earth power");
-		assertEquals(element == 1 ? 22 : 0,
-			com.openrsc.server.content.Slow.cap(target), label + " earth cap");
-		assertEquals(element == 2 ? 6 : 0,
-			target.getFireDefenseDebuffPercent(), label + " fire");
 	}
 
 	private static void assertTrue(final boolean value, final String label) {

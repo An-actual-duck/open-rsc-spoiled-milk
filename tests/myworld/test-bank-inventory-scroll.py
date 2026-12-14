@@ -17,7 +17,7 @@ def main() -> None:
     assert "mc.getSurface().setClip(inventoryViewportX" in bank_source
     assert "mc.getSurface().clearClip();" in bank_source
     assert "drawInventoryScrollbar(inventoryViewportX, inventoryViewportY);" in bank_source
-    assert "drawDraggingInventoryItem();" in bank_source
+    assert "mc.drawItemDragGhost(item, width, height);" in bank_source
     assert "if (!bank.scrollInventory(x) && this.bankPage == 0)" in client_source
 
     harness = textwrap.dedent(

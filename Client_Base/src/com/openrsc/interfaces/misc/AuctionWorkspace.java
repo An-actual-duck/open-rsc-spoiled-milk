@@ -490,7 +490,8 @@ final class AuctionWorkspace {
 		for (int index = firstRow * columns; index < Math.min(inventoryCount, (firstRow + rows) * columns); index++) {
 			int left = x + (index % columns) * width;
 			int top = y + (index / columns - firstRow) * height;
-			Item item = index < client.getInventoryItemCount() ? client.getInventoryItem(index) : null;
+			int slot = client.inventoryIndexAtCell(index);
+			Item item = slot >= 0 ? client.getInventoryItem(slot) : null;
 			drawInventoryTile(item, left, top, width - 2, height - 2, area);
 		}
 		if (totalRows > rows) drawPager(x, x + w, footer, totalRows, rows);

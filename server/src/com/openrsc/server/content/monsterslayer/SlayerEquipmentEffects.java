@@ -11,6 +11,7 @@ public final class SlayerEquipmentEffects {
 
 	public static boolean preventsEnemyImmobilization(Mob source, Player target) {
 		// Player-sourced/PvP immobilization needs a separate design review before PvP returns.
+		if (MysticDragonArmor.worn(target)) return true;
 		return source instanceof Npc && target != null && target.getConfig().WANT_MYWORLD
 			&& target.getCarriedItems().getEquipment().hasEquipped(MyWorldItemId.SHIELD_OF_MOBILITY);
 	}

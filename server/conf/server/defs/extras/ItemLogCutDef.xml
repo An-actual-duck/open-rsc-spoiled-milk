@@ -129,4 +129,12 @@
 			<longbowExp>433</longbowExp>
 		</ItemLogCutDef>
 	</entry>
+	<entry>
+		<int>3494</int>
+		<ItemLogCutDef>
+			<longbowID>3495</longbowID>
+			<longbowLvl>90</longbowLvl>
+			<longbowExp>600</longbowExp>
+		</ItemLogCutDef>
+	</entry>
 </map>

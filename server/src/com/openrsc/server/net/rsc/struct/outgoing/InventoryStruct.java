@@ -6,6 +6,7 @@ import com.openrsc.server.net.rsc.struct.AbstractStruct;
 public class InventoryStruct extends AbstractStruct<OpcodeOut> {
 
 	public int inventorySize;
+	public int[] displaySlots;
 	public int[] wielded;
 	public int[] catalogIDs;
 	public int[] noted;

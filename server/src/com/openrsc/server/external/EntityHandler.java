@@ -803,6 +803,7 @@ public final class EntityHandler {
 		if (getServer().getConfig().WANT_EQUIPMENT_TAB) {
 			// Make arrows wieldable.
 			int[] wieldableArrows = new int[] {
+				MyWorldItemId.ICE_SCALE_ARROWS,
 				ItemId.BRONZE_ARROWS.id(), ItemId.POISON_BRONZE_ARROWS.id(),
 				ItemId.IRON_ARROWS.id(), ItemId.POISON_IRON_ARROWS.id(),
 				ItemId.STEEL_ARROWS.id(), ItemId.POISON_STEEL_ARROWS.id(),
@@ -854,7 +855,7 @@ public final class EntityHandler {
 				ItemId.EBONY_LONGBOW.id(), ItemId.EBONY_SHORTBOW.id(),
 				ItemId.MAGIC_LONGBOW.id(), ItemId.MAGIC_SHORTBOW.id(),
 				ItemId.BLOOD_LONGBOW.id(), ItemId.BLOOD_SHORTBOW.id(),
-				ItemId.DRAGON_LONGBOW.id()
+				ItemId.DRAGON_LONGBOW.id(), MyWorldItemId.ICE_CRYSTAL_BOW
 			};
 			for (int itemId : mainhandBows) {
 				items.get(itemId).setWieldPosition(Equipment.EquipmentSlot.SLOT_MAINHAND.getIndex());
@@ -1101,6 +1102,9 @@ public final class EntityHandler {
 			// Custom appearances follow the Ice Fiend NPC. Classic mode keeps the hide fallbacks.
 			for (int offset = 0; offset < 5; offset++)
 				setItemAppearance(MyWorldItemId.ICE_FIEND_COIF + offset, 1248 + offset);
+			for (int offset = 0; offset < 5; offset++)
+				setItemAppearance(MyWorldItemId.MYSTIC_BLUE_DRAGON_COIF + offset, 1255 + offset);
+			setItemAppearance(MyWorldItemId.ICE_CRYSTAL_BOW, 1260);
 			for (ItemVisualAppearances.Mapping mapping : ItemVisualAppearances.MAPPINGS)
 				setItemAppearance(mapping.itemId, mapping.appearanceId);
 			for (HeldThrownAppearance variant : HeldThrownAppearance.values()) {

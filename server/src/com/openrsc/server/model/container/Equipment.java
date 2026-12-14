@@ -1963,10 +1963,6 @@ public class Equipment {
 		return hasFullBlackDragonSet() ? "black" : "";
 	}
 
-	public double getElderGreenDragonArmorProcChance() {
-		return hasFullElderGreenDragonSet() ? 0.60D : 0.0D;
-	}
-
 	public int getMeleeOffense() {
 		return getModifiedOffense(PrayerCatalog.CombatStyle.MELEE);
 	}

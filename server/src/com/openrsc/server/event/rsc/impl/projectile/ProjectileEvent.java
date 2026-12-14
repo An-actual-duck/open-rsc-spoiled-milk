@@ -4,7 +4,6 @@ import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.CorrosiveAura;
 import com.openrsc.server.content.DivineGrace;
 import com.openrsc.server.content.DivineRetribution;
-import com.openrsc.server.content.ElderGreenDragonArmorEffect;
 import com.openrsc.server.content.PoisonPower;
 import com.openrsc.server.content.PoisonProcChance;
 import com.openrsc.server.content.Summoning;
@@ -24,7 +23,9 @@ import com.openrsc.server.model.combat.DamageRequest;
 import com.openrsc.server.model.combat.DamageResult;
 import com.openrsc.server.model.combat.DeathRobeOverkillSplash;
 import com.openrsc.server.model.combat.EarthDragonSlowProc;
-import com.openrsc.server.model.combat.ElderGreenDragonArmorProc;
+import com.openrsc.server.content.Slow;
+import com.openrsc.server.constants.custom.MyWorldItemId;
+import com.openrsc.server.content.monsterslayer.MysticDragonArmor;
 import com.openrsc.server.model.combat.HellsInfernoNpcSplash;
 import com.openrsc.server.model.combat.InfernalFireProc;
 import com.openrsc.server.model.combat.KingBlackDragonBreathFollowup;
@@ -640,6 +641,14 @@ public class ProjectileEvent extends SingleTickEvent {
 			final DamageResult damageResult = opponent.getWorld().getServer()
 				.getResolvedDamageTransaction().apply(damageRequest);
 			Summoning.recordOwnerAttackForSummonAssist(damageResult);
+			// The bow launch captures the consumed ammo ID even if gear changes in flight.
+			if (caster instanceof Player && type == 2 && !damageResult.isAttackSuppressed()
+					&& damageResult.getActualDamage() > 0 && opponent.getLevel(Skill.HITS.id()) > 0
+					&& launchSnapshot.getSpecification().getProducer() == ProjectileLaunchSpecification.Producer.PLAYER_BOW
+					&& launchSnapshot.getSpecification().getPoisonWeaponId() == MyWorldItemId.ICE_SCALE_ARROWS) {
+				// Top up to Slow I without feeding a stronger source's larger cap.
+				Slow.apply(opponent, Slow.CAP_ONE - Slow.power(opponent), Slow.CAP_ONE);
+			}
             godPrimaryResult=damageResult;
 			damageDealt = damageResult.getLegacyDamageDealt();
 			damage = damageResult.getRequest().getResolvedDamage();
@@ -783,8 +792,16 @@ public class ProjectileEvent extends SingleTickEvent {
 				handleDeath();
 				return;
 			}
-			if(!phaseBlocked)applyWeaponPoison();
-      if (!attackSuppressed) applyLeatherSetOnHitEffects();
+			if (!phaseBlocked) applyWeaponPoison();
+			else if (caster.isPlayer()) caster.removeAttribute("dragon_breath_armor_proc");
+			if (!attackSuppressed && isPrimaryProjectileAttackType()) {
+				int ice = MysticDragonArmor.strike(caster, opponent, slayerActualDamage);
+				if (ice > 0) {
+					inflictAuxiliaryTrueDamage(caster, opponent, ice);
+					if (opponent.killed || opponent.getLevel(Skill.HITS.id()) <= 0) return;
+				}
+			}
+			if (!attackSuppressed) applyLeatherSetOnHitEffects();
 			if (!attackSuppressed) {
 				applyDragonWeaponBreathDamage();
 				ElderGreenDragonSpecialAttacks.maybeApplyProjectileAoe(getWorld(), caster, opponent, false);
@@ -1108,8 +1125,9 @@ public class ProjectileEvent extends SingleTickEvent {
 			ProductionGameRandom.INSTANCE,
 			procDamage -> inflictAuxiliaryTrueDamage(
 				caster, opponent, procDamage,com.openrsc.server.model.combat.CombatHarmNature.MAGICAL));
-    final String dragonBreathProc = casterPlayer.getAttribute("dragon_breath_armor_proc", "");
-		if ("black".equals(dragonBreathProc) || "king_black".equals(dragonBreathProc)) {
+    final String dragonBreathProc = damage > 0 ? casterPlayer.getAttribute("dragon_breath_armor_proc", "") : "";
+    casterPlayer.removeAttribute("dragon_breath_armor_proc");
+		if ("black".equals(dragonBreathProc)) {
 			casterPlayer.getUpdateFlags().setCombatEffect(new CombatEffect(casterPlayer, CombatEffect.DRAGON_BREATH));
 		}
 		BlackDragonBreathFollowup.tryApply(casterPlayer, dragonBreathProc,
@@ -1118,11 +1136,7 @@ public class ProjectileEvent extends SingleTickEvent {
 				caster, opponent, procDamage,com.openrsc.server.model.combat.CombatHarmNature.MAGICAL));
 		KingBlackDragonBreathFollowup.tryApply(casterPlayer, opponent,
 			dragonBreathProc, ProductionGameRandom.INSTANCE,
-			procDamage -> inflictAuxiliaryTrueDamage(caster, opponent, procDamage,com.openrsc.server.model.combat.CombatHarmNature.MAGICAL));
-		ElderGreenDragonArmorProc.tryApply(casterPlayer, damage,
-			ProductionGameRandom.INSTANCE, procDamage ->
-				ElderGreenDragonArmorEffect.applyProc(casterPlayer, opponent,
-					procDamage));
+			procDamage -> inflictAuxiliaryMagicDamage(caster, opponent, procDamage));
 	}
 
 	private void applyHellsInfernoSplash(final Player player, final Npc primaryTarget,

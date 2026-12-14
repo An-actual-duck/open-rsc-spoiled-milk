@@ -1266,6 +1266,36 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 
 	public class MouseHandler implements MouseListener, MouseMotionListener, MouseWheelListener {
 		private final DesktopMiddleMouseOrbit middleMouseOrbit = new DesktopMiddleMouseOrbit();
+		private boolean nativeItemCapture;
+
+		// Keep one owner from physical press to physical release. The hidden
+		// Swing surface can also report motion while the GLFW window is active.
+		synchronized void nativePointer(MouseEvent event, int button, boolean leftDown) {
+			int id = event.getID();
+			if (nativeItemCapture && !leftDown) {
+				nativeItemCapture = false;
+				if (finishItemPress(getClientMouseX(event), getClientMouseY(event))
+					&& id == MouseEvent.MOUSE_RELEASED && button == MouseEvent.BUTTON1) return;
+			}
+			if (id == MouseEvent.MOUSE_PRESSED) {
+				mousePressed(event);
+				if (button == MouseEvent.BUTTON1) {
+					nativeItemCapture = mudclient.isShowDialogBank()
+						? mudclient.getBank().capturesItemPress() : mudclient.draggingInventory();
+				}
+			} else if (id == MouseEvent.MOUSE_RELEASED) mouseReleased(event);
+			else if (id == MouseEvent.MOUSE_DRAGGED) mouseDragged(event);
+			else if (id == MouseEvent.MOUSE_MOVED) mouseMoved(event);
+		}
+
+		private boolean finishItemPress(int x, int y) {
+			if (!(mudclient.getBank() != null && mudclient.getBank().endItemPress(x, y))
+				&& !mudclient.endInventoryPress(x, y)) return false;
+			mudclient.mouseX = x;
+			mudclient.mouseY = y;
+			mudclient.currentMouseButtonDown = 0;
+			return true;
+		}
 
 		@Override
 		public final void mouseClicked(MouseEvent var1) {
@@ -1290,7 +1320,9 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 					var1.consume();
 					return;
 				}
-				if (SwingUtilities.isLeftMouseButton(var1) && mudclient.beginInventoryPress(clientMouseX, clientMouseY)) {
+				if (SwingUtilities.isLeftMouseButton(var1) && (mudclient.isShowDialogBank()
+					? mudclient.getBank().beginItemPress(clientMouseX, clientMouseY)
+					: mudclient.beginInventoryPress(clientMouseX, clientMouseY))) {
 					mudclient.mouseX = clientMouseX;
 					mudclient.mouseY = clientMouseY;
 					var1.consume();
@@ -1331,10 +1363,8 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 			try {
 				int x = var1 == null ? -1 : getClientMouseX(var1);
 				int y = var1 == null ? -1 : getClientMouseY(var1);
-				if ((var1 == null || SwingUtilities.isLeftMouseButton(var1)) && mudclient.endInventoryPress(x, y)) {
-					mudclient.mouseX = x;
-					mudclient.mouseY = y;
-					mudclient.currentMouseButtonDown = 0;
+				if (nativeItemCapture && var1 != null && var1.getButton() == MouseEvent.BUTTON1) return;
+				if ((var1 == null || var1.getButton() == MouseEvent.BUTTON1) && finishItemPress(x, y)) {
 					if (var1 != null) var1.consume();
 					return;
 				}
@@ -1402,7 +1432,8 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 				mudclient.mouseX = getClientMouseX(var1);
 				mudclient.mouseY = getClientMouseY(var1);
 
-				if (mudclient.draggingInventory()) return;
+				if (mudclient.draggingInventory()
+					|| (mudclient.isShowDialogBank() && mudclient.getBank().capturesItemPress())) return;
 				if (middleMouseOrbit.update(mudclient.mouseX, mudclient.mouseY)) {
 					applyMiddleMouseOrbit(middleMouseOrbit.getDeltaX(), middleMouseOrbit.getDeltaY());
 					mudclient.mouseLastProcessedX = mudclient.mouseX;
@@ -1465,6 +1496,12 @@ public class ORSCApplet extends Applet implements ComponentListener, ImageObserv
 		public final synchronized void mouseMoved(MouseEvent var1) {
 			try {
 				updateControlShiftState(var1);
+				// Motion with no left button proves a missed release. Never transfer
+				// an item based on where the pointer went after that release.
+				if (!nativeItemCapture && (var1.getModifiersEx() & MouseEvent.BUTTON1_DOWN_MASK) == 0) {
+					if (mudclient.isShowDialogBank()) mudclient.getBank().cancelOrphanedPress();
+					else if (mudclient.draggingInventory()) mudclient.cancelOrphanedInventoryPress();
+				}
 				if (mudclient.handleWorldMapMove(getClientMouseX(var1), getClientMouseY(var1))) {
 					var1.consume();
 					return;

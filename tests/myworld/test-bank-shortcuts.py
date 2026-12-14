@@ -17,29 +17,16 @@ def require(text: str, needle: str, description: str) -> None:
 def main() -> None:
     text = BANK.read_text(encoding="utf-8")
 
-    withdraw_branch = "if (mc.getMouseClick() == 1 && mc.controlPressed && !equipmentMode"
-    deposit_branch = "else if (mc.getMouseClick() == 1 && mc.controlPressed"
-    organize_branch = "else if (organizeMode > 0 && !rightClickMenu"
-
-    require(text, withdraw_branch, "Ctrl-click bank withdraw branch")
-    require(text, "sendWithdraw(Integer.MAX_VALUE);", "full bank stack withdrawal action")
-    require(text, "&& !bankItem.isPlaceholder())", "empty pinned slot withdrawal guard")
-    require(text, deposit_branch, "Ctrl-click inventory deposit branch")
-    require(text, "sendDeposit(Integer.MAX_VALUE);", "full inventory stack deposit action")
-    if "NPE while searching bank" in text:
-        fail("bank search should skip malformed items without direct console output")
-
-    withdraw_start = text.index(withdraw_branch)
-    withdraw_end = text.index("sendWithdraw(Integer.MAX_VALUE);", withdraw_start)
-    first_organize = text.index(organize_branch, withdraw_start)
-    if not withdraw_start < withdraw_end < first_organize:
-        fail("Ctrl-click withdrawal must take priority over bank organize dragging")
-
-    deposit_start = text.index(deposit_branch)
-    deposit_end = text.index("sendDeposit(Integer.MAX_VALUE);", deposit_start)
-    inventory_organize = text.index(organize_branch, deposit_start)
-    if not deposit_start < deposit_end < inventory_organize:
-        fail("Ctrl-click deposit must take priority over inventory organize dragging")
+    shortcut = "else if (mc.controlPressed && item.getAmount() > 0)"
+    transfer = "workspaceTransfer(source, Integer.MAX_VALUE, false);"
+    require(text, shortcut, "Ctrl-click nonempty stack guard")
+    require(text, transfer, "full stack transfer")
+    require(text, "if (source.bank) sendWithdraw(amount);", "bank direction")
+    require(text, "else sendDeposit(amount, uncert);", "inventory direction")
+    require(text, "|| mc.controlPressed || mc.shiftPressed) return false;", "desktop capture bypass")
+    start = text.index(shortcut)
+    if not start < text.index(transfer, start) < text.index("pressedItem = source;", start):
+        fail("Ctrl-click must take priority over dragging")
 
     print("PASS: custom bank Ctrl-click shortcuts transfer full item quantities")
 

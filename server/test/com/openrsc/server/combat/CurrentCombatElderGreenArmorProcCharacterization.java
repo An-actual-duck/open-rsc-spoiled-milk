@@ -1,43 +1,66 @@
 package com.openrsc.server.combat;
 
 import com.openrsc.server.constants.ItemId;
-import com.openrsc.server.model.combat.ElderGreenDragonArmorProc;
+import com.openrsc.server.model.combat.*;
+import com.openrsc.server.model.entity.npc.Npc;
+import com.openrsc.server.event.rsc.GameTickEvent;
 import com.openrsc.server.model.entity.player.Player;
-import com.openrsc.server.runtime.GameRandom;
 
-/** Executable trigger-level parity evidence for bounded A07.5I. */
+
+/** Contact, cadence and shared area damage for the Elder armor set. */
 final class CurrentCombatElderGreenArmorProcCharacterization {
 	private CurrentCombatElderGreenArmorProcCharacterization() {
 	}
 
 	static void elderGreenArmorTriggerPolicies(
 			final CurrentCombatHarness harness) throws Exception {
-		final Player source = elderPlayer(harness, "Elder trigger", 900, 700);
-		final int[] payload = {-1};
-		final ScriptedRandom success = new ScriptedRandom(0.10D, 10);
-		assertTrue(ElderGreenDragonArmorProc.tryApply(source, 1, success,
-			damage -> payload[0] = damage), "Elder positive primary succeeds");
-		assertEquals(10, payload[0], "Elder inclusive maximum payload");
-		assertEquals(2, success.draws, "Elder chance then payload draws");
+		harness.openCombatProjectileRectangle(445, 455, 445, 455);
+		Player wearer = elderPlayer(harness, "Elder wearer", 450, 450);
+		wearer.getSkills().setTemporaryLevelAndMaxStat(3, 500, 500, false);
+		Npc enemy = harness.npc(3, 451, 450), neighbor = harness.npc(3, 452, 450), far = harness.npc(3, 453, 450);
+		for (Npc n : new Npc[]{enemy, neighbor, far}) n.getSkills().setTemporaryLevelAndMaxStat(3, 100, 100, false);
+		String key = "elder_green_dragon_armor_burn_event";
+		strike(neighbor, wearer, 1, CombatStyle.MAGIC);
+		assertTrue(neighbor.getAttribute(key, null) == null, "outside retaliation range");
+		harness.server().getResolvedDamageTransaction().apply(
+			DamageRequest.resolvedLegacy(enemy, wearer, DamageRequest.SourceCategory.ACTOR,
+				"pvm-melee-primary", 0).style(CombatStyle.MELEE)
+				.attackCommitment(AttackCommitment.staggered()).build());
+		assertTrue(enemy.getAttribute(key, null) == null, "suppressed attack is not contact");
+		harness.server().getResolvedDamageTransaction().apply(
+			DamageRequest.resolvedLegacy(enemy, wearer, DamageRequest.SourceCategory.OWNED_EFFECT,
+				"secondary", 1).style(CombatStyle.MAGIC).build());
+		assertTrue(enemy.getAttribute(key, null) == null, "secondary damage cannot trigger retaliation");
+		strike(enemy, wearer, 0, CombatStyle.MELEE);
+		GameTickEvent burn = enemy.getAttribute(key, null);
+		assertTrue(burn != null && burn.getDelayTicks() == 2, "zero hit applies Burn I");
+		burn.doRun();
+		assertTrue(enemy.getLevel(3) == 100, "no pulse after one tick");
+		for (CombatStyle style : CombatStyle.values())
+			assertTrue(strike(enemy, wearer, 10, style) == 8, "weaken " + style);
+		assertTrue(burn.getTicksBeforeRun() == 1, "refresh keeps cadence");
+		harness.random().reset(17);
+		harness.random().scriptInts(4, 5, 5, 0, 0, 99, 99);
+		burn.doRun();
+		assertTrue(enemy.getLevel(3) == 94 && neighbor.getLevel(3) == 95, "single roll plus pulse");
+		assertTrue(far.getLevel(3) == 100 && neighbor.getAttribute(key, null) == null, "bounded, no spread");
+		for (int i = 0; i < 8; i++) burn.doRun();
+		assertTrue(enemy.getLevel(3) == 90 && neighbor.getLevel(3) == 95, "5% boundary and zero blast");
+		assertTrue(enemy.getAttribute(key, null) == null, "expires after ten ticks");
+		assertTrue(strike(enemy, wearer, 10, CombatStyle.MELEE) == 10, "first hit unweakened");
+		// Simulate an already-burning enemy that has left the wearer's radius.
+		com.openrsc.server.content.ElderGreenDragonArmorEffect.applyBurn(wearer, far);
+		harness.random().reset(17);
+		harness.random().scriptInts(0, 5);
+		GameTickEvent remote = far.getAttribute(key, null);
+		remote.run();
+		assertTrue(far.getLevel(3) == 99 && neighbor.getLevel(3) == 95, "distant pulse cannot combust");
+	}
 
-		final ScriptedRandom failed = new ScriptedRandom(0.70D, 0);
-		assertFalse(ElderGreenDragonArmorProc.tryApply(source, 1, failed,
-			damage -> { throw new AssertionError("failed Elder payload"); }),
-			"Elder failed chance");
-		assertEquals(1, failed.draws, "Elder failed chance consumes one draw");
-
-		final ScriptedRandom zeroPrimary = new ScriptedRandom(0.10D, 5);
-		assertFalse(ElderGreenDragonArmorProc.tryApply(source, 0, zeroPrimary,
-			damage -> { throw new AssertionError("zero-primary Elder payload"); }),
-			"Elder zero primary rejected");
-		assertEquals(0, zeroPrimary.draws, "Elder zero primary consumes no draw");
-
-		final Player unconfigured = harness.player("Elder none", 910, 700);
-		final ScriptedRandom noSet = new ScriptedRandom(0.10D, 5);
-		assertFalse(ElderGreenDragonArmorProc.tryApply(unconfigured, 1, noSet,
-			damage -> { throw new AssertionError("unconfigured Elder payload"); }),
-			"Elder missing set rejected");
-		assertEquals(0, noSet.draws, "Elder missing set consumes no draw");
+	private static int strike(Npc attacker, Player wearer, int damage, CombatStyle style) {
+		return wearer.getWorld().getServer().getResolvedDamageTransaction().apply(
+			DamageRequest.resolvedLegacy(attacker, wearer, DamageRequest.SourceCategory.ACTOR,
+				"pvm-melee-primary", damage).style(style).build()).getRequest().getResolvedDamage();
 	}
 
 	private static Player elderPlayer(final CurrentCombatHarness harness,
@@ -56,46 +79,4 @@ final class CurrentCombatElderGreenArmorProcCharacterization {
 		if (!value) { throw new AssertionError(label); }
 	}
 
-	private static void assertFalse(final boolean value, final String label) {
-		assertTrue(!value, label);
-	}
-
-	private static void assertEquals(final int expected, final int actual,
-			final String label) {
-		if (expected != actual) {
-			throw new AssertionError(label + ": expected " + expected + ", got " + actual);
-		}
-	}
-
-	private static final class ScriptedRandom implements GameRandom {
-		private final double chance;
-		private final int payload;
-		private int draws;
-		private boolean chanceDrawn;
-
-		private ScriptedRandom(final double chance, final int payload) {
-			this.chance = chance;
-			this.payload = payload;
-		}
-
-		@Override
-		public int nextInt(final int bound) {
-			if (!chanceDrawn || payload < 0 || payload >= bound) {
-				throw new AssertionError("unexpected Elder payload bound " + bound);
-			}
-			draws++;
-			return payload;
-		}
-
-		@Override
-		public double nextDouble() {
-			if (chanceDrawn) { throw new AssertionError("duplicate Elder chance draw"); }
-			chanceDrawn = true;
-			draws++;
-			return chance;
-		}
-
-		@Override
-		public String describeState() { return "draws=" + draws; }
-	}
 }
