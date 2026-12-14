@@ -438,6 +438,19 @@ public final class World {
 	}
 
     /** Immutable source metadata for the explicit private full-source GPU prototype. */
+    public boolean hasLowerStreet(int level) {
+        if (sectors == null) return false;
+        for (Sector sector : sectors)
+            if (sector instanceof BuildingSkin.Page && ((BuildingSkin.Page)sector).level == level) return true;
+        return false;
+    }
+
+    public int lowerStreetDepth(int level) {
+        for (Sector sector : sectors)
+            if (sector instanceof BuildingSkin.Page) return ((BuildingSkin.Page)sector).skin.rise * level;
+        return 0;
+    }
+
     public boolean isInsideBuildingExterior(int logicalX, int logicalZ) {
         return BuildingSkin.covers(nativeLayeredTerrainSnapshot, logicalX, logicalZ);
     }
@@ -4201,9 +4214,20 @@ public final class World {
 		int drawOriginX = 0;
 		int drawOriginZ = 0;
 		if (terrainInput != null) {
-			addTerrainGpuChunkMesh(builder, terrainInput, drawOriginX, drawOriginZ, slice);
+			addTerrainGpuChunkMesh(builder, terrainInput, drawOriginX, drawOriginZ, slice, wallInput);
 		}
 		addWallGpuChunkMesh(builder, wallInput, drawOriginX, drawOriginZ);
+		if (wallInput.lower != null) {
+			BuildingSkin.Page page = wallInput.lower;
+			int offset = page.skin.ground + page.skin.rise * page.level;
+			for (BuildingSkin.Face face : page.skin.faces) {
+				if (face.story >= page.level) continue;
+				int[] xyz = offsetCoords(drawOriginX + wallInput.x * 128, drawOriginZ + wallInput.z * 128, face.xyz);
+				for (int i = 1; i < xyz.length; i += 3) xyz[i] += offset;
+				builder.addFace(Renderer3DModelKind.WALL, face.material, face.front, face.back,
+					xyz, null, null, null, 0, face.start, face.scale);
+			}
+		}
 		if (slice != null) slice.checkpoint();
 		if (includeRoofGeometry) {
 			addRoofGpuChunkMesh(builder, roofInput, drawOriginX, drawOriginZ);
@@ -4216,9 +4240,16 @@ public final class World {
 		TerrainModelInput input,
 		int drawOriginX,
 		int drawOriginZ,
-		TerrainPredictionSlice slice) {
+		TerrainPredictionSlice slice, WallModelInput walls) {
 		int tiles = 0;
 		for (TerrainTileFaceInput face : input.tileFaces) {
+			if (walls.lower != null) {
+				if (walls.voidTiles.get(face.x * LOCAL_TILE_COUNT + face.z)) continue;
+				int x = face.x - walls.x, z = face.z - walls.z;
+				if (x >= 0 && x < SECTION_SIZE && z >= 0 && z < SECTION_SIZE) {
+					if (walls.lower.holes[x * SECTION_SIZE + z]) continue;
+				}
+			}
 			if (face.lavaGlowEmitter) {
 				addTerrainTileGlowEmitter(builder, input, face, drawOriginX, drawOriginZ);
 			}
@@ -4406,6 +4437,7 @@ public final class World {
 		if (input.skin != null) {
 			// All upper surfaces follow roof visibility, preserving wall materials and UV ranges.
 			for (BuildingSkin.Face face : input.skin.faces) {
+				if (face.story == 0) continue;
 				builder.addFace(Renderer3DModelKind.ROOF, face.material, face.front, face.back,
 					offsetCoords(drawOriginX + input.skinX * 128, drawOriginZ + input.skinZ * 128, face.xyz),
 					null, null, null, 0, face.start, face.scale);
@@ -5165,22 +5197,26 @@ public final class World {
 			Sector[] window = new Sector[ACTIVE_SECTION_GRID * ACTIVE_SECTION_GRID];
 			window[window.length / 2] = floor;
 			WallModelInput walls = buildWallModelInput(window, base);
-			if (story > 0) {
+			if (story == 0) {
+				skin.ground = elevation;
+				skin.rise = rise;
+			}
+			{
 				for (WallSegmentInput segment : walls.segments) {
-					skin.faces.add(new BuildingSkin.Face(Renderer3DMaterialFamily.WALL,
+					skin.faces.add(new BuildingSkin.Face(story, Renderer3DMaterialFamily.WALL,
 						segment.frontTexture, segment.backTexture,
 						offsetCoords(-SECTION_SIZE * 128, -SECTION_SIZE * 128, segment.vertexCoords),
 						WallTextureMapping.start(segment.textureBottom, segment.textureTop, segment.textureHeight),
 						WallTextureMapping.scale(segment.textureBottom, segment.textureTop, segment.textureHeight)));
 				}
-				skin.addFloor(floor, elevation);
+				skin.addFloor(floor, elevation, story, colorToResource);
 			}
 			result[story] = buildWorldGpuChunkMesh(0, sectionX, sectionY, null,
 				walls, null, false).toRenderer3DWorldChunkMesh();
 			if (story == stories.length - 1) {
 				RoofModelInput roof = buildRoofModelInput(window, base);
 				for (RoofFaceInput face : roof.faces) {
-					skin.faces.add(new BuildingSkin.Face(Renderer3DMaterialFamily.ROOF,
+					skin.faces.add(new BuildingSkin.Face(story + 1, Renderer3DMaterialFamily.ROOF,
 						face.texture, Scene.TRANSPARENT,
 						offsetCoords(-SECTION_SIZE * 128, -SECTION_SIZE * 128, face.vertexCoords), 0, 1));
 				}
@@ -5236,7 +5272,24 @@ public final class World {
 				}
 			}
 		}
-		return new WallModelInput(segments.toArray(new WallSegmentInput[segments.size()]));
+		WallModelInput result = new WallModelInput(segments.toArray(new WallSegmentInput[segments.size()]));
+		if (structuralBaseElevations == null) {
+			for (int i = 0; i < sourceSectors.length; i++) {
+				if (!(sourceSectors[i] instanceof BuildingSkin.Page)) continue;
+				BuildingSkin.Page page = (BuildingSkin.Page)sourceSectors[i];
+				if (page.level <= 0) continue;
+				result.lower = page;
+				// A void tile on the camera side of the sector can occlude the entire lower street.
+				result.voidTiles = new java.util.BitSet(LOCAL_TILE_COUNT * LOCAL_TILE_COUNT);
+				for (int u = 0; u < LOCAL_FACE_TILE_COUNT; u++)
+					for (int v = 0; v < LOCAL_FACE_TILE_COUNT; v++)
+						if (source.tileDecorationID(u, v) == 8) result.voidTiles.set(u * LOCAL_TILE_COUNT + v);
+				result.x = page.dx;
+				result.z = page.dz;
+				break;
+			}
+		}
+		return result;
 	}
 
 	private void addWallSegmentInput(
@@ -9132,6 +9185,9 @@ public final class World {
 
 	private static final class WallModelInput {
 		private final WallSegmentInput[] segments;
+		private BuildingSkin.Page lower;
+		private java.util.BitSet voidTiles;
+		private int x, z;
 
 		private WallModelInput(WallSegmentInput[] segments) {
 			this.segments = segments;

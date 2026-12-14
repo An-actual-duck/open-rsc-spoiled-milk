@@ -3904,6 +3904,30 @@ public class RegionManager {
 			location, gridDistance, maximumPackedCells, maximumLogicalKeys);
 	}
 
+	// A projection for the private tower preview. Never insert these actors into ViewArea.
+	public void visitTowerStreet(Player observer, java.util.function.Consumer<Player> visitor) {
+		WorldLocation eye = observer.getWorldLocation();
+		WorldCoordinate pos = eye.getCoordinate();
+		if (!isLayeredSpatialRuntimeAuthorityEnabled() || !"global".equals(eye.getWorldSpace().getValue())
+			|| pos.getLevel() < 1 || pos.getLevel() > 5 || pos.getX() < 2 || pos.getX() > 42
+			|| pos.getY() < 461 || pos.getY() > 476
+			|| !findNativeLayeredWorldPackage(eye).map(p -> p.getManifestSha256().equals(
+				"a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38")).orElse(false)) return;
+		WorldLocation street = WorldLocation.global(new WorldCoordinate(pos.getX(), 478, 0));
+		for (Entity e : layeredSpatialEntityIndex.snapshot(WorldRegionWindow.around(street, 16)).getEntities()) {
+			if (!(e instanceof Player) || e == observer) continue;
+			Player other = (Player)e;
+			WorldLocation location = other.getWorldLocation();
+			WorldCoordinate point = location.getCoordinate();
+			if (!eye.getWorldSpace().equals(location.getWorldSpace()) || point.getLevel() != 0
+				|| point.getX() < 1 || point.getX() > 46 || point.getY() < 477 || point.getY() > 479
+				|| Math.abs(pos.getX() - point.getX()) > 16 || point.getY() - pos.getY() > 22
+				|| !other.loggedIn() || other.isRemoved() || other.isUnregistering() || other.isTeleporting()
+				|| other.getPossessing() != null || other.stateIsInvisible() || other.isInvisibleTo(observer)) continue;
+			visitor.accept(other);
+		}
+	}
+
 	/**
 	 * Projects the configured visibility bounds without consulting packed region
 	 * storage or its caches.

@@ -928,7 +928,10 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			int maxZ = Integer.MIN_VALUE;
 			int triangleCount = Math.min(chunk.getTriangleCount(), chunk.getIndexCount() / 3);
 			for (int triangle = 0; triangle < triangleCount; triangle++) {
-				if (chunk.getTriangleModelKind(triangle) != Renderer3DModelKind.TERRAIN) {
+				// View-only lower floors share the structural draw pass. Keep the void fill below them.
+				Renderer3DModelKind kind = chunk.getTriangleModelKind(triangle);
+				if (kind != Renderer3DModelKind.TERRAIN && !(kind == Renderer3DModelKind.WALL
+						&& chunk.getTriangleMaterialFamily(triangle) == Renderer3DMaterialFamily.TERRAIN)) {
 					continue;
 				}
 				for (int corner = 0; corner < 3; corner++) {
