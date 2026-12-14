@@ -8,7 +8,7 @@ import java.util.*;
 
 /** Optional private pilot resource. Faces use sector-local coordinates, with absolute elevation. */
 final class BuildingSkin {
-    static final int FORMAT = 0x42534b32;
+    static final int FORMAT = 0x42534b34;
     private static final int SIDE = World.SECTION_SIZE;
     private static final BuildingSkin INSTALLED = readResource();
     final int sectorX, sectorZ, top;
@@ -18,13 +18,23 @@ final class BuildingSkin {
     final List<Face> faces = new ArrayList<>();
 
     static final class Face {
-        final int story, front, back;
+        final int story, through, front, back;
         final int[] xyz;
         final Renderer3DMaterialFamily material;
         final float start, scale;
+        int[] lights, blend, strength;
+        int variation;
 
-        Face(int story, Renderer3DMaterialFamily material, int front, int back, int[] xyz, float start, float scale) {
+        void shading(int[] lights, int[] blend, int[] strength, int variation) {
+            this.lights = lights;
+            this.blend = blend;
+            this.strength = strength;
+            this.variation = variation;
+        }
+
+        Face(int story, int through, Renderer3DMaterialFamily material, int front, int back, int[] xyz, float start, float scale) {
             this.story = story;
+            this.through = through;
             this.material = material;
             this.front = front;
             this.back = back;
@@ -41,8 +51,36 @@ final class BuildingSkin {
         this.top = top;
     }
 
+    // First solid tile above each column stops vertical visibility. Keep the full
+    // exterior available for the ground view, independent of the cutaway.
+    static int[] visibleThrough(Sector[] floors, int story) {
+        int[] result = new int[SIDE * SIDE];
+        for (int i = 0; i < result.length; i++) {
+            int last = story;
+            while (last + 1 < floors.length) {
+                int overlay = floors[last + 1].getTile(i).groundOverlay & 255;
+                if (overlay != 0 && overlay != 8) break;
+                last++;
+            }
+            result[i] = last;
+        }
+        return result;
+    }
+
+    // Walls are visible from either neighboring column. Keep diagonal faces
+    // and the sector perimeter conservatively for oblique viewing angles.
+    static int wallThrough(int[] visibility, int[] xyz, int top) {
+        int x = Math.min(xyz[0], xyz[9]) / 128;
+        int z = Math.min(xyz[2], xyz[11]) / 128;
+        if (x <= 0 || x >= SIDE || z <= 0 || z >= SIDE) return top;
+        int i = x * SIDE + z;
+        if (xyz[0] == xyz[9]) return Math.max(visibility[i], visibility[i - SIDE]);
+        if (xyz[2] == xyz[11]) return Math.max(visibility[i], visibility[i - 1]);
+        return top;
+    }
+
     // Merge adjacent solid-color squares. Textured floors keep their native UV scale.
-    void addFloor(Sector floor, int height, int story, int[] palette) {
+    void addFloor(Sector floor, int height, int story, int[] palette, int[] visibility) {
         for (int z = 0; z < SIDE; z++) {
             for (int x = 0; x < SIDE;) {
                 int overlay = floor.getTile(x, z).groundOverlay & 255;
@@ -51,10 +89,12 @@ final class BuildingSkin {
                     continue;
                 }
                 int color = overlay == 0 ? palette[floor.getTile(x, z).groundTexture & 255] : EntityHandler.getTileDef(overlay - 1).getColour();
+                int through = visibility[x * SIDE + z];
                 int end = x + 1;
-                while (overlay != 0 && color < 0 && end < SIDE && (floor.getTile(end, z).groundOverlay & 255) == overlay) end++;
+                while (overlay != 0 && color < 0 && end < SIDE && visibility[end * SIDE + z] == through
+                        && (floor.getTile(end, z).groundOverlay & 255) == overlay) end++;
                 int l = x * 128, r = end * 128, a = z * 128, b = a + 128;
-                faces.add(new Face(story, Renderer3DMaterialFamily.TERRAIN, color, color,
+                faces.add(new Face(story, through, Renderer3DMaterialFamily.TERRAIN, Scene.TRANSPARENT, color,
                     new int[]{r,-height,a, l,-height,a, l,-height,b, r,-height,b}, 0, 1));
                 x = end;
             }
@@ -74,8 +114,8 @@ final class BuildingSkin {
             int count = in.readInt();
             if (count < 1 || count > 65536) throw new IOException("face count");
             for (int i = 0; i < count; i++) {
-                int story = in.readUnsignedByte();
-                if (story > skin.top + 1) throw new IOException("story");
+                int story = in.readUnsignedByte(), through = in.readUnsignedByte();
+                if (story > skin.top + 1 || through > skin.top + 1 || through < story) throw new IOException("story");
                 Renderer3DMaterialFamily family = Renderer3DMaterialFamily.valueOf(in.readUTF());
                 int front = in.readInt(), back = in.readInt();
                 float start = in.readFloat(), scale = in.readFloat();
@@ -83,7 +123,18 @@ final class BuildingSkin {
                 if (length != 9 && length != 12) throw new IOException("vertices");
                 int[] coords = new int[length];
                 for (int v = 0; v < length; v++) coords[v] = in.readInt();
-                skin.faces.add(new Face(story, family, front, back, coords, start, scale));
+                Face face = new Face(story, through, family, front, back, coords, start, scale);
+                if (in.readBoolean()) {
+                    int n = length / 3;
+                    int[] lights = new int[n], blend = new int[n], strength = new int[n];
+                    for (int j = 0; j < n; j++) {
+                        lights[j] = in.readInt();
+                        blend[j] = in.readInt();
+                        strength[j] = in.readInt();
+                    }
+                    face.shading(lights, blend, strength, in.readInt());
+                }
+                skin.faces.add(face);
             }
             if (in.read() != -1) throw new IOException("trailing data");
             return skin;

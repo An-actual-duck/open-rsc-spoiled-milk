@@ -319,6 +319,10 @@ public final class Renderer3DWorldChunkFrame {
 		}
 
 		private int worldEditorTerrainGridAxis;
+		// Render-only depth bound. The walkable height grid stays on the active floor.
+		private int lowerSurfaceY = Integer.MIN_VALUE;
+		void setLowerSurfaceY(int y) { lowerSurfaceY = y; }
+		public int getLowerSurfaceY() { return lowerSurfaceY; }
 		private int[] worldEditorTerrainGridHeights = new int[0];
 		private int worldEditorTerrainGridSignature;
 
@@ -1331,6 +1335,7 @@ public final class Renderer3DWorldChunkFrame {
 					* 1099511628211L;
             if(carrierUnitsX!=0||carrierUnitsZ!=0){translatedSignature=(translatedSignature^0x5752503142415349L)*1099511628211L;translatedSignature=(translatedSignature^this.originWorldX)*1099511628211L;translatedSignature=(translatedSignature^this.originWorldZ)*1099511628211L;translatedSignature=(translatedSignature^nextCenterSectionX)*1099511628211L;translatedSignature=(translatedSignature^nextCenterSectionY)*1099511628211L;}
 			this.signature = translatedSignature;
+			this.lowerSurfaceY = source.lowerSurfaceY;
 			this.worldEditorTerrainGridAxis =
 				source.worldEditorTerrainGridAxis;
 			this.worldEditorTerrainGridHeights =

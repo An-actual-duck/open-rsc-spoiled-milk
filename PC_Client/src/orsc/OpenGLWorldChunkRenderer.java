@@ -908,7 +908,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			if (axis < 2) {
 				return null;
 			}
-			int maxY = Integer.MIN_VALUE;
+			int maxY = chunk.getLowerSurfaceY();
 			for (int index = 0; index < axis * axis; index++) {
 				maxY = Math.max(maxY, chunk.getWorldEditorTerrainGridHeight(index));
 			}
