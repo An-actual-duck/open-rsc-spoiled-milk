@@ -657,7 +657,7 @@ public final class EntityHandler {
 			throw new IllegalStateException("Clue trail item ID already in use: " + id);
 		}
 		addItemDefinition(new ItemDefinition(id, name, description, new String[]{command},
-			false, false, false, true, false, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, false));
+			false, false, false, true, false, 0, 0, 0, 0, -1, 0L, 0, 0, 0, 0, 0, false));
 	}
 
 	private void addItemDefinition(ItemDefinition item) {
