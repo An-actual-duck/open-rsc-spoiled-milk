@@ -1,8 +1,30 @@
-# Slayer Tower geometry pilot
+# Upper-world rendering
 
-## Current private build (BSK8, packet 169 version 7)
+## General private build (UPV1, packet 169 version 8)
 
-The owner approved the entrance pilot. Rebuild the observer and server together for wider coverage. Browser and desktop now opt in with staged actions 10 and 11. Normal clients continue using 6 and 7. Earlier numbered checkpoints below describe their original builds.
+Use a matched server and client with the private lower-view flag. Browser and desktop request staged actions 12 and 13. Standard clients use 6 and 7. The tower keeps its BSK8 geometry. The map-wide index uses the same manifest as the server and client. The compressed terrain companion belongs only on the client. No additional terrain or gameplay interactions are registered on the active plane.
+
+Run these steps after the normal server and client builds. Use a separate private directory. The commands below test the general geometry independently of the tower resource.
+
+```sh
+set -e
+out=$(python3 scripts/workspace-layout.py path tests multistory-tower --mkdir)
+general="$out/general"
+python3 scripts/prepare-upper-views.py "$package" "$general/map-runtime"
+mkdir -p "$general/test"
+jar=Client_Base/Open_RSC_Client.jar
+javac -proc:none -cp "$jar" -d "$general/test" tests/myworld/multistory/UpperWorldFixture.java
+java -Xmx1g -Djava.awt.headless=true -Dspoiledmilk.lowerViewPilot=true -cp "$general:$general/test:$jar" orsc.graphics.three.UpperWorldFixture
+```
+
+For private play include the general directory on the client classpath and its map-runtime/upper-views.bin under the same path on the server classpath. Include the tower resource below for the dedicated six-story case. Build again when the map changes.
+
+On the doorway revision the scanner found 139 supported first-floor and 31 second-floor components. Five cross sector boundaries. Fourteen unconfirmed footprints remain opaque. The landing height is inferred from supporting walls and ground elevation. Verify unusual bridges, platforms and sloped interiors before enabling more areas. The fixture constructs all 91 level/sector pairs and checks cutaways, a continuous seam and address rebasing. The private visual sample covers Lumbridge (135,661,1 and 137,665,2) and Varrock (143–144,528,1). Direct placements test the destination renderer independently of stair routing. Check live stair interactions separately. The regular lower world uses a retained 3×3 sector surface, bounded scene objects and local actor samples. A one-tile terrain edge closes diagonal cuts. Covered actors stay excluded.
+
+## Earlier tower build (BSK8, packet 169 version 7)
+
+
+The owner approved the entrance pilot. Rebuild the observer and server together for wider coverage. That build used staged actions 10 and 11. Normal clients continue using 6 and 7. Earlier numbered checkpoints below describe their original builds.
 
 The detached writer verifies all five neighbors on the mapped sides. It handles the version 1 sector at (1,8), resolves water overlays using the ground renderer and checks three sub-tile positions per face against ground elevations. The six pages supply 96 × 144 vertices, or 95 × 143 tile intervals before coverage masking. X below zero is outside this map. The private package contains 21,308 faces and is 2,327,404 bytes. The terrain remains a bounded tower resource. It does not load arbitrary buildings.
 

@@ -1,0 +1,60 @@
+package orsc.graphics.three;
+
+import com.openrsc.client.entityhandling.EntityHandler;
+import com.openrsc.client.model.Sector;
+import java.lang.reflect.Method;
+import java.io.DataInputStream;
+import java.util.HashSet;
+
+/** Walk every supported page in the paired test world, plus a real sector seam. */
+public final class UpperWorldFixture {
+    private static void check(boolean value, String why) {
+        if (!value) throw new AssertionError(why);
+    }
+
+    public static void main(String[] args) throws Exception {
+        for (String name : new String[]{"loadDoorDefinitions", "loadElevationDefinitions", "loadTileDefinitions",
+                "loadGameObjectDefinitionsA", "loadGameObjectDefinitionsB"}) {
+            Method loader = EntityHandler.class.getDeclaredMethod(name);
+            loader.setAccessible(true);
+            loader.invoke(null);
+        }
+        UpperWorld atlas = UpperWorld.INSTANCE;
+        check(atlas != null, "missing atlas");
+        check(!UpperWorld.valid(135,661,0,1), "underneath first floor");
+        check(UpperWorld.valid(135,661,1,2), "exposed first floor");
+        check(!UpperWorld.valid(137,665,1,2), "covered by second floor");
+        check(UpperWorld.valid(132,664,0,2), "courtyard");
+        check(atlas.height(1,1,20)<0, "independent map");
+        check(atlas.height(1,143,528)>0 && atlas.height(1,143,528)==atlas.height(1,144,528), "seam height");
+        int marker = Integer.MIN_VALUE | 104 << 15 | 632;
+        LowerScenery layout = LowerScenery.decode(new int[]{marker, 0, 5184<<16},2);
+        check(layout != null && !layout.empty(0), "regional pages");
+        check(!layout.matches(LowerScenery.decode(new int[]{marker+8,0,5184<<16},2),0), "origin invalidation");
+        check(LowerScenery.decode(new int[]{marker,5184<<16},1)==null, "out of range story");
+        orsc.Config.F_CACHE_DIR = java.nio.file.Paths.get("Client_Base","Cache").toAbsolutePath().toString();
+        World world = new World(null,null,false);
+        Method build = World.class.getDeclaredMethod("prepareLower",BuildingSkin.Page.class);
+        build.setAccessible(true);
+        HashSet<Integer> seen = new HashSet<>();
+        try (DataInputStream file = new DataInputStream(UpperWorld.class.getResourceAsStream("/map-runtime/upper-views.bin"))) {
+            file.readFully(new byte[68]);
+            int count = file.readInt();
+            for (int i=0;i<count;i++) {
+                int l=file.readUnsignedByte(), x=file.readUnsignedShort(), z=file.readUnsignedShort(), h=file.readUnsignedShort();
+                int sx=x/48, sz=z/48;
+                if (h==0 || !seen.add(l<<16 | sx<<8 | sz)) continue;
+                BuildingSkin tag = new BuildingSkin(atlas.revision,sx,sz,2);
+                tag.general = true;
+                BuildingSkin.Page page = new BuildingSkin.Page(Sector.blankLoaded(),tag,l,48,48,new boolean[2304]);
+                world.lowerFocus(x,z);
+                BuildingSkin.Page prepared = (BuildingSkin.Page)build.invoke(world,page);
+                check(prepared != null && prepared.skin.ground==h, "landing "+x+","+z);
+                check(prepared == build.invoke(world,page), "retained floor");
+                check(world.lowerPresentation(prepared,l) != null, "no mesh");
+            }
+        }
+        check(seen.size()>=66,"coverage");
+        System.out.println("Passed "+seen.size()+" level/sector combinations");
+    }
+}

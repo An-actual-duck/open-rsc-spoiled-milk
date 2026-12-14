@@ -272,7 +272,19 @@ public final class GameStateUpdater {
 		int context, sceneryTick, sampleTick, moveSequence;
 		int[] scenery;
 		final int[] work = new int[LowerViewStruct.MAX_SCENERY];
-		int used;
+		int used, left, north;
+		boolean regional;
+
+		void begin(int x, int y) {
+			used = 0;
+			regional = !(x >= 2 && x <= 42 && y >= 432 && y <= 476);
+			if (!regional) return;
+			left = Math.max(0, (x & ~7) - 32);
+			north = Math.max(0, (y & ~7) - 32);
+			// Negative first word identifies the local origin. Positive entries
+			// follow in story, row, column order after sorting.
+			work[used++] = Integer.MIN_VALUE | left << 15 | north;
+		}
 
 		// The next writable tick publishes a fresh snapshot, never a backlog
 		// of moves. Null scenery forces a full replacement, even if empty.
@@ -288,7 +300,9 @@ public final class GameStateUpdater {
 			com.openrsc.server.model.world.coordinate.WorldCoordinate point = object.getWorldLocation().getCoordinate();
 			// One ground rectangle followed by four upper pages. The address
 			// fits in 15 bits, preserving positive sort order and the full model ID.
-			int address = point.getLevel() == 0
+			int address = regional
+				? (point.getLevel()*72 + point.getY()-north)*72 + point.getX()-left
+				: point.getLevel() == 0
 				? (point.getY() - 384) * 96 + point.getX()
 				: 96 * 144 + (point.getLevel() - 1) * 2304 + (point.getY() - 432) * 48 + point.getX();
 			work[used++] = (address << 16) | (direction << 13) | id;
@@ -347,7 +361,7 @@ public final class GameStateUpdater {
 				}
 				LowerViewStruct.Actor step = new LowerViewStruct.Actor();
 				step.key = key;
-				if (lowerActorVisible(viewer, mob) && viewer.getWorld().getRegionManager().towerStepVisible(viewer, mob))
+				if (lowerActorVisible(viewer, mob) && viewer.getWorld().getRegionManager().lowerStepVisible(viewer, mob))
 					lowerPosition(step, mob);
 				else state.keys.remove(mob); // Zero duration withdraws the key without sending hidden coordinates.
 				delta.actors.add(step);
@@ -370,13 +384,15 @@ public final class GameStateUpdater {
 			return;
 		}
 		LowerState prior = viewer.getAttribute(LOWER_STATE, null);
-		// A short teleport can keep the existing scene sequence. Remember that
-		// the client needs a replacement or withdrawal when the move settles.
-		if (viewer.isTeleporting() || !viewer.getChannel().isWritable()) {
+		// Normal updates have established the destination context. Waiting for
+		// isTeleporting to clear would leave the first frame without scenery.
+		LayeredProtocolSceneScope scope = viewer.getAttribute(LAYERED_SCENE_CONTEXT_SCOPE_ATTRIBUTE, null);
+		if (scope == null || scope.level != level || !scope.worldSpace.equals(location.getWorldSpace().getValue())
+				|| !viewer.getChannel().isWritable()) {
 			if (prior != null) prior.suspend();
 			return;
 		}
-		boolean observing = viewer.getWorld().getRegionManager().canObserveTower(location);
+		boolean observing = viewer.getWorld().getRegionManager().canObserveLowerWorld(location);
 		if (!observing && prior == null) return;
 		final int context = requireLayeredSceneContextSequence(viewer);
 		if (!observing && prior.context != context) {
@@ -400,8 +416,8 @@ public final class GameStateUpdater {
 		final LowerState state = prior == null ? new LowerState() : prior;
 		final java.util.IdentityHashMap<Mob, Integer> present = new java.util.IdentityHashMap<>();
 		final java.util.IdentityHashMap<Mob, LowerViewStruct.Actor> visuals = new java.util.IdentityHashMap<>();
-		state.used = 0;
-		viewer.getWorld().getRegionManager().visitTowerStreet(viewer, entity -> {
+		state.begin(location.getCoordinate().getX(), location.getCoordinate().getY());
+		viewer.getWorld().getRegionManager().visitLowerWorld(viewer, entity -> {
 			if (entity instanceof GameObject) {
 				state.addScenery((GameObject)entity);
 				return;
@@ -527,6 +543,7 @@ public final class GameStateUpdater {
 			storeStaticSceneScanKey(player, packetVisibility);
 		}
 		recordUpdateGroundItems(() -> groundItemsChanged[0] = updateGroundItems(player, visibleGroundItems));
+		if (LOWER_PILOT) updateLowerView(player);
 		sendAtomicSceneActivationFenceIfNeeded(player);
 		sendSceneBaselineIfEnabled(
 			player,
@@ -536,7 +553,6 @@ public final class GameStateUpdater {
 			staticPresentation);
 		recordUpdateTimeouts(() -> updateTimeouts(player));
 		sendWorldTimeIfNeeded(player);
-		if (LOWER_PILOT) updateLowerView(player);
 	}
 
     /** Detached browser login preparation: terrain/static packets only, never actors or timers. */

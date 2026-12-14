@@ -93,7 +93,7 @@ final class LowerView {
     }
 
     void read(RSBuffer_Bits wire, int end, LayeredSceneContextState scene, long nanos) {
-        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 16 || wire.getUnsignedByte() != 7) return;
+        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 16 || wire.getUnsignedByte() != 8) return;
         int sequence = wire.get32(), time = wire.get32(), duration = wire.getShort();
         int floor = wire.getUnsignedByte();
         if (duration == 0) {
@@ -274,6 +274,7 @@ final class LowerView {
     }
 
     private static boolean validTile(int x, int z, int story, int floor) {
+        if (orsc.graphics.three.UpperWorld.valid(x,z,story,floor)) return true;
         if (story >= floor || x >= 95 || z < 384 || z >= 527) return false;
         if (x >= 48 || z < 432 || z >= 477) return story == 0;
         return z < 475 || (story == 0 && x >= 11 && x <= 33);

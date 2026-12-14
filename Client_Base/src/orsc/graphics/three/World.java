@@ -446,6 +446,10 @@ public final class World {
             if (!(sector instanceof BuildingSkin.Page)) continue;
             BuildingSkin.Page page = (BuildingSkin.Page)sector;
             if (page.level == 0) return false;
+            if (page.skin.general) {
+                int overlay = getTileDecorationID(sectors,x,z);
+                return activeLower != null && (overlay == 0 || overlay == 8);
+            }
             int u = x - page.dx, v = z - page.dz;
             if (u >= 0 && u < SECTION_SIZE && v >= 0 && v < SECTION_SIZE)
                 return page.holes[u * SECTION_SIZE + v];
@@ -468,7 +472,11 @@ public final class World {
         for (Sector sector : sectors)
             if (sector instanceof BuildingSkin.Page && ((BuildingSkin.Page)sector).level == level) {
                 BuildingSkin skin = ((BuildingSkin.Page)sector).skin;
-                return skin.datum(level) - (story == 0 ? skin.streetHeight(x, z) : skin.datum(story));
+                if (skin.general) {
+                    if (activeLower == null) return 0;
+                    skin = activeLower.skin;
+                }
+                return skin.datum(level) - skin.heightAt(story,x,z);
             }
         return 0;
     }
@@ -4128,7 +4136,7 @@ public final class World {
 			prepareRenderer3DWorldChunkMesh(product, requireTerrain);
 		if (chunk != null) {
 			chunks.add(chunk);
-			if (requireTerrain && product.wallInput != null && product.wallInput.lower != null) {
+			if (requireTerrain && product.wallInput != null && product.wallInput.lower != null && !product.wallInput.lower.skin.general) {
 				chunks.add(lowerPresentation(product.wallInput.lower, plane));
 			}
 		}
@@ -4137,7 +4145,115 @@ public final class World {
 	// A single pilot sector can be present in nine overlapping prediction windows.
 	// Own its cutaways here, independently of window products and gameplay state.
 	private final Object lowerMeshLock = new Object();
-	private BuildingSkin retainedSkin;
+    private int focusX, focusZ;
+    private BuildingSkin.Page activeLower, regionPage;
+    private Renderer3DWorldChunkFrame regionBase, regionOutput;
+
+    public void lowerFocus(int x, int z) {
+        focusX = x;
+        focusZ = z;
+    }
+
+    // Logical floor height belongs to the connected landing, not the sector.
+    // Neighboring structures can have different foundations in the same scene.
+    private BuildingSkin.Page prepareLower(BuildingSkin.Page tag) {
+        UpperWorld atlas = UpperWorld.INSTANCE;
+        int height = atlas.height(tag.level,focusX,focusZ);
+        if (height <= 0) return activeLower = null;
+        int sx = focusX/48, sz = focusZ/48;
+        BuildingSkin skin = activeLower == null ? null : activeLower.skin;
+        // Keep the existing 3x3 landscape across nearby sector crossings.
+        // Its apron must still contain the entire 72-tile scenery window.
+        if (skin != null && Math.abs(focusX-skin.sectorX*48-24)<=30
+                && Math.abs(focusZ-skin.sectorZ*48-24)<=30 && skin.ground==height && activeLower.level==tag.level) {
+            sx = skin.sectorX;
+            sz = skin.sectorZ;
+        }
+        int dx = tag.dx + (sx-tag.skin.sectorX)*48;
+        int dz = tag.dz + (sz-tag.skin.sectorZ)*48;
+        if (skin == null || skin.sectorX != sx || skin.sectorZ != sz || activeLower.level != tag.level
+                || skin.ground != height) {
+            skin = new BuildingSkin(atlas.revision,sx,sz,2);
+            skin.general = true;
+            skin.ground = height;
+            skin.street = new int[144*144];
+            for (int story=0; story<tag.level; story++) addLowerStory(skin,story,tag.level);
+        } else if (activeLower.dx == dx && activeLower.dz == dz) return activeLower;
+        return activeLower = new BuildingSkin.Page(tag,skin,tag.level,dx,dz,tag.holes);
+    }
+
+    // A diagonal wall slices a tile. Keep just the terrain skirt at the
+    // footprint boundary. Actors and scenery use the strict column test.
+    private static boolean touchesOpen(boolean[][] open, int x, int z) {
+        for (int i = Math.max(0,x-1); i<=Math.min(143,x+1); i++)
+            for (int j = Math.max(0,z-1); j<=Math.min(143,z+1); j++)
+                if (open[i][j]) return true;
+        return false;
+    }
+
+    private void addLowerStory(BuildingSkin skin, int story, int level) {
+        UpperWorld atlas = UpperWorld.INSTANCE;
+        int ox = (skin.sectorX-1)*48, oz = (skin.sectorZ-1)*48;
+        Sector[] window = atlas.window(story,skin.sectorX,skin.sectorZ);
+        if (story == 0) applyBridgeDecorations(window);
+        TerrainModelInputSource source = new TerrainModelInputSource(window);
+        int[][] base = story == 0 ? null : new int[144][144];
+        boolean[][] open = new boolean[144][144];
+        for (int x=0; x<144; x++) for (int z=0; z<144; z++) {
+            // Exterior walls can sit on the empty side of the floor boundary.
+            open[x][z] = story == 0 ? atlas.visible(ox+x,oz+z,story,level)
+                : atlas.height(2,ox+x,oz+z)==0;
+            if (story == 0) {
+                skin.street[z*144+x] = source.tileElevation(x,z);
+                continue;
+            }
+            int y = atlas.height(story,ox+x,oz+z);
+            if (y <= 0) continue;
+            base[x][z] = y;
+            if (x<143) base[x+1][z] = y;
+            if (z<143) base[x][z+1] = y;
+            if (x<143 && z<143) base[x+1][z+1] = y;
+            if (!open[x][z]) continue;
+            int overlay = source.tileDecorationID(x,z);
+            if (overlay <= 0 || overlay == 250 || overlay == 8) continue;
+            int color = EntityHandler.getTileDef(overlay-1).getColour();
+            int a = (x-48)*128, b = (z-48)*128;
+            skin.faces.add(new BuildingSkin.Face(story,level,Renderer3DMaterialFamily.TERRAIN,Scene.TRANSPARENT,color,
+                new int[]{a+128,-y,b, a,-y,b, a,-y,b+128, a+128,-y,b+128},0,1));
+        }
+        if (story == 0) {
+            TerrainModelInput input = buildTerrainModelInput(0,skin.sectorX,skin.sectorZ,window);
+            WorldGpuChunkMeshBuilder sink = new WorldGpuChunkMeshBuilder(0,skin.sectorX,skin.sectorZ,0,0,false);
+            sink.landscape = skin;
+            sink.landscapeThrough = level;
+            for (TerrainTileFaceInput tile : input.tileFaces)
+                if (touchesOpen(open,tile.x,tile.z)) addTerrainTileGpuFaces(sink,input,tile,-6144,-6144);
+        }
+        for (WallSegmentInput segment : buildWallModelInput(window,base).segments) {
+            int[] v = segment.vertexCoords;
+            int x = Math.min(v[0],v[6])/128, z = Math.min(v[2],v[8])/128;
+            if (base != null && (base[v[0]/128][v[2]/128]<=0 || base[v[6]/128][v[8]/128]<=0)) continue;
+            if (!open[x][z] && !(segment.kind >= WallSegmentInput.DIAGONAL_A && touchesOpen(open,x,z))
+                    && !(v[0]==v[6] && x>0 && open[x-1][z])
+                    && !(v[2]==v[8] && z>0 && open[x][z-1])) continue;
+            skin.faces.add(new BuildingSkin.Face(story,level,Renderer3DMaterialFamily.WALL,
+                segment.frontTexture,segment.backTexture,offsetCoords(-6144,-6144,v),
+                WallTextureMapping.start(segment.textureBottom,segment.textureTop,segment.textureHeight),
+                WallTextureMapping.scale(segment.textureBottom,segment.textureTop,segment.textureHeight)));
+        }
+        for (RoofFaceInput face : buildRoofModelInput(window,base).faces) {
+            int[] v = face.vertexCoords;
+            int x = 0, z = 0;
+            for (int i=0;i<v.length;i+=3) { x += v[i]; z += v[i+2]; }
+            x = x/(v.length/3)/128;
+            z = z/(v.length/3)/128;
+            if (x>=0 && z>=0 && x<144 && z<144 && open[x][z] && (story == 0 || atlas.height(story,ox+x,oz+z)>0))
+                skin.faces.add(new BuildingSkin.Face(story,level,Renderer3DMaterialFamily.ROOF,
+                    face.texture,Scene.TRANSPARENT,offsetCoords(-6144,-6144,v),0,1));
+        }
+    }
+
+    private BuildingSkin retainedSkin;
 	private Renderer3DWorldChunkFrame.ChunkMesh[] lowerMeshes;
 	private Renderer3DWorldChunkFrame.ChunkMesh[][] lowerScenery;
 	private LowerScenery[] lowerLayouts;
@@ -4155,7 +4271,22 @@ public final class World {
 				break;
 			}
 		}
-		if (page == null || page.level == 0 || layout == null) {
+		if (page != null && page.skin.general && !frame.getChunks().isEmpty()) {
+            page = prepareLower(page);
+            if (page == null) return frame;
+            if (frame != regionBase || page != regionPage) {
+                List<Renderer3DWorldChunkFrame.ChunkMesh> chunks = new ArrayList<>(frame.getChunks());
+                chunks.add(lowerPresentation(page,chunks.get(0).getPlane()));
+                regionOutput = Renderer3DWorldChunkFrame.fromChunks(chunks);
+                regionBase = frame;
+                regionPage = page;
+            }
+            frame = regionOutput;
+        } else {
+            activeLower = regionPage = null;
+            regionBase = regionOutput = null;
+        }
+        if (page == null || page.level == 0 || layout == null || layout.regional() != page.skin.general) {
 			lastLowerInput = lastLowerOutput = null;
 			return frame;
 		}
@@ -4213,7 +4344,7 @@ public final class World {
 				// Close oblique sight lines at the column boundary without adding
 				// hidden rooms, collision or interactive scenery to this floor.
 				int shade = GenUtil.colorToResource(56, 48, 40);
-				BuildingSkin.openingEdges(page.holes, skin.rise, xyz ->
+				if (!skin.general) BuildingSkin.openingEdges(page.holes, skin.rise, xyz ->
 					builder.addFace(Renderer3DModelKind.WALL, Renderer3DMaterialFamily.WALL,
 						Scene.TRANSPARENT, shade, xyz, null));
 				mesh = builder.build().toRenderer3DWorldChunkMesh();
@@ -4231,7 +4362,7 @@ public final class World {
 			return null;
 		}
 		BuildingSkin.Page page = product.wallInput == null ? null : product.wallInput.lower;
-		int lowerY = page == null ? Integer.MIN_VALUE : page.skin.datum(page.level);
+		int lowerY = page == null ? Integer.MIN_VALUE : page.skin.general ? 4096 : page.skin.datum(page.level);
 		PreparedRendererChunkKey key = new PreparedRendererChunkKey(
 			product.gpuChunkMesh, lowerY,
 			includeTerrainGrid);
@@ -5518,7 +5649,7 @@ public final class World {
 				result.voidTiles = new java.util.BitSet(LOCAL_TILE_COUNT * LOCAL_TILE_COUNT);
 				for (int u = 0; u < LOCAL_FACE_TILE_COUNT; u++)
 					for (int v = 0; v < LOCAL_FACE_TILE_COUNT; v++)
-						if (source.tileDecorationID(u, v) == 8) result.voidTiles.set(u * LOCAL_TILE_COUNT + v);
+						if (source.tileDecorationID(u, v) == 8 || (page.skin.general && source.tileDecorationID(u,v)==0)) result.voidTiles.set(u * LOCAL_TILE_COUNT + v);
 				result.x = page.dx;
 				result.z = page.dz;
 				break;

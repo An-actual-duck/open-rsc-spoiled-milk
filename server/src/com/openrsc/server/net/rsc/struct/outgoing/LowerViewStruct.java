@@ -8,7 +8,7 @@ import java.util.List;
 /** Complete, bounded visual sample. No target, account or interaction identifiers. */
 public final class LowerViewStruct extends AbstractStruct<OpcodeOut> {
     public static final int LIMIT = 32;
-    public static final int VERSION = 7;
+    public static final int VERSION = 8;
     public static final int MAX_SCENERY = 640;
     // Null retains the last complete approach. An empty array clears it.
     public int[] scenery;

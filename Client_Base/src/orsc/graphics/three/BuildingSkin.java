@@ -13,6 +13,7 @@ final class BuildingSkin {
     private static final BuildingSkin INSTALLED = readResource();
     final int sectorX, sectorZ, top;
     int ground, rise;
+    boolean general;
     final String revision;
     final boolean[] cover = new boolean[SIDE * SIDE];
     final List<Face> faces = new ArrayList<>();
@@ -21,21 +22,28 @@ final class BuildingSkin {
     // on the three available sides, leaving a vertex for interpolation.
     static final int WIDTH = SIDE * 2, HEIGHT = SIDE * 3;
     static final int FIRST_Y = 384;
-    final int[] street = new int[WIDTH * HEIGHT];
+    int[] street = new int[WIDTH * HEIGHT];
+
+    int heightAt(int story, int x, int z) {
+        if (story == 0) return streetHeight(x,z);
+        return general ? UpperWorld.INSTANCE.height(story,x>>7,z>>7) : datum(story);
+    }
 
     int streetHeight(int x, int z) {
-        int u = (x >> 7) - sectorX * SIDE, v = (z >> 7) - FIRST_Y;
-        if (u < 0 || u >= WIDTH - 1 || v < 0 || v >= HEIGHT - 1) return ground;
-        int index = v * WIDTH + u, fx = x & 127, fz = z & 127;
+        int stride = general ? HEIGHT : WIDTH;
+        int u = (x >> 7) - (sectorX - (general ? 1 : 0)) * SIDE;
+        int v = (z >> 7) - (general ? (sectorZ-1)*SIDE : FIRST_Y);
+        if (u < 0 || u >= stride - 1 || v < 0 || v >= HEIGHT - 1) return ground;
+        int index = v * stride + u, fx = x & 127, fz = z & 127;
         int step = 1;
         if (fx + fz > 128) {
-            index += WIDTH + 1;
+            index += stride + 1;
             step = -1;
             fx = 128 - fx;
             fz = 128 - fz;
         }
         int h = street[index];
-        return h + (street[index + step] - h) * fx / 128 + (street[index + step * WIDTH] - h) * fz / 128;
+        return h + (street[index + step] - h) * fx / 128 + (street[index + step * stride] - h) * fz / 128;
     }
 
     static final class Face {
@@ -190,6 +198,16 @@ final class BuildingSkin {
 
     // Tag the detached window only. The source snapshot and collision tiles stay unchanged.
     static void attach(Sector[] window, NativeLayeredTerrainSnapshot snapshot, int x, int z) {
+        UpperWorld atlas = UpperWorld.INSTANCE;
+        int sx = Math.floorDiv(x+72,48), sz = Math.floorDiv(z+72,48);
+        if (atlas != null && snapshot.getLevel() >= 1 && snapshot.getLevel() <= 2
+                && "global".equals(snapshot.getWorldSpace()) && atlas.revision.equals(snapshot.getManifestSha256())
+                && atlas.supportedSector(snapshot) && window[4] != null) {
+            BuildingSkin tag = new BuildingSkin(atlas.revision,sx,sz,2);
+            tag.general = true;
+            window[4] = new Page(window[4],tag,snapshot.getLevel(),sx*48-x,sz*48-z,new boolean[2304]);
+            return;
+        }
         BuildingSkin skin = INSTALLED;
         if (skin == null || !skin.revision.equals(snapshot.getManifestSha256())
                 || !"global".equals(snapshot.getWorldSpace()) || snapshot.getLevel() < 0
