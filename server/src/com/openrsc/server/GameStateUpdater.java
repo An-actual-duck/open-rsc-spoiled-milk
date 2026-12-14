@@ -274,9 +274,12 @@ public final class GameStateUpdater {
 		final int[] work = new int[LowerViewStruct.MAX_SCENERY];
 		int used, left, north;
 		boolean regional;
+		final long[] ranked = new long[LowerViewStruct.MAX_SCENERY-1];
+		int rankedSize;
 
 		void begin(int x, int y) {
 			used = 0;
+			rankedSize = 0;
 			regional = !(x >= 2 && x <= 42 && y >= 432 && y <= 476);
 			if (!regional) return;
 			left = Math.max(0, (x & ~7) - 32);
@@ -305,10 +308,39 @@ public final class GameStateUpdater {
 				: point.getLevel() == 0
 				? (point.getY() - 384) * 96 + point.getX()
 				: 96 * 144 + (point.getLevel() - 1) * 2304 + (point.getY() - 432) * 48 + point.getX();
-			work[used++] = (address << 16) | (direction << 13) | id;
+			int word = (address << 16) | (direction << 13) | id;
+			if (regional) offerRegional(word);
+			else work[used++] = word;
+		}
+
+		// Keep a bounded max heap. The snapped centre stays fixed between
+		// scenery updates, and equal distances have a stable wire-order tie.
+		void offerRegional(int word) {
+			int address = word >>> 16;
+			int x = 2*(address%72)-71, y = 2*(address/72%72)-71;
+			long key = ((long)(x*x+y*y)<<32) | word;
+			if (rankedSize < ranked.length) {
+				int i = rankedSize++;
+				while (i > 0 && ranked[(i-1)/2] < key) {
+					ranked[i] = ranked[(i-1)/2];
+					i = (i-1)/2;
+				}
+				ranked[i] = key;
+			} else if (key < ranked[0]) {
+				int i = 0;
+				while (2*i+1 < rankedSize) {
+					int child = 2*i+1;
+					if (child+1 < rankedSize && ranked[child+1] > ranked[child]) child++;
+					if (ranked[child] <= key) break;
+					ranked[i] = ranked[child];
+					i = child;
+				}
+				ranked[i] = key;
+			}
 		}
 
 		void prepareScenery(LowerViewStruct sample) {
+			for (int i=0; i<rankedSize; i++) work[used++] = (int)ranked[i];
 			java.util.Arrays.sort(work, 0, used);
 			if (scenery != null && context == sample.context && scenery.length == used
 					&& (used == 0 || ((sample.tick - sceneryTick) & Integer.MAX_VALUE) < 16)) {

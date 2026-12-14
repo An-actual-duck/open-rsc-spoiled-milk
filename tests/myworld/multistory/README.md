@@ -1,6 +1,6 @@
 # Upper-world rendering
 
-## General private build (UPV1, packet 169 version 8)
+## General private build (UPV1, UPT2, packet 169 version 8)
 
 Use a matched server and client with the private lower-view flag. Browser and desktop request staged actions 12 and 13. Standard clients use 6 and 7. The tower keeps its BSK8 geometry. The map-wide index uses the same manifest as the server and client. The compressed terrain companion belongs only on the client. No additional terrain or gameplay interactions are registered on the active plane.
 
@@ -19,7 +19,24 @@ java -Xmx1g -Djava.awt.headless=true -Dspoiledmilk.lowerViewPilot=true -cp "$gen
 
 For private play include the general directory on the client classpath and its map-runtime/upper-views.bin under the same path on the server classpath. Include the tower resource below for the dedicated six-story case. Build again when the map changes.
 
-On the doorway revision the scanner found 139 supported first-floor and 31 second-floor components. Five cross sector boundaries. Fourteen unconfirmed footprints remain opaque. The landing height is inferred from supporting walls and ground elevation. Verify unusual bridges, platforms and sloped interiors before enabling more areas. The fixture constructs all 91 level/sector pairs and checks cutaways, a continuous seam and address rebasing. The private visual sample covers Lumbridge (135,661,1 and 137,665,2) and Varrock (143–144,528,1). Direct placements test the destination renderer independently of stair routing. Check live stair interactions separately. The regular lower world uses a retained 3×3 sector surface, bounded scene objects and local actor samples. A one-tile terrain edge closes diagonal cuts. Covered actors stay excluded.
+On the doorway revision 144 first-floor and 36 second-floor components are supported. Five cross sector boundaries. The mesh fixture exercises all 94 level/sector pairs in 69 sectors. Run the visibility and density fixture from the same shell after building the server.
+
+```sh
+cp="$general:$general/test:server/core.jar:server/lib/*"
+javac -proc:none -cp "$cp" -d "$general/test" tests/myworld/multistory/LowerSceneryFixture.java
+java -cp "$cp" com.openrsc.server.model.world.region.LowerSceneryFixture
+```
+
+### Special locations
+
+- Zanaris uses its own signed level 10. See `ZanarisLocation` and the exit in `Ladders`. Never project the swamp into it.
+- The staff room uses packed Y 1639–1643, corresponding to (64–80, 695–699, 1) above Al Kharid. It has effective support walls but belongs to a separate space per `Point.inModRoom()`. Suppress lower subscriptions and presentation there.
+- The two disconnected patches near (1,6) and (23,41) have authored elevation 110 above blank terrain and no linked placements. Their purpose is unconfirmed. The isolated battlement at (594,547,1) has no entrance. Keep these three footprints opaque pending evidence.
+- For the remaining cases, match up/down ladders even when the ladder occupies a cut-out, and check diagonal or slightly offset support walls. Examples include Flynn’s shop, Thormac’s tower, the Guthix altar room, the village at (458,755) and the paired castle towers at (583,664) and (595,664).
+- Gnome platforms use repeated models across stories. Use native model vertex differences for the deck height. The agility swing joins (693,506,2) to (685,508,2) per `GnomeAgilityCourse`. The UPT2 companion contains a terrain-only mask for open decks, including the wooden section of that course. Actors and scenery remain subject to strict coverage. Ship the matching reader and regenerated companion together.
+- When the 72×72 region exceeds its 639 scenery entries plus origin word, keep the nearest objects to its snapped centre, breaking ties by packed entry. The density fixture checks both traversal orders, both levels and a subsequent small sample.
+
+The private visual sample covers Lumbridge (135,661,1 and 137,665,2) and Varrock (143–144,528,1). Direct placements test the destination renderer independently of stair routing. Check live stair interactions separately. The regular lower world uses a retained 3×3 sector surface, bounded scene objects and local actor samples. A one-tile terrain edge closes diagonal cuts. Covered actors stay excluded.
 
 ## Earlier tower build (BSK8, packet 169 version 7)
 

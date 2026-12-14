@@ -15,6 +15,7 @@ import java.util.Map;
 public final class UpperWorld {
     static final UpperWorld INSTANCE = Boolean.getBoolean("spoiledmilk.lowerViewPilot") ? load() : null;
     final String revision;
+    private final Map<Integer, java.util.BitSet> decks = new HashMap<>();
     private final Map<Integer, byte[]> data = new HashMap<>();
     private final Map<Integer, short[]> pages = new HashMap<>();
 
@@ -46,6 +47,14 @@ public final class UpperWorld {
                 byte[] expected = new byte[32];
                 pages.readFully(expected);
                 if (!MessageDigest.isEqual(expected,digest.digest())) throw new IOException("atlas mismatch");
+                if (pages.readInt() != 0x55505432) throw new IOException("terrain version");
+                int decks = pages.readInt();
+                if (decks < 0 || decks > n) throw new IOException("deck count");
+                for (int i=0; i<decks; i++) {
+                    int l = pages.readUnsignedByte(), x = pages.readUnsignedShort(), z = pages.readUnsignedShort();
+                    if (result.height(l,x,z) <= 0) throw new IOException("orphan deck");
+                    result.decks.computeIfAbsent(key(l,x,z), k -> new java.util.BitSet(2304)).set(x%48*48+z%48);
+                }
                 for (int l; (l = pages.read()) >= 0;) {
                     int sx = pages.readUnsignedShort(), sz = pages.readUnsignedShort();
                     int stride = pages.readUnsignedByte();
@@ -92,6 +101,17 @@ public final class UpperWorld {
     boolean visible(int x, int z, int story, int level) {
         for (int l = level; l > story; l--) if (height(l,x,z) != 0) return false;
         return story == 0 || height(story,x,z) > 0;
+    }
+
+    boolean groundVisible(int x, int z, int level) {
+        for (int l=level; l>0; l--) {
+            int h = height(l,x,z);
+            if (h == 0) continue;
+            if (h < 0) return false;
+            java.util.BitSet mask = decks.get(key(l,x,z));
+            if (mask == null || !mask.get(x%48*48 + z%48)) return false;
+        }
+        return true;
     }
 
     Sector[] window(int story, int sx, int sz) {

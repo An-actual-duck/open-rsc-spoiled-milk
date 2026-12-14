@@ -26,6 +26,13 @@ public final class UpperWorldFixture {
         check(!UpperWorld.valid(137,665,1,2), "covered by second floor");
         check(UpperWorld.valid(132,664,0,2), "courtyard");
         check(atlas.height(1,1,20)<0, "independent map");
+        check(atlas.height(1,75,697)<0 && atlas.height(1,594,547)<0, "staff room and isolated battlement");
+        check(atlas.height(1,636,692)>0 && atlas.height(1,653,696)>0, "village decks");
+        check(atlas.groundVisible(653,696,1) && !UpperWorld.valid(653,696,0,1), "terrain only below deck");
+        check(atlas.groundVisible(692,505,2) && !UpperWorld.valid(692,505,0,2), "mixed wooden deck");
+        check(!atlas.groundVisible(135,661,1), "indoors");
+        check(atlas.height(2,685,508)==atlas.height(2,693,506) && atlas.height(2,685,508)>0, "agility swing");
+        check(atlas.height(2,703,440)==atlas.height(2,703,461) && atlas.height(2,703,440)>0, "Grand Tree spans");
         check(atlas.height(1,143,528)>0 && atlas.height(1,143,528)==atlas.height(1,144,528), "seam height");
         int marker = Integer.MIN_VALUE | 104 << 15 | 632;
         LowerScenery layout = LowerScenery.decode(new int[]{marker, 0, 5184<<16},2);
