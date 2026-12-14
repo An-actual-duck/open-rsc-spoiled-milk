@@ -152,3 +152,16 @@ Across 32 tiles the old upstairs view had 11 changes of at least 128 units (larg
 Firefox follow-up in output/tests/browser-gameplay-spike/tower-live-02 tracks the guest's blue shirt in walk-level1.txt and walk-level5.txt. The guest walked X 22 to 30 and back while the observer was staged separately on each level at (22,472). Zoom out on level 5 to see the street. The topcast images show Acid Drop fired at the giant. The walk-stair-close, walk-stair-hidden and walk-stair-restored captures show the guest in the level 4 opening, walking under cover and restored by fixture positioning. These checks do not prove a continuous climb.
 
 Keep the test player's HITS level within normal bounds. An artificial 500 HP on the combat guest triggered an out-of-range experience lookup in its classic HUD after gaining XP. Repeat with 70 HP (walkconfirm logs) for normal combat and stairwell tests.
+
+## Full tower traversal and GPU residency
+
+Use the reviewed double-door fixture. Record a line every 400 ms containing epoch seconds, compact observer status JSON (online, x, y, level), then the street guest's WorldCoordinate. Start at (22,478,0), keep the guest walking between (13,478,0) and (31,478,0), and use the normal client actions below.
+
+1. Enter at (22,474), open the wall at (6,469), and climb (6,472).
+2. Open (38,469) and climb (37,472). Return through the upper door and cross to (6,472). Split the long walk on level 2 if it reaches the existing path length limit.
+3. Climb to 3, open (38,469), take (37,472) to 4 and go through (38,469). Cross both double doors at (37,453) and (6,453). Climb (6,472) to 5.
+4. Descend and immediately climb back ten times. Reverse the complete route to the starting tile.
+
+Run `python3 tests/myworld/multistory/check-climb.py samples.log [frames.json]`. The optional browser diagnostic is an array of WebGL submission rows containing epoch ms, performance.now(), retained flag, width, height, calls, triangles, cumulative bytes, upload count and resident bytes. This checks traversal and guest positions independently of rendering. Inspect the pictures separately for visibility and clipping.
+
+In the private desktop renderer, record terrain and object storage signatures on allocation, buffer deletions and lowerPresentation builds. The six-floor test reached 275 requested buffers against 256 slots. Ordinary LRU discarded 19 street buffers totaling 42,075,360 bytes. With inactive animation buffers reclaimed first, the controlled rerun at (22,472) retained all 224 immutable signatures through ten complete additional 0–5–0 cycles. Five lower meshes were constructed. Animated geometry still updates. Do not equate the controlled positioning test with walking the route. Local logs are under multistory-tower/stairs02 (baseline-client.log and retained2-client.log).
