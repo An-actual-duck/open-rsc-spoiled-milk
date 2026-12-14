@@ -16,6 +16,16 @@ public final class GameInterfaceSettings {
 	private static TextSize textSize = TextSize.STANDARD;
 	private static boolean chatBackground;
 	private static boolean dialogueAutoClose;
+	private static final String HIDE_UPPER_FLOORS_KEY = "hide_upper_floors";
+	private static boolean hideUpperFloors = true;
+
+	public static boolean upperFloorsHidden() {
+		return hideUpperFloors;
+	}
+
+	static void toggleUpperFloors() {
+		hideUpperFloors = !hideUpperFloors;
+	}
 
 	private GameInterfaceSettings() {
 	}
@@ -100,6 +110,7 @@ public final class GameInterfaceSettings {
 	}
 
 	static void loadFromClientSettings(Properties properties) {
+		hideUpperFloors = !"false".equalsIgnoreCase(properties.getProperty(HIDE_UPPER_FLOORS_KEY));
 		chatBackground = Boolean.parseBoolean(properties.getProperty(CHAT_BACKGROUND_KEY));
 		dialogueAutoClose = Boolean.parseBoolean(properties.getProperty(DIALOGUE_AUTO_CLOSE_KEY));
 		size = Size.fromSetting(properties.getProperty(UI_SIZE_KEY), Size.STANDARD);
@@ -117,6 +128,7 @@ public final class GameInterfaceSettings {
 	}
 
 	static void saveToClientSettings(Properties properties) {
+		properties.setProperty(HIDE_UPPER_FLOORS_KEY, Boolean.toString(hideUpperFloors));
 		properties.setProperty(CHAT_BACKGROUND_KEY, Boolean.toString(chatBackground));
 		properties.setProperty(DIALOGUE_AUTO_CLOSE_KEY, Boolean.toString(dialogueAutoClose));
 		properties.setProperty(UI_SIZE_KEY, Integer.toString(size.percent));

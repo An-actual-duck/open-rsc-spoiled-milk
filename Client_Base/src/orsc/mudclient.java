@@ -20349,6 +20349,10 @@ public final class mudclient implements Runnable {
 				GameInterfaceSettings.cycleTextSize();
 				this.applyGameInterfaceSettings();
 				break;
+			case HIDE_UPPER_FLOORS:
+				GameInterfaceSettings.toggleUpperFloors();
+				saveGameInterfaceSettings();
+				break;
 			case HIDE_ROOFS:
 				this.toggleRoofVisibilitySetting();
 				break;
