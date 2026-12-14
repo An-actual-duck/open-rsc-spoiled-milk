@@ -3904,15 +3904,37 @@ public class RegionManager {
 			location, gridDistance, maximumPackedCells, maximumLogicalKeys);
 	}
 
+	private volatile TowerOpenings towerOpenings;
+
 	// A projection for the private tower preview. Never insert these actors into ViewArea.
 	public void visitTowerStreet(Player observer, java.util.function.Consumer<Entity> visitor) {
 		WorldLocation eye = observer.getWorldLocation();
 		WorldCoordinate pos = eye.getCoordinate();
 		if (!isLayeredSpatialRuntimeAuthorityEnabled() || !"global".equals(eye.getWorldSpace().getValue())
 			|| pos.getLevel() < 1 || pos.getLevel() > 5 || pos.getX() < 2 || pos.getX() > 42
-			|| pos.getY() < 461 || pos.getY() > 476
-			|| !findNativeLayeredWorldPackage(eye).map(p -> p.getManifestSha256().equals(
-				"a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38")).orElse(false)) return;
+			|| pos.getY() < 432 || pos.getY() > 476) return;
+		NativeLayeredWorldPackage source = findNativeLayeredWorldPackage(eye).orElse(null);
+		if (source == null || !source.getManifestSha256().equals(
+				"a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38")) return;
+		TowerOpenings openings = towerOpenings;
+		if (openings == null || openings.source != source) towerOpenings = openings = new TowerOpenings(source);
+		for (WorldRegionWindow window : openings.windows(pos.getLevel())) {
+			for (Entity e : layeredSpatialEntityIndex.snapshot(window).getEntities()) {
+				if (e == observer || e.isRemoved()) continue;
+				WorldLocation location = e.getWorldLocation();
+				WorldCoordinate point = location.getCoordinate();
+				if (!eye.getWorldSpace().equals(location.getWorldSpace())
+						|| !openings.visible(pos.getLevel(), point.getX(), point.getY(), point.getLevel())) continue;
+				if (e instanceof GameObject) {
+					GameObject object = (GameObject)e;
+					// The active down-stair model already represents the same flight.
+					if (object.getType() == 0 && object.getID() != 43 && !object.isInvisibleTo(observer)) visitor.accept(e);
+				} else if ((e instanceof Player || e instanceof Npc || e instanceof GroundItem)
+						&& Math.abs(pos.getX() - point.getX()) <= 16 && Math.abs(pos.getY() - point.getY()) <= 22) {
+					visitor.accept(e);
+				}
+			}
+		}
 		WorldLocation street = WorldLocation.global(new WorldCoordinate(24, 484, 0));
 		for (Entity e : layeredSpatialEntityIndex.snapshot(WorldRegionWindow.around(street, 24)).getEntities()) {
 			if (!(e instanceof Player || e instanceof Npc || e instanceof GroundItem || e instanceof GameObject)

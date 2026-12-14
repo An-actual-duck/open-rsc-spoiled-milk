@@ -79,7 +79,7 @@ Firefox evidence in output/tests/browser-gameplay-spike/tower-live-02 includes s
 
 ## Live entrance activity
 
-Rebuild both sides. BSK7 includes the ground height samples needed for the approach. The private visual packet on 169 now uses version 2. It contains up to 32 appearances per kind, with transient actor keys, NPC types and item pictures. No local gameplay indices are allocated. The observer area remains restricted to the tower pilot. The new ground window is X 1–46, Y 475–494, narrowed to X 11–33 in rows 475 and 476 to exclude covered columns. The server also limits distance from the observer. Recheck upper coverage before changing the manifest gate.
+Rebuild both sides. BSK7 includes the ground height samples needed for the approach. The private visual packet on 169 now uses version 4. It contains up to 32 appearances per kind, with transient actor keys, NPC types and item pictures. No local gameplay indices are allocated. The observer area remains restricted to the tower pilot. The street window is X 1–46, Y 475–494, narrowed to X 11–33 in rows 475 and 476 to exclude covered columns. The server also limits distance from the observer. Recheck upper coverage before changing the manifest gate.
 
 ```sh
 javac -cp "$jar" -d "$out" tests/myworld/multistory/LowerViewFixture.java
@@ -95,4 +95,14 @@ BSK7 contains heights including the east edge and no baked scenery list. The ser
 
 For a disposable test stand at (22,472,1), zoom out and observe the tree south of the path. On the private server use World.replaceGameObject with stump 4 and the original direction, then World.delayedSpawnObject with the original location. This exercises the same world mutations as woodcutting without rolling a chop. Verify the stump offers no action upstairs. Repeat with the stump in place before login.
 
-In output/tests/multistory-tower/stairs01 see tree-history, tree-roles.log and tree-before.png, tree-cut.png and tree-after.png. The desktop trace shows section 9 rebuilding twice, one new static upload for the stump and no terrain uploads after warmup. Animated object uploads continued separately. Browser images in output/tests/browser-gameplay-spike/tower-live-02 include the same three filenames plus tree-login.png and tree-login-regrown.png from a fresh login with BSK7.
+In output/tests/multistory-tower/stairs01 see tree-history, tree-roles.log and tree-before.png, tree-cut.png and tree-after.png. The earlier desktop trace shows section 9 rebuilding twice, one new static upload for the stump and no terrain uploads after warmup. Animated object uploads continued separately. Browser images in output/tests/browser-gameplay-spike/tower-live-02 include the same three filenames plus tree-login.png and tree-login-regrown.png from a fresh login with BSK7.
+
+### Intermediate stories and stair openings
+
+Packet 169 version 4 carries a logical story per visual entry. Scenery packs X, row relative to 432, story, direction and object ID into 6/6/3/3/13 bits. The eight-tile cells now start at Y 432. Rebuild both endpoints together. The server indexes the nearest floor below an opening on the reviewed map. Ground stairs use overlay 8 even though the ground has no roof marker. The existing exterior pass still handles the south approach. The active down staircase supplies the flight model.
+
+Use two private clients. For levels 1 through 5 place the observer at (X,471,level) with X 6 on odd floors or 37 on even floors. Place the guest at (X+1,473,level-1). Confirm the guest is visible through the stairwell. On the top flight walk to X+2 on the same row. Reposition the guest with the fixture to return, since stair collision blocks ordinary walking onto the stair model. The observer must lose and regain the guest without a gameplay target. Desktop evidence is in output/tests/multistory-tower/stairs01/flight-1.png through flight-5.png.
+
+Also compare levels 4 and 5 above (30,446,3). From 4 the visual feed should include the public drop and the guest on 3, excluding personal items hidden from the viewer, items on 2 and items under adjacent floors. From 5 the level 4 opening is covered. Surrounding masonry can block the camera even when the column is open.
+
+Firefox at (6,471,5) showed the guest on level 4. Right-click gave only the stairs actions. Walking to (8,473,4) cleared the guest and fixture placement restored it. See flight-visible.png, flight-menu.png, flight-covered.png and flight-return.png under output/tests/browser-gameplay-spike/tower-live-02. This checks projection and removal, not continuous stair traversal.

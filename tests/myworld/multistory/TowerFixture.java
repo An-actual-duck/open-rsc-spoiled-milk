@@ -50,7 +50,14 @@ public final class TowerFixture {
         int[] groundView = BuildingSkin.visibleThrough(floors, 0);
         check(groundView[22*48 + 40] == 0, "solid interior floor exposed");
         check(groundView[22*48 + 46] == 5, "entrance street hidden");
-        check(BuildingSkin.visibleThrough(floors, 4)[6*48+40] == 5, "opening blocked");
+        for (int level = 1; level <= 5; level++) {
+            int x = level % 2 == 1 ? 6 : 37;
+            int[] visible = BuildingSkin.visibleThrough(floors, level - 1);
+            for (int i = x; i <= x + 1; i++) for (int z = 40; z <= 42; z++)
+                check(visible[i*48 + z] == level, "blocked flight " + level);
+            check(visible[(x+2)*48 + 41] == level - 1, "exposed covered tile " + level);
+        }
+        check(BuildingSkin.visibleThrough(floors, 3)[30*48+14] == 4, "shaft should close at level five");
         check(BuildingSkin.wallThrough(groundView, new int[]{22*128,0,42*128,0,0,0,0,0,0,23*128,0,42*128},5) == 5,
             "outside wall masked");
         long start = System.nanoTime();
@@ -160,6 +167,7 @@ public final class TowerFixture {
                     for (int i = 0; i < window.length; i++) window[i] = window[i].copy();
                     field.set(world, window);
                     check(world.hasLowerStreet(level), "split page or copy lost");
+                    check(world.lowerViewDepth(level, level-1, 6*128, 472*128) == 275, "adjacent story depth");
                     check(world.lowerStreetDepth(level) == 275 * level, "actor registration");
                     check(!world.isLowerViewOpening(48+22, dz+40), "solid floor rejected");
                     check(world.isLowerViewOpening(48+22, dz+46), "air selectable");
@@ -181,7 +189,7 @@ public final class TowerFixture {
                         int before = cloned[0];
                         Renderer3DWorldChunkFrame base = Renderer3DWorldChunkFrame.fromChunks(java.util.Collections.singletonList(mesh));
                         int[] words = reference.clone();
-                        LowerScenery layout = LowerScenery.decode(words);
+                        LowerScenery layout = LowerScenery.decode(words, level);
                         java.util.function.IntFunction<RSModel> factory = id -> {
                             cloned[0]++;
                             RSModel model = new RSModel(3, 1);
@@ -202,11 +210,11 @@ public final class TowerFixture {
                         int expected = retained[level] == null ? words.length : 0;
                         check(cloned[0] - before == expected, "duplicate prop build");
                         if (level == 5 && index == 4) {
-                            int tree = (24 << 24) | (10 << 19) | (1 << 16);
+                            int tree = (24 << 25) | (55 << 19) | (1 << 13);
                             int treeIndex = java.util.Arrays.binarySearch(words, tree);
                             check(treeIndex >= 0, "tree placement missing");
                             words[treeIndex] |= 4;
-                            Renderer3DWorldChunkFrame cut = world.withLowerScenery(base, LowerScenery.decode(words), factory);
+                            Renderer3DWorldChunkFrame cut = world.withLowerScenery(base, LowerScenery.decode(words, level), factory);
                             check(cut.getChunkCount() == view.getChunkCount(), "lost surroundings");
                             int changes = 0;
                             for (int j = 0; j < cut.getChunkCount(); j++)
@@ -282,7 +290,7 @@ public final class TowerFixture {
             org.json.JSONObject row = entries.getJSONObject(i), point = row.getJSONObject("position");
             int x = point.getInt("x"), z = point.getInt("y") - 477;
             if (x < 0 || x >= 48 || z < 0 || z >= 18) continue;
-            words.add((x << 24) | (z << 19) | (row.getInt("direction") << 16) | row.getInt("sceneryId"));
+            words.add((x << 25) | ((z + 45) << 19) | (row.getInt("direction") << 13) | row.getInt("sceneryId"));
         }
         check(words.size() == 68, "unexpected entrance scenery");
         return words.stream().mapToInt(Integer::intValue).sorted().toArray();

@@ -12,7 +12,7 @@ public final class LowerViewFixture {
     }
 
     private static ByteBuffer header(int tick, int players, int npcs, int drops) {
-        return ByteBuffer.allocate(256).put((byte)3).putInt(1).putInt(tick).putShort((short)600)
+        return ByteBuffer.allocate(256).put((byte)4).putInt(1).putInt(tick).putShort((short)600)
             .put((byte)1).put((byte)players).put((byte)npcs).put((byte)drops).put((byte)255);
     }
 
@@ -23,11 +23,11 @@ public final class LowerViewFixture {
     }
 
     private static ByteBuffer npc(ByteBuffer sample, int key) {
-        return sample.putInt(key).putShort((short)23).putShort((short)475).put((byte)2).putShort((short)1);
+        return sample.putInt(key).putShort((short)23).putShort((short)475).put((byte)0).put((byte)2).putShort((short)1);
     }
 
     private static ByteBuffer drop(ByteBuffer sample, int x) {
-        return sample.putShort((short)x).putShort((short)475).putShort((short)10);
+        return sample.putShort((short)x).putShort((short)475).put((byte)0).putShort((short)10);
     }
 
     public static void main(String[] args) throws Exception {
@@ -40,7 +40,7 @@ public final class LowerViewFixture {
         LayeredSceneContextState scene = new LayeredSceneContextState();
         scene.accept(1, 1, 100, "global", 22, 472, 1, 22, 1416);
         ByteBuffer mixed = header(101, 1, 1, 1);
-        mixed.putInt(1).putShort((short)20).putShort((short)479).put((byte)1).put(new byte[28]);
+        mixed.putInt(1).putShort((short)20).putShort((short)479).put((byte)0).put((byte)1).put(new byte[28]);
         send(view, scene, drop(npc(mixed, 2), 21));
         check(view.prepare(scene) == 3 && view.kind(0) == LowerView.PLAYER
             && view.kind(1) == LowerView.NPC && view.get(1).npcId == 1
@@ -56,17 +56,24 @@ public final class LowerViewFixture {
         check(view.prepare(scene) == 0, "empty sample retained actors");
         send(view, scene, drop(header(104, 0, 0, 1), 22));
         check(view.prepare(scene) == 1 && view.kind(0) == LowerView.DROP, "drop only");
-        send(view, scene, header(105, 0, 0, 0).put(15, (byte)1).putInt(24 << 24 | 10 << 19));
+        send(view, scene, header(105, 0, 0, 0).put(15, (byte)1).putInt(24 << 25 | 55 << 19));
         Object tree = view.scenery(scene);
         check(tree != null, "missing scenery");
         send(view, scene, header(106, 0, 0, 0));
         check(tree == view.scenery(scene), "unchanged scenery discarded");
-        send(view, scene, header(107, 0, 0, 0).put(15, (byte)1).putInt(48 << 24));
+        send(view, scene, header(107, 0, 0, 0).put(15, (byte)1).putInt(48 << 25));
         check(tree == view.scenery(scene), "out-of-window scenery accepted");
         send(view, scene, header(108, 0, 0, 0).put(15, (byte)0));
         check(tree != view.scenery(scene), "empty scenery ignored");
         scene.accept(1, 2, 109, "global", 22, 472, 0, 22, 472);
         check(view.prepare(scene) == 0 && view.get(0) == null && view.scenery(scene) == null, "old scene leaked");
+        LayeredSceneContextState upper = new LayeredSceneContextState();
+        upper.accept(1, 1, 100, "global", 37, 471, 2, 37, 2359);
+        for (int story : new int[]{1, 2, 3}) {
+            send(view, upper, header(100 + story, 0, 0, 1).put(11, (byte)2)
+                .putShort((short)38).putShort((short)473).put((byte)story).putShort((short)10));
+            check(view.prepare(upper) == 1 && view.story(0) == 1, "intermediate story validation");
+        }
         System.out.println("Mixed street samples, rejection, removal and scene change passed");
     }
 }

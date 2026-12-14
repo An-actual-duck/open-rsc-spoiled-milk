@@ -14,7 +14,7 @@ final class LowerView {
     static final int PLAYER = 0, NPC = 1, DROP = 2;
     private static final class Actor {
         final ORSCharacter sprite = new ORSCharacter();
-        int key, x, z, fromX, fromZ, phase, kind, item;
+        int key, x, z, fromX, fromZ, phase, kind, item, story;
     }
     private Actor[] actors = new Actor[3 * LIMIT];
     private Actor[] scratch = new Actor[3 * LIMIT];
@@ -34,7 +34,7 @@ final class LowerView {
     }
 
     void read(RSBuffer_Bits wire, int end, LayeredSceneContextState scene) {
-        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 16 || wire.getUnsignedByte() != 3) return;
+        if (!ENABLED || !scene.hasContext() || end - wire.packetEnd < 16 || wire.getUnsignedByte() != 4) return;
         int sequence = wire.get32(), time = wire.get32(), duration = wire.getShort();
         int floor = wire.getUnsignedByte(), players = wire.getUnsignedByte();
         int npcs = wire.getUnsignedByte(), drops = wire.getUnsignedByte();
@@ -44,7 +44,7 @@ final class LowerView {
         if (sequence != scene.getSequence() || floor != scene.getLogicalLevel()
                 || !"global".equals(scene.getWorldSpace()) || floor < 1 || floor > 5
                 || players > LIMIT || npcs > LIMIT || drops > LIMIT
-                || end - wire.packetEnd != players * 37 + npcs * 11 + drops * 6 + (objects == 255 ? 0 : objects * 4)
+                || end - wire.packetEnd != players * 38 + npcs * 12 + drops * 7 + (objects == 255 ? 0 : objects * 4)
                 || duration <= 0 || duration > 2000) return;
         if (context != sequence || level != floor) reset();
         if (period != 0 && ((time - tick) & Integer.MAX_VALUE) >= 0x40000000) return;
@@ -56,7 +56,10 @@ final class LowerView {
             next.kind = i < players ? PLAYER : i < players + npcs ? NPC : DROP;
             next.key = next.kind == DROP ? 0 : wire.get32();
             int x = wire.getShort(), z = wire.getShort();
-            if (x < 1 || x > 46 || z < 475 || z > 494 || (z < 477 && (x < 11 || x > 33))) return;
+            next.story = wire.getUnsignedByte();
+            if (next.story >= floor || x >= 48 || z < 432 || z > 494) return;
+            if (z >= 475 && (next.story != 0 || x < 1 || x > 46
+                    || (z < 477 && (x < 11 || x > 33)))) return;
             if (next.kind == DROP) {
                 next.item = wire.getShort();
                 if (next.item == 65535) next.item = -1;
@@ -89,7 +92,7 @@ final class LowerView {
             next.phase = 0;
             for (int j = 0; j < count; j++) {
                 Actor old = actors[j];
-                if (old.kind != next.kind || old.key != next.key || old.sprite.npcId != next.sprite.npcId || ((time - tick) & Integer.MAX_VALUE) != 1
+                if (old.story != next.story || old.kind != next.kind || old.key != next.key || old.sprite.npcId != next.sprite.npcId || ((time - tick) & Integer.MAX_VALUE) != 1
                         || Math.abs(old.x - next.x) > 128 || Math.abs(old.z - next.z) > 128) continue;
                 next.fromX = old.x;
                 next.fromZ = old.z;
@@ -99,7 +102,7 @@ final class LowerView {
         if (objects != 255) {
             int[] words = new int[objects];
             for (int i = 0; i < objects; i++) words[i] = wire.get32();
-            LowerScenery next = LowerScenery.decode(words);
+            LowerScenery next = LowerScenery.decode(words, floor);
             if (next == null) return;
             scenery = next;
         }
@@ -138,6 +141,7 @@ final class LowerView {
     }
 
     int kind(int slot) { return actors[slot].kind; }
+    int story(int slot) { return actors[slot].story; }
     int item(int slot) { return actors[slot].item; }
 
     ORSCharacter get(int slot) {

@@ -1086,6 +1086,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						builder.writeInt(a.key);
 						builder.writeShort(a.x);
 						builder.writeShort(a.z);
+						builder.writeByte((byte) a.story);
 						builder.writeByte((byte) a.direction);
 						builder.writeByte((byte) a.hair);
 						builder.writeByte((byte) a.top);
@@ -1097,12 +1098,14 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 						builder.writeInt(a.key);
 						builder.writeShort(a.x);
 						builder.writeShort(a.z);
+						builder.writeByte((byte) a.story);
 						builder.writeByte((byte) a.direction);
 						builder.writeShort(a.appearance);
 					}
 					for (LowerViewStruct.Drop drop : view.drops) {
 						builder.writeShort(drop.x);
 						builder.writeShort(drop.z);
+						builder.writeByte((byte) drop.story);
 						builder.writeShort(drop.appearance);
 					}
 					if (view.scenery != null) for (int entry : view.scenery) builder.writeInt(entry);

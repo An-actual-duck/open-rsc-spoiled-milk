@@ -464,11 +464,11 @@ public final class World {
         return false;
     }
 
-    public int lowerStreetDepth(int level, int x, int z) {
+    public int lowerViewDepth(int level, int story, int x, int z) {
         for (Sector sector : sectors)
             if (sector instanceof BuildingSkin.Page && ((BuildingSkin.Page)sector).level == level) {
                 BuildingSkin skin = ((BuildingSkin.Page)sector).skin;
-                return skin.datum(level) - skin.streetHeight(x, z);
+                return skin.datum(level) - (story == 0 ? skin.streetHeight(x, z) : skin.datum(story));
             }
         return 0;
     }
