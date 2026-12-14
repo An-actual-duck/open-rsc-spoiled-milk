@@ -1,6 +1,7 @@
 package com.openrsc.server;
 
 import com.openrsc.server.constants.AppearanceId;
+import com.openrsc.server.net.rsc.struct.outgoing.LowerViewStruct;
 import com.openrsc.server.external.ShurikenAppearances;
 import com.openrsc.server.external.HeldThrownAppearance;
 import com.openrsc.server.external.WhiteEquipmentAppearances;
@@ -261,6 +262,63 @@ public final class GameStateUpdater {
 		}
 	}
 
+	private static final boolean LOWER_PILOT = Boolean.getBoolean("spoiledmilk.lowerViewPilot");
+	private static final String LOWER_STATE = "tower.lower.observer";
+
+	private static final class LowerState {
+		final java.util.IdentityHashMap<Player, Integer> keys = new java.util.IdentityHashMap<>();
+		int next = 1;
+	}
+
+	private void updateLowerView(Player viewer) {
+		if (!usesWorldStreaming(viewer) || !viewer.getChannel().attr(
+				com.openrsc.server.net.RSCConnectionHandler.attachment).get().lowerView) return;
+		com.openrsc.server.model.world.coordinate.WorldLocation location = viewer.getWorldLocation();
+		int level = location.getCoordinate().getLevel();
+		if (level < 1 || level > 5 || !"global".equals(location.getWorldSpace().getValue())
+				|| !viewer.isLoggedIn() || viewer.isTeleporting()) {
+			viewer.removeAttribute(LOWER_STATE);
+			return;
+		}
+		LowerState prior = viewer.getAttribute(LOWER_STATE, null);
+		final LowerState state = prior == null ? new LowerState() : prior;
+		final LowerViewStruct sample = new LowerViewStruct();
+		sample.context = requireLayeredSceneContextSequence(viewer);
+		sample.tick = (int)(getServer().getCurrentTick() & 0x7fffffff);
+		sample.tickMillis = getServer().getConfig().GAME_TICK;
+		sample.level = level;
+		final java.util.IdentityHashMap<Player, Integer> present = new java.util.IdentityHashMap<>();
+		viewer.getWorld().getRegionManager().visitTowerStreet(viewer, other -> {
+			if (sample.actors.size() >= LowerViewStruct.LIMIT) return;
+			LowerViewStruct.Actor actor = new LowerViewStruct.Actor();
+			Integer key = state.keys.get(other);
+			actor.key = key == null ? state.next++ : key;
+			present.put(other, actor.key);
+			actor.x = other.getWorldLocation().getCoordinate().getX();
+			actor.z = other.getWorldLocation().getCoordinate().getY();
+			actor.direction = other.getSprite() & 15;
+			PlayerAppearance appearance = other.getSettings().getAppearance();
+			actor.hair = appearance.getHairColour();
+			actor.top = appearance.getTopColour();
+			actor.bottom = appearance.getTrouserColour();
+			actor.skin = appearance.getSkinColour(viewer.getClientLimitations().maxSkinColor);
+			int[] worn = other.getWornItemsForAppearanceUpdate();
+			for (int i = 0; i < Math.min(worn.length, actor.layers.length); i++) {
+				int item = WhiteEquipmentAppearances.forClient(worn[i], viewer.getClientVersion(),
+					true, getServer().getConfig().WANT_CUSTOM_SPRITES);
+				item = ShurikenAppearances.forClient(item, viewer.getClientVersion(), true);
+				actor.layers[i] = HeldThrownAppearance.forClient(item, viewer.getClientVersion(), true);
+			}
+			sample.actors.add(actor);
+		});
+		if (present.isEmpty() && state.keys.isEmpty()) return;
+		if (tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, sample, viewer)) {
+			state.keys.clear();
+			state.keys.putAll(present);
+			if (prior == null) viewer.setAttribute(LOWER_STATE, state);
+		}
+	}
+
 	private void sendNormalUpdatePackets(final Player player, final boolean allowTickSnapshotCache) {
 		if (!ensureLayeredSceneContext(player)) {
 			return;
@@ -277,6 +335,7 @@ public final class GameStateUpdater {
 
 		recordUpdatePlayers(() -> updatePlayers(player, visiblePlayers));
 		recordUpdatePlayerAppearances(() -> updatePlayerAppearances(player));
+		if (LOWER_PILOT) updateLowerView(player);
 		recordUpdateNpcs(() -> updateNpcs(player, visibleNpcs));
 		recordUpdateNpcAppearances(() -> updateNpcAppearances(player));
 		publishTravelBaseline(player);

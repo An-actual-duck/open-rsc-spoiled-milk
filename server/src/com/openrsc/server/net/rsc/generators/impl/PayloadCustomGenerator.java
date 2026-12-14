@@ -105,6 +105,7 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 		put(OpcodeOut.SEND_EQUIPMENT_STATS, 153);
 		put(OpcodeOut.SEND_LAYERED_TERRAIN_STAGE, 154); // custom, cache-only predicted terrain
 		put(OpcodeOut.SEND_PREDICTED_SCENERY_CELL, 163); // private, cache-only predicted scenery
+		put(OpcodeOut.SEND_LOWER_VIEW, 169);
 		put(OpcodeOut.SEND_SURFACE_SCENERY_CELL, 164);
 		put(OpcodeOut.SEND_HISCORES, 155); // custom
 		put(OpcodeOut.SEND_STATS, 156);
@@ -1070,6 +1071,27 @@ public class PayloadCustomGenerator implements PayloadGenerator<OpcodeOut> {
 					}
 					break;
 
+				case SEND_LOWER_VIEW: {
+					LowerViewStruct view = (LowerViewStruct) payload;
+					builder.writeByte((byte) 1);
+					builder.writeInt(view.context);
+					builder.writeInt(view.tick);
+					builder.writeShort(view.tickMillis);
+					builder.writeByte((byte) view.level);
+					builder.writeByte((byte) view.actors.size());
+					for (LowerViewStruct.Actor a : view.actors) {
+						builder.writeInt(a.key);
+						builder.writeShort(a.x);
+						builder.writeShort(a.z);
+						builder.writeByte((byte) a.direction);
+						builder.writeByte((byte) a.hair);
+						builder.writeByte((byte) a.top);
+						builder.writeByte((byte) a.bottom);
+						builder.writeByte((byte) a.skin);
+						for (int layer : a.layers) builder.writeShort(layer);
+					}
+					break;
+				}
 				case SEND_SURFACE_SCENERY_CELL:
 					SurfaceSceneryCellStruct sceneryCell = (SurfaceSceneryCellStruct) payload;
 					builder.writeByte((byte) SurfaceSceneryCellStruct.VERSION);

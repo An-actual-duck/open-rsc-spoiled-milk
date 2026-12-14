@@ -149,9 +149,12 @@ public final class TowerFixture {
             out.writeInt(skin.sectorX);
             out.writeInt(skin.sectorZ);
             out.writeInt(skin.top);
+            out.writeShort(skin.ground);
+            out.writeShort(skin.rise);
             for (boolean covered : skin.cover) out.writeBoolean(covered);
             out.writeInt(skin.faces.size());
             for (BuildingSkin.Face face : skin.faces) {
+                out.writeByte(face.story);
                 out.writeUTF(face.material.name());
                 out.writeInt(face.front);
                 out.writeInt(face.back);

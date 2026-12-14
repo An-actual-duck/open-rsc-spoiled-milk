@@ -72,6 +72,12 @@ public final class StagedLoginSession {
             if (packet.getReadableBytes() != 0) {
                 throw new IllegalArgumentException("Trailing login negotiation data");
             }
+            int requested = action;
+            boolean lower = requested == StagedLoginProtocol.LOWER_BROWSER || requested == StagedLoginProtocol.LOWER_DESKTOP;
+            if (lower) {
+                action = requested == StagedLoginProtocol.LOWER_BROWSER
+                    ? StagedLoginProtocol.WORLD_STREAMING_SUPPORT : StagedLoginProtocol.DESKTOP_WORLD_STREAMING_SUPPORT;
+            }
             if (action == StagedLoginProtocol.DESKTOP_WORLD_STREAMING_SUPPORT) {
                 if (!supportsDesktopStreaming(server, attachment)) {
                     throw new IllegalArgumentException("Desktop World Streaming is unavailable");
@@ -90,7 +96,8 @@ public final class StagedLoginSession {
                 }
                 attachment.stagedLoginAdvertised.set(true);
             }
-            channel.writeAndFlush(StagedLoginProtocol.packet(action).toPacket());
+            attachment.lowerView = lower && Boolean.getBoolean("spoiledmilk.lowerViewPilot");
+            channel.writeAndFlush(StagedLoginProtocol.packet(requested).toPacket());
         }catch(RuntimeException invalid){channel.close();}
         return true;
     }

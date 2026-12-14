@@ -10813,6 +10813,7 @@ public final class mudclient implements Runnable {
 						}
 					}
 
+					if (LowerView.ENABLED) drawLowerStreet();
 					this.queuedStaticProjectileCount = 0;
 					for (centerX = 0; centerX < this.playerCount; ++centerX) {
 						ORSCharacter var3 = this.players[centerX];
@@ -13350,6 +13351,24 @@ public final class mudclient implements Runnable {
 		return isCombatBHalf(cameraRelativeDirection);
 	}
 
+	private void drawLowerStreet() {
+		int count = packetHandler.prepareLowerView();
+		if (count == 0 || localPlayer == null) return;
+		int x = localPlayer.currentX / 128, z = localPlayer.currentZ / 128;
+		int originX = packetHandler.getLogicalWorldX(midRegionBaseX + x) - x;
+		int originZ = packetHandler.getLogicalWorldY(midRegionBaseX + x, midRegionBaseZ + z) - z;
+		int level = packetHandler.getLogicalWorldLevel(midRegionBaseZ + z);
+		if (!world.hasLowerStreet(level)) return;
+		for (int i = 0; i < count; i++) {
+			ORSCharacter a = packetHandler.lowerView.get(i);
+			int sx = a.currentX - originX * 128, sz = a.currentZ - originZ * 128;
+			if (!canDrawWorldSpriteAtLocalPixel(sx, sz)) continue;
+			scene.drawSprite(5000 + LowerView.BASE + i, sz, 0, sx, world.lowerStreetDepth(level),
+				145, 220, (byte)109);
+			spriteCount++;
+		}
+	}
+
 	public final void drawPlayer(int index, int x, int y, int width, int height, int topPixelSkew, int var3,
 								 int overlayMovement) {
 		try {
@@ -13358,12 +13377,17 @@ public final class mudclient implements Runnable {
 				this.resetLoginScreenVariables((byte) -115);
 			}
 
-			ORSCharacter player = this.players[index];
+			boolean below = index >= LowerView.BASE;
+			ORSCharacter player = below ? packetHandler.lowerView.get(index - LowerView.BASE) : this.players[index];
+			if (below && (player == null || player.colourHair >= getPlayerHairColors().length
+					|| player.colourTop >= getPlayerClothingColors().length
+					|| player.colourBottom >= getPlayerClothingColors().length
+					|| player.colourSkin >= getPlayerSkinColors().length)) return;
 			player.hasSceneScreenAnchor = true;
 			player.sceneScreenCenterX = x + width / 2;
 			player.sceneScreenCenterY = y + height / 2;
             player.sceneScreenHeight = height;
-			queueProjectileImpactOverlay(player, x, y, width, height);
+			if (!below) queueProjectileImpactOverlay(player, x, y, width, height);
 			if (player.colourBottom != 255) {
 				int wantedAnimDir = (player.direction.rsDir + ((this.cameraRotation + 16) / 32)) & 7;
 				boolean mirrorX = false;
@@ -13526,6 +13550,7 @@ public final class mudclient implements Runnable {
 					}
 				}
 
+				if (below) return;
 				int overheadY = drawPlayerNametag(player, x + width / 2 + 1, y);
 				int hitSplatAnchor = overheadY;
 				if (player.messageTimeout > 0) {
