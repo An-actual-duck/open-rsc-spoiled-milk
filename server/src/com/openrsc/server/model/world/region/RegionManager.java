@@ -1,6 +1,7 @@
 package com.openrsc.server.model.world.region;
 
 import com.openrsc.server.constants.Constants;
+import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.event.rsc.GameTickEventRestorationAtomicRevalidationContract;
 import com.openrsc.server.event.rsc.GameTickEventRestorationCollisionFootprintPlanner;
 import com.openrsc.server.event.rsc.GameTickEventRestorationCollisionFootprintPlanner.Operation;
@@ -3946,7 +3947,13 @@ public class RegionManager {
 			if (e instanceof GameObject) {
 				// The entire approach is drawn, including its edges beyond actor range.
 				GameObject object = (GameObject)e;
-				if (x >= 0 && x < 48 && y >= 477 && y <= 494 && object.getType() == 0
+				// The double door is anchored one row inside the facade. Send
+				// its live state without exposing objects or actors behind it.
+				boolean entrance = x == 22 && y == 474 && object.getDirection() == 6
+					&& !openings.visible(pos.getLevel(), x, y, 0)
+					&& (object.getID() == SceneryId.DOORS_GENERIC_PASS_CLOSED.id()
+						|| object.getID() == SceneryId.DOORS_GENERIC_PASS_OPEN.id());
+				if ((entrance || (x >= 0 && x < 48 && y >= 477 && y <= 494)) && object.getType() == 0
 						&& !object.isInvisibleTo(observer)) visitor.accept(object);
 				continue;
 			}

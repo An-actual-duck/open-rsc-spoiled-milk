@@ -228,17 +228,18 @@ public final class TowerFixture {
                         check(world.withLowerScenery(base, layout, id -> null) == view, "frame rebuilt");
                         int expected = retained[level] == null ? words.length : 0;
                         check(cloned[0] - before == expected, "duplicate prop build");
-                        if (level == 5 && index == 4) {
+                        if (index == 4 && (level == 1 || level == 5)) {
                             int tree = (24 << 25) | (55 << 19) | (1 << 13);
-                            int treeIndex = java.util.Arrays.binarySearch(words, tree);
-                            check(treeIndex >= 0, "tree placement missing");
-                            words[treeIndex] |= 4;
-                            Renderer3DWorldChunkFrame cut = world.withLowerScenery(base, LowerScenery.decode(words, level), factory);
-                            check(cut.getChunkCount() == view.getChunkCount(), "lost surroundings");
+                            int door = (22 << 25) | (42 << 19) | (6 << 13) | 1337;
+                            int target = java.util.Arrays.binarySearch(words, level == 1 ? door : tree);
+                            check(target >= 0, "approach placement missing");
+                            words[target] = level == 1 ? door + 1 : tree | 4;
+                            Renderer3DWorldChunkFrame changed = world.withLowerScenery(base, LowerScenery.decode(words, level), factory);
+                            check(changed.getChunkCount() == view.getChunkCount(), "lost surroundings");
                             int changes = 0;
-                            for (int j = 0; j < cut.getChunkCount(); j++)
-                                if (cut.getChunks().get(j) != view.getChunks().get(j)) changes++;
-                            check(changes == 1, "tree replacement rebuilt other cells");
+                            for (int j = 0; j < changed.getChunkCount(); j++)
+                                if (changed.getChunks().get(j) != view.getChunks().get(j)) changes++;
+                            check(changes == 1, "door or tree replacement rebuilt other cells");
                             world.withLowerScenery(base, layout, factory);
                         }
                         check(mesh == world.lowerPresentation(page, 0), "stationary cutaway rebuilt");
@@ -308,10 +309,11 @@ public final class TowerFixture {
         for (int i = 0; i < entries.length(); i++) {
             org.json.JSONObject row = entries.getJSONObject(i), point = row.getJSONObject("position");
             int x = point.getInt("x"), z = point.getInt("y") - 477;
-            if (x < 0 || x >= 48 || z < 0 || z >= 18) continue;
+            boolean entrance = x == 22 && z == -3 && row.getInt("sceneryId") == 1337 && row.getInt("direction") == 6;
+            if (!entrance && (x < 0 || x >= 48 || z < 0 || z >= 18)) continue;
             words.add((x << 25) | ((z + 45) << 19) | (row.getInt("direction") << 13) | row.getInt("sceneryId"));
         }
-        check(words.size() == 68, "unexpected entrance scenery");
+        check(words.size() == 69, "unexpected entrance scenery");
         return words.stream().mapToInt(Integer::intValue).sorted().toArray();
     }
 
