@@ -301,8 +301,10 @@ public class DragonSlayer implements QuestInterface, UseLocTrigger,
 		return (obj.getY() == 643 && (obj.getID() == LUMBRIDGE_LADY_SARIM1 || obj.getID() == LUMBRIDGE_LADY_SARIM2))
 			|| (obj.getY() == 641 && (obj.getID() == LUMBRIDGE_LADY_CRANDOR1 || obj.getID() == LUMBRIDGE_LADY_CRANDOR2))
 			|| obj.getID() == BOATS_LADDER
-			|| ((legacyPackedY(obj) == 3458 || legacyPackedY(obj) == 3331)
-			&& (obj.getID() == MELZAR_CHEST_OPEN || obj.getID() == MELZAR_CHEST_CLOSED) || (obj.getID() == DWARVEN_CHEST_OPEN || obj.getID() == DWARVEN_CHEST_CLOSED));
+			|| ((obj.getID() == MELZAR_CHEST_OPEN || obj.getID() == MELZAR_CHEST_CLOSED)
+				&& (matchesLegacyPackedLocation(obj, obj.getX(), 3458)
+					|| matchesLegacyPackedLocation(obj, obj.getX(), 3331)))
+			|| obj.getID() == DWARVEN_CHEST_OPEN || obj.getID() == DWARVEN_CHEST_CLOSED;
 	}
 
 	@Override
