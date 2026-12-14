@@ -228,7 +228,11 @@ public final class ItemDefinition extends EntityDef {
 	}
 
 	public ItemDefinition(ItemDefinition source) {
-		this.id = source.id;
+		this(source.id, source);
+	}
+
+	public ItemDefinition(int id, ItemDefinition source) {
+		this.id = id;
 		this.name = source.name;
 		this.description = source.description;
 		this.command = source.command == null ? null : source.command.clone();

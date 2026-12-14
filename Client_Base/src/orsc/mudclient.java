@@ -1,6 +1,7 @@
 package orsc;
 
 import orsc.GameInterfaceSettings.Element;
+import com.openrsc.client.entityhandling.ClueArmourDefinitions;
 import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.entityhandling.SlayerMovementPreview;
 import com.openrsc.client.entityhandling.EntityHandler.GUIPARTS;
@@ -13490,7 +13491,7 @@ public final class mudclient implements Runnable {
 									colorMask1 = this.getPlayerClothingColors()[player.colourBottom];
 								}
 
-								int colorMask2 = this.getPlayerSkinColors()[player.colourSkin];
+								int colorMask2 = ClueArmourDefinitions.isAnimation(animID) ? 0 : this.getPlayerSkinColors()[player.colourSkin];
 								int colourTransform = player.nonCorporeal ? 0x80FFFFFF : 0xFFFFFFFF;
 
 								if (player.isInvisible)

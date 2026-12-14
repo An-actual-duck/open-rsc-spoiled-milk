@@ -1159,8 +1159,9 @@ public class Equipment {
 			ableToWield = false;
 		}
 
+		int baseArmourId = com.openrsc.server.content.ClueArmour.baseId(item.getCatalogId());
 		// Rune plate mail body and top
-		if (!player.getConfig().EQUIP_QUEST_ITEMS_WITHOUT_QUESTS && (item.getCatalogId() == ItemId.RUNE_PLATE_MAIL_BODY.id() || item.getCatalogId() == ItemId.RUNE_PLATE_MAIL_TOP.id())
+		if (!player.getConfig().EQUIP_QUEST_ITEMS_WITHOUT_QUESTS && (baseArmourId == ItemId.RUNE_PLATE_MAIL_BODY.id() || baseArmourId == ItemId.RUNE_PLATE_MAIL_TOP.id())
 			&& (player.getQuestStage(Quests.DRAGON_SLAYER) != -1)) {
 			player.message("you have not earned the right to wear this yet");
 			player.message("you need to complete the dragon slayer quest");
@@ -1182,7 +1183,7 @@ public class Equipment {
 		}
 
 		// Dragon square shield
-		else if (!player.getConfig().EQUIP_QUEST_ITEMS_WITHOUT_QUESTS && item.getCatalogId() == ItemId.DRAGON_SQUARE_SHIELD.id() && player.getQuestStage(Quests.LEGENDS_QUEST) != -1) {
+		else if (!player.getConfig().EQUIP_QUEST_ITEMS_WITHOUT_QUESTS && baseArmourId == ItemId.DRAGON_SQUARE_SHIELD.id() && player.getQuestStage(Quests.LEGENDS_QUEST) != -1) {
 			player.message("you have not earned the right to wear this yet");
 			player.message("you need to complete the legend's guild quest");
 			return false;

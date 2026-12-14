@@ -1,37 +1,46 @@
 # Clue scrolls and armour trim
 
-## First implementation
+## Creature eligibility and drop rates
 
-- Player-credited creature kills get one independent 1-in-400 chance to drop a
-  personal clue scroll, including kills with several ordinary loot recipients.
-  Scripted deaths roll when the quest or minigame confirms the kill.
-- For private testing, set `want_clue_scroll_pilot=true` in a MyWorld server
-  configuration. Leave the pilot disabled on public worlds until armour
-  voucher redemption and the pilot art are ready.
-- The first trail uses the Lumbridge Castle signpost, Hans, and a spade at the
-  castle fountain. Open the casket for an armour trim voucher. Each clue's
-  current step travels with the item through banking and relogging. Every
-  conversion uses the same inventory slot.
+Only attackable NPCs at combat level 30 or higher can drop a clue. NPC combat
+level determines the tier and odds. The game makes one personal roll per
+eligible death, including ordinary, group and scripted player-credited kills.
+The clue roll is independent of ordinary loot.
 
-## Armour rollout
+| Clue | NPC combat level | Odds per eligible kill | Casket armour |
+| --- | --- | --- | --- |
+| Easy | 30–54 | 1 in 280 | Bronze, Iron |
+| Medium | 55–79 | 1 in 200 | Steel, Black |
+| Hard | 80–109 | 1 in 140 | Mithril, Adamant |
+| Elite | 110+ | 1 in 100 | Rune, Dragon |
 
-One voucher should apply one of three finishes to one piece of existing armour.
-Use `(G)` for gold edging, `(T)` for a lighter version of its trim or base colour,
-and `(B)` for black edging. Keep the original silhouette, position and canvas.
-Dark armour needs enough value separation for black trim to read.
+## Trail and rewards
 
-Pilot complete Rune, Black and Cow Hide sets. Create custom inventory/ground
-PNGs and equipped sprite frames, including applicable alternate silhouettes.
-Keep editable masters under `dev/myworld/assets/authoring/` and package approved
-exports from `dev/myworld/assets/runtime/`.
+The current trail uses the Lumbridge Castle signpost, Hans and a spade at the
+castle fountain. Each step and difficulty travel with the item through banking
+and relogging. Opening a casket replaces it in the same inventory slot with
+one equally weighted eligible piece and finish. Every tier has 30 rewards in a
+members world without item restrictions. The trim voucher definition redeems for
+an Easy reward. Published item IDs were allocated ahead of the pilot's original
+range, so pre-integration test items from that unpublished range are not
+migrated automatically.
 
-Build the full coverage matrix from the loaded MyWorld set roster. Include
-classic and custom metal sets, hide and carapace families, dragon sets and robes.
-Every set piece gets all three finishes. Bind each variant to its base item's
-effective stats, equip requirements, special effects, and set membership.
-Mixed finished and original pieces should count towards the same set bonus.
+Each set has a full helm, platebody, platelegs, Paladin shield and square shield
+in gold (G), light trim (T) and black (B). Rewards copy their effective base
+item definitions, including stats and equip requirements. Trimmed Rune
+platebodies and Dragon square shields retain their quest requirements.
 
-Before enabling the pilot by default, verify one roll per kill across normal,
-group, summon and scripted combat. Test the entire trail, full inventory,
-banking and relogging, then test voucher redemption and the three worn finishes
-on both native and browser clients.
+## Sprite assets and private test
+
+The approved ground sprites and all 18 equipped frames per variant are packed
+into the shared custom client cache. Editable canvases are under
+`dev/myworld/assets/authoring/equipment/clue-armour-trim/`. Run
+`python3 scripts/build-clue-armour-art.py --rebuild` after editing those masters,
+or `--check` to verify the cache. Atlas cells run left to right, top to bottom.
+Cell 0 is the 48×32 ground canvas. Cells 1–18 hold equipped frames 00–17 at their
+native sizes and offsets.
+
+The local MyWorld configuration enables `want_clue_scroll_pilot` and
+`custom_sprites`. The hosted configuration leaves the pilot disabled. Players need a client that supports the new item and
+appearance IDs. The equipped Dragon square shield reward uses its approved red
+Dragon artwork.

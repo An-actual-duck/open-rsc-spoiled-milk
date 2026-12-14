@@ -1155,14 +1155,15 @@ public class Npc extends Mob {
 	}
 
 	private void rollClueScroll(Player owner) {
-		if (!getConfig().WANT_CLUE_SCROLL_PILOT || clueScrollRolled) {
+		if (owner == null || !getConfig().WANT_CLUE_SCROLL_PILOT || !getConfig().WANT_CUSTOM_SPRITES
+			|| clueScrollRolled || !getDef().isAttackable()) {
 			return;
 		}
 		clueScrollRolled = true;
-		if (owner.getClientLimitations().maxItemId >= ClueTrails.TRIM_VOUCHER
-			&& worldAllowsDrop(new Item(ClueTrails.TRIM_VOUCHER))
-			&& ClueTrails.rollScroll(DataConversions::random)) {
-			getWorld().registerItem(createNpcGroundItem(owner, ClueTrails.SCROLL, 1, false, true));
+		ClueTrails.Tier tier = ClueTrails.forKill(getNPCCombatLevel());
+		if (tier != null && worldAllowsDrop(new Item(tier.scrollId))
+			&& ClueTrails.rollScroll(tier, DataConversions::random)) {
+			getWorld().registerItem(createNpcGroundItem(owner, tier.scrollId, 1, false, true));
 		}
 	}
 
