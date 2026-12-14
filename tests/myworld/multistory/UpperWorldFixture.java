@@ -61,7 +61,10 @@ public final class UpperWorldFixture {
                 BuildingSkin.Page prepared = (BuildingSkin.Page)build.invoke(world,page);
                 check(prepared != null && prepared.skin.ground==h, "landing "+x+","+z);
                 check(prepared == build.invoke(world,page), "retained floor");
-                check(world.lowerPresentation(prepared,l) != null, "no mesh");
+                Renderer3DWorldChunkFrame.ChunkMesh result = world.lowerPresentation(prepared,l);
+                check(result != null, "no mesh");
+                if (Boolean.getBoolean("test.meshSignatures"))
+                    System.out.println(sx+","+sz+","+l+" "+result.getTriangleCount()+" "+result.getStorageSignature()+" "+result.getSignature());
                 world.lowerFocus(-1,-1);
                 check(build.invoke(world,page)==null, "detached");
                 world.lowerFocus(x,z);
