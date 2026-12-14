@@ -69,6 +69,7 @@ public final class UpperWorldFixture {
         checkCastleCorners(world,atlas);
         Method build = World.class.getDeclaredMethod("prepareLower",BuildingSkin.Page.class);
         build.setAccessible(true);
+        int blendedPages = 0;
         HashSet<Integer> seen = new HashSet<>();
         try (DataInputStream file = new DataInputStream(UpperWorld.class.getResourceAsStream("/map-runtime/upper-views.bin"))) {
             file.readFully(new byte[68]);
@@ -89,6 +90,15 @@ public final class UpperWorldFixture {
                 check(prepared == build.invoke(world,page), "retained floor");
                 Renderer3DWorldChunkFrame.ChunkMesh result = world.lowerPresentation(prepared,l);
                 check(result != null, "no mesh");
+                check(result.getTerrainTriangles()==0, "background became active terrain");
+                boolean blended = false;
+                for (int t=0; t<result.getTriangleCount(); t++) {
+                    if (result.getTriangleMaterialFamily(t)!=Renderer3DMaterialFamily.TERRAIN) continue;
+                    check(result.getTriangleShadingKind(t)==Renderer3DModelKind.TERRAIN, "flat background");
+                    if (result.getTriangleTerrainVariationMask(t)!=0
+                            && result.getVertexTerrainBlendStrength(result.getIndex(3*t))>0) blended = true;
+                }
+                if (blended) blendedPages++;
                 if (Boolean.getBoolean("test.meshSignatures"))
                     System.out.println(sx+","+sz+","+l+" "+result.getTriangleCount()+" "+result.getStorageSignature()+" "+result.getSignature());
                 world.lowerFocus(-1,-1);
@@ -98,6 +108,8 @@ public final class UpperWorldFixture {
                 check(retry!=prepared && retry.skin==prepared.skin, "reuse static geometry only "+sx+","+sz+" prepared "+prepared.skin.sectorX+","+prepared.skin.sectorZ);
             }
         }
+        check(blendedPages>0,"lost landscape blend inputs");
+        System.out.println("Blended landscape pages "+blendedPages);
         check(seen.size()>=66,"coverage");
         System.out.println("Passed "+seen.size()+" level/sector combinations");
     }

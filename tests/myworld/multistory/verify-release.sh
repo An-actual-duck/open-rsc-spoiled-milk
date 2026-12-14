@@ -6,7 +6,7 @@ cl="$dir/classes";mkdir -p "$cl"
 jar=Client_Base/Open_RSC_Client.jar
 package=server/$(python3 -c 'import json;print(json.load(open("Client_Base/world-builder-configs/installed-client.json"))["packageRelativePath"])')
 fixture=$(python3 tests/myworld/multistory/tower.py "$package" "$dir")
-javac -proc:none -cp "$jar" -d "$cl" tests/myworld/multistory/{TowerFixture,UpperWorldFixture,ExteriorBake,StreetModelsFixture,AscentFixture,LowerViewFixture}.java
+javac -proc:none -cp "$jar" -d "$cl" tests/myworld/multistory/{TowerFixture,UpperWorldFixture,ExteriorBake,StreetModelsFixture,AscentFixture,LowerViewFixture,FloorShadingFixture}.java
 for mode in false true;do
   opts=(-Xmx1g -Djava.awt.headless=true -Dspoiledmilk.browserWorldStreaming="$mode" -cp "$cl:$jar")
   java "${opts[@]}" -Dtest.meshSignatures=true orsc.graphics.three.UpperWorldFixture > "$dir/$mode.signatures"
@@ -17,6 +17,7 @@ cmp "$dir/false.signatures" "$dir/true.signatures"
 java "${opts[@]}" orsc.graphics.three.TowerFixture "$fixture" --installed
 java "${opts[@]}" orsc.graphics.three.AscentFixture
 java "${opts[@]}" orsc.LowerViewFixture
+java "${opts[@]}" orsc.FloorShadingFixture
 timeout 30 java "${opts[@]}" orsc.StreetModelsFixture
 cp="$cl:server/core.jar:server/lib/*"
 javac -proc:none -cp "$cp" -d "$cl" tests/myworld/multistory/LowerSceneryFixture.java

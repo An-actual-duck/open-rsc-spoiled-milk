@@ -828,8 +828,7 @@ public final class Renderer3DWorldChunkFrame {
 			int[][] vertexNormals = buildVertexNormals(
 				this.vertexCoords,
 				this.indices,
-				this.triangleTextures.length,
-				this.triangleModelKinds);
+				this.triangleTextures.length);
 			this.vertexNormalX = vertexNormals[0];
 			this.vertexNormalY = vertexNormals[1];
 			this.vertexNormalZ = vertexNormals[2];
@@ -1085,6 +1084,7 @@ public final class Renderer3DWorldChunkFrame {
 			int[] triangleTextures,
 			int[] triangleFallbackColors,
 			Renderer3DModelKind[] triangleModelKinds,
+			Renderer3DMaterialFamily[] triangleMaterialFamilies,
 			ShadowCaster[] shadowCasters,
 			GlowEmitter[] glowEmitters,
 			int[] triangleTerrainVariationMasks,
@@ -1121,7 +1121,7 @@ public final class Renderer3DWorldChunkFrame {
 				this.triangleFallbackColors);
 			this.triangleModelKinds = normalizeKinds(triangleModelKinds, this.triangleTextures.length);
 			this.triangleMaterialFamilies = normalizeFamilies(
-				null,
+				triangleMaterialFamilies,
 				this.triangleModelKinds,
 				this.triangleTextures.length);
 			this.materialFamilyTriangleCounts = countFamilies(this.triangleMaterialFamilies);
@@ -1130,8 +1130,7 @@ public final class Renderer3DWorldChunkFrame {
 			int[][] vertexNormals = buildVertexNormals(
 				this.vertexCoords,
 				this.indices,
-				this.triangleTextures.length,
-				this.triangleModelKinds);
+				this.triangleTextures.length);
 			this.vertexNormalX = vertexNormals[0];
 			this.vertexNormalY = vertexNormals[1];
 			this.vertexNormalZ = vertexNormals[2];
@@ -1165,7 +1164,6 @@ public final class Renderer3DWorldChunkFrame {
 			int[] triangleTextures,
 			int[] triangleFallbackColors,
 			Renderer3DModelKind[] triangleModelKinds,
-			Renderer3DMaterialFamily[] triangleMaterialFamilies,
 			ShadowCaster[] shadowCasters,
 			GlowEmitter[] glowEmitters,
 			int[] triangleTerrainVariationMasks,
@@ -1194,6 +1192,7 @@ public final class Renderer3DWorldChunkFrame {
 				triangleTextures,
 				triangleFallbackColors,
 				triangleModelKinds,
+				null,
 				shadowCasters,
 				glowEmitters,
 				triangleTerrainVariationMasks,
@@ -1206,11 +1205,6 @@ public final class Renderer3DWorldChunkFrame {
 				objectChunk,
 				chunkRole,
 				signature);
-			this.triangleMaterialFamilies = normalizeFamilies(
-				triangleMaterialFamilies,
-				this.triangleModelKinds,
-				this.triangleTextures.length);
-			this.materialFamilyTriangleCounts = countFamilies(this.triangleMaterialFamilies);
 		}
 
 		private ChunkMesh(
@@ -1606,11 +1600,10 @@ public final class Renderer3DWorldChunkFrame {
 			return normalized;
 		}
 
-		private static int[][] buildVertexNormals(
+		private int[][] buildVertexNormals(
 			int[] vertexCoords,
 			int[] indices,
-			int triangleCount,
-			Renderer3DModelKind[] triangleModelKinds) {
+			int triangleCount) {
 			int vertexCount = vertexCoords.length / 3;
 			int[] normalX = new int[vertexCount];
 			int[] normalY = new int[vertexCount];
@@ -1646,7 +1639,7 @@ public final class Renderer3DWorldChunkFrame {
 				double faceNormalZ = x21 * y31 - x31 * y21;
 				boolean terrainTriangle = triangleModelKinds != null
 					&& triangle < triangleModelKinds.length
-					&& triangleModelKinds[triangle] == Renderer3DModelKind.TERRAIN;
+					&& getTriangleShadingKind(triangle) == Renderer3DModelKind.TERRAIN;
 				if (terrainTriangle && faceNormalY < 0.0d) {
 					faceNormalX = -faceNormalX;
 					faceNormalY = -faceNormalY;
@@ -1678,7 +1671,7 @@ public final class Renderer3DWorldChunkFrame {
 				}
 			}
 			if (!terrainNormals.isEmpty()) {
-				applySmoothedTerrainNormals(normalX, normalY, normalZ, vertexCoords, indices, limit, triangleModelKinds, terrainNormals);
+				applySmoothedTerrainNormals(normalX, normalY, normalZ, vertexCoords, indices, limit, terrainNormals);
 			}
 			return new int[][] {normalX, normalY, normalZ};
 		}
@@ -1699,20 +1692,19 @@ public final class Renderer3DWorldChunkFrame {
 			accumulator.add(normalX, normalY, normalZ);
 		}
 
-		private static void applySmoothedTerrainNormals(
+		private void applySmoothedTerrainNormals(
 			int[] normalX,
 			int[] normalY,
 			int[] normalZ,
 			int[] vertexCoords,
 			int[] indices,
 			int triangleLimit,
-			Renderer3DModelKind[] triangleModelKinds,
 			Map<VertexCoordKey, NormalAccumulator> terrainNormals) {
 			int vertexCount = vertexCoords.length / 3;
 			for (int triangle = 0; triangle < triangleLimit; triangle++) {
 				if (triangleModelKinds == null
 					|| triangle >= triangleModelKinds.length
-					|| triangleModelKinds[triangle] != Renderer3DModelKind.TERRAIN) {
+					|| getTriangleShadingKind(triangle) != Renderer3DModelKind.TERRAIN) {
 					continue;
 				}
 				int sourceIndex = triangle * 3;
@@ -2091,6 +2083,15 @@ public final class Renderer3DWorldChunkFrame {
 
 		public Renderer3DModelKind getTriangleModelKind(int triangleIndex) {
 			return triangleModelKinds[triangleIndex];
+		}
+
+		// View-only floors belong to the structural pass for cutaways and picking.
+		// Their normals, diffuse lighting and shader inputs still describe terrain.
+		public Renderer3DModelKind getTriangleShadingKind(int triangleIndex) {
+			Renderer3DModelKind kind = triangleModelKinds[triangleIndex];
+			return kind == Renderer3DModelKind.WALL
+				&& triangleMaterialFamilies[triangleIndex] == Renderer3DMaterialFamily.TERRAIN
+				? Renderer3DModelKind.TERRAIN : kind;
 		}
 
 		public Renderer3DMaterialFamily getTriangleMaterialFamily(int triangleIndex) {
