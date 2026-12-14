@@ -450,8 +450,8 @@ public final class World {
                 return page.holes[u * SECTION_SIZE + v];
             int overlay = getTileDecorationID(sectors, x, z);
             // Beyond the tower sector, the approach lies under blank upper pages.
-            return overlay == 8 || (overlay == 0 && u >= 0 && u < SECTION_SIZE + 24
-                && v >= 0 && v < SECTION_SIZE + 32);
+            return overlay == 8 || (overlay == 0 && u >= 0 && u < BuildingSkin.WIDTH - 1
+                && v >= -SECTION_SIZE && v < BuildingSkin.HEIGHT - SECTION_SIZE - 1);
         }
         return false;
     }
@@ -5351,15 +5351,16 @@ public final class World {
 	// Offline pilot bake. Reuse the native terrain triangulation, materials and
 	// vertex shading. No ground-sector lookup or map decoding on stair changes.
 	void bakeLowerLandscape(BuildingSkin skin, Sector[] window, int[] visibility) {
+		applyBridgeDecorations(window);
 		TerrainModelInput input = buildTerrainModelInput(0, skin.sectorX, skin.sectorZ, window);
 		WorldGpuChunkMeshBuilder sink = new WorldGpuChunkMeshBuilder(0, skin.sectorX, skin.sectorZ, 0, 0, false);
 		sink.landscape = skin;
 		skin.faces.removeIf(f -> f.story == 0 && f.material == Renderer3DMaterialFamily.TERRAIN);
 		for (TerrainTileFaceInput tile : input.tileFaces) {
 			int x = tile.x - SECTION_SIZE, z = tile.z - SECTION_SIZE;
-			if (x < 0 || z < 0 || x >= SECTION_SIZE + 24 || z >= SECTION_SIZE + 32) continue;
+			if (x < 0 || z < -SECTION_SIZE || x >= BuildingSkin.WIDTH - 1 || z >= SECTION_SIZE * 2 - 1) continue;
 			int through = skin.top;
-			if (x < SECTION_SIZE && z < SECTION_SIZE) {
+			if (x < SECTION_SIZE && z >= 0 && z < SECTION_SIZE) {
 				through = visibility[x * SECTION_SIZE + z];
 				// Retain one ring under exposed edges, including the diagonal tower bases.
 				for (int u = Math.max(0, x-1); u <= Math.min(SECTION_SIZE-1, x+1); u++)

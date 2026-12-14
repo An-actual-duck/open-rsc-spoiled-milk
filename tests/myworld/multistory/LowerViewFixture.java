@@ -15,8 +15,8 @@ public final class LowerViewFixture {
     }
 
     private static ByteBuffer header(int tick, int players, int npcs, int drops) {
-        return ByteBuffer.allocate(256).put((byte)6).putInt(1).putInt(tick).putShort((short)600)
-            .put((byte)1).put((byte)players).put((byte)npcs).put((byte)drops).put((byte)255);
+        return ByteBuffer.allocate(4096).put((byte)7).putInt(1).putInt(tick).putShort((short)600)
+            .put((byte)1).put((byte)players).put((byte)npcs).put((byte)drops).putShort((short)65535);
     }
 
     private static void send(LowerView view, LayeredSceneContextState scene, ByteBuffer sample) {
@@ -38,7 +38,7 @@ public final class LowerViewFixture {
     }
 
     private static ByteBuffer step(int tick, int serial, int x, int z, int millis) {
-        return ByteBuffer.allocate(64).put((byte)6).putInt(1).putInt(tick).putShort((short)0)
+        return ByteBuffer.allocate(64).put((byte)7).putInt(1).putInt(tick).putShort((short)0)
             .put((byte)1).putShort((short)serial).put((byte)1)
             .putInt(3).putShort((short)x).putShort((short)z).put((byte)0).put((byte)2).putShort((short)millis);
     }
@@ -52,7 +52,7 @@ public final class LowerViewFixture {
         check(view.get(0).currentX == 24 * 128 && view.get(0).stepFrame == 12, "walk midpoint");
         send(view, scene, step(201, 2, 25, 475, 430), t + 430000000L);
         send(view, scene, step(201, 1, 23, 475, 430), t + 450000000L);
-        send(view, scene, npc(header(202, 0, 1, 0), 3).putShort(20, (short)25), t + 600000000L);
+        send(view, scene, npc(header(202, 0, 1, 0), 3).putShort(21, (short)25), t + 600000000L);
         send(view, scene, step(201, 3, 23, 475, 430), t + 620000000L);
         view.prepare(scene, t + 645000000L);
         check(view.get(0).currentX == 25 * 128 && view.get(0).stepFrame == 37, "refresh restarted stride");
@@ -60,7 +60,7 @@ public final class LowerViewFixture {
         view.prepare(scene, t + 1032000000L);
         check(view.get(0).currentX == 25 * 128 + 64 && view.get(0).currentZ == 476 * 128,
             "corner or accelerated step");
-        send(view, scene, step(202, 2, 90, 476, 430), t + 1040000000L);
+        send(view, scene, step(202, 2, 96, 476, 430), t + 1040000000L);
         view.prepare(scene, t + 1204000000L);
         check(view.get(0).currentZ == 476 * 128 + 64 && view.get(0).stepFrame == 70, "invalid step or stop");
         send(view, scene, step(202, 2, 0, 0, 0), t + 1210000000L);
@@ -73,12 +73,12 @@ public final class LowerViewFixture {
         long recovered = t + 5000000000L;
         send(view, scene, npc(header(203, 0, 1, 0), 3), t + 1400000000L);
         check(view.prepare(scene, recovered) == 0, "expired actor survived congestion");
-        send(view, scene, npc(header(211, 0, 1, 0), 9).putShort(20, (short)28)
-            .put(15, (byte)1).putInt(24 << 25 | 55 << 19), recovered);
+        send(view, scene, npc(header(211, 0, 1, 0), 9).putShort(21, (short)28)
+            .putShort(15, (short)1).putInt((103 * 96 + 24) << 16), recovered);
         Object restored = view.scenery(scene);
         check(view.prepare(scene, recovered) == 1 && view.get(0).currentX == 28 * 128 + 64
             && restored != null, "snapshot did not restore current state");
-        send(view, scene, header(212, 0, 0, 0).put(15, (byte)0), recovered);
+        send(view, scene, header(212, 0, 0, 0).putShort(15, (short)0), recovered);
         send(view, scene, step(211, 1, 27, 475, 430), recovered);
         check(view.prepare(scene, recovered) == 0 && restored != view.scenery(scene),
             "withdrawal failed inside the same scene");
@@ -114,6 +114,20 @@ public final class LowerViewFixture {
         LowerView view = new LowerView(new mudclient(port));
         LayeredSceneContextState scene = new LayeredSceneContextState();
         scene.accept(1, 1, 100, "global", 22, 472, 1, 22, 1416);
+        // More than one byte of scenery, including distant cells and a negative
+        // sector-relative row. Reject both a truncated list and an upper address.
+        ByteBuffer large = header(90, 0, 0, 0).putShort(15, (short)401);
+        for (int i = 0; i < 401; i++)
+            large.putInt(((i / 40 + 120) * 96 + i % 40) << 16);
+        send(view, scene, large);
+        Object wide = view.scenery(scene);
+        check(wide != null, "wide scenery missing");
+        send(view, scene, header(91, 0, 0, 0).putShort(15, (short)401).putInt(0));
+        send(view, scene, header(92, 0, 0, 0).putShort(15, (short)1).putInt(96 * 144 << 16));
+        check(view.scenery(scene) == wide, "invalid scenery replaced good cells");
+        send(view, scene, header(93, 0, 0, 0).putShort(15, (short)1).putInt(53 << 16));
+        check(view.scenery(scene) != wide, "northern scenery missing");
+        view.reset();
         ByteBuffer mixed = header(101, 1, 1, 1);
         mixed.putInt(1).putShort((short)20).putShort((short)479).put((byte)0).put((byte)1).putInt(0).putShort((short)430).put(new byte[28]);
         send(view, scene, drop(npc(mixed, 2), 21));
@@ -131,14 +145,14 @@ public final class LowerViewFixture {
         check(view.prepare(scene) == 0, "empty sample retained actors");
         send(view, scene, drop(header(104, 0, 0, 1), 22));
         check(view.prepare(scene) == 1 && view.kind(0) == LowerView.DROP, "drop only");
-        send(view, scene, header(105, 0, 0, 0).put(15, (byte)1).putInt(24 << 25 | 55 << 19));
+        send(view, scene, header(105, 0, 0, 0).putShort(15, (short)1).putInt((103 * 96 + 24) << 16));
         Object tree = view.scenery(scene);
         check(tree != null, "missing scenery");
         send(view, scene, header(106, 0, 0, 0));
         check(tree == view.scenery(scene), "unchanged scenery discarded");
-        send(view, scene, header(107, 0, 0, 0).put(15, (byte)1).putInt(48 << 25));
+        send(view, scene, header(107, 0, 0, 0).putShort(15, (short)1).putInt(95 << 16));
         check(tree == view.scenery(scene), "out-of-window scenery accepted");
-        send(view, scene, header(108, 0, 0, 0).put(15, (byte)0));
+        send(view, scene, header(108, 0, 0, 0).putShort(15, (short)0));
         check(tree != view.scenery(scene), "empty scenery ignored");
         scene.accept(1, 2, 109, "global", 22, 472, 0, 22, 472);
         check(view.prepare(scene) == 0 && view.get(0) == null && view.scenery(scene) == null, "old scene leaked");
@@ -153,7 +167,7 @@ public final class LowerViewFixture {
         scene.accept(1, 1, 100, "global", 22, 472, 1, 22, 1416);
         ByteBuffer fight = npc(npc(header(102, 0, 2, 0), 3), 4);
         // First actor attacks, second receives an arrow from visual slot one.
-        fight.put(25, (byte)0x32).put(46, (byte)1).put(47, (byte)13);
+        fight.put(26, (byte)0x32).put(47, (byte)1).put(48, (byte)13);
         send(view, scene, fight);
         check(view.prepare(scene) == 2 && view.get(0).attackFrame(System.currentTimeMillis()) > 0
             && view.source(1) == 0 && view.get(1).projectileRange == 40, "attack and projectile");
@@ -162,7 +176,7 @@ public final class LowerViewFixture {
         check(view.get(1).projectileRange == 39, "duplicate tick replayed projectile");
         send(view, scene, npc(npc(header(103, 0, 2, 0), 4), 3));
         check(view.source(0) == 1 && view.get(0).projectileRange == 39, "roster reorder");
-        send(view, scene, npc(header(104, 0, 1, 0), 4).put(28, (byte)2));
+        send(view, scene, npc(header(104, 0, 1, 0), 4).put(29, (byte)2));
         check(view.get(1) != null, "invalid source replaced roster");
         ORSCharacter hit = view.get(0);
         hit.projectileRange = 40;

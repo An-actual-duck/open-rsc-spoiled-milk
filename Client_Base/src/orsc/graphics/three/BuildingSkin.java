@@ -8,7 +8,7 @@ import java.util.*;
 
 /** Optional private pilot resource. Faces use sector-local coordinates, with absolute elevation. */
 final class BuildingSkin {
-    static final int FORMAT = 0x42534b37;
+    static final int FORMAT = 0x42534b38;
     private static final int SIDE = World.SECTION_SIZE;
     private static final BuildingSkin INSTALLED = readResource();
     final int sectorX, sectorZ, top;
@@ -17,22 +17,25 @@ final class BuildingSkin {
     final boolean[] cover = new boolean[SIDE * SIDE];
     final List<Face> faces = new ArrayList<>();
 
-    // Ground vertices across the reviewed approach, including the far edge.
-    final int[] street = new int[(SIDE + 1) * 21];
+    // The tower sits at the X boundary. Bake through the neighboring pages
+    // on the three available sides, leaving a vertex for interpolation.
+    static final int WIDTH = SIDE * 2, HEIGHT = SIDE * 3;
+    static final int FIRST_Y = 384;
+    final int[] street = new int[WIDTH * HEIGHT];
 
     int streetHeight(int x, int z) {
-        int u = (x >> 7) - sectorX * SIDE, v = (z >> 7) - 475;
-        if (u < 0 || u >= SIDE || v < 0 || v >= 20) return ground;
-        int index = v * (SIDE + 1) + u, fx = x & 127, fz = z & 127;
+        int u = (x >> 7) - sectorX * SIDE, v = (z >> 7) - FIRST_Y;
+        if (u < 0 || u >= WIDTH - 1 || v < 0 || v >= HEIGHT - 1) return ground;
+        int index = v * WIDTH + u, fx = x & 127, fz = z & 127;
         int step = 1;
         if (fx + fz > 128) {
-            index += SIDE + 2;
+            index += WIDTH + 1;
             step = -1;
             fx = 128 - fx;
             fz = 128 - fz;
         }
         int h = street[index];
-        return h + (street[index + step] - h) * fx / 128 + (street[index + step * (SIDE + 1)] - h) * fz / 128;
+        return h + (street[index + step] - h) * fx / 128 + (street[index + step * WIDTH] - h) * fz / 128;
     }
 
     static final class Face {

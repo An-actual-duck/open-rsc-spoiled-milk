@@ -1,5 +1,15 @@
 # Slayer Tower geometry pilot
 
+## Current private build (BSK8, packet 169 version 7)
+
+The owner approved the entrance pilot. Rebuild the observer and server together for wider coverage. Browser and desktop now opt in with staged actions 10 and 11. Normal clients continue using 6 and 7. Earlier numbered checkpoints below describe their original builds.
+
+The detached writer verifies all five neighbors on the mapped sides. It handles the version 1 sector at (1,8), resolves water overlays using the ground renderer and checks three sub-tile positions per face against ground elevations. The six pages supply 96 × 144 vertices, or 95 × 143 tile intervals before coverage masking. X below zero is outside this map. The private package contains 21,308 faces and is 2,327,404 bytes. The terrain remains a bounded tower resource. It does not load arbitrary buildings.
+
+The observer requests no lower gameplay roster. A 72 × 72 scenery window advances every eight tiles. Sixteen-tile client cells retain unchanged object meshes. The 16-bit object count reserves 65535 for unchanged. Each sorted four-byte word contains a linear tile address in the high half and direction plus object ID in the low half. Ground begins at (0,384), stride 96. Four 48 × 48 upper pages starting at (0,432) follow the 13,824 ground addresses. At the 640-object cap a full roster with 32 players, 32 NPCs and 32 drops uses at most 4,785 payload bytes. Live actors retain the tighter 16 by 22 tile radii and existing visibility rules.
+
+A private desktop observer at (22,472,5) received 401 scenery entries with a walking guest at Y 478. Four cardinal camera views were captured in output/reviews/tower-wide/play/client/angle0.png through angle3.png. Use output/reviews/tower-wide/start.py for a local replay. Validate the wider window on the browser and repeat GPU residency checks before expanding to additional structures.
+
 Run from the Core worker with an exported package containing the generation 9054 tower layout. Pass the package directory containing manifest.json. The script checks page hashes and writes six detached sectors to the test directory. The detached copy moves roof bytes and matches the four doorway headers installed on level 4. These files are test inputs and cannot be installed as a map.
 
 ```sh

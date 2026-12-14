@@ -135,6 +135,8 @@ public final class TowerFixture {
         } else if (args.length == 2) {
             Sector[] window = new Sector[9];
             for (int i = 0; i < 9; i++) window[i] = Sector.blankLoaded();
+            window[1] = neighbor(0,8,"6cd781d354b0795debd733a6f89aed41534f2f206b295c7c271e605b3ac15fc0");
+            window[2] = neighbor(1,8,"552fc7bf2748077c075b0d82cbba294931bf8518c7b51940faa6ce5ac9f859d4");
             window[4] = floors[0];
             window[5] = neighbor(1,9,"7c3be8c3706f632068004b3b58ad9ca9b308634705589faeb8b5c42317be7c54");
             window[7] = neighbor(0,10,"2b1ef10a5422077708df926775abc53e44549987df4ad512c86352ed53d93a4a");
@@ -143,6 +145,10 @@ public final class TowerFixture {
             bakeApproach(world, skin, window, groundView);
             check(skin.faces.stream().anyMatch(f -> f.lights != null && f.xyz[2] >= 48*128 && f.xyz[1] != -384),
                 "sloped ground outside entrance missing");
+            check(skin.faces.stream().anyMatch(f -> f.lights != null && f.xyz[2] < -40 * 128)
+                && skin.faces.stream().anyMatch(f -> f.lights != null && f.xyz[2] > 88 * 128)
+                && skin.faces.stream().anyMatch(f -> f.lights != null && f.xyz[0] > 88 * 128),
+                "landscape clipped to old pilot footprint");
             write(skin, Paths.get(args[1]));
         }
         floors[3].getTile(10,10).roofTexture = 3;
@@ -229,8 +235,8 @@ public final class TowerFixture {
                         int expected = retained[level] == null ? words.length : 0;
                         check(cloned[0] - before == expected, "duplicate prop build");
                         if (index == 4 && (level == 1 || level == 5)) {
-                            int tree = (24 << 25) | (55 << 19) | (1 << 13);
-                            int door = (22 << 25) | (42 << 19) | (6 << 13) | 1337;
+                            int tree = ((103 * 96 + 24) << 16) | (1 << 13);
+                            int door = ((90 * 96 + 22) << 16) | (6 << 13) | 1337;
                             int target = java.util.Arrays.binarySearch(words, level == 1 ? door : tree);
                             check(target >= 0, "approach placement missing");
                             words[target] = level == 1 ? door + 1 : tree | 4;
@@ -268,7 +274,7 @@ public final class TowerFixture {
             digest.append(String.format("%02x", b & 255));
         check(hash.equals(digest.toString()), "unreviewed neighboring sector");
         NativeLayeredTerrainChunk chunk = NativeLayeredTerrainChunk.available(
-            48, x, z, x, z, "raw-layered-sector-v2-u16", hash, bytes);
+            48, x, z, x, z, x == 1 && z == 8 ? "raw-layered-sector-v1" : "raw-layered-sector-v2-u16", hash, bytes);
         Sector result = Sector.blankLoaded();
         for (int u = 0; u < 48; u++) for (int v = 0; v < 48; v++)
             result.setTile(u, v, chunk.createTile(x*48+u, z*48+v));
@@ -279,12 +285,14 @@ public final class TowerFixture {
         java.lang.reflect.Field field = World.class.getDeclaredField("sectors");
         field.setAccessible(true);
         field.set(world, window);
-        for (int x = 0; x <= 48; x++) for (int z = 475; z <= 495; z++) {
-            if (x < 48 && z < 480 && (z >= 477 || (x >= 11 && x <= 33)))
+        java.lang.reflect.Method elevation = World.class.getDeclaredMethod("getTileElevation", int.class, int.class);
+        elevation.setAccessible(true);
+        for (int x = 0; x < 96; x++) for (int z = 384; z < 528; z++) {
+            if (x < 48 && z >= 475 && z < 480 && (z >= 477 || (x >= 11 && x <= 33)))
                 check(visibility[x * 48 + z - 432] == skin.top, "covered street column");
-            skin.street[(z - 475) * 49 + x] = world.getElevation((48 + x) * 128, (48 + z - 432) * 128);
+            skin.street[(z - 384) * 96 + x] = (Integer)elevation.invoke(world, 48 + x, z - 384);
         }
-        for (int x = 0; x <= 47; x++) for (int z = 475; z <= 494; z++) {
+        for (int x = 0; x < 95; x++) for (int z = 384; z < 527; z++) {
             for (int f : new int[]{16, 64, 112}) {
                 int px = x * 128 + f, pz = z * 128 + f;
                 check(skin.streetHeight(px, pz) == world.getElevation(px + 48 * 128, pz - 384 * 128),
@@ -311,7 +319,7 @@ public final class TowerFixture {
             int x = point.getInt("x"), z = point.getInt("y") - 477;
             boolean entrance = x == 22 && z == -3 && row.getInt("sceneryId") == 1337 && row.getInt("direction") == 6;
             if (!entrance && (x < 0 || x >= 48 || z < 0 || z >= 18)) continue;
-            words.add((x << 25) | ((z + 45) << 19) | (row.getInt("direction") << 13) | row.getInt("sceneryId"));
+            words.add((((z + 93) * 96 + x) << 16) | (row.getInt("direction") << 13) | row.getInt("sceneryId"));
         }
         check(words.size() == 69, "unexpected entrance scenery");
         return words.stream().mapToInt(Integer::intValue).sorted().toArray();
