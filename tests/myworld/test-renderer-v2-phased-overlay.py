@@ -528,46 +528,16 @@ def main() -> None:
         "Frame scaling must stay pixel-crisp.",
         "Swing fallback keeps frame scaling nearest-neighbor",
     )
-    require(
-        presenter,
-        "private static final int UNDERGROUND_WORLD_TILE_Z_THRESHOLD = 3000;",
-        "OpenGL skybox underground coordinate threshold",
-    )
-    require(
-        presenter,
-        "if (shouldDrawSkyBackdrop(frame)) {\n\t\t\tdrawSkyBackdrop(frame, presentation);\n\t\t}",
-        "OpenGL skybox skips underground frames",
-    )
-    require(
-        presenter,
-        "chunk.getChunkRole() != Renderer3DWorldChunkFrame.CHUNK_ROLE_WORLD",
-        "OpenGL skybox underground check ignores object-only chunks",
-    )
-    require(
-        presenter,
-        "Renderer3DWorldChunkFrame.ChunkMesh primaryWorldChunk = findPrimaryWorldChunk(worldChunkFrame);",
-        "OpenGL skybox underground check uses one primary world chunk",
-    )
-    require(
-        presenter,
-        "chunk.getTerrainTriangles() > 0",
-        "OpenGL skybox primary chunk prefers active terrain chunk",
-    )
-    require(
-        presenter,
-        "worldUnitToTile(chunk.getOriginWorldZ()) >= UNDERGROUND_WORLD_TILE_Z_THRESHOLD",
-        "OpenGL skybox underground check uses world-Z dungeon band",
-    )
-    require(
-        presenter,
-        "isUndergroundPrimaryWorldChunk(Renderer3DWorldChunkFrame.ChunkMesh chunk)",
-        "OpenGL skybox underground check only treats primary non-surface chunks as underground",
-    )
-    require(
-        presenter,
-        "return Math.floorDiv(worldUnit, TILE_SIZE);",
-        "OpenGL skybox underground check converts scene units to tiles",
-    )
+    sky = (ROOT / "Client_Base/src/orsc/graphics/three/Renderer3DFrame.java").read_text(encoding="utf-8")
+    require(presenter, "frame.renderer3DFrame.hasOutdoorSky()", "OpenGL uses shared sky policy")
+    require(presenter, "if (shouldDrawSkyBackdrop(frame)) {\n\t\t\tdrawSkyBackdrop(frame, presentation);\n\t\t}",
+            "OpenGL skybox skips underground frames")
+    require(sky, "if (isUnderground()) return false;", "signed underground sky check")
+    require(sky, "chunk.getChunkRole() != Renderer3DWorldChunkFrame.CHUNK_ROLE_WORLD", "ignore objects")
+    require(sky, "chunk.getTerrainTriangles() > 0", "sky prefers active terrain")
+    require(sky, "UNDERGROUND_WORLD_TILE_Z_THRESHOLD = 3000;", "legacy dungeon threshold")
+    require(sky, "Math.floorDiv(primary.getOriginWorldZ(), TILE_SIZE) >= UNDERGROUND_WORLD_TILE_Z_THRESHOLD",
+            "sky uses world-Z dungeon band in tiles")
     require(
         presenter,
         "command.getPhase() == Renderer2DFrame.Phase.UI_OVERLAY && !command.requiresOrderedReplay()",

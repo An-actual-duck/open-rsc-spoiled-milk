@@ -532,6 +532,31 @@ public final class Renderer3DFrame {
     public int getSignedWorldLevel() { return signedWorldLevel; }
     public boolean isUnderground() { return signedWorldLevel < 0; }
 
+	private static final int TILE_SIZE = 128;
+	private static final int UNDERGROUND_WORLD_TILE_Z_THRESHOLD = 3000;
+
+	/** The active terrain owns the sky, never an object or a neighboring support floor. */
+	public boolean hasOutdoorSky() {
+		if (isUnderground()) return false;
+		Renderer3DWorldChunkFrame world = getWorldChunkFrame();
+		if (world == null) return true;
+		Renderer3DWorldChunkFrame.ChunkMesh primary = null;
+		for (Renderer3DWorldChunkFrame.ChunkMesh chunk : world.getChunks()) {
+			if (chunk.getChunkRole() != Renderer3DWorldChunkFrame.CHUNK_ROLE_WORLD) continue;
+			if (primary == null) primary = chunk;
+			if (chunk.getTerrainTriangles() > 0) {
+				primary = chunk;
+				break;
+			}
+		}
+		if (primary == null) return true;
+		if (Math.floorDiv(primary.getOriginWorldZ(), TILE_SIZE) >= UNDERGROUND_WORLD_TILE_Z_THRESHOLD)
+			return false;
+		// Levels 1 and 2 retain their classic planes. Higher stories use plane 0.
+		int plane = primary.getPlane();
+		return plane == 0 || ((plane == 1 || plane == 2) && plane == signedWorldLevel);
+	}
+
     public double getShadowReferenceHeight() { return shadowReferenceHeight; }
 
 	public int getCameraOffsetY() {

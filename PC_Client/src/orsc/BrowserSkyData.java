@@ -3,7 +3,6 @@ package orsc;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import orsc.graphics.three.Renderer3DFrame;
-import orsc.graphics.three.Renderer3DWorldChunkFrame;
 
 /** Browser-only bounded replay of the shared native sky. Arrays are borrowed
  * until the next prepare/clear; the synchronous bridge must copy/upload them. */
@@ -31,18 +30,9 @@ public final class BrowserSkyData {
             multiply=OpenGLWorldChunkRenderer.class.getDeclaredMethod("multiply",float[].class,float[].class);multiply.setAccessible(true);
         }catch(ReflectiveOperationException error){throw new IllegalStateException("Native sky camera source unavailable",error);}
     }
-    /** Preserves current signed-level plus legacy primary-terrain heuristic.
-     * Screen-space legacy sky is deliberately outside this world-dome adapter. */
     public static boolean enabled(Renderer3DFrame frame) {
-        if(frame==null||frame.isUnderground()||OpenGLSkySettings.getMode()!=OpenGLSkySettings.Mode.WORLD_DOME)return false;
-        Renderer3DWorldChunkFrame world=frame.getWorldChunkFrame();if(world==null)return true;
-        Renderer3DWorldChunkFrame.ChunkMesh first=null;
-        for(Renderer3DWorldChunkFrame.ChunkMesh chunk:world.getChunks()) {
-            if(chunk.getChunkRole()!=Renderer3DWorldChunkFrame.CHUNK_ROLE_WORLD)continue;
-            if(first==null)first=chunk;
-            if(chunk.getTerrainTriangles()>0){first=chunk;break;}
-        }
-        return first==null||first.getPlane()==0&&Math.floorDiv(first.getOriginWorldZ(),128)<3000;
+        return frame != null && OpenGLSkySettings.getMode() == OpenGLSkySettings.Mode.WORLD_DOME
+            && frame.hasOutdoorSky();
     }
     public Frame prepare(Renderer3DFrame frame) {
         values[0]=0;
