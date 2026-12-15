@@ -19,7 +19,7 @@ public final class AgilityShortcutLanding {
 		return (mask & (CollisionFlag.FULL_BLOCK | CollisionFlag.OBJECT)) == 0;
 	}
 	public static void requireSafe(WorldLocation location, Terrain terrain) {
-		NativeLayeredTerrainTile center = requireWalkableTile(location, terrain);
+		NativeLayeredTerrainTile center = requireWalkableTile(location, terrain, false);
 		int overlay = center.getOverlay();
 		for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) {
 			NativeLayeredTerrainTile tile = terrain.tile(at(location, dx, dy));
@@ -30,6 +30,10 @@ public final class AgilityShortcutLanding {
 
 	/** Checks one surveyed ledge tile, including dynamic collision on the actual floor. */
 	public static NativeLayeredTerrainTile requireWalkableTile(WorldLocation location, Terrain terrain) {
+		return requireWalkableTile(location, terrain, true);
+	}
+
+	private static NativeLayeredTerrainTile requireWalkableTile(WorldLocation location, Terrain terrain, boolean surveyed) {
 		LayeredCompatibilityPointAdapter.toCompatibilityPoint(location, false, true);
 		int x = location.getCoordinate().getX(), y = location.getCoordinate().getY(), level = location.getCoordinate().getLevel();
 		if (!"global".equals(location.getWorldSpace().getValue()) || x < 1 || y < 1 || x > 32766 || y > 32766)
@@ -41,8 +45,10 @@ public final class AgilityShortcutLanding {
 			refuse(location, "void or incomplete floor");
 		if (overlay > 0) {
 			TileDef definition = terrain.definition(overlay - 1);
+			// Type 6 is blended ice. Its walkable and blocked variants share the same visual type.
+			boolean ice = surveyed && level == 0 && definition != null && definition.getUnknown() == 6;
 			if (definition == null || definition.getObjectType() != 0 || definition.getColour() == 12345678
-				|| definition.getUnknown() < 0 || definition.getUnknown() > 2)
+				|| definition.getUnknown() < 0 || (definition.getUnknown() > 2 && !ice))
 				refuse(location, "blocked, invisible, bridge or unsupported floor");
 		}
 		// A diagonal/embedded field crosses the tile; a cardinal edge only borders it.

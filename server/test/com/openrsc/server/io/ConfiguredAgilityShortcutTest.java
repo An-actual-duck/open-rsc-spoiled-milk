@@ -163,6 +163,14 @@ public final class ConfiguredAgilityShortcutTest {
 		Terrain terrain=new Terrain(); AgilityShortcutLanding.requireSafe(START,terrain); checks++;
 		terrain.overlay=0; AgilityShortcutLanding.requireSafe(at(50,50,-5),terrain);checks++;
 		refuses(()->AgilityShortcutLanding.requireSafe(at(50,50,2),terrain),"upper void is walkable but unsupported");
+		terrain.overlay=31; terrain.definition.unknown=6;
+		AgilityShortcutLanding.requireWalkableTile(at(424,411,0),terrain); checks++;
+		refuses(()->AgilityShortcutLanding.requireSafe(START,terrain),"ordinary shortcut floor rules unchanged");
+		terrain.definition.objectType=1;
+		refuses(()->AgilityShortcutLanding.requireWalkableTile(START,terrain),"blocked ice");
+		terrain.definition.objectType=0; terrain.clear=false;
+		refuses(()->AgilityShortcutLanding.requireWalkableTile(START,terrain),"occupied ice");
+		terrain.clear=true; terrain.definition.unknown=1;
 		terrain.overlay=255; refuses(()->AgilityShortcutLanding.requireSafe(START,terrain),"raw255void");
 		terrain.overlay=250; refuses(()->AgilityShortcutLanding.requireSafe(START,terrain),"raw250seam");
 		terrain.overlay=1;
