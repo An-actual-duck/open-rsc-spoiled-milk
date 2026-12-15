@@ -2336,7 +2336,11 @@ public final class RSModel {
 
 		private ResolvedMaterial resolveMaterial(int material) {
 			if (material < 0) {
-				return new ResolvedMaterial(Scene.TRANSPARENT, resourceToRgb(material));
+				// Fallbacks in the legacy texture index range are interpreted as
+				// textures (notably 0 is a wooden door). Mark low literal RGBs
+				// above the 24 color bits, which both backends mask on draw.
+				int rgb = resourceToRgb(material);
+				return new ResolvedMaterial(Scene.TRANSPARENT, rgb < 4096 ? 0x01000000 | rgb : rgb);
 			}
 			return new ResolvedMaterial(material, Scene.TRANSPARENT);
 		}

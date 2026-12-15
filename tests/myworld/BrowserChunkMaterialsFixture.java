@@ -72,6 +72,26 @@ public final class BrowserChunkMaterialsFixture {
         }
         return checks;
     }
+    static int blackCaveOpening(OpenGLWorldChunkRenderer renderer, Renderer3DFrame frame) {
+        RSModel model = new RSModel(3, 1);
+        model.setRenderer3DModelKind(Renderer3DModelKind.GAME_OBJECT);
+        int[] vertices = {model.insertVertex(0,0,0), model.insertVertex(128,0,0), model.insertVertex(64,-128,0)};
+        // Black OB3 material on the front, actual door texture on the reverse.
+        model.insertFace(3, vertices, -1, 0, false);
+        Renderer3DWorldChunkFrame.ChunkMesh mesh = RSModel.buildRenderer3DObjectChunkMesh(
+            0, 0, 0, 0, 0, new RSModel[]{model}, 1);
+        if (mesh.getTriangleCount() != 2) throw new AssertionError("Expected both sides");
+        int flat = mesh.getTriangleFallbackColor(0);
+        if ((flat & 0xffffff) != 0 || !renderer.backendMaterialDrawable(frame,mesh.getTriangleTexture(0),flat)
+            || frame.getTexture(renderer.backendTextureId(frame,mesh.getTriangleTexture(0),flat)) != null)
+            throw new AssertionError("Black cave material became a texture");
+        if (renderer.backendTextureId(frame,mesh.getTriangleTexture(1),mesh.getTriangleFallbackColor(1)) != 0)
+            throw new AssertionError("Real texture zero was lost");
+        BrowserChunkMaterials.Buffers packed = BrowserChunkMaterials.pack(renderer,frame,mesh);
+        if (packed.batches.length != 10 || packed.batches[0] != -1 || packed.batches[5] != 0)
+            throw new AssertionError("Browser mixed the black and textured sides");
+        return 4;
+    }
     public static void main(String[] args)throws Exception {
         System.setProperty("spoiledmilk.renderer3DGeometryCapture","true");
         Scene scene=new Scene(new MudClientGraphics(64,64,2),4,16,4);scene.setMidpoints(32,true,64,32,32,9,64);
@@ -83,7 +103,7 @@ public final class BrowserChunkMaterialsFixture {
         if(frame.getTexture(0)==null||frame.getTexture(1)==null||frame.getTexture(0).hasTransparency()||!frame.getTexture(1).hasTransparency())throw new AssertionError("Real texture fixture did not capture opaque and cutout materials");
         OpenGLWorldChunkRenderer renderer=new OpenGLWorldChunkRenderer(null,null,null,true,true,false,false,true,true,false);
         Random random=new Random(386511);
-        int checks=invisibleWallProducers(renderer,frame);
+        int checks=invisibleWallProducers(renderer,frame)+blackCaveOpening(renderer,frame);
         for(int trial=0;trial<300;trial++) {
             int triangles=trial<2?trial:random.nextInt(300),vertices=15;
             int[] coordinates=new int[vertices*3],indices=new int[triangles*3],textures=new int[triangles],fallbacks=new int[triangles];
