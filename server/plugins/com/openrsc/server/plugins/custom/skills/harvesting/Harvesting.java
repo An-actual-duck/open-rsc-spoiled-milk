@@ -517,7 +517,8 @@ public final class Harvesting implements OpLocTrigger {
 
 			}
 			obj = player.getViewArea().getGameObject(object.getID(), object.getX(), object.getY());
-			int depId = 1270;
+			int depId = object.getID() == SceneryId.WINTER_IVY.id()
+				? SceneryId.DEPLETED_WINTER_IVY.id() : SceneryId.DAMAGED_GROUND.id();
 			int prodId = def.getProdId();
 			if (DataConversions.inArray(itemsFruitTree, prodId)) {
 				depId = 1252; //exhausted tree

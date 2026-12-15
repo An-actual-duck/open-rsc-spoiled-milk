@@ -42,7 +42,7 @@ public final class StaticSceneryModels {
 		}
 		int x = (2 * localX + xSize) * tileSize / 2;
 		int z = (2 * localZ + zSize) * tileSize / 2;
-		model = TerrainDrape.place(model, def, direction, elevation, elevation2);
+		model = TerrainDrape.place(model, def, objectId, direction, elevation, elevation2);
 		model.key = -1 - index;
 		if (TerrainDrape.enabled(def)) {
 			elevation = TerrainDrape.height(elevation, elevation2, 0, 0);

@@ -151,6 +151,8 @@ public final class HarvestingRequirementsFixture {
 		click(harness, player, plant, OpcodeIn.OBJECT_COMMAND);
 		int quantity = player.getCarriedItems().getInventory().countId(produce);
 		check(quantity > 0 && harvestingXp(player) == quantity * xp, scenery + " produce and XP");
+		int depleted = scenery == SceneryId.WINTER_IVY ? SceneryId.DEPLETED_WINTER_IVY.id() : SceneryId.DAMAGED_GROUND.id();
+		check(player.getViewArea().getGameObject(depleted, x - 1, 440) != null, scenery + " depleted scenery");
 	}
 
 	private static void testGrapes(CurrentCombatHarness harness, boolean bless) throws Exception {

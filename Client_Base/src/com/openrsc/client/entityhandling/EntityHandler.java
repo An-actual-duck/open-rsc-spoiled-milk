@@ -10611,6 +10611,7 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Snowcap Mushroom", "A mushroom with a cap of fresh snow.", "Harvest", "Examine", 0, 1, 1, 0, "sm_snowcap_mushroom", ++i));
 		objects.add(new GameObjectDef("Winter Ivy", "A flowering vine that thrives in the cold.", "Harvest", "Examine", 0, 1, 1, 0, "drape_repeat_ivy", ++i));
 		objects.add(new GameObjectDef("Crystalline Rose", "Its petals glisten like shards of ice.", "Harvest", "Examine", 0, 1, 1, 0, "sm_crystalline_rose", ++i));
+		objects.add(new GameObjectDef("Depleted Winter Ivy", "The lowest vines have been cut away.", "WalkTo", "Examine", 0, 1, 1, 0, "drape_repeat_ivy", ++i));
 	}
 
 	public static void load(boolean loadMembers) {

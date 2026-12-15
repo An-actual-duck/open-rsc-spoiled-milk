@@ -43,8 +43,17 @@ final class RepeatedCover {
     }
 
     static List<Triangle> build(Point[] mesh, int[][] faces, int dir,
-                                double h00, double h10, double h01, double h11) {
+                                double h00, double h10, double h01, double h11, boolean harvested) {
         List<Triangle> result=new ArrayList<>();
+        // Cut one pattern length measured uphill. Use the steeper triangle to
+        // choose a single waterline across the hinge, independent of rotation.
+        // Test ground height, so leaf tips cannot float below the cut.
+        double cut=0;
+        if(harvested) {
+            double rise=Math.max(Math.hypot(h10-h00,h01-h00),Math.hypot(h11-h01,h11-h10));
+            if(rise==0) return result;
+            cut=Math.min(Math.min(h00,h11),Math.min(h10,h01))+128*rise/Math.hypot(128,rise);
+        }
         double mid=(h10+h01)*.5;
         Point u=new Point(128,-128,h10-h01).unit();
         Point low=across(u,mid-h00), high=across(u,h11-mid);
@@ -52,6 +61,8 @@ final class RepeatedCover {
         double angle=dir*Math.PI/4 + Math.atan2(2*u.z-low.x-high.x,2*u.x+low.z+high.z);
         double c=Math.cos(angle), s=Math.sin(angle);
         for(int side=-1;side<=1;side+=2) {
+            double dx=(side<0 ? h10-h00 : h11-h01)/128;
+            double dz=(side<0 ? h01-h00 : h11-h10)/128;
             Point v=side<0 ? low : high;
             Point xAxis=u.scale(c).plus(v.scale(-s)), zAxis=u.scale(s).plus(v.scale(c));
             Point end=new Point(64,-64,h10-mid);
@@ -76,6 +87,10 @@ final class RepeatedCover {
                         int n=clip(a,b,3,side,0);
                         if(n>=3) n=clip(b,a,n,side,1);
                         if(n>=3) n=clip(a,b,n,side,2);
+                        if(harvested && n>=3) {
+                            n=clip(b,a,n,side,3,dx,dz,mid-cut);
+                            Point[] tmp=a; a=b; b=tmp;
+                        }
                         for(int t=2;t<n;t++) {
                             if(result.size()>=32000) throw new IllegalArgumentException("Ground cover triangle limit");
                             result.add(new Triangle(snap(b[0],h00,h10,h01,h11),
@@ -93,12 +108,16 @@ final class RepeatedCover {
     }
 
     private static int clip(Point[] in,Point[] out,int n,int side,int edge) {
+        return clip(in,out,n,side,edge,0,0,0);
+    }
+
+    private static int clip(Point[] in,Point[] out,int n,int side,int edge,double dx,double dz,double offset) {
         int count=0;
         Point prev=in[n-1];
-        double d=prev.distance(side,edge);
+        double d=edge==3 ? prev.x*dx+prev.z*dz+offset : prev.distance(side,edge);
         for(int i=0;i<n;i++) {
             Point p=in[i];
-            double e=p.distance(side,edge);
+            double e=edge==3 ? p.x*dx+p.z*dz+offset : p.distance(side,edge);
             if((d < -1e-8 && e > 1e-8) || (d > 1e-8 && e < -1e-8)) {
                 double t=d/(d-e);
                 out[count++]=prev.scale(1-t).plus(p.scale(t));

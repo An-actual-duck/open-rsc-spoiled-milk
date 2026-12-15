@@ -3043,12 +3043,13 @@ public final class RSModel {
 		}
 	}
 
-    RSModel repeatCover(int dir, int south, int north, int center) {
+    RSModel repeatCover(int dir, int south, int north, int center, boolean harvested) {
         RepeatedCover.Point[] points = new RepeatedCover.Point[vertHead];
         for (int i=0; i<vertHead; i++)
             points[i] = new RepeatedCover.Point(vertX[i], vertZ[i], -vertY[i]);
         java.util.List<RepeatedCover.Triangle> triangles = RepeatedCover.build(points,
-            Arrays.copyOf(faceIndices, faceHead), dir, south>>16, (short)south, north>>16, (short)north);
+            Arrays.copyOf(faceIndices, faceHead), dir, south>>16, (short)south, north>>16, (short)north, harvested);
+        if (triangles.isEmpty()) return new RSModel(1, 1);
         RSModel out = new RSModel(3*triangles.size(), triangles.size());
         ConstructionVertexIndex index = new ConstructionVertexIndex(3*triangles.size());
         for (RepeatedCover.Triangle t : triangles) {

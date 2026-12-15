@@ -21,6 +21,9 @@ public final class TerrainDrapeFixture {
         Field y = RSModel.class.getDeclaredField("vertY");
         y.setAccessible(true);
         int[] original = ((int[]) y.get(source)).clone();
+        GameObjectDef depleted = EntityHandler.getObjectDef(1373);
+        if (!depleted.getObjectModel().equals(def.getObjectModel()) || !"WalkTo".equals(depleted.getCommand1()))
+            throw new AssertionError("depleted ivy definition");
         int checked = 0;
         for (int[] c : new int[][]{{75,75,75,75},{0,240,0,240},{300,300,0,0},{-60,45,90,15},{63,6,9,255},{0,765,0,765},{765,0,0,765}}) {
             int south = TerrainDrape.pack(c[0], c[1]), north = TerrainDrape.pack(c[2], c[3]);
@@ -29,7 +32,29 @@ public final class TerrainDrapeFixture {
                 int before = copy.faceHead;
                 copy = StaticSceneryModels.gameObject(copy, def, 1371, 0, 0, dir, 128, 0, south, north);
                 if (c[1]==240 && copy.faceHead < before*1.8) throw new AssertionError("missing repeats");
+                RSModel cut = StaticSceneryModels.gameObject(source.clone(), depleted, 1373, 0, 0, dir, 128, 0, south, north);
+                if (cut.faceHead >= copy.faceHead || (c[0]==75 ? cut.faceHead!=0 : cut.faceHead==0))
+                    throw new AssertionError("depleted face count " + cut.faceHead);
+                cut.clone();
                 copy.clone(); // commits rotation and translation on copy
+                if (c[1]==240 || c[0]==300) {
+                    // Uphill is east on the first ramp and south on the second.
+                    int rise = c[1]==240 ? 240 : 300;
+                    double boundary = 128*128 / Math.hypot(128,rise);
+                    int[] cutY = (int[]) y.get(cut);
+                    java.util.Set<String> kept = new java.util.HashSet<>();
+                    for (int i=0; i<cut.vertHead; i++) {
+                        int x=cut.vertX[i], z=cut.vertZ[i];
+                        if ((rise==240 ? x : 128-z) < boundary-.501) throw new AssertionError("bottom remains");
+                        kept.add(x+","+z+","+cutY[i]);
+                    }
+                    int[] fullY = (int[]) y.get(copy);
+                    for (int i=0; i<copy.vertHead; i++) {
+                        int x=copy.vertX[i], z=copy.vertZ[i];
+                        if ((rise==240 ? x : 128-z)>boundary+1 && !kept.contains(x+","+z+","+fullY[i]))
+                            throw new AssertionError("upper ivy moved");
+                    }
+                }
                 int[] actual = (int[]) y.get(copy);
                 for (int i = 0; i < copy.vertHead; i++) {
                     int x = copy.vertX[i], z = copy.vertZ[i];

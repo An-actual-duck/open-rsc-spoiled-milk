@@ -7,6 +7,8 @@ import orsc.NativeLayeredTerrainSnapshot;
  * native heights. Both rows therefore participate in scene cache keys and reach
  * the browser mesh worker without reading a mutable world on a background thread. */
 public final class TerrainDrape {
+	private static final int DEPLETED_WINTER_IVY = 1373;
+
 	private TerrainDrape() {}
 
 	public static boolean enabled(GameObjectDef def) {
@@ -37,9 +39,9 @@ public final class TerrainDrape {
 			Math.max(0, Math.min(127, 64 + dz)), south >> 16, (short)south, north >> 16, (short)north);
 	}
 
-	public static RSModel place(RSModel model, GameObjectDef def, int dir, int south, int north) {
+	public static RSModel place(RSModel model, GameObjectDef def, int objectId, int dir, int south, int north) {
 		if (enabled(def) && def.getObjectModel().startsWith("drape_repeat_"))
-			return model.repeatCover(dir, south, north, height(south, north, 0, 0));
+			return model.repeatCover(dir, south, north, height(south, north, 0, 0), objectId == DEPLETED_WINTER_IVY);
 		model.addRotation(0, dir * 32, 0);
 		if (enabled(def)) model.fitToTerrain(south, north, height(south, north, 0, 0));
 		return model;
