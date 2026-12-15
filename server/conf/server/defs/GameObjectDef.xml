@@ -14867,14 +14867,14 @@
     <objectModel>sm_ice_crystal_stump</objectModel>
   </GameObjectDef>
   <GameObjectDef>
-    <name>Toboggan</name><description>A wooden sled with a curled nose and a rope handle.</description>
-    <command1>WalkTo</command1><command2>Examine</command2>
+    <name>Toboggan</name><description>Looks like it'll take me back to the bottom of the mountain</description>
+    <command1>Ride</command1><command2>Examine</command2>
     <type>1</type><width>1</width><height>2</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_toboggan</objectModel>
   </GameObjectDef>
   <GameObjectDef>
-    <name>Ice Ledge</name><description>A shelf of ice overhanging a steep drop.</description>
-    <command1>Jump-down</command1><command2>Examine</command2>
+    <name>Ice Ledge</name><description>I should be able to safely land below</description>
+    <command1>Jump</command1><command2>Examine</command2>
     <type>1</type><width>2</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_ice_ledge</objectModel>
   </GameObjectDef>
