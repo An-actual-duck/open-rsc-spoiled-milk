@@ -14866,4 +14866,10 @@
     <type>1</type><width>2</width><height>2</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_ice_crystal_stump</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Toboggan</name><description>A wooden sled with a curled nose and a rope handle.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>2</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_toboggan</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>
