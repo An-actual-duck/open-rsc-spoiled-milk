@@ -28,7 +28,7 @@ public final class MountainAgilityRoute {
 	// The long side of the sled borders impassable snow. Board at the clear corner.
 	private static final WorldLocation SLED = tile(386, 402);
 	private static final WorldLocation BOARDING = tile(385, 401);
-	private static final WorldLocation DISEMBARK = tile(426, 415);
+	private static final WorldLocation DISEMBARK = tile(424, 411);
 	// This shelf has no ordinary walking exit. Never strand a low-level player here.
 	private static final Obstacle ICE_LEDGE = new Obstacle(tile(423, 415), tile(425, 415),
 		new AgilityShortcut(AgilityShortcut.Template.JUMP, 1, 100, 100, 1, tile(424, 417), tile(424, 417)));
