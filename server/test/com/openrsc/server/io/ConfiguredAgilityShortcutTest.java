@@ -164,6 +164,8 @@ public final class ConfiguredAgilityShortcutTest {
 		terrain.overlay=0; AgilityShortcutLanding.requireSafe(at(50,50,-5),terrain);checks++;
 		refuses(()->AgilityShortcutLanding.requireSafe(at(50,50,2),terrain),"upper void is walkable but unsupported");
 		terrain.overlay=31; terrain.definition.unknown=6;
+		AgilityShortcutLanding.requireWalkableTile(at(410,418,-1),terrain); checks++;
+		refuses(()->AgilityShortcutLanding.requireSafe(at(410,418,-1),terrain),"ice cave is a surveyed landing only");
 		AgilityShortcutLanding.requireWalkableTile(at(424,411,0),terrain); checks++;
 		refuses(()->AgilityShortcutLanding.requireSafe(START,terrain),"ordinary shortcut floor rules unchanged");
 		terrain.definition.objectType=1;

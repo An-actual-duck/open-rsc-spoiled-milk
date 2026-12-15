@@ -10606,6 +10606,8 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Ice Crystal Stump", "The fractured stump of an ice crystal tree.", "WalkTo", "Examine", 1, 2, 2, 0, "sm_ice_crystal_stump", ++i));
 		objects.add(new GameObjectDef("Toboggan", "Looks like it'll take me back to the bottom of the mountain", "Ride", "Examine", 1, 1, 2, 0, "sm_toboggan", ++i));
 		objects.add(new GameObjectDef("Ice Ledge", "I should be able to safely land below", "Jump", "Examine", 1, 2, 1, 0, "sm_ice_ledge", ++i));
+		objects.add(new GameObjectDef("Ice cave entrance", "A dark passage leads beneath Ice Mountain.", "Enter", "Examine", 1, 1, 1, 0, "sm_ice_cave", ++i));
+		objects.add(new GameObjectDef("Ice cave exit", "A passage back to the mountainside.", "Exit", "Examine", 1, 1, 1, 0, "sm_ice_cave", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
