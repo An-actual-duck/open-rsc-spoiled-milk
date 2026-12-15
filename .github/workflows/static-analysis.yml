@@ -48,7 +48,7 @@ jobs:
         with:
           name: javac-reports
           if-no-files-found: warn
-          path: output/static-analysis/
+          path: output/diagnostics/static-analysis/
 
   changed-code-analysis:
     needs: java-8-build
@@ -85,4 +85,4 @@ jobs:
         with:
           name: static-analysis-reports
           if-no-files-found: warn
-          path: output/static-analysis/
+          path: output/diagnostics/static-analysis/
