@@ -135,6 +135,9 @@ public final class MyWorldItemId {
 	// Classic quest Ice Arrows are a separate item.
 	public static final int ICE_SCALE_ARROWS = 3497;
 	public static final int ICE_SCALE_ARROWHEADS = 3498;
+	public static final int SNOWCAP_MUSHROOM = 3499;
+	public static final int WINTER_IVY = 3500;
+	public static final int CRYSTALLINE_ROSE = 3501;
     public static final int BUG_OFF=3462, BUG_OFF_TWO=3463, BUG_OFF_ONE=3464, EMPTY_BUG_OFF_CAN=3465, SANGUINARY_GLAND=3466;
     public static final int NAGA_SCALES = 3470;
     public static final int GROUND_NAGA_SCALE = 3471;

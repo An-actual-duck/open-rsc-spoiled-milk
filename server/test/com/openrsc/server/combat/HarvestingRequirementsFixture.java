@@ -1,6 +1,7 @@
 package com.openrsc.server.combat;
 
 import com.openrsc.server.constants.ItemId;
+import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.constants.Skill;
@@ -119,13 +120,37 @@ public final class HarvestingRequirementsFixture {
 			check(wool > 0 && harvestingXp(shepherd) == wool * 20,
 				"Exalted Rune shears must give wool and 20 internal XP per unit at level 1");
 
+			mountainPlant(harness, 452, SceneryId.SNOWCAP_MUSHROOM, MyWorldItemId.SNOWCAP_MUSHROOM,
+				ItemId.BRONZE_SHEARS, ItemId.IRON_SHEARS, "Iron", 56);
+			mountainPlant(harness, 455, SceneryId.WINTER_IVY, MyWorldItemId.WINTER_IVY,
+				ItemId.MITHRIL_SHEARS, ItemId.TITAN_STEEL_SHEARS, "Titan Steel", 152);
+			mountainPlant(harness, 458, SceneryId.CRYSTALLINE_ROSE, MyWorldItemId.CRYSTALLINE_ROSE,
+				ItemId.ADAMANTITE_SHEARS, ItemId.ORICHALCUM_SHEARS, "Orichalcum", 232);
+
 			testGrapes(harness, true);
 			testGrapes(harness, false);
 
 			GameObject table = place(harness, SceneryId.TABLE, 445, 440);
 			expect(click(harness, shepherd, table, OpcodeIn.OBJECT_COMMAND), "Nothing interesting happens");
 		}
-		System.out.println("PASS flax harvesting, Harvest and Clip requirements, grape empowerment, and scenery fallback");
+		System.out.println("PASS flax harvesting, Harvest and Clip requirements, grape empowerment, mountain plants, and scenery fallback");
+	}
+
+	private static void mountainPlant(CurrentCombatHarness harness, int x, SceneryId scenery, int produce,
+			ItemId weaker, ItemId required, String metal, int xp) throws Exception {
+		Player player = newPlayer(harness, "plant" + x, x);
+		GameObject plant = place(harness, scenery, x - 1, 440);
+		Item tool = addItem(player, required.id());
+		String warning = "You need at least " + metal + " shears to harvest this.";
+		expect(click(harness, player, plant, OpcodeIn.OBJECT_COMMAND), warning);
+		equip(harness, player, addItem(player, weaker.id()));
+		expect(click(harness, player, plant, OpcodeIn.OBJECT_COMMAND), warning);
+		check(harvestingXp(player) == 0 && player.getCarriedItems().getInventory().countId(produce) == 0,
+			scenery + " must require equipped " + metal + " shears");
+		equip(harness, player, tool);
+		click(harness, player, plant, OpcodeIn.OBJECT_COMMAND);
+		int quantity = player.getCarriedItems().getInventory().countId(produce);
+		check(quantity > 0 && harvestingXp(player) == quantity * xp, scenery + " produce and XP");
 	}
 
 	private static void testGrapes(CurrentCombatHarness harness, boolean bless) throws Exception {

@@ -472,4 +472,37 @@
 			<respawnTime>180</respawnTime>
 		</ObjectHarvestingDef>
 	</entry>
+	<entry>
+		<int>1370</int>
+		<ObjectHarvestingDef>
+			<minimumShearsTier>4</minimumShearsTier>
+			<yieldBaselineLevel>22</yieldBaselineLevel>
+			<prodId>3499</prodId>
+			<exp>56</exp>
+			<exhaust>3</exhaust>
+			<respawnTime>35</respawnTime>
+		</ObjectHarvestingDef>
+	</entry>
+	<entry>
+		<int>1371</int>
+		<ObjectHarvestingDef>
+			<minimumShearsTier>7</minimumShearsTier>
+			<yieldBaselineLevel>46</yieldBaselineLevel>
+			<prodId>3500</prodId>
+			<exp>152</exp>
+			<exhaust>7</exhaust>
+			<respawnTime>80</respawnTime>
+		</ObjectHarvestingDef>
+	</entry>
+	<entry>
+		<int>1372</int>
+		<ObjectHarvestingDef>
+			<minimumShearsTier>9</minimumShearsTier>
+			<yieldBaselineLevel>62</yieldBaselineLevel>
+			<prodId>3501</prodId>
+			<exp>232</exp>
+			<exhaust>11</exhaust>
+			<respawnTime>110</respawnTime>
+		</ObjectHarvestingDef>
+	</entry>
 </map>
