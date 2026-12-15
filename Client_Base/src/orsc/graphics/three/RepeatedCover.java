@@ -127,4 +127,37 @@ final class RepeatedCover {
         }
         return count;
     }
+
+    // Work in tile coordinates after clipping, so every repeat shares one crest.
+    // Gather the runners over the last 48 surface units and bury their tips.
+    static final class Crest {
+        final double a,b,c,d,scale,sign;
+        final boolean alongX;
+        Crest(double a,double b,double c,double d) {
+            this.a=a; this.b=b; this.c=c; this.d=d;
+            double x=((b-a)+(d-c))*.5, z=((c-a)+(d-b))*.5;
+            alongX=Math.abs(x)>Math.abs(z);
+            double rise=alongX ? x : z;
+            sign=Math.signum(rise);
+            scale=Math.hypot(128,rise)/128;
+        }
+        private double ground(double x,double z) {
+            return x+z<=0 ? a+((b-a)*(64+x)+(c-a)*(64+z))/128
+                          : d+((c-d)*(64-x)+(b-d)*(64-z))/128;
+        }
+        Point finish(Point p) {
+            double remaining=(64-sign*(alongX?p.x:p.z))*scale;
+            if(remaining>=48) return p;
+            double t=1-remaining/48;
+            // Limit sideways travel on a slanted lip to avoid bending a
+            // short stem across a large change in elevation.
+            double cross=alongX ? (sign>0 ? d-b : c-a) : (sign>0 ? d-c : b-a);
+            double gather=1-.94*t*t*(3-2*t)/Math.hypot(1,cross/48);
+            double x=alongX?p.x:Math.round(p.x*gather);
+            double z=alongX?Math.round(p.z*gather):p.z;
+            double relief=p.h-ground(p.x,p.z);
+            double height=ground(x,z)+relief*(1-t*t)-Math.max(4,scale)*t*t*t;
+            return new Point(x,z,Math.round(height));
+        }
+    }
 }

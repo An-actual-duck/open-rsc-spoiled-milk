@@ -3052,8 +3052,9 @@ public final class RSModel {
         if (triangles.isEmpty()) return new RSModel(1, 1);
         RSModel out = new RSModel(3*triangles.size(), triangles.size());
         ConstructionVertexIndex index = new ConstructionVertexIndex(3*triangles.size());
+        RepeatedCover.Crest crest = new RepeatedCover.Crest(south>>16,(short)south,north>>16,(short)north);
         for (RepeatedCover.Triangle t : triangles) {
-            int a=out.coverVertex(index,t.a,center), b=out.coverVertex(index,t.b,center), c=out.coverVertex(index,t.c,center);
+            int a=out.coverVertex(index,crest.finish(t.a),center), b=out.coverVertex(index,crest.finish(t.b),center), c=out.coverVertex(index,crest.finish(t.c),center);
             int dx=out.vertX[b]-out.vertX[a], dy=out.vertY[b]-out.vertY[a], dz=out.vertZ[b]-out.vertZ[a];
             int ex=out.vertX[c]-out.vertX[a], ey=out.vertY[c]-out.vertY[a], ez=out.vertZ[c]-out.vertZ[a];
             if (dx*ey==dy*ex && dx*ez==dz*ex && dy*ez==dz*ey) continue;

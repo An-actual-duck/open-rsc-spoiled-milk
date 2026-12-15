@@ -25,7 +25,7 @@ public final class TerrainDrapeFixture {
         if (!depleted.getObjectModel().equals(def.getObjectModel()) || !"WalkTo".equals(depleted.getCommand1()))
             throw new AssertionError("depleted ivy definition");
         int checked = 0;
-        for (int[] c : new int[][]{{75,75,75,75},{0,240,0,240},{300,300,0,0},{-60,45,90,15},{63,6,9,255},{0,765,0,765},{765,0,0,765}}) {
+        for (int[] c : new int[][]{{75,75,75,75},{0,240,0,240},{300,300,0,0},{-60,45,90,15},{63,6,9,255},{0,765,0,765},{765,0,0,765},{3279,3252,4764,4983},{2325,3273,2256,3465}}) {
             int south = TerrainDrape.pack(c[0], c[1]), north = TerrainDrape.pack(c[2], c[3]);
             for (int dir = 0; dir < 8; dir++) {
                 RSModel copy = source.clone();
@@ -55,6 +55,10 @@ public final class TerrainDrapeFixture {
                             throw new AssertionError("upper ivy moved");
                     }
                 }
+                double uphillX=(c[1]-c[0]+c[3]-c[2])*.5, uphillZ=(c[2]-c[0]+c[3]-c[1])*.5;
+                boolean eastWest=Math.abs(uphillX)>Math.abs(uphillZ);
+                double grade=eastWest?uphillX:uphillZ;
+                int buried=0;
                 int[] actual = (int[]) y.get(copy);
                 for (int i = 0; i < copy.vertHead; i++) {
                     int x = copy.vertX[i], z = copy.vertZ[i];
@@ -62,12 +66,21 @@ public final class TerrainDrapeFixture {
                     double expected = x+z<=128 ? c[0]+((c[1]-c[0])*x+(c[2]-c[0])*z)/128.0
                         : c[3]+((c[2]-c[3])*(128-x)+(c[1]-c[3])*(128-z))/128.0;
                     double clearance=-actual[i]-expected;
-                    if (clearance <= 0 || clearance > 21) throw new AssertionError("clearance "+clearance);
+                    double edge=64-Math.signum(grade)*((eastWest?x:z)-64);
+                    double distance=edge*Math.hypot(128,grade)/128;
+                    if (distance>=48 && clearance<=0) throw new AssertionError("buried below crest");
+                    if (clearance > 15+Math.max(Math.abs(c[1]-c[0])+Math.abs(c[2]-c[0]),
+                        Math.abs(c[3]-c[1])+Math.abs(c[3]-c[2]))/256.0) throw new AssertionError("clearance "+clearance);
+                    if (edge==0) {
+                        if (clearance>=0) throw new AssertionError("exposed cut at crest");
+                        buried++;
+                    }
                     checked++;
                 }
+                if (Math.abs(grade)>=128 && buried==0) throw new AssertionError("missing crest on steep slope");
             }
         }
         if (!Arrays.equals(original, (int[]) y.get(source)) || checked == 0) throw new AssertionError("source changed");
-        System.out.println("PASS " + checked + " vertex heights across 56 placements");
+        System.out.println("PASS " + checked + " vertex heights across 72 placements");
     }
 }

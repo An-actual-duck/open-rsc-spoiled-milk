@@ -13093,7 +13093,9 @@ public final class mudclient implements Runnable {
 			int var14 = this.animFrameToSprite_Walk[npc.stepFrame / def.getWalkModel() % 4] + var13 * 3;
 			com.openrsc.client.entityhandling.SlayerMovementPreview preview =
 				com.openrsc.client.entityhandling.SlayerMovementPreview.forNpc(npc.npcId);
-			if (preview != null && preview.displayName.equals(def.getName())) {
+			if (preview == SlayerMovementPreview.FROST_SPECTER) {
+				var14 = npc.specterGlideFrame(System.currentTimeMillis(), def.getWalkModel()) + var13 * 3;
+			} else if (preview != null && preview.displayName.equals(def.getName())) {
 				boolean moving = (npc.waypointIndexCurrent + 1) % 10 != npc.waypointIndexNext;
 				var14 = preview.movementFrame(npc.stepFrame, def.getWalkModel(), moving) + var13 * 3;
 			}
@@ -22620,6 +22622,7 @@ public final class mudclient implements Runnable {
 
 						updateEntity.direction = ORSCharacterDirection.lookup(updateEntity.animationNext);
 					} else {
+						int oldX = updateEntity.currentX, oldZ = updateEntity.currentZ;
 						ORSCharacterDirection characterDirection = null;
 						waypointIndexNext = updateEntity.waypointIndexNext;
 						if (waypointIndexCurrent <= waypointIndexNext) {
@@ -22695,6 +22698,9 @@ public final class mudclient implements Runnable {
 							resetMovementInterpolation(updateEntity);
 						}
 
+						if (updateEntity.npcId == SlayerMovementPreview.FROST_SPECTER.npcId
+							&& (oldX != updateEntity.currentX || oldZ != updateEntity.currentZ))
+							updateEntity.recordSpecterMove(movementFrameNow);
 						if (characterDirection != null) {
 							updateEntity.direction = characterDirection;
 						}

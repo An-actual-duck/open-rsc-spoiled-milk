@@ -168,6 +168,23 @@ public final class ORSCharacter {
 	public int serverIndex;
 	public int skullVisible = 0;
 	int stepFrame;
+	private long glideStart = -1, glideLastMove = -1;
+	private static final int GLIDE_GAP_MS = 140;
+
+	// Waypoints can run dry just before the next server step. Only an actual
+	// displacement starts a glide, and diagonal moves advance the clock once.
+	void recordSpecterMove(long now) {
+		if (glideLastMove < 0 || now < glideLastMove || now-glideLastMove > GLIDE_GAP_MS)
+			glideStart = now;
+		glideLastMove = now;
+	}
+
+	int specterGlideFrame(long now, int walkModel) {
+		boolean moving = glideLastMove >= 0 && now >= glideLastMove && now-glideLastMove <= GLIDE_GAP_MS;
+		// Hold the last lean in a gap. One classic animation step is 20 ms.
+		return com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER
+			.movementFrame((int)((glideLastMove-glideStart)/20), walkModel, moving);
+	}
 	public int waypointIndexCurrent;
 	public int[] waypointsX = new int[10];
 	public int[] waypointsZ = new int[10];
@@ -203,6 +220,7 @@ public final class ORSCharacter {
     public void tickHitSplats() { floatingHitSplats.advance(FloatingHitSplatState.now()); }
 
 	public void clearTransientVisualState() {
+		glideStart = glideLastMove = -1;
 		attackFacing = null;
 		thrownLayer = 0;
 		shortbowShot = false;
