@@ -55,8 +55,13 @@ def main() -> None:
             and "this.dematerializeWallObjectInstance(i);\n\t\t\tthis.setWallObjectInstanceModel(i, null);" in client
             and "this.clearResidentObjectChunkCache();\n\t\tthis.materializeLoadedTerrainScenery();" in client,
             "Roof-only world reloads should remove old scene models before rebuilding scenery")
-    require("this.dematerializeGameObjectInstance(i);\n\t\t\t\t\t}\n\t\t\t\t\tfor (int i = 0; this.getWallObjectInstanceCount() > i; ++i) {\n\t\t\t\t\t\tthis.dematerializeWallObjectInstance(i);\n\t\t\t\t\t}\n\t\t\t\t\tif (hardAreaLoad || heightOffsetChanged) {\n\t\t\t\t\t\tthis.clearResidentObjectChunkCache();\n\t\t\t\t\t}\n\t\t\t\t\tlong dematerializeNanos" in client,
-            "Region shifts should detach existing scenery before loading the next terrain window")
+    # Rolling windows retain the overlap. Full reloads still detach both sets before loading.
+    shift = client[client.index("rollSurfaceScenery(baseDX, baseDZ);"):].split("this.world.loadSections(", 1)[0]
+    detached = " ".join(shift.split())
+    require("} else { for (int i = 0; i < this.getGameObjectInstanceCount(); i++) this.dematerializeGameObjectInstance(i);" in detached
+            and "for (int i = 0; i < this.getWallObjectInstanceCount(); i++) this.dematerializeWallObjectInstance(i);" in detached
+            and "if (hardAreaLoad || heightOffsetChanged) { this.clearResidentObjectChunkCache(); }" in detached,
+            "Full region shifts should detach existing scenery before loading the next terrain window")
     require("if (hardAreaLoad || heightOffsetChanged) {\n\t\t\t\t\t\tthis.clearResidentObjectChunkCache();\n\t\t\t\t\t}\n\t\t\t\t\tthis.materializeLoadedTerrainScenery();" in client,
             "Hard or plane-changing region shifts should clear resident object chunks before rebuilding scenery")
     require("debugSceneGameObjectHover(var9, var8, var7);" in client
@@ -66,8 +71,10 @@ def main() -> None:
             and "SPOILED_MILK_SCENE_OBJECT_DEBUG" in scene_object_debug
             and "spoiledmilk.sceneObjectDebugFilter" in scene_object_debug,
             "Scene object diagnostics should be hidden behind runtime flags")
-    require("private static final String WATCHTOWER_MODEL_NAME = \"watchtower\";" in client
-            and "model.hideFacesUsingVerticesOutsideLocalBounds(" in client,
+    scenery_models = RSMODEL.with_name("StaticSceneryModels.java").read_text(encoding="utf-8")
+    require("StaticSceneryModels.normalizeLoadedModel(modelName, modelCache[j])" in client
+            and "private static final String WATCHTOWER_MODEL_NAME = \"watchtower\";" in scenery_models
+            and "model.hideFacesUsingVerticesOutsideLocalBounds(" in scenery_models,
             "The legacy watchtower model should discard outlier geometry during model load")
     require("public int hideFacesUsingVerticesOutsideLocalBounds(int maxAbsX, int maxAbsY, int maxAbsZ)" in rsmodel
             and "this.faceTextureFront[face] = this.m_Vb;" in rsmodel
@@ -76,7 +83,7 @@ def main() -> None:
 
     store_record = "mc.setGameObjectInstanceModel(instanceIndex, m);"
     materialize_record = "mc.materializeGameObjectInstance(instanceIndex);"
-    capacity_guard = "if (!mc.hasGameObjectInstanceCapacity()) {\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}"
+    capacity_guard = "if (!mc.hasGameObjectInstanceCapacity()) {\n\t\t\treturn;\n\t\t}"
     capacity_guard_index = packet_handler.index(capacity_guard)
     store_record_index = packet_handler.index(store_record, capacity_guard_index)
     materialize_record_index = packet_handler.index(materialize_record, store_record_index)
@@ -96,7 +103,7 @@ def main() -> None:
             "Packet handlers should be able to guard instance appends")
     require(capacity_guard in packet_handler,
             "Scenery append packets should be ignored instead of overflowing local arrays")
-    require("if (!mc.hasWallObjectInstanceCapacity()) {\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}" in packet_handler,
+    require("if (!mc.hasWallObjectInstanceCapacity()) {\n\t\t\t\tbreak;\n\t\t\t}" in packet_handler,
             "Boundary append packets should be ignored instead of overflowing local arrays")
     require("var8.getRenderer3DModelKind() == Renderer3DModelKind.WALL_OBJECT" in client
             and "var8.key - ClientSceneInstanceStore.WALL_OBJECT_KEY_BASE" in client

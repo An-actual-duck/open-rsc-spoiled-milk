@@ -3043,6 +3043,16 @@ public final class RSModel {
 		}
 	}
 
+	// Only called on fresh placement clones, never on the shared model table.
+	void fitToTerrain(int south, int north, int center) {
+		int sin = FastMath.trigTable256[rot256Y], cos = FastMath.trigTable256[256 + rot256Y];
+		for (int i = 0; i < vertHead; i++) {
+			int dx = (vertX[i] * cos + vertZ[i] * sin) >> 15;
+			int dz = (vertZ[i] * cos - vertX[i] * sin) >> 15;
+			vertY[i] += center - TerrainDrape.height(south, north, dx, dz);
+		}
+	}
+
 	public final void setTranslate(int tX, int tY, int tZ) {
 		try {
 			this.translateY = tY;

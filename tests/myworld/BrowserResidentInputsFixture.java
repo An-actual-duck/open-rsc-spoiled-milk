@@ -33,6 +33,8 @@ public final class BrowserResidentInputsFixture {
   int count=field(World.class,"ACTIVE_SECTION_COUNT").getInt(null);Sector[] sectors=new Sector[count];for(int n=0;n<count;n++)sectors[n]=Sector.blankLoaded();set(w,"sectors",sectors);
   set(c,"world",w);set(c,"sceneInstanceStore",new ClientSceneInstanceStore());set(c,"tileSize",128);set(c,"modelCache",new RSModel[]{model()});
   set(c,"staticPresentationSceneryRecords",new ArrayList<SceneBaselineState.Record>());set(c,"staticPresentationWallRecords",new ArrayList<SceneBaselineState.Record>());
+  set(c,"emptyDistantScenery",new HashMap<Long,Long>());
+  set(c,"residentFishingPoses",new LinkedHashMap<Object,Object>());
   set(c,"cachedResidentObjectChunks",new HashMap<Long,Object>());set(c,"cachedResidentObjectChunkCurrentViewCells",new HashSet<Long>());set(c,"cachedResidentObjectChunkPreviousViewCells",new HashSet<Long>());
   c.setGameObjectInstanceCount(3);
   for(int n=0;n<3;n++){c.setGameObjectInstanceID(n,n==2?74:n);c.setGameObjectInstanceX(n,8+n*5);c.setGameObjectInstanceZ(n,11+n);c.setGameObjectInstanceDir(n,0);c.setGameObjectInstanceModel(n,model());c.setGameObjectInstanceMaterialized(n,true);}
@@ -80,6 +82,16 @@ public final class BrowserResidentInputsFixture {
   c.setGameObjectInstanceMaterialized(0,false);compare(c,b,true);c.setGameObjectInstanceMaterialized(0,true);compare(c,b,true);
   c.setGameObjectInstanceModel(1,null);compare(c,b,true);c.setGameObjectInstanceModel(1,model());compare(c,b,true);
   Sector[] sectors=(Sector[])get(get(c,"world"),"sectors");for(Sector sector:sectors)for(int x=0;x<48;x++)for(int z=0;z<48;z++)sector.getTile(x,z).groundElevation=12;compare(c,b,true);
+  // A corner that does not move the center must still invalidate fitted placement geometry.
+  field(GameObjectDef.class,"objectModel").set(EntityHandler.getObjectDef(0),"drape_test");
+  List<Object> beforeSlope=compare(c,b,true);
+  String flat=meshSignature(c,beforeSlope);
+  for(Sector sector:sectors)sector.getTile(8,11).groundElevation=36;
+  List<Object> afterSlope=compare(c,b,true);
+  check(firstStatic(beforeSlope)!=firstStatic(afterSlope),"Slope change reused stale placement");
+  check(flat.equals(meshSignature(c,beforeSlope)),"Captured slope followed live terrain");
+  check(!flat.equals(meshSignature(c,afterSlope)),"Slope change did not update fitted geometry");
+  field(GameObjectDef.class,"objectModel").set(EntityHandler.getObjectDef(0),"tree");
   List<SceneBaselineState.Record> scenery=(List<SceneBaselineState.Record>)get(c,"staticPresentationSceneryRecords");scenery.add(new SceneBaselineState.Record(0,44,41,4,0));compare(c,b,true);scenery.set(0,new SceneBaselineState.Record(1,45,42,0,0));compare(c,b,true);
   List<SceneBaselineState.Record> walls=(List<SceneBaselineState.Record>)get(c,"staticPresentationWallRecords");walls.add(new SceneBaselineState.Record(0,32,34,2,1));compare(c,b,true);
   Collections.reverse(scenery);set(c,"staticPresentationRevision",5L);compare(c,b,true);
