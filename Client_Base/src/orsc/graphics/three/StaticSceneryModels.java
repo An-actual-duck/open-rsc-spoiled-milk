@@ -42,10 +42,10 @@ public final class StaticSceneryModels {
 		}
 		int x = (2 * localX + xSize) * tileSize / 2;
 		int z = (2 * localZ + zSize) * tileSize / 2;
+		model = TerrainDrape.place(model, def, direction, elevation, elevation2);
 		model.key = -1 - index;
-		model.addRotation(0, direction * 32, 0);
 		if (TerrainDrape.enabled(def)) {
-			elevation = TerrainDrape.fit(model, elevation, elevation2);
+			elevation = TerrainDrape.height(elevation, elevation2, 0, 0);
 		}
 		model.setDiffuseLightAndColor(
 			-50, -10, -50, 48, 48, true, 117);

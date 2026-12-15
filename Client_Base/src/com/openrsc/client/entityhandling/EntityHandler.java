@@ -10609,7 +10609,7 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Ice cave entrance", "A dark passage leads beneath Ice Mountain.", "Enter", "Examine", 1, 1, 1, 0, "sm_ice_cave", ++i));
 		objects.add(new GameObjectDef("Ice cave exit", "A passage back to the mountainside.", "Exit", "Examine", 1, 1, 1, 0, "sm_ice_cave", ++i));
 		objects.add(new GameObjectDef("Snowcap Mushroom", "A mushroom with a cap of fresh snow.", "Harvest", "Examine", 0, 1, 1, 0, "sm_snowcap_mushroom", ++i));
-		objects.add(new GameObjectDef("Winter Ivy", "A flowering vine that thrives in the cold.", "Harvest", "Examine", 0, 1, 1, 0, "drape_winter_ivy", ++i));
+		objects.add(new GameObjectDef("Winter Ivy", "A flowering vine that thrives in the cold.", "Harvest", "Examine", 0, 1, 1, 0, "drape_repeat_ivy", ++i));
 		objects.add(new GameObjectDef("Crystalline Rose", "Its petals glisten like shards of ice.", "Harvest", "Examine", 0, 1, 1, 0, "sm_crystalline_rose", ++i));
 	}
 
