@@ -220,7 +220,7 @@ export function createBrowserWebGL(canvas, report=()=>{}, options={}) {
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,overlayTexture);textureParameters();
       gl.useProgram(program);
       for(const name of ['uGeometryShadows','uShadowMaskEnabled','uGlowMaskEnabled','uRawMaterialMode','uTerrainDefinitionFieldEnabled','uGeometryRoofReceivers'])i(name,0);
-      for(const [name,unit] of [['uTexture',0],['uShadowMask',1],['uGlowMask',2],['uNearGeometryShadow',3],['uFarGeometryShadowMap',4],['uGeometryRoofMask',5],['uPreviousFarGeometryShadowMap',6],['uTerrainDefinitionField',7]])i(name,unit);
+      for(const [name,unit] of [['uTexture',0],['uShadowMask',1],['uGlowMask',2],['uNearGeometryShadow',3],['uFarGeometryShadowMap',4],['uGeometryRoofMask',5],['uPreviousFarGeometryShadowMap',6],['uTerrainDefinitionField',7],['uSnowTexture',8]])i(name,unit);
       for(let unit=0;unit<8;unit++){
         gl.activeTexture(gl.TEXTURE0+unit);const t=gl.createTexture();baseTextures.push(t);gl.bindTexture(gl.TEXTURE_2D,t);
         if([3,4,6].includes(unit)) {gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,1,1,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,new Uint32Array([0xffffffff]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);}
@@ -371,6 +371,12 @@ export function createBrowserWebGL(canvas, report=()=>{}, options={}) {
         // within this invocation: lighting/upload/context work may change GL state
         // between frames, so no prior-frame state is trusted.
         let residentVAO,residentTexture,textureEnabled,bushTexelSize,terrainWidth,terrainHeight,chunkX,chunkZ,terrainX,terrainZ,receiverPlane;
+        // WebGL stores terrain materials separately. Bind the same snow used on adjacent tiles.
+        const snow=textures.get(82);
+        gl.activeTexture(gl.TEXTURE8);
+        gl.bindTexture(gl.TEXTURE_2D,snow?.texture??baseTextures[0]);
+        if(snow) gl.uniform4f(loc('uSnowBounds'),.5/snow.width,.5/snow.height,1-.5/snow.width,1-.5/snow.height);
+        else gl.uniform4f(loc('uSnowBounds'),0,0,0,0);
         gl.activeTexture(gl.TEXTURE0);
         for(const transparent of [false,true]) {
           if(transparent){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}else gl.disable(gl.BLEND);

@@ -230,8 +230,24 @@ public final class TerrainColourBlendLevelsFixture {
         Object transition=field(snowPath.getClass(),"feather").get(snowPath);
         check(field(transition.getClass(),"fallbackColor").getInt(transition)==0xeef2fc,
             "Snow texture boundaries did not supply the declared snow tint");
+        check(field(transition.getClass(),"packedMasks").getInt(transition)==0x30,"Both snow edges must sample the texture");
+        Renderer3DWorldChunkFrame.ChunkMesh snowMesh=mesh(world,sectors,0);
+        int texturedVertices=0;
+        for(int triangle=0;triangle<snowMesh.getTriangleCount();triangle++){
+            if(snowMesh.getTriangleFallbackColor(triangle)!=81)continue;
+            if(snowMesh.getTriangleTerrainVariationMask(triangle)!=(2|(3<<2)|Renderer3DWorldChunkFrame.TRIPLANAR_TERRAIN_FLAG))continue;
+            for(int i=0;i<3;i++){
+                int vertex=snowMesh.getIndex(triangle*3+i);
+                check(snowMesh.getVertexTerrainBlendStrength(vertex)==0x30,"Snow selectors lost in terrain mesh");
+                texturedVertices++;
+            }
+        }
+        check(texturedVertices==6,"Expected both triangles on the snow path");
         tile(sectors,pathX,pathZ).horizontalWall=1;
-        checkTextureEdges(face(world,sourceType,source,0,pathX,pathZ),2);
+        Object walled=face(world,sourceType,source,0,pathX,pathZ);
+        checkTextureEdges(walled,2);
+        check(field(transition.getClass(),"packedMasks").getInt(field(walled.getClass(),"feather").get(walled))==0x20,
+            "Snow texture crossed a wall");
         tile(sectors,pathX,pathZ).horizontalWall=0;
 
         for(int overlay=9;overlay<=10;overlay++){
@@ -241,6 +257,7 @@ public final class TerrainColourBlendLevelsFixture {
             Object feather=field(powder.getClass(),"feather").get(powder);
             check(field(powder.getClass(),"colorResource").getInt(powder)==83
                 &&(int)mask.invoke(powder)==(2|(3<<2))
+                &&field(feather.getClass(),"packedMasks").getInt(feather)==0x30
                 &&field(feather.getClass(),"fallbackColor").getInt(feather)==0xeef2fc
                 &&flag(powder,"collisionFullBlock")== (overlay==10),
                 "Powdery Rocky Snow should fade into Snow and keep its walking rules");
@@ -261,6 +278,20 @@ public final class TerrainColourBlendLevelsFixture {
         tile(sectors,bendX,bendZ-1).horizontalWall=1;
         bend=face(world,sourceType,source,0,bendX,bendZ);
         check((int)blendMask.invoke(bend)==2,"Inside-corner fade crossed a wall");
+
+        // All four corners share the existing byte with the texture selectors.
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
+            Tile t=tile(sectors,bendX+dx,bendZ+dz);
+            t.horizontalWall=t.verticalWall=0;
+            t.groundOverlay=(byte)(dx*dz!=0 ? 6 : 8);
+        }
+        Object curve=face(world,sourceType,source,0,bendX,bendZ);
+        check(field(snowBend.getClass(),"packedMasks").getInt(field(curve.getClass(),"feather").get(curve))==255,
+            "Four rounded snow neighbors did not fit in the compact vertex byte");
+        tile(sectors,bendX+1,bendZ).groundOverlay=2;
+        Object mixed=face(world,sourceType,source,0,bendX,bendZ);
+        check(field(snowBend.getClass(),"packedMasks").getInt(field(mixed.getClass(),"feather").get(mixed))==0x99,
+            "Color edge changed the two opposite snow corners");
 
         // Opting the original Snow material in should preserve both of its
         // classic collision flags while fading into ordinary ground.

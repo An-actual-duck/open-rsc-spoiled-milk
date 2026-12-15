@@ -4710,7 +4710,7 @@ public final class World {
 			return TextureFeather.NONE;
 		}
 
-		int edges = 0, corners = 0, red = 0, green = 0, blue = 0;
+		int edges = 0, corners = 0, textureSlots = 0, red = 0, green = 0, blue = 0;
 		// Bit order matches the shader distances: -X, +X, -Z, +Z.
 		for (int direction = 0; direction < 4; direction++) {
 			int nextX = x + (direction == 0 ? -1 : direction == 1 ? 1 : 0);
@@ -4721,6 +4721,10 @@ public final class World {
 			int color = featherNeighborColor(neighbor, surface);
 			if (color < 0) continue;
 			edges |= 1 << direction;
+			if (color == TEXTURE_NEIGHBOR) {
+				textureSlots |= 1 << direction;
+				color = surface.getFeatherNeighborRgb();
+			}
 			red += (color >> 16) & 255;
 			green += (color >> 8) & 255;
 			blue += color & 255;
@@ -4742,13 +4746,21 @@ public final class World {
 				|| !isTerrainFeatherEdgeOpen(source, nextX, z, nextX, nextZ)
 				|| !isTerrainFeatherEdgeOpen(source, x, nextZ, nextX, nextZ)) continue;
 			corners |= 1 << corner;
+			if (color == TEXTURE_NEIGHBOR) {
+				// A corner needs both adjacent tiles to match this surface. Its
+				// outgoing side is therefore unused. Reuse that bit (-X,-Z,+X,+Z)
+				// so the browser's compact blend attribute still fits in one byte.
+				int slot = ((corner & 1) << 1) | (corner >> 1);
+				textureSlots |= 1 << slot;
+				color = surface.getFeatherNeighborRgb();
+			}
 			red += (color >> 16) & 255;
 			green += (color >> 8) & 255;
 			blue += color & 255;
 		}
 		int count = Integer.bitCount(edges) + Integer.bitCount(corners);
 		if (count == 0) return TextureFeather.NONE;
-		return new TextureFeather(edges, corners, ((red / count) << 16) | ((green / count) << 8) | (blue / count));
+		return new TextureFeather(edges, corners, textureSlots, ((red / count) << 16) | ((green / count) << 8) | (blue / count));
 	}
 
 	private static boolean isTerrainFeatherEdgeOpen(TerrainModelInputSource source, int x, int z, int nextX, int nextZ) {
@@ -4763,6 +4775,8 @@ public final class World {
 		return definition != null && definition.isFeatheredTexture() && definition.getColour() == surface.getColour();
 	}
 
+	private static final int TEXTURE_NEIGHBOR = 1 << 24;
+
 	private int featherNeighborColor(Tile neighbor, TileDef surface) {
 		int resource = blendableTerrainColor(neighbor);
 		if (resource != Scene.TRANSPARENT) return resourceToRgb(resource);
@@ -4771,7 +4785,7 @@ public final class World {
 		if (targetTexture < 0 || targetRgb < 0 || targetRgb > 0xffffff) return -1;
 		int overlay = neighbor.groundOverlay & 0xff;
 		TileDef definition = EntityHandler.getTileDef(overlay - 1);
-		return definition != null && definition.getColour() == targetTexture ? targetRgb : -1;
+		return definition != null && definition.getColour() == targetTexture ? TEXTURE_NEIGHBOR : -1;
 	}
 
 	private static int tileDecorationType(int rawOverlay) {
@@ -9317,13 +9331,16 @@ public final class World {
 	}
 
 	private static final class TextureFeather {
-		private static final int FLAG = 2;
-		private static final TextureFeather NONE = new TextureFeather(0, 0, 0);
+		private static final int FLAG = Renderer3DWorldChunkFrame.TERRAIN_FEATHER_FLAG;
+		private static final TextureFeather NONE = new TextureFeather(0, 0, 0, 0);
 		private final int edges;
 		private final int corners;
 		private final int fallbackColor;
 
-		private TextureFeather(int edges, int corners, int fallbackColor) {
+		private final int packedMasks;
+
+		private TextureFeather(int edges, int corners, int textureSlots, int fallbackColor) {
+			this.packedMasks = corners | (textureSlots << 4);
 			this.edges = edges;
 			this.corners = corners;
 			this.fallbackColor = fallbackColor;
@@ -9401,7 +9418,7 @@ public final class World {
 		}
 
 		private int blendStrength(TerrainVertexInput vertex, int quadrant) {
-			return feather != null && feather.corners != 0 ? feather.corners : vertex.blendStrength(quadrant);
+			return feather != null ? feather.packedMasks : vertex.blendStrength(quadrant);
 		}
 	}
 

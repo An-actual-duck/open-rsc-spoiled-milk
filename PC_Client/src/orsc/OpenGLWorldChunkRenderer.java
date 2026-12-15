@@ -2095,7 +2095,8 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 						if (shaderActive) {
 							if (drawState.terrainTextureRegion != null && drawState.terrainTextureRegion != terrainTextureBound) {
 								terrainTextureBound = drawState.terrainTextureRegion;
-								residentChunkShader.setTerrainTextureBounds(terrainTextureBound);
+								residentChunkShader.setTerrainTextureBounds(terrainTextureBound,
+									textureCache.getRegion(frame, EntityHandler.SNOW_TEXTURE));
 							}
 							if (shaderTextureEnabled == null
 								|| shaderTextureEnabled.booleanValue() != drawState.textureEnabled) {
@@ -3238,7 +3239,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 		values[at++] = (terrainBlendColor & 0xFF) / 255.0f;
 		int blend = chunk.getVertexTerrainBlendStrength(vertex);
 		// The compact browser layout already preserves integer attributes here.
-		values[at++] = (variationMask & Renderer3DWorldChunkFrame.TERRAIN_FEATHER_CORNERS_FLAG) != 0
+		values[at++] = (variationMask & Renderer3DWorldChunkFrame.TERRAIN_FEATHER_FLAG) != 0
 			? blend : blend / 255.0f;
 	}
 
