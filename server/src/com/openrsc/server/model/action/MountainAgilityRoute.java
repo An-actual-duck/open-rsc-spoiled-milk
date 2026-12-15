@@ -1,5 +1,6 @@
 package com.openrsc.server.model.action;
 
+import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.io.AgilityShortcut;
 import com.openrsc.server.io.NativeLayeredWorldPackage;
 import com.openrsc.server.model.Point;
@@ -9,7 +10,7 @@ import com.openrsc.server.model.world.coordinate.NativeLayeredGameObjectIdentity
 import com.openrsc.server.model.world.coordinate.WorldCoordinate;
 import com.openrsc.server.model.world.coordinate.WorldLocation;
 
-/** Surveyed approaches and landings for the six scenery models fitted to this mountain. */
+/** Surveyed approaches and landings for the scenery models fitted to this mountain. */
 public final class MountainAgilityRoute {
 	private static final int REQUIRED_LEVEL = 70;
 	private static final int FIRST_MODEL_ID = 1358;
@@ -22,6 +23,15 @@ public final class MountainAgilityRoute {
 		climb(382, 407, 382, 407, 380, 407),
 		climb(379, 400, 379, 402, 379, 398)
 	};
+	// This shelf has no ordinary walking exit. Never strand a low-level player here.
+	private static final Obstacle ICE_LEDGE = new Obstacle(tile(423, 415), tile(425, 415),
+		new AgilityShortcut(AgilityShortcut.Template.JUMP, 1, 100, 100, 1, tile(424, 417), tile(424, 417)));
+
+	public static AgilityShortcut iceLedgeJump(WorldLocation anchor, int direction, WorldLocation takeoff) {
+		return direction == 0 && ICE_LEDGE.location.equals(anchor) && ICE_LEDGE.approach.equals(takeoff)
+			? ICE_LEDGE.shortcut : null;
+	}
+
 	private static final class Obstacle {
 		final WorldLocation location;
 		final WorldLocation approach;
@@ -36,10 +46,20 @@ public final class MountainAgilityRoute {
 
 	public static boolean approach(Player player, GameObject object) {
 		int index = object.getID() - FIRST_MODEL_ID;
-		if (index < 0 || index >= OBSTACLES.length) return false;
-		Obstacle obstacle = OBSTACLES[index];
+		boolean ledge = object.getID() == SceneryId.ICE_LEDGE.id();
+		if (!ledge && (index < 0 || index >= OBSTACLES.length)) return false;
+		Obstacle obstacle = ledge ? ICE_LEDGE : OBSTACLES[index];
 		NativeLayeredGameObjectIdentity identity = object.getLoc().getNativeLayeredGameObjectIdentity();
-		if (identity == null || !"scenery".equals(identity.getKind()) || !obstacle.location.equals(identity.getLocation())) return false;
+		if (identity == null || !"scenery".equals(identity.getKind()) || !obstacle.location.equals(identity.getLocation())
+			|| (ledge && object.getDirection() != 0)) {
+			if (ledge) player.message("There is no safe jump here.");
+			return ledge;
+		}
+		if (ledge && player.getWorldLocation().getCoordinate().getY() > obstacle.approach.getCoordinate().getY()) {
+			player.resetPath();
+			player.message("You can only jump down from the top of the ledge.");
+			return true;
+		}
 
 		NativeLayeredWorldPackage owner = player.getWorld().getRegionManager()
 			.findNativeLayeredWorldPackage(identity.getPackageId()).orElse(null);
@@ -62,7 +82,9 @@ public final class MountainAgilityRoute {
 				player.resetPath();
 				if (player.isRanging()) return;
 				ConfiguredAgilityShortcutHandler.begin(player, object, obstacle.shortcut, owner,
-					() -> obstacle.approach.equals(player.getWorldLocation()), true,
+					() -> ledge
+						? iceLedgeJump(identity.getLocation(), object.getDirection(), player.getWorldLocation()) != null
+						: obstacle.approach.equals(player.getWorldLocation()), true,
 					() -> player.getWorld().getServer().getCombatRandom().nextInt(10000));
 			}
 		});

@@ -14872,4 +14872,10 @@
     <type>1</type><width>1</width><height>2</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_toboggan</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Ice Ledge</name><description>A shelf of ice overhanging a steep drop.</description>
+    <command1>Jump-down</command1><command2>Examine</command2>
+    <type>1</type><width>2</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_ice_ledge</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>
