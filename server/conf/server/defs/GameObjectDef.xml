@@ -14890,4 +14890,22 @@
     <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_ice_cave</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Snowcap Mushroom</name><description>A mushroom with a cap of fresh snow.</description>
+    <command1>Harvest</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_snowcap_mushroom</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Winter Ivy</name><description>A flowering vine that thrives in the cold.</description>
+    <command1>Harvest</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_winter_ivy</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Crystalline Rose</name><description>Its petals glisten like shards of ice.</description>
+    <command1>Harvest</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_crystalline_rose</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

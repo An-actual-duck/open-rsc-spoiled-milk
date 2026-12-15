@@ -10608,6 +10608,9 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Ice Ledge", "I should be able to safely land below", "Jump", "Examine", 1, 2, 1, 0, "sm_ice_ledge", ++i));
 		objects.add(new GameObjectDef("Ice cave entrance", "A dark passage leads beneath Ice Mountain.", "Enter", "Examine", 1, 1, 1, 0, "sm_ice_cave", ++i));
 		objects.add(new GameObjectDef("Ice cave exit", "A passage back to the mountainside.", "Exit", "Examine", 1, 1, 1, 0, "sm_ice_cave", ++i));
+		objects.add(new GameObjectDef("Snowcap Mushroom", "A mushroom with a cap of fresh snow.", "Harvest", "Examine", 0, 1, 1, 0, "sm_snowcap_mushroom", ++i));
+		objects.add(new GameObjectDef("Winter Ivy", "A flowering vine that thrives in the cold.", "Harvest", "Examine", 0, 1, 1, 0, "sm_winter_ivy", ++i));
+		objects.add(new GameObjectDef("Crystalline Rose", "Its petals glisten like shards of ice.", "Harvest", "Examine", 0, 1, 1, 0, "sm_crystalline_rose", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
@@ -10680,6 +10683,12 @@ public class EntityHandler {
 			0x72D6FA, true, false, false, 3497));
 		setCustomItemDefinition(3498, new ItemDef("Ice Scale Arrowheads", "Attach these frozen tips to headless arrows.", "",
 			6400, 207, "items:207", true, false, 0, 0x72D6FA, true, false, false, 3498));
+		setCustomItemDefinition(3499, new ItemDef("Snowcap Mushroom", "A mushroom with a cap of fresh snow.", "",
+			12, -1, "external-png:snowcap-mushroom@22x22", false, false, 0, 0, false, false, true, 3499));
+		setCustomItemDefinition(3500, new ItemDef("Winter Ivy", "A flowering vine that thrives in the cold.", "",
+			20, -1, "external-png:winter-ivy@36x26", false, false, 0, 0, false, false, true, 3500));
+		setCustomItemDefinition(3501, new ItemDef("Crystalline Rose", "Its petals glisten like shards of ice.", "",
+			32, -1, "external-png:crystalline-rose@26x27", false, false, 0, 0, false, false, true, 3501));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

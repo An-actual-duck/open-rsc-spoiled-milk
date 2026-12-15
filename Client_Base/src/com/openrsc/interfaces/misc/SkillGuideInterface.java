@@ -1409,11 +1409,14 @@ public final class SkillGuideInterface {
 			} else if (curTab == 5) {
 				addHarvestProduce(3256, 1, "Fern leaf");
 				addHarvestProduce(3257, 2, "Mushroom");
+				addHarvestProduce(3499, 4, "Snowcap Mushroom");
 				addHarvestProduce(622, 4, "Seaweed");
 				addHarvestProduce(3258, 5, "Fungus");
 				addHarvestProduce(220, 6, "Limpwurt Root");
+				addHarvestProduce(3500, 7, "Winter Ivy");
 				addHarvestProduce(469, 8, "Snape grass");
 				addHarvestProduce(3259, 8, "Red flower");
+				addHarvestProduce(3501, 9, "Crystalline Rose");
 				addHarvestProduce(3260, 10, "Blue flower");
 			} else if (curTab == 6) {
 				if (Config.S_WANT_CUSTOM_SPRITES) {
