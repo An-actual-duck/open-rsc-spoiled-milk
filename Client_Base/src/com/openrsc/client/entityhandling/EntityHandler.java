@@ -10603,6 +10603,7 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Ice Crystal Tree", "A tree of blue crystal covered in frost.", "Chop", "Examine", 1, 2, 2, 0, "sm_ice_crystal_tree", ++i));
 		objects.add(new GameObjectDef("Ice Crystal Stump", "The fractured stump of an ice crystal tree.", "WalkTo", "Examine", 1, 2, 2, 0, "sm_ice_crystal_stump", ++i));
 		objects.add(new GameObjectDef("Toboggan", "A wooden sled with a curled nose and a rope handle.", "WalkTo", "Examine", 1, 1, 2, 0, "sm_toboggan", ++i));
+		objects.add(new GameObjectDef("Ice Ledge", "A shelf of ice overhanging a steep drop.", "Jump-down", "Examine", 1, 2, 1, 0, "sm_ice_ledge", ++i));
 	}
 
 	public static void load(boolean loadMembers) {

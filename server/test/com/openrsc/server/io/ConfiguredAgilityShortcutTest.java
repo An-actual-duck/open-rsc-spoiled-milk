@@ -2,6 +2,7 @@ package com.openrsc.server.io;
 
 import com.openrsc.server.external.TileDef;
 import com.openrsc.server.model.action.ConfiguredAgilityAction;
+import com.openrsc.server.model.action.MountainAgilityRoute;
 import com.openrsc.server.model.world.coordinate.WorldCoordinate;
 import com.openrsc.server.model.world.coordinate.WorldLocation;
 import com.openrsc.server.model.world.coordinate.WorldSpaceId;
@@ -26,6 +27,19 @@ public final class ConfiguredAgilityShortcutTest {
 	private static void check(boolean condition, String description) { checks++; if (!condition) throw new AssertionError(description); }
 	private static void refuses(Runnable action, String description) { try { action.run(); throw new AssertionError(description); } catch (IllegalArgumentException|IllegalStateException expected) { checks++; } }
 	public static void main(String[] args) throws Exception {
+		WorldLocation lip = at(423,415,0), shelf = at(425,415,0), below = at(424,417,0);
+		AgilityShortcut jump = MountainAgilityRoute.iceLedgeJump(lip, 0, shelf);
+		check(jump != null && jump.getTemplate() == AgilityShortcut.Template.JUMP, "upper shelf jump");
+		check(MountainAgilityRoute.iceLedgeJump(lip, 0, below) == null, "no reverse jump");
+		check(MountainAgilityRoute.iceLedgeJump(lip, 2, shelf) == null, "rotated ledge");
+		check(MountainAgilityRoute.iceLedgeJump(lip, 0, at(425,415,1)) == null, "wrong floor");
+		check(MountainAgilityRoute.iceLedgeJump(at(424,415,0), 0, shelf) == null, "wrong ledge");
+		Actor jumper = new Actor();
+		jumper.where = shelf;
+		jumper.level = 1;
+		start(jumper, jump, 9999);
+		jumper.complete();
+		check(jumper.lands == 1 && below.equals(jumper.where), "level one can always descend");
 		AgilityShortcut normal = shortcut(60,95);
 		check(normal.chanceBasisPoints(29)==-1,"below requirement");
 		check(normal.chanceBasisPoints(30)==6000,"start chance");
