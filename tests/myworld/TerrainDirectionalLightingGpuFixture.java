@@ -31,11 +31,11 @@ public final class TerrainDirectionalLightingGpuFixture {
             window=gl.glfwCreateWindow(64,64,"Hidden terrain lighting probes",0,0);require(window!=0,"hidden window");
             gl.glfwMakeContextCurrent(window);gl.createCapabilities();functions=OpenGLShadowBindings.create();
             System.out.println("GL_RENDERER="+gl.glGetString(0x1F01));
-            String vertex="#version 120\nattribute vec3 aPosition;uniform float uNormalX,uNormalY,uNormalZ,uKind,uLegacy;varying vec3 vNormal;varying float vModelKind;varying float vBaseLegacyLight;varying vec3 vShadowWorldPosition;varying vec2 vTexCoord,vWorldXZ,vTerrainWorldXZ;varying vec4 vMaterialColor;varying vec3 vRawMaterialColor,vTerrainBlendColor;varying float vTerrainBlendStrength,vTerrainVariationMask,vMaterialFamily,vCameraDepth;void main(){vNormal=vec3(uNormalX,uNormalY,uNormalZ);vModelKind=uKind;vBaseLegacyLight=uLegacy;vShadowWorldPosition=aPosition;vTexCoord=vec2(0.5);vWorldXZ=vec2(0.0);vTerrainWorldXZ=vec2(0.0);vMaterialColor=vec4(0.0,0.0,0.0,1.0);vRawMaterialColor=vec3(0.0);vTerrainBlendColor=vec3(0.0);vTerrainBlendStrength=0.0;vTerrainVariationMask=0.0;vMaterialFamily=0.0;vCameraDepth=1.0;gl_Position=vec4(aPosition,1.0);}";
+            String vertex="#version 120\nattribute vec3 aPosition;uniform float uNormalX,uNormalY,uNormalZ,uKind,uLegacy,uTestMask,uTestX;varying vec3 vNormal;varying float vModelKind;varying float vBaseLegacyLight;varying vec3 vShadowWorldPosition;varying vec2 vTexCoord,vWorldXZ,vTerrainWorldXZ;varying vec4 vMaterialColor;varying vec3 vRawMaterialColor,vTerrainBlendColor;varying float vTerrainBlendStrength,vTerrainVariationMask,vMaterialFamily,vCameraDepth;void main(){vNormal=vec3(uNormalX,uNormalY,uNormalZ);vModelKind=uKind;vBaseLegacyLight=uLegacy;vShadowWorldPosition=aPosition;vTexCoord=vec2(0.5);vWorldXZ=vec2(0.0);vTerrainWorldXZ=vec2(uTestX,0.0);vMaterialColor=vec4(0.0,0.0,0.0,1.0);vRawMaterialColor=vec3(0.0);vTerrainBlendColor=vec3(0.0);vTerrainBlendStrength=0.0;vTerrainVariationMask=uTestMask;vMaterialFamily=0.0;vCameraDepth=1.0;gl_Position=vec4(aPosition,1.0);}";
             ClassLoader loader=TerrainDirectionalLightingGpuFixture.class.getClassLoader();
             java.net.URLClassLoader baseline=null;
             if(args.length==1){baseline=new java.net.URLClassLoader(new java.net.URL[]{Paths.get(args[0]).toUri().toURL()},null);loader=baseline;}
-            String fragment=TerrainLightingGpuFixture.fragment(loader);
+            String fragment=TerrainLightingGpuFixture.fragment(loader,true);
             if(baseline!=null)baseline.close();
             int vs=compile(gl.GL_VERTEX_SHADER,vertex),fs=compile(gl.GL_FRAGMENT_SHADER,fragment);
             program=gl.glCreateProgram();gl.glAttachShader(program,vs);gl.glAttachShader(program,fs);gl.glBindAttribLocation(program,0,"aPosition");gl.glLinkProgram(program);
@@ -47,6 +47,21 @@ public final class TerrainDirectionalLightingGpuFixture {
             gl.glUniform1i(gl.glGetUniformLocation(program,"uPreviousFarGeometryShadowMap"),6);gl.glUniform1i(gl.glGetUniformLocation(program,"uNearGeometryShadow"),3);gl.glUniform1i(gl.glGetUniformLocation(program,"uFarGeometryShadowMap"),4);
             gl.glUniform1i(gl.glGetUniformLocation(program,"uRemasterLightingEnabled"),1);
             value("uLightDirectionX",1);value("uLightDirectionY",1);value("uLightDirectionZ",0);value("uLightAmbient",.35f);value("uLightIntensity",.65f);value("uObjectReliefStrength",8);
+            if(args.length==0){
+                int ground=sample(0,1,0,2,1,100,0);
+                gl.glUniform1i(gl.glGetUniformLocation(program,"uTerrainVariationEnabled"),1);
+                gl.glUniform1i(gl.glGetUniformLocation(program,"uTextureEnabled"),1);
+                value("uTestMask",134); // Triplanar snow, feather on the low X side.
+                int edge=sample(0,1,0,2,1,100,0);
+                value("uTestX",32);
+                int middle=sample(0,1,0,2,1,100,0);
+                value("uTestX",64);
+                int center=sample(0,1,0,2,1,100,0);
+                require(edge==ground && edge<middle && middle<center,"Snow must share ground lighting at the seam and retain its center");
+                System.out.println("SNOW ground="+ground+" edge="+edge+" middle="+middle+" center="+center);
+                value("uTestMask",0);
+                gl.glUniform1i(gl.glGetUniformLocation(program,"uTextureEnabled"),0);
+            }
             int toward=sample(-.6f,.8f,0,1,1,100,8),away=sample(.6f,.8f,0,1,1,100,8);
             require(toward>away+100,"Physical sun-facing terrain must be brighter than away: "+toward+"/"+away);
             value("uLightDirectionX",-1);
