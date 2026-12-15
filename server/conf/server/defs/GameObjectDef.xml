@@ -14908,4 +14908,10 @@
     <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_crystalline_rose</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Depleted Winter Ivy</name><description>The lowest vines have been cut away.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>drape_repeat_ivy</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

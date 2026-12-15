@@ -4007,7 +4007,7 @@ public final class mudclient implements Runnable {
 				int north = TerrainDrape.row(world, null, xTile, zTile + 1);
 				if (!TerrainDrape.available(south, north)) return;
 				// Recreate from the template on each materialization so a second fit cannot stack.
-				model = TerrainDrape.place(cloneScenerySource(placementDef.modelID), placementDef, dir, south, north);
+				model = TerrainDrape.place(cloneScenerySource(placementDef.modelID), placementDef, objectID, dir, south, north);
 				model.key = index;
 				elevation = TerrainDrape.height(south, north, 0, 0);
 				model.setDiffuseLightAndColor(-50, -10, -50, 48, 48, true, 117);
