@@ -1366,6 +1366,7 @@ scenery	1362	Mountain handholds (long)	Mountain handholds (long)	canonical	scene
 scenery	1363	Mountain climbing rope	Mountain climbing rope	canonical	scenery;canonical	Mountain climbing rope | A rope hanging from a wooden support. | Climb | Examine | sm_mountain_rope | scenery | canonical
 scenery	1364	Ice Crystal Tree	Ice Crystal Tree	canonical	scenery;canonical;woodcutting;ice;crystal;tree	Ice Crystal Tree | A tree of blue crystal covered in frost. | Chop | Examine | sm_ice_crystal_tree | Ice Crystal Logs | woodcutting | scenery | canonical | ice | crystal | tree
 scenery	1365	Ice Crystal Stump	Ice Crystal Stump	canonical	scenery;canonical;ice;crystal;stump	Ice Crystal Stump | The fractured stump of an ice crystal tree. | WalkTo | Examine | sm_ice_crystal_stump | scenery | canonical | ice | crystal | stump
+scenery	1366	Toboggan	Toboggan	canonical	scenery;canonical;toboggan	Toboggan | A wooden sled with a curled nose and a rope handle. | WalkTo | Examine | sm_toboggan | scenery | canonical
 boundary	0	Wall	Wall (model: 192 2 2 1)	model	boundary;model;wall	Wall (model: 192 2 2 1) | Wall | WalkTo | Examine | 192 2 2 1 | boundary | model
 boundary	1	Doorframe	Doorframe (model: 192 4 4 0)	model	boundary;model;doorframe	Doorframe (model: 192 4 4 0) | Doorframe | WalkTo | Close | 192 4 4 0 | boundary | model
 boundary	2	Door	Door (model: 192 0 0 1)	model	boundary;model;door	Door (model: 192 0 0 1) | Door | The door is shut | Open | Examine | 192 0 0 1 | boundary | model
