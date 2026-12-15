@@ -98,6 +98,11 @@ public final class SlayerMovementPreviewFixture {
 			int rear = java.util.Arrays.hashCode(surface.pixelData);
 			frost.inFront(surface,42,ms,90,30,339,244);
 			int both = java.util.Arrays.hashCode(surface.pixelData);
+			for (int i=0; i<surface.pixelData.length; i++) {
+				if (surface.pixelData[i]==0) continue;
+				int x=i%520, y=i/520;
+				require(x>=90 && x<429 && y>=30 && y<274, "frost extended the projected dragon frame");
+			}
 			require(rear!=both && both!=previous,"animated mist and glints");
 			previous = both;
 		}

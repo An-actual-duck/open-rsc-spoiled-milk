@@ -74,16 +74,19 @@ final class NpcAtmosphere {
     }
 
     private void mist(GraphicsController g, int id, long time, int x, int y, int w, int h, boolean rear) {
-        if (h<24 || w<1) return;
+        if (h<24 || w<4) return;
         for (int i=0; i<4; i++) {
             double t = ((time + id*337L + i*1050L + (rear ? 475 : 0))%4200)/4200.0;
             double fade = Math.sin(Math.PI*t);
             if (fade < .02) continue;
             int width = (int)(w*(.29+.24*t));
             int height = Math.max(2,(int)(h*(rear ? .21 : .135)*(.7+t*.7)));
-            int dx = (int)(w*(.035+.31*t))*(i%2==0 ? 1 : -1);
-            int dy = (int)(h*((rear ? .083 : .014)+t*t*(rear ? .18 : .072)));
-            g.drawSprite(clouds[(i+(rear ? 1 : 0))%3],x+w/2+dx-width/2,y+h-dy-height/2,
+            // The GPU projects the union of all layers. Keep even transparent mask
+            // margins inside the pose so drifting mist cannot change its perspective.
+            int travel = (w-width)/2;
+            int dx = (int)(travel*(.10+.88*t))*(i%2==0 ? 1 : -1);
+            int rise = (int)(h*(rear ? .01+.105*t*t : .01*t*t));
+            g.drawSprite(clouds[(i+(rear ? 1 : 0))%3],x+travel+dx,y+h-height-rise,
                 width,height,5924,(int)((rear ? 97 : 72)*fade));
         }
     }
