@@ -46,7 +46,7 @@ public final class AgilityShortcutLanding {
 		if (overlay > 0) {
 			TileDef definition = terrain.definition(overlay - 1);
 			// Type 6 is blended ice. Its walkable and blocked variants share the same visual type.
-			boolean ice = surveyed && level == 0 && definition != null && definition.getUnknown() == 6;
+			boolean ice = surveyed && (level == 0 || level == -1) && definition != null && definition.getUnknown() == 6;
 			if (definition == null || definition.getObjectType() != 0 || definition.getColour() == 12345678
 				|| definition.getUnknown() < 0 || (definition.getUnknown() > 2 && !ice))
 				refuse(location, "blocked, invisible, bridge or unsupported floor");

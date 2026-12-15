@@ -51,6 +51,11 @@ public final class MountainAgilityRoute {
 	private MountainAgilityRoute() {}
 
 	public static boolean approach(Player player, GameObject object) {
+		if (object.getID() == ENTRANCE.id || object.getID() == EXIT.id) {
+			boolean entering = object.getID() == ENTRANCE.id;
+			approachCave(player, object, entering ? ENTRANCE : EXIT, entering ? EXIT : ENTRANCE);
+			return true;
+		}
 		if (object.getID() == SceneryId.TOBOGGAN.id()) {
 			approachSled(player, object);
 			return true;
@@ -87,6 +92,55 @@ public final class MountainAgilityRoute {
 					: obstacle.approach.equals(player.getWorldLocation()), true,
 				() -> player.getWorld().getServer().getCombatRandom().nextInt(10000)));
 		return true;
+	}
+
+	private static final CaveMouth ENTRANCE = new CaveMouth(SceneryId.ICE_MOUNTAIN_CAVE_ENTRANCE, 412, 420, 0, 4, 421);
+	private static final CaveMouth EXIT = new CaveMouth(SceneryId.ICE_MOUNTAIN_CAVE_EXIT, 410, 419, -1, 0, 418);
+
+	private static final class CaveMouth {
+		final int id, direction;
+		final WorldLocation location, approach;
+
+		CaveMouth(SceneryId scenery, int x, int y, int level, int direction, int approachY) {
+			this.id = scenery.id();
+			this.direction = direction;
+			this.location = WorldLocation.global(new WorldCoordinate(x, y, level));
+			this.approach = WorldLocation.global(new WorldCoordinate(x, approachY, level));
+		}
+
+		boolean matches(GameObject object) {
+			return object != null && !object.isRemoved() && object.getID() == id
+				&& object.getDirection() == direction && location.equals(object.getWorldLocation());
+		}
+	}
+
+	private static void approachCave(Player player, GameObject object, CaveMouth from, CaveMouth to) {
+		RegionManager regions = player.getWorld().getRegionManager();
+		NativeLayeredWorldPackage owner = regions.findNativeLayeredWorldPackage(from.location).orElse(null);
+		if (owner == null || !from.matches(object) || regions.findNativeLayeredScenery(from.location) != object
+			|| regions.findNativeLayeredWorldPackage(player.getWorldLocation()).orElse(null) != owner
+			|| player.getWorldLocation().getCoordinate().getLevel() != from.location.getCoordinate().getLevel()) {
+			player.message("This passage is closed.");
+			return;
+		}
+		walkTo(player, from.approach, () -> {
+			if (!player.isLoggedIn() || player.isRemoved() || player.isBusy() || player.inCombat()
+				|| player.getDuel().isDueling() || player.getSkills().getLevel(Skill.HITS.id()) <= 0) return;
+			if (!from.matches(object) || regions.findNativeLayeredScenery(from.location) != object
+				|| !to.matches(regions.findNativeLayeredScenery(to.location))) {
+				player.message("This passage is closed.");
+				return;
+			}
+			try {
+				// Both sides must be usable so a player can always turn around.
+				ConfiguredAgilityShortcutHandler.requireLanding(player, owner, from.approach, true);
+				ConfiguredAgilityShortcutHandler.requireLanding(player, owner, to.approach, true);
+			} catch (IllegalStateException blocked) {
+				player.message("The passage is blocked.");
+				return;
+			}
+			player.teleportLayered(to.approach, false);
+		});
 	}
 
 	private static void approachSled(Player player, GameObject sled) {
