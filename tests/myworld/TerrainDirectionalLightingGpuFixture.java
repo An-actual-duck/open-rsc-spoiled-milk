@@ -31,7 +31,7 @@ public final class TerrainDirectionalLightingGpuFixture {
             window=gl.glfwCreateWindow(64,64,"Hidden terrain lighting probes",0,0);require(window!=0,"hidden window");
             gl.glfwMakeContextCurrent(window);gl.createCapabilities();functions=OpenGLShadowBindings.create();
             System.out.println("GL_RENDERER="+gl.glGetString(0x1F01));
-            String vertex="#version 120\nattribute vec3 aPosition;uniform float uNormalX,uNormalY,uNormalZ,uKind,uLegacy,uTestMask,uTestX;varying vec3 vNormal;varying float vModelKind;varying float vBaseLegacyLight;varying vec3 vShadowWorldPosition;varying vec2 vTexCoord,vWorldXZ,vTerrainWorldXZ;varying vec4 vMaterialColor;varying vec3 vRawMaterialColor,vTerrainBlendColor;varying float vTerrainBlendStrength,vTerrainVariationMask,vMaterialFamily,vCameraDepth;void main(){vNormal=vec3(uNormalX,uNormalY,uNormalZ);vModelKind=uKind;vBaseLegacyLight=uLegacy;vShadowWorldPosition=aPosition;vTexCoord=vec2(0.5);vWorldXZ=vec2(0.0);vTerrainWorldXZ=vec2(uTestX,0.0);vMaterialColor=vec4(0.0,0.0,0.0,1.0);vRawMaterialColor=vec3(0.0);vTerrainBlendColor=vec3(0.0);vTerrainBlendStrength=0.0;vTerrainVariationMask=uTestMask;vMaterialFamily=0.0;vCameraDepth=1.0;gl_Position=vec4(aPosition,1.0);}";
+            String vertex="#version 120\nattribute vec3 aPosition;uniform float uNormalX,uNormalY,uNormalZ,uKind,uLegacy,uTestMask,uTestX,uTestSlots;varying vec3 vNormal;varying float vModelKind;varying float vBaseLegacyLight;varying vec3 vShadowWorldPosition;varying vec2 vTexCoord,vWorldXZ,vTerrainWorldXZ;varying vec4 vMaterialColor;varying vec3 vRawMaterialColor,vTerrainBlendColor;varying float vTerrainBlendStrength,vTerrainVariationMask,vMaterialFamily,vCameraDepth;void main(){vNormal=vec3(uNormalX,uNormalY,uNormalZ);vModelKind=uKind;vBaseLegacyLight=uLegacy;vShadowWorldPosition=aPosition;vTexCoord=vec2(0.5);vWorldXZ=vec2(0.0);vTerrainWorldXZ=vec2(uTestX,0.0);vMaterialColor=vec4(0.0,0.0,0.0,1.0);vRawMaterialColor=vec3(0.0);vTerrainBlendColor=vec3(0.0);vTerrainBlendStrength=uTestSlots;vTerrainVariationMask=uTestMask;vMaterialFamily=0.0;vCameraDepth=1.0;gl_Position=vec4(aPosition,1.0);}";
             ClassLoader loader=TerrainDirectionalLightingGpuFixture.class.getClassLoader();
             java.net.URLClassLoader baseline=null;
             if(args.length==1){baseline=new java.net.URLClassLoader(new java.net.URL[]{Paths.get(args[0]).toUri().toURL()},null);loader=baseline;}
@@ -115,6 +115,25 @@ public final class TerrainDirectionalLightingGpuFixture {
             ByteBuffer emission=ByteBuffer.allocateDirect(4);emission.put((byte)64).put((byte)32).put((byte)16).put((byte)255).flip();gl.glTexImage2D(gl.GL_TEXTURE_2D,0,gl.GL_RGBA,1,1,0,gl.GL_RGBA,gl.GL_UNSIGNED_BYTE,emission);
             int glowDark=sample(0,1,0,0,1,255,8),glowLight=sample(0,1,0,0,1,0,8);
             require(glowDark==64 && glowLight==64,"Terrain legacy relief modulates independent glow: "+glowDark+"/"+glowLight);
+            // Black base texture and a colored neighbor prove that the actual texel
+            // reaches the edge, including on steep terrain, without flooding the center.
+            gl.glUniform1i(gl.glGetUniformLocation(program,"uGlowMaskEnabled"),0);
+            gl.glUniform1i(gl.glGetUniformLocation(program,"uTextureEnabled"),1);
+            gl.glUniform1i(gl.glGetUniformLocation(program,"uTerrainVariationEnabled"),1);
+            gl.glUniform1i(gl.glGetUniformLocation(program,"uSnowTexture"),2);
+            gl.glUniform4f(gl.glGetUniformLocation(program,"uSnowBounds"),0,0,1,1);
+            value("uTestMask",134);value("uTestSlots",16);
+            for(float slope:new float[]{0,1}){
+                value("uTestX",0);
+                int snow=sample(slope,1-slope,0,0,1,100,0);
+                value("uTestX",64);
+                int rock=sample(slope,1-slope,0,0,1,100,0);
+                require(snow>20 && rock==0,"Snow sample missing or outside feather region "+snow+"/"+rock);
+            }
+            value("uTestX",0);value("uTestMask",194);value("uTestSlots",17);
+            require(sample(0,1,0,0,1,100,0)>20,"Rounded snow corner missing");
+            value("uTestSlots",1);
+            require(sample(0,1,0,0,1,100,0)==0,"Color corner sampled snow");
             gl.glDeleteTextures(glowTexture);gl.glDeleteProgram(glowProgram);program=diagnosticProgram;
             System.out.println("PASS production terrain lighting: physical normal basis, continuous sun-relative slope control, flat palette, legacy independence, unchanged object relief, night ambient and full-shader independent glow; toward/away="+toward+"/"+away);
         }finally{

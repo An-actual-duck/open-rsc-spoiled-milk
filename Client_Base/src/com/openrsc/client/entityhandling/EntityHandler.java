@@ -271,6 +271,8 @@ public class EntityHandler {
 		return REGISTRY.tileCount();
 	}
 
+	public static final int SNOW_TEXTURE = 82;
+
 	public static TileDef getTileDef(int id) {
 		return REGISTRY.tile(id);
 	}
@@ -320,7 +322,7 @@ public class EntityHandler {
 		tiles.add(new TileDef(32, 2, 0));
 		tiles.add(new TileDef(-9225, 2, 0));
 		tiles.add(new TileDef(-3172, 2, 0));
-		tiles.add(new TileDef(82, 2, 0, true)); // Snow keeps its native floor behavior with soft color edges.
+		tiles.add(new TileDef(SNOW_TEXTURE, 2, 0, true)); // Snow keeps its native floor behavior with soft color edges.
 		tiles.add(new TileDef(-2, 2, 0));
 		tiles.add(new TileDef(-1, 3, 1));
 		tiles.add(new TileDef(-2, 4, 0));
@@ -361,11 +363,11 @@ public class EntityHandler {
 		tiles.add(new TileDef(-11965, 6, 1));
 		tiles.add(new TileDef(-9884, 6, 0)); // #48A0D8
 		tiles.add(new TileDef(-9884, 6, 1));
-		tiles.add(new TileDef(82, 2, 1, true)); // Floor overlay 55: unwalkable Snow.
-		tiles.add(new TileDef(81, 7, 0, 82, 0xeef2fc)); // Blue Rocky Snow.
-		tiles.add(new TileDef(81, 7, 1, 82, 0xeef2fc)); // Floor overlay 57: unwalkable Rocky Snow.
-		tiles.add(new TileDef(83, 7, 0, 82, 0xeef2fc)); // Floor overlay 58: Powdery Rocky Snow.
-		tiles.add(new TileDef(83, 7, 1, 82, 0xeef2fc)); // Floor overlay 59: unwalkable Powdery Rocky Snow.
+		tiles.add(new TileDef(SNOW_TEXTURE, 2, 1, true)); // Floor overlay 55: unwalkable Snow.
+		tiles.add(new TileDef(81, 7, 0, SNOW_TEXTURE, 0xeef2fc)); // Blue Rocky Snow.
+		tiles.add(new TileDef(81, 7, 1, SNOW_TEXTURE, 0xeef2fc)); // Floor overlay 57: unwalkable Rocky Snow.
+		tiles.add(new TileDef(83, 7, 0, SNOW_TEXTURE, 0xeef2fc)); // Floor overlay 58: Powdery Rocky Snow.
+		tiles.add(new TileDef(83, 7, 1, SNOW_TEXTURE, 0xeef2fc)); // Floor overlay 59: unwalkable Powdery Rocky Snow.
 		tiles.add(new TileDef(-26426, 6, 1)); // Floor overlay 60: unwalkable, blended cliff grey (#C8C8C8).
 	}
 

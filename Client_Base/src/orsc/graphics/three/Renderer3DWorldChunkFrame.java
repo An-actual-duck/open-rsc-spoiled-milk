@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class Renderer3DWorldChunkFrame {
+	public static final int TERRAIN_FEATHER_FLAG = 2;
 	public static final int TERRAIN_FEATHER_CORNERS_FLAG = 64;
 	public static final int TRIPLANAR_TERRAIN_FLAG = 128;
 	public static final Renderer3DWorldChunkFrame EMPTY =
