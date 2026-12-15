@@ -15,6 +15,18 @@ public final class SlayerMovementPreviewFixture {
 	}
 	public static void main(String[] args) throws Exception {
 		EntityHandler.load(true);
+		ORSCharacter ghost=new ORSCharacter();
+		require(ghost.specterGlideFrame(1000,10)==0,"stationary spawn");
+		for(int t=0;t<2000;t+=20) {
+			if (t%640<600) ghost.recordSpecterMove(1000+t);
+			int last=t%640>=600 ? t-t%640+580 : t;
+			require(ghost.specterGlideFrame(1000+t,10)==1+last/200%2,"glide across empty waypoint queue");
+		}
+		require(ghost.specterGlideFrame(3200,10)==0,"settle after stopping");
+		ghost.recordSpecterMove(3300);
+		require(ghost.specterGlideFrame(3300,10)==1,"restart");
+		ghost.clearTransientVisualState();
+		require(ghost.specterGlideFrame(3310,10)==0,"recycled NPC");
 		require(EntityHandler.getNpcDef(870).getHits()==250, "Abyssal client health");
 		ORSCharacter demon=new ORSCharacter(); demon.npcId=870;
 		require(AbyssalDemonPose.apply(demon,82,1000), "spikes accepted");
