@@ -12,3 +12,18 @@ One-tile models prefixed with `drape_` follow the ground after rotation in
 the client and Toolkit. Author in a flat 128-unit tile, leaving a small positive
 clearance above the surface. Keep vertices within 64 units of the center for
 all rotations. Only placement copies change. Scenery IDs and saves stay stable.
+
+## Snowy Winter Ivy, three runners
+
+Model Studio recipe f15a1800975ab4cd55d0c378edbf6a6142305f48, winter-ivy.obj
+SHA256 da2cdb25c71d8f6b2ed4f4c09897aaaf2f4b4be73352254bde244e7b82f183b5.
+Native drape_repeat_ivy.ob3 SHA256
+7295c57f3721203f57ee65286d565a8e93394e70cf55d0fc0fc98baf38b9ebf8.
+This replaces the selector for scenery 1371. The prior archive entry remains intact.
+
+Use the drape_repeat_ prefix for one-tile, flat-color repeating ground cover.
+Opposite edges of the 128-unit square must have matching runner positions and
+heights. The two terrain triangles unfold along their common diagonal, receive
+the same pattern at native scale, then clip to the tile after rotation.
+Repetition stays within one placement. Neighboring placements with different
+slopes or rotations have independent pattern origins. No extra harvest nodes.

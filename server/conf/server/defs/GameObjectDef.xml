@@ -14900,7 +14900,7 @@
     <name>Winter Ivy</name><description>A flowering vine that thrives in the cold.</description>
     <command1>Harvest</command1><command2>Examine</command2>
     <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
-    <objectModel>drape_winter_ivy</objectModel>
+    <objectModel>drape_repeat_ivy</objectModel>
   </GameObjectDef>
   <GameObjectDef>
     <name>Crystalline Rose</name><description>Its petals glisten like shards of ice.</description>

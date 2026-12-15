@@ -22,24 +22,27 @@ public final class TerrainDrapeFixture {
         y.setAccessible(true);
         int[] original = ((int[]) y.get(source)).clone();
         int checked = 0;
-        for (int[] c : new int[][]{{75,75,75,75},{0,240,0,240},{300,300,0,0},{-60,45,90,15},{63,6,9,255}}) {
+        for (int[] c : new int[][]{{75,75,75,75},{0,240,0,240},{300,300,0,0},{-60,45,90,15},{63,6,9,255},{0,765,0,765},{765,0,0,765}}) {
             int south = TerrainDrape.pack(c[0], c[1]), north = TerrainDrape.pack(c[2], c[3]);
             for (int dir = 0; dir < 8; dir++) {
                 RSModel copy = source.clone();
-                int[] relief = ((int[]) y.get(copy)).clone();
-                StaticSceneryModels.gameObject(copy, def, 1371, 0, 0, dir, 128, 0, south, north);
+                int before = copy.faceHead;
+                copy = StaticSceneryModels.gameObject(copy, def, 1371, 0, 0, dir, 128, 0, south, north);
+                if (c[1]==240 && copy.faceHead < before*1.8) throw new AssertionError("missing repeats");
                 copy.clone(); // commits rotation and translation on copy
                 int[] actual = (int[]) y.get(copy);
                 for (int i = 0; i < copy.vertHead; i++) {
                     int x = copy.vertX[i], z = copy.vertZ[i];
-                    if (x < 0 || z < 0 || x >= 128 || z >= 128) throw new AssertionError("outside tile");
-                    int expected = World.interpolatePresentationElevation(x, z, c[0], c[1], c[2], c[3]);
-                    if (actual[i] != relief[i] - expected) throw new AssertionError("height, rotation " + dir);
+                    if (x < 0 || z < 0 || x > 128 || z > 128) throw new AssertionError("outside tile");
+                    double expected = x+z<=128 ? c[0]+((c[1]-c[0])*x+(c[2]-c[0])*z)/128.0
+                        : c[3]+((c[2]-c[3])*(128-x)+(c[1]-c[3])*(128-z))/128.0;
+                    double clearance=-actual[i]-expected;
+                    if (clearance <= 0 || clearance > 21) throw new AssertionError("clearance "+clearance);
                     checked++;
                 }
             }
         }
         if (!Arrays.equals(original, (int[]) y.get(source)) || checked == 0) throw new AssertionError("source changed");
-        System.out.println("PASS " + checked + " vertex heights across 40 placements");
+        System.out.println("PASS " + checked + " vertex heights across 56 placements");
     }
 }

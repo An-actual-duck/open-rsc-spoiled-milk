@@ -8,7 +8,7 @@ import os
 root = Path(__file__).resolve().parents[2]
 archive = runpy.run_path(str(root / 'scripts/import-native-scenery.py'))
 entries = archive['archive_entries']((root / 'Client_Base/Cache/video/models.orsc').read_bytes())
-model = next(b for h,b in entries if int.from_bytes(h[:4], 'big') == archive['name_hash']('drape_winter_ivy.ob3'))
+model = next(b for h,b in entries if int.from_bytes(h[:4], 'big') == archive['name_hash']('drape_repeat_ivy.ob3'))
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp) / 'ivy.ob3'
     path.write_bytes(model)
