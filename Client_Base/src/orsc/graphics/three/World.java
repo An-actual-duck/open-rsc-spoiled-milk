@@ -3107,12 +3107,20 @@ public final class World {
 			predictedPresentationVertex(terrain, x, z + 1), predictedPresentationVertex(terrain, x + 1, z + 1));
 	}
 
-	private static int predictedPresentationVertex(NativeLayeredTerrainSnapshot terrain, int x, int z) {
+	// Exact corner sampling needs only this vertex, even at a streamed cell boundary.
+	public int sceneryCorner(int x, int z) {
+		if (nativeLayeredTerrainSnapshot == null) {
+			return isLocalTile(x, z) ? getTileElevation(x, z) : PRESENTATION_ELEVATION_UNAVAILABLE;
+		}
+		return presentationVertexElevation(x, z, nativeLayeredTerrainSnapshot, symmetricNativeLayeredTerrainVisualSnapshot);
+	}
+
+	public static int predictedPresentationVertex(NativeLayeredTerrainSnapshot terrain, int x, int z) {
 		return terrain.covers(terrain.getWorldSpace(), terrain.getLevel(), x, z)
 			? terrain.getGroundElevation(x, z) * 3 : PRESENTATION_ELEVATION_UNAVAILABLE;
 	}
 
-	private static int interpolatePresentationElevation(int pixelX, int pixelZ,
+	static int interpolatePresentationElevation(int pixelX, int pixelZ,
 		int southwest, int southeast, int northwest, int northeast) {
 		if (southwest == PRESENTATION_ELEVATION_UNAVAILABLE
 			|| southeast == PRESENTATION_ELEVATION_UNAVAILABLE

@@ -273,7 +273,7 @@ public final class SurfaceSceneryMeshPreparation {
 					if (def == null || def.modelID < 0) throw new IOException("Detached scenery object definition");
 					if (elevation1 != World.PRESENTATION_ELEVATION_UNAVAILABLE) {
 						RSModel model = sourceModel(EntityHandler.getModelName(def.modelID)).clone();
-						models[index] = StaticSceneryModels.gameObject(model, def, id, localX, localZ, direction, scale, index, elevation1);
+						models[index] = StaticSceneryModels.gameObject(model, def, id, localX, localZ, direction, scale, index, elevation1, elevation2);
 					}
 				} else {
 					throw new IOException("Detached scenery placement kind");

@@ -1,0 +1,45 @@
+package orsc.graphics.three;
+
+import com.openrsc.client.entityhandling.EntityHandler;
+import com.openrsc.client.entityhandling.defs.GameObjectDef;
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Arrays;
+
+/** Exercise actual model transforms on all rotations of the shipped one-tile vine. */
+public final class TerrainDrapeFixture {
+    public static void main(String[] args) throws Exception {
+        EntityHandler.load(true);
+        GameObjectDef def = EntityHandler.getObjectDef(1371);
+        if (!TerrainDrape.enabled(def) || TerrainDrape.enabled(EntityHandler.getObjectDef(1370))
+            || TerrainDrape.enabled(EntityHandler.getObjectDef(1372))) throw new AssertionError("opt-in");
+        if (TerrainDrape.available(TerrainDrape.pack(World.PRESENTATION_ELEVATION_UNAVAILABLE, 0), 0))
+            throw new AssertionError("incomplete row");
+
+        RSModel source = new RSModel(Files.readAllBytes(Paths.get(args[0])), 0, false);
+        Field y = RSModel.class.getDeclaredField("vertY");
+        y.setAccessible(true);
+        int[] original = ((int[]) y.get(source)).clone();
+        int checked = 0;
+        for (int[] c : new int[][]{{75,75,75,75},{0,240,0,240},{300,300,0,0},{-60,45,90,15},{63,6,9,255}}) {
+            int south = TerrainDrape.pack(c[0], c[1]), north = TerrainDrape.pack(c[2], c[3]);
+            for (int dir = 0; dir < 8; dir++) {
+                RSModel copy = source.clone();
+                int[] relief = ((int[]) y.get(copy)).clone();
+                StaticSceneryModels.gameObject(copy, def, 1371, 0, 0, dir, 128, 0, south, north);
+                copy.clone(); // commits rotation and translation on copy
+                int[] actual = (int[]) y.get(copy);
+                for (int i = 0; i < copy.vertHead; i++) {
+                    int x = copy.vertX[i], z = copy.vertZ[i];
+                    if (x < 0 || z < 0 || x >= 128 || z >= 128) throw new AssertionError("outside tile");
+                    int expected = World.interpolatePresentationElevation(x, z, c[0], c[1], c[2], c[3]);
+                    if (actual[i] != relief[i] - expected) throw new AssertionError("height, rotation " + dir);
+                    checked++;
+                }
+            }
+        }
+        if (!Arrays.equals(original, (int[]) y.get(source)) || checked == 0) throw new AssertionError("source changed");
+        System.out.println("PASS " + checked + " vertex heights across 40 placements");
+    }
+}

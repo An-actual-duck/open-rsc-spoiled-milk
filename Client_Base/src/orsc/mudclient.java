@@ -45,6 +45,7 @@ import orsc.graphics.three.Renderer3DWorldChunkFrame;
 import orsc.graphics.three.RSModel;
 import orsc.graphics.three.Scene;
 import orsc.graphics.three.StaticSceneryModels;
+import orsc.graphics.three.TerrainDrape;
 import orsc.graphics.three.SurfaceSceneryMeshPreparation;
 import orsc.graphics.three.World;
 import orsc.graphics.three.WorldEditorTerrainGrid;
@@ -4000,6 +4001,20 @@ public final class mudclient implements Runnable {
 				debugSceneGameObjectEvent("defer-elevation", index, "");
 				return;
 			}
+			GameObjectDef placementDef = EntityHandler.getObjectDef(objectID);
+			if (TerrainDrape.enabled(placementDef)) {
+				int south = TerrainDrape.row(world, null, xTile, zTile);
+				int north = TerrainDrape.row(world, null, xTile, zTile + 1);
+				if (!TerrainDrape.available(south, north)) return;
+				// Recreate from the template on each materialization so a second fit cannot stack.
+				model = cloneScenerySource(placementDef.modelID);
+				model.key = index;
+				model.addRotation(0, dir * 32, 0);
+				elevation = TerrainDrape.fit(model, south, north);
+				model.setDiffuseLightAndColor(-50, -10, -50, 48, 48, true, 117);
+				setGameObjectInstanceModel(index, model);
+				model = getGameObjectInstanceModel(index);
+			}
 			applyExpandedGameObjectPickBounds(objectID, model);
 			this.scene.addModel(model);
 			model.setTranslate(x, -elevation, z);
@@ -4741,7 +4756,7 @@ public final class mudclient implements Runnable {
 		RSModel model = cloneBrowserPresentationGameObject(identity.objectId, BrowserPresentationCloneCache.CANONICAL);
 		return StaticSceneryModels.gameObject(model, def, identity.objectId,
 			identity.worldTileX - input.baseX, identity.worldTileZ - input.baseZ, identity.direction,
-			input.tileSize, index, identity.elevation1);
+			input.tileSize, index, identity.elevation1, identity.elevation2);
 	}
 
 	private static int residentObjectBuildWorkerCount() {
@@ -5656,7 +5671,13 @@ public final class mudclient implements Runnable {
 		if (kind == Renderer3DModelKind.GAME_OBJECT) {
 			GameObjectDef definition =
 				EntityHandler.getObjectDef(objectId);
-			if (definition != null && definition.modelID >= 0) {
+			if (definition != null && definition.modelID >= 0 && TerrainDrape.enabled(definition)) {
+				int x = predictedTerrain == null ? localX : worldTileX;
+				int z = predictedTerrain == null ? localZ : worldTileZ;
+				elevation1 = TerrainDrape.row(world, predictedTerrain, x, z);
+				elevation2 = TerrainDrape.row(world, predictedTerrain, x, z + 1);
+				if (!TerrainDrape.available(elevation1, elevation2)) elevation1 = World.PRESENTATION_ELEVATION_UNAVAILABLE;
+			} else if (definition != null && definition.modelID >= 0) {
 				int xSize;
 				int zSize;
 				if (direction == 0 || direction == 4) {

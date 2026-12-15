@@ -30,7 +30,7 @@ public final class StaticSceneryModels {
 	public static RSModel createAirGlyphPlaceholder() { return new RSModel(1, 1); }
 
 	public static RSModel gameObject(RSModel model, GameObjectDef def, int objectId,
-		int localX, int localZ, int direction, int tileSize, int index, int elevation) {
+		int localX, int localZ, int direction, int tileSize, int index, int elevation, int elevation2) {
 		int xSize;
 		int zSize;
 		if (direction == 0 || direction == 4) {
@@ -44,6 +44,9 @@ public final class StaticSceneryModels {
 		int z = (2 * localZ + zSize) * tileSize / 2;
 		model.key = -1 - index;
 		model.addRotation(0, direction * 32, 0);
+		if (TerrainDrape.enabled(def)) {
+			elevation = TerrainDrape.fit(model, elevation, elevation2);
+		}
 		model.setDiffuseLightAndColor(
 			-50, -10, -50, 48, 48, true, 117);
 		model.setRenderer3DModelKind(Renderer3DModelKind.GAME_OBJECT);
