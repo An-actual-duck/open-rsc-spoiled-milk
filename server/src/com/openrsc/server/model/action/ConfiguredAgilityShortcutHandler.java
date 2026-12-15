@@ -54,15 +54,7 @@ public final class ConfiguredAgilityShortcutHandler {
 				&& player.getWorldLocation().getCoordinate().getLevel() == objectLocation.getCoordinate().getLevel()
 				&& atApproach.getAsBoolean(); }
 			public void requireSafe(WorldLocation location) {
-				if (owner == null || regions.findNativeLayeredWorldPackage(location).orElse(null) != owner)
-					throw new IllegalStateException("Shortcut destination has no matching authored package");
-				AgilityShortcutLanding.Terrain terrain = new AgilityShortcutLanding.Terrain() {
-					public com.openrsc.server.io.NativeLayeredTerrainTile tile(WorldLocation at) { return owner.findTile(at).orElse(null); }
-					public com.openrsc.server.external.TileDef definition(int id) { return player.getWorld().getServer().getEntityHandler().getTileDef(id); }
-					public boolean collisionClear(WorldLocation at) { return AgilityShortcutLanding.collisionMaskClear(regions.getTile(at).traversalMask); }
-				};
-				if (surveyedLedge) AgilityShortcutLanding.requireWalkableTile(location, terrain);
-				else AgilityShortcutLanding.requireSafe(location, terrain);
+				requireLanding(player, owner, location, surveyedLedge);
 			}
 			public int successChance(int chance) { return AgilityUtilityEquipment.adjustedSuccess(player, chance); }
 			public void schedule(final Runnable completion) {
@@ -77,6 +69,19 @@ public final class ConfiguredAgilityShortcutHandler {
 			public void message(String message) { player.message(message); }
 			public void land(WorldLocation location) { player.teleportLayered(location, false); }
 		}, shortcut, roll);
+	}
+
+	static void requireLanding(Player player, NativeLayeredWorldPackage owner, WorldLocation location, boolean surveyedLedge) {
+		RegionManager regions = player.getWorld().getRegionManager();
+		if (owner == null || regions.findNativeLayeredWorldPackage(location).orElse(null) != owner)
+			throw new IllegalStateException("Shortcut destination has no matching authored package");
+		AgilityShortcutLanding.Terrain terrain = new AgilityShortcutLanding.Terrain() {
+			public com.openrsc.server.io.NativeLayeredTerrainTile tile(WorldLocation at) { return owner.findTile(at).orElse(null); }
+			public com.openrsc.server.external.TileDef definition(int id) { return player.getWorld().getServer().getEntityHandler().getTileDef(id); }
+			public boolean collisionClear(WorldLocation at) { return AgilityShortcutLanding.collisionMaskClear(regions.getTile(at).traversalMask); }
+		};
+		if (surveyedLedge) AgilityShortcutLanding.requireWalkableTile(location, terrain);
+		else AgilityShortcutLanding.requireSafe(location, terrain);
 	}
 
 	private static NativeLayeredSceneryPlacement find(RegionManager regions, NativeLayeredGameObjectIdentity identity) {

@@ -1,6 +1,8 @@
 package com.openrsc.server.model.action;
 
 import com.openrsc.server.constants.SceneryId;
+import com.openrsc.server.constants.Skill;
+import com.openrsc.server.model.world.region.RegionManager;
 import com.openrsc.server.io.AgilityShortcut;
 import com.openrsc.server.io.NativeLayeredWorldPackage;
 import com.openrsc.server.model.Point;
@@ -23,6 +25,10 @@ public final class MountainAgilityRoute {
 		climb(382, 407, 382, 407, 380, 407),
 		climb(379, 400, 379, 402, 379, 398)
 	};
+	// The long side of the sled borders impassable snow. Board at the clear corner.
+	private static final WorldLocation SLED = tile(386, 402);
+	private static final WorldLocation BOARDING = tile(385, 401);
+	private static final WorldLocation DISEMBARK = tile(426, 415);
 	// This shelf has no ordinary walking exit. Never strand a low-level player here.
 	private static final Obstacle ICE_LEDGE = new Obstacle(tile(423, 415), tile(425, 415),
 		new AgilityShortcut(AgilityShortcut.Template.JUMP, 1, 100, 100, 1, tile(424, 417), tile(424, 417)));
@@ -45,6 +51,10 @@ public final class MountainAgilityRoute {
 	private MountainAgilityRoute() {}
 
 	public static boolean approach(Player player, GameObject object) {
+		if (object.getID() == SceneryId.TOBOGGAN.id()) {
+			approachSled(player, object);
+			return true;
+		}
 		int index = object.getID() - FIRST_MODEL_ID;
 		boolean ledge = object.getID() == SceneryId.ICE_LEDGE.id();
 		if (!ledge && (index < 0 || index >= OBSTACLES.length)) return false;
@@ -70,28 +80,68 @@ public final class MountainAgilityRoute {
 		}
 
 		// The client aims for the model pivot. The rope foot and some ledges use a different tile.
+		walkTo(player, obstacle.approach, () ->
+			ConfiguredAgilityShortcutHandler.begin(player, object, obstacle.shortcut, owner,
+				() -> ledge
+					? iceLedgeJump(identity.getLocation(), object.getDirection(), player.getWorldLocation()) != null
+					: obstacle.approach.equals(player.getWorldLocation()), true,
+				() -> player.getWorld().getServer().getCombatRandom().nextInt(10000)));
+		return true;
+	}
+
+	private static void approachSled(Player player, GameObject sled) {
+		RegionManager regions = player.getWorld().getRegionManager();
+		NativeLayeredGameObjectIdentity identity = sled.getLoc().getNativeLayeredGameObjectIdentity();
+		if (identity == null || !"scenery".equals(identity.getKind()) || !SLED.equals(identity.getLocation())
+			|| sled.getDirection() != 2) {
+			player.message("There is no sled route here.");
+			return;
+		}
+		NativeLayeredWorldPackage owner = regions.findNativeLayeredWorldPackage(identity.getPackageId()).orElse(null);
+		if (owner == null || regions.findNativeLayeredWorldPackage(player.getWorldLocation()).orElse(null) != owner
+			|| player.getWorldLocation().getCoordinate().getLevel() != BOARDING.getCoordinate().getLevel()) return;
+
+		walkTo(player, BOARDING, () -> {
+			if (!player.isLoggedIn() || player.isRemoved() || player.isBusy() || player.inCombat()
+				|| player.getDuel().isDueling() || player.getSkills().getLevel(Skill.HITS.id()) <= 0
+				|| sled.isRemoved() || regions.findNativeLayeredGameObject(sled) != sled) return;
+
+			// The jump is the only exit. Check the whole route before leaving the summit.
+			GameObject ledge = regions.findNativeLayeredScenery(ICE_LEDGE.location);
+			if (ledge == null || ledge.isRemoved() || ledge.getID() != SceneryId.ICE_LEDGE.id() || ledge.getDirection() != 0) {
+				player.message("The ice ledge is unavailable right now.");
+				return;
+			}
+			try {
+				ConfiguredAgilityShortcutHandler.requireLanding(player, owner, DISEMBARK, true);
+				ConfiguredAgilityShortcutHandler.requireLanding(player, owner, ICE_LEDGE.approach, true);
+				ConfiguredAgilityShortcutHandler.requireLanding(player, owner, ICE_LEDGE.shortcut.getSuccessDestination(), true);
+			} catch (IllegalStateException unsafe) {
+				player.message("There is no safe route down right now.");
+				return;
+			}
+			player.teleportLayered(DISEMBARK, false);
+			player.message("You ride the toboggan down to the ice ledge.");
+		});
+	}
+
+	private static void walkTo(Player player, WorldLocation destination, Runnable onArrival) {
 		player.resetPath();
-		Point approach = Point.location(obstacle.approach.getCoordinate().getX(), obstacle.approach.getCoordinate().getY());
+		Point approach = Point.location(destination.getCoordinate().getX(), destination.getCoordinate().getY());
 		player.setWalkToAction(new WalkToAction(player, approach) {
 			@Override
 			protected boolean shouldExecuteInternal() {
-				return obstacle.approach.equals(player.getWorldLocation());
+				return destination.equals(player.getWorldLocation());
 			}
 			@Override
 			protected void executeInternal() {
 				player.resetPath();
-				if (player.isRanging()) return;
-				ConfiguredAgilityShortcutHandler.begin(player, object, obstacle.shortcut, owner,
-					() -> ledge
-						? iceLedgeJump(identity.getLocation(), object.getDirection(), player.getWorldLocation()) != null
-						: obstacle.approach.equals(player.getWorldLocation()), true,
-					() -> player.getWorld().getServer().getCombatRandom().nextInt(10000));
+				if (!player.isRanging() && shouldExecuteInternal()) onArrival.run();
 			}
 		});
-		if (!obstacle.approach.equals(player.getWorldLocation())) {
+		if (!destination.equals(player.getWorldLocation())) {
 			player.walkToEntityAStar(approach.getX(), approach.getY());
 		}
-		return true;
 	}
 
 	private static Obstacle climb(int x, int y, int approachX, int approachY, int landingX, int landingY) {
