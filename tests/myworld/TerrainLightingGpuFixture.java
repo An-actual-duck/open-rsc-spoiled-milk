@@ -21,7 +21,23 @@ public final class TerrainLightingGpuFixture {
     static int shader(int type,String source)throws Exception{int s=gl.glCreateShader(type);gl.glShaderSource(s,source);gl.glCompileShader(s);require(gl.glGetShaderi(s,gl.GL_COMPILE_STATUS)!=0,gl.glGetShaderInfoLog(s));return s;}
     static float[] field(String json,String name){Matcher m=Pattern.compile("\\\""+name+"\\\"\\s*:\\s*(\\[[^]]*\\]|[-+0-9.eE]+)").matcher(json);require(m.find(),"Missing field "+name);String[] values=m.group(1).replace("[","").replace("]","").split(",");float[] result=new float[values.length];for(int i=0;i<values.length;i++)result[i]=Float.parseFloat(values[i].trim());return result;}
     static String residentFragment(ClassLoader loader)throws Exception{Class<?> type=Class.forName("orsc.OpenGLShaderProgram",true,loader);Field source=type.getDeclaredField("RESIDENT_CHUNK_PARITY_FRAGMENT_SHADER");source.setAccessible(true);return (String)source.get(null);}
-    static String fragment(ClassLoader loader)throws Exception{String s=residentFragment(loader);return s.substring(0,s.lastIndexOf("void main()"))+"uniform int uReplayMode;void main(){float d=remasterDiffuse(normalize(vec3(uLightDirectionX,uLightDirectionY,uLightDirectionZ)));float v=geometryShadowVisibility();float result=uReplayMode==0?v:uReplayMode==1?d:uReplayMode==3?remasterLocalReliefFactor():uReplayMode==4?d*v:remasterClassicShadeFactor(d*v)*remasterLocalReliefFactor();gl_FragColor=vec4(vec3(result),1.0);}";}
+    static String fragment(ClassLoader loader)throws Exception{
+        return fragment(loader,false);
+    }
+    static String fragment(ClassLoader loader,boolean testTransition)throws Exception{
+        String s=residentFragment(loader);
+        // Historical replay jars predate the explicit material weight.
+        String shade=s.contains("float remasterClassicShadeFactor(float diffuse, float textureWeight)")
+            ? "float weight=uTextureEnabled!=0?1.0:0.0;"
+                +(testTransition?"applyTerrainTransitionBlend(vec3(1.0),weight);":"")
+                +"float shade=remasterClassicShadeFactor(d*v,weight);"
+            : "float shade=remasterClassicShadeFactor(d*v);";
+        return s.substring(0,s.lastIndexOf("void main()"))+"uniform int uReplayMode;void main(){"
+            +"float d=remasterDiffuse(normalize(vec3(uLightDirectionX,uLightDirectionY,uLightDirectionZ)));"
+            +"float v=geometryShadowVisibility();"+shade
+            +"float result=uReplayMode==0?v:uReplayMode==1?d:uReplayMode==3?remasterLocalReliefFactor():uReplayMode==4?d*v:shade*remasterLocalReliefFactor();"
+            +"gl_FragColor=vec4(vec3(result),1.0);}";
+    }
     static final OpenGLGeometryShadows.Scene SCENE=new OpenGLGeometryShadows.Scene(){public long staticSignature(){return 1;}public void drawDepth(OpenGLGeometryShadows pass,DirectionalShadowProjection projection,boolean staticOnly)throws Exception{pass.bindChunk(vbo,ebo,32,12,originX,originZ);pass.drawRange(0,false,0,count);}};
     static void load(Path file)throws Exception{
         List<float[]> triangles=new ArrayList<float[]>();
