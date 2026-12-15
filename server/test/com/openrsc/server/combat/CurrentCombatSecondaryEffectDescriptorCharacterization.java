@@ -142,12 +142,12 @@ final class CurrentCombatSecondaryEffectDescriptorCharacterization {
 		assertPhase(SecondaryEffectDescriptor.Phase.PRE_PRIMARY_DAMAGE, 8, 12);
 		assertPhase(SecondaryEffectDescriptor.Phase.PRE_PRIMARY_SETTLEMENT, 5, 9);
 		assertPhase(SecondaryEffectDescriptor.Phase.POST_PRIMARY_DAMAGE, 12, 16);
-		assertPhase(SecondaryEffectDescriptor.Phase.SURVIVING_TARGET, 30, 34);
+		assertPhase(SecondaryEffectDescriptor.Phase.SURVIVING_TARGET, 29, 33);
 		assertPhase(SecondaryEffectDescriptor.Phase.AFTER_ROOT_ATTACK, 9, 13);
 		assertPhase(SecondaryEffectDescriptor.Phase.TARGET_TERMINAL, 1, 5);
 		assertPhase(SecondaryEffectDescriptor.Phase.KILL_SETTLEMENT, 3, 7);
 		assertPhase(SecondaryEffectDescriptor.Phase.DELAYED_IMPACT, 8, 12);
-		assertPhase(SecondaryEffectDescriptor.Phase.PERIODIC_TICK, 2, 6);
+		assertPhase(SecondaryEffectDescriptor.Phase.PERIODIC_TICK, 3, 7);
 		assertImmutableMap(SecondaryEffectDescriptor.currentCountsByPhase(),
 			"phase-count map");
 
