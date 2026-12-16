@@ -648,7 +648,8 @@ public final class mudclient implements Runnable {
 	};
 
 	private final boolean[] prayerOn = new boolean[50];
-	private final int projectileMaxRange = 40;
+	static final int PROJECTILE_TICKS = 40;
+	private final int projectileMaxRange = PROJECTILE_TICKS;
 	private final int[] shopItemCount = new int[256];
 	private final int[] shopCategoryID = new int[256];
 	private final int[] shopItemPrice = new int[256];
@@ -999,7 +1000,15 @@ public final class mudclient implements Runnable {
 	private boolean hasCompletedInitialRegionLoad = false;
 	private final Map<Long, ResidentObjectChunkCacheEntry> cachedResidentObjectChunks =
 		new HashMap<Long, ResidentObjectChunkCacheEntry>();
+	// Returning from upstairs brings back nearby scenery before the wider
+	// terrain arrives. Keep the full previous view available through both
+	// publications, separate from the per-frame cache's active-cell pruning.
 	private String retainedFloorSceneryScope;
+	private final StreetModels streetModels = new StreetModels();
+
+	RSModel takeStreetModel(int index, int id, int x, int z, int direction) {
+		return layeredSceneActivationPending ? streetModels.take(this, index, id, x, z, direction) : null;
+	}
 	private final Map<Long, ResidentObjectChunkCacheEntry> retainedFloorScenery = new HashMap<>();
 	private final Map<Long, PendingResidentObjectChunkBuild> predictedSceneryCells = new HashMap<>();
 	private final Map<IncomingSceneryPlacement, IncomingSceneryModel> preparedIncomingScenery = new HashMap<>();
@@ -4767,6 +4776,32 @@ public final class mudclient implements Runnable {
 	}
 
 	private Renderer3DWorldChunkFrame appendResidentObjectChunkFrame(Renderer3DWorldChunkFrame baseFrame) {
+		Renderer3DWorldChunkFrame frame = appendActiveObjectChunks(baseFrame);
+		if (!LowerView.ENABLED || !Renderer3DSettings.canUseResidentObjectChunks()) return frame;
+		if (localPlayer != null) {
+            int x = midRegionBaseX + localPlayer.currentX / 128;
+            int z = midRegionBaseZ + localPlayer.currentZ / 128;
+            world.lowerFocus(packetHandler.getLogicalWorldX(x), packetHandler.getLogicalWorldY(x,z),
+                localPlayer.currentX, localPlayer.currentZ);
+        }
+        return world.withLowerScenery(frame, packetHandler.lowerScenery(),
+			id -> cloneBrowserPresentationGameObject(id, BrowserPresentationCloneCache.CANONICAL));
+	}
+
+	// The wider field arrives after the landing. Pace new, distant scenery
+	// through the walking queue, never a replacement for a visible cell.
+	private boolean isNewDistantCell(ResidentObjectChunkInput input) {
+		if (cachedResidentObjectChunks.containsKey(input.cellKey)) return false;
+		int x = midRegionBaseX + localPlayer.currentX / tileSize;
+		int z = midRegionBaseZ + localPlayer.currentZ / tileSize;
+		for (ResidentObjectCanonicalIdentity placement : input.canonicalIdentities) {
+			if (Math.abs(placement.worldTileX - x) < 40 && Math.abs(placement.worldTileZ - z) < 40)
+				return false;
+		}
+		return true;
+	}
+
+	private Renderer3DWorldChunkFrame appendActiveObjectChunks(Renderer3DWorldChunkFrame baseFrame) {
 		if (!Renderer3DSettings.canUseResidentObjectChunks()) {
 			clearResidentObjectChunkCache();
 			return baseFrame;
@@ -4784,6 +4819,11 @@ public final class mudclient implements Runnable {
 					!= this.midRegionBaseZ;
 		long inputStartNanos = System.nanoTime();
 		boolean liveSurface = LIVE_SURFACE_HANDOFF && packetHandler.getVerifiedLiveSurfaceContext() > 0;
+		NativeLayeredTerrainSnapshot visual = LowerView.ENABLED && BrowserWorldStreaming.enabled()
+			&& Renderer3DSettings.isBrowserPresentationAvailable() && !WorldEditorBuildSettings.isEnabled()
+			? world.getSurfacePresentationTerrainBasis() : null;
+		boolean upstairs = visual != null && visual.getLevel() > 0 && "global".equals(visual.getWorldSpace())
+			&& world.hasLowerStreet(visual.getLevel()) && localPlayer != null && isRenderer3DWorldReady();
 		ResidentObjectChunkInput distantInput = null;
 		ResidentObjectChunkBuildResult distantBuild = null;
 		if (pendingDistantScenery != null && pendingDistantScenery.isDone()) {
@@ -4793,7 +4833,7 @@ public final class mudclient implements Runnable {
 			pendingDistantScenery = null;
 		}
 		List<ResidentObjectChunkInput> objectInputs = buildResidentObjectChunkInputs(baseFrame);
-		restoreBrowserFloorScenery();
+		Map<Long, ResidentObjectChunkCacheEntry> landing = restoreBrowserFloorScenery();
         if(orsc.graphics.three.WholeOverworldZoneRegistry.isEnabled())captureWholeOverworldObjectCells(objectInputs);
 		long inputNanos = System.nanoTime() - inputStartNanos;
 		boolean traceHandoffScenery = BrowserRegionHandoffTrace.ENABLED
@@ -4878,6 +4918,11 @@ public final class mudclient implements Runnable {
                 if(pinned!=null){objectChunks.set(inputIndex,pinned);continue;}
             }
 			ResidentObjectChunkCacheEntry cached = this.cachedResidentObjectChunks.get(input.cellKey);
+			if (landing != null && input.chunkRole == Renderer3DWorldChunkFrame.CHUNK_ROLE_STATIC_OBJECTS
+					&& (cached == null || cached.cacheKey != input.cacheKey)) {
+				ResidentObjectChunkCacheEntry prior = landing.get(input.cellKey);
+				if (prior != null && prior.cacheKey == input.cacheKey) cached = prior;
+			}
 			ResidentObjectChunkCacheEntry canonicalComparisonCandidate =
 				null;
 			Renderer3DWorldChunkFrame.ChunkMesh objectChunk;
@@ -4963,8 +5008,8 @@ public final class mudclient implements Runnable {
 						continue;
 					}
 				}
-				if (liveSurface && input.chunkRole == Renderer3DWorldChunkFrame.CHUNK_ROLE_STATIC_OBJECTS
-					&& input.liveModelCount == 0) {
+				if (input.chunkRole == Renderer3DWorldChunkFrame.CHUNK_ROLE_STATIC_OBJECTS
+					&& input.liveModelCount == 0 && (liveSurface || upstairs && isNewDistantCell(input))) {
 					if (distantInput != null && distantInput.cellKey == input.cellKey && matchingStaticScenery(input, distantInput)) {
 						if (distantBuild != null && distantBuild.chunk != null) {
 							Renderer3DWorldChunkFrame.ChunkMesh mesh = distantBuild.chunk.rebaseStaticObjectPresentation(
@@ -5940,12 +5985,12 @@ public final class mudclient implements Runnable {
 		ResidentObjectChunkBuildResult built = buildResidentObjectChunkMeshMeasured(input);
 		if (built.chunk == null) return built;
 		built.chunk.markResidentFishingPose();
-		long bytes = residentFishingPoseCost(built.chunk);
+		long bytes = estimateObjectMeshBytes(built.chunk);
 		long byteLimit = 12L * 1024 * 1024;
 		if (bytes <= byteLimit) {
 			Iterator<ResidentFishingPose> oldest = residentFishingPoses.values().iterator();
 			while (residentFishingPoses.size() >= 96 || residentFishingPoseBytes + bytes > byteLimit) {
-				residentFishingPoseBytes -= residentFishingPoseCost(oldest.next().mesh);
+				residentFishingPoseBytes -= estimateObjectMeshBytes(oldest.next().mesh);
 				oldest.remove();
 			}
 			residentFishingPoses.put(key, new ResidentFishingPose(built.chunk, input.baseX, input.baseZ));
@@ -5954,7 +5999,7 @@ public final class mudclient implements Runnable {
 		return built;
 	}
 
-	private static long residentFishingPoseCost(Renderer3DWorldChunkFrame.ChunkMesh mesh) {
+	private static long estimateObjectMeshBytes(Renderer3DWorldChunkFrame.ChunkMesh mesh) {
 		return 128L * mesh.getVertexCount() + 32L * mesh.getTriangleCount();
 	}
 
@@ -6115,8 +6160,39 @@ public final class mudclient implements Runnable {
 		this.cachedResidentObjectChunkViewBaseZ = Integer.MIN_VALUE;
 	}
 
+	// Only carry immutable draw cells across a stair trip. Live objects, picking
+	// and collision always come from the destination's authoritative scene.
+	private final Map<String, Map<Long, ResidentObjectChunkCacheEntry>> upperFloorCells = new LinkedHashMap<>();
+	private Map<Long, ResidentObjectChunkCacheEntry> returningFloor;
+	private String returningScope;
+	private static final long UPPER_FLOOR_BYTES = 32L * 1024 * 1024;
+
+	private void rememberUpperFloor(String scope) {
+		Map<Long, ResidentObjectChunkCacheEntry> cells = new HashMap<>();
+		copyStaticFloorCells(cells);
+		if (cells.isEmpty()) return;
+		upperFloorCells.remove(scope);
+		upperFloorCells.put(scope, cells);
+		long bytes = 0;
+		for (Map<Long, ResidentObjectChunkCacheEntry> floor : upperFloorCells.values())
+			for (ResidentObjectChunkCacheEntry entry : floor.values()) bytes += estimateObjectMeshBytes(entry.chunk);
+		Iterator<Map<Long, ResidentObjectChunkCacheEntry>> oldest = upperFloorCells.values().iterator();
+		while (bytes > UPPER_FLOOR_BYTES || upperFloorCells.size() > 5) {
+			for (ResidentObjectChunkCacheEntry entry : oldest.next().values()) bytes -= estimateObjectMeshBytes(entry.chunk);
+			oldest.remove();
+		}
+	}
+
+	private void copyStaticFloorCells(Map<Long, ResidentObjectChunkCacheEntry> cells) {
+		for (Long key : cachedResidentObjectChunkCurrentViewCells) {
+			ResidentObjectChunkCacheEntry entry = cachedResidentObjectChunks.get(key);
+			if (entry != null && entry.chunk.getChunkRole() == Renderer3DWorldChunkFrame.CHUNK_ROLE_STATIC_OBJECTS)
+				cells.put(key, entry);
+		}
+	}
+
 	void retainBrowserFloorScenery(NativeLayeredTerrainSnapshot destination) {
-		if (!BrowserWorldStreaming.enabled() || world == null) return;
+		if (world == null || (!BrowserWorldStreaming.enabled() && !LowerView.ENABLED)) return;
 		NativeLayeredTerrainSnapshot current = world.getWholeOverworldSourceSnapshot();
 		if (current == null || destination == null || WorldEditorBuildSettings.isEnabled() || world.hasWholeOverworldTerrainPatches()
 			|| !current.packageIdentity().equals(destination.packageIdentity())
@@ -6124,31 +6200,46 @@ public final class mudclient implements Runnable {
 			clearBrowserFloorScenery();
 			return;
 		}
-		if (current.getLevel() != 0 || destination.getLevel() == 0) return;
-		clearBrowserFloorScenery();
+		boolean nearbyFloors = LowerView.ENABLED && ((World.isBuildingLanding(current) && World.isBuildingLanding(destination))
+			|| (current.getLevel() >= 0 && current.getLevel() <= 2 && destination.getLevel() >= 0
+				&& destination.getLevel() <= 2 && current.getCurrentChunkX() == destination.getCurrentChunkX()
+				&& current.getCurrentChunkY() == destination.getCurrentChunkY()));
+		if (!nearbyFloors) upperFloorCells.clear();
+		// Take the arriving floor out of the inactive budget before saving the
+		// departing one. Otherwise two large adjacent floors evict each other.
+		returningScope = nearbyFloors ? destination.scopeIdentity() : null;
+		returningFloor = nearbyFloors ? upperFloorCells.remove(returningScope) : null;
+		if (nearbyFloors && current.getLevel() > 0) rememberUpperFloor(current.scopeIdentity());
+		if (current.getLevel() != 0 || destination.getLevel() == 0 || !BrowserWorldStreaming.enabled()) return;
+		retainedFloorScenery.clear();
 		retainedFloorSceneryScope = current.scopeIdentity();
-		for (Long key : cachedResidentObjectChunkCurrentViewCells) {
-			ResidentObjectChunkCacheEntry entry = cachedResidentObjectChunks.get(key);
-			if (entry != null && entry.chunk.getChunkRole() == Renderer3DWorldChunkFrame.CHUNK_ROLE_STATIC_OBJECTS) {
-				retainedFloorScenery.put(key, entry);
-			}
-		}
+		copyStaticFloorCells(retainedFloorScenery);
+		if (nearbyFloors && destination.getLevel() > 0)
+			streetModels.save(this, current.scopeIdentity());
+		else streetModels.clear();
 	}
 
-	private void restoreBrowserFloorScenery() {
-		if (retainedFloorSceneryScope == null || !isRenderer3DWorldReady()) return;
+	private Map<Long, ResidentObjectChunkCacheEntry> restoreBrowserFloorScenery() {
+		if (retainedFloorSceneryScope == null && returningFloor == null) return null;
 		NativeLayeredTerrainSnapshot current = world.getWholeOverworldSourceSnapshot();
-		if (current == null || current.getLevel() != 0) return;
-		if (!WorldEditorBuildSettings.isEnabled() && !world.hasWholeOverworldTerrainPatches()
-			&& retainedFloorSceneryScope.equals(current.scopeIdentity())) {
-			// The normal cache lookup still validates each cell against the current
-			// authoritative scenery and elevation. Only immutable draw meshes are retained.
-			retainedFloorScenery.forEach(cachedResidentObjectChunks::putIfAbsent);
+		if (current == null) return null;
+		if (WorldEditorBuildSettings.isEnabled() || world.hasWholeOverworldTerrainPatches()) {
+			clearBrowserFloorScenery();
+			return null;
 		}
-		clearBrowserFloorScenery();
+		// Returning a candidate never authorizes a draw. Each placement still
+		// has to match the current cell's complete scenery and elevation key.
+		if (current.getLevel() == 0) {
+			return current.scopeIdentity().equals(retainedFloorSceneryScope) ? retainedFloorScenery : null;
+		}
+		return current.scopeIdentity().equals(returningScope) ? returningFloor : null;
 	}
 
 	void clearBrowserFloorScenery() {
+		streetModels.clear();
+		returningFloor = null;
+		returningScope = null;
+		upperFloorCells.clear();
 		retainedFloorSceneryScope = null;
 		retainedFloorScenery.clear();
 	}
@@ -10932,6 +11023,8 @@ public final class mudclient implements Runnable {
 						}
 					}
 
+					// Give active-floor effects first use of the bounded beam queue.
+					if (LowerView.ENABLED) drawLowerStreet();
 					updateNpcOverlapVisualOffsets();
 
 					for (centerX = 0; this.npcCount > centerX; ++centerX) {
@@ -12021,6 +12114,7 @@ public final class mudclient implements Runnable {
 			this.getSurface().drawSpriteClipping(sprite, x, y, width, height, mask, 0,
 				renderItemDef.getBlueMask(), false, 0, 1);
 
+			if (groundItemIndex == LowerView.VISUAL_ITEM) return;
 			if (this.isValidGroundItemIndex(groundItemIndex)) {
 				groundItems.add(new GroundItem(id, x, y, width, height, nameplateItemDef, sprite,
 					this.groundItemX[groundItemIndex], this.groundItemZ[groundItemIndex]));
@@ -12069,6 +12163,7 @@ public final class mudclient implements Runnable {
 	}
 
 	public int getGroundItemIndexFromScenePickIndex(int scenePickIndex) {
+		if (LowerView.ENABLED && scenePickIndex == 0) return LowerView.VISUAL_ITEM;
 		int groundItemIndex = scenePickIndex - GROUND_ITEM_PICK_INDEX_BASE;
 		return this.isValidGroundItemIndex(groundItemIndex) ? groundItemIndex : -1;
 	}
@@ -13078,7 +13173,9 @@ public final class mudclient implements Runnable {
 	public final void drawNPC(int npcIndex, int x, int y, int width1, int height, int topPixelSkew, int var3,
 							  int overlayMovement) {
 		try {
-			ORSCharacter npc = this.npcs[npcIndex];
+			boolean below = npcIndex >= LowerView.BASE;
+			ORSCharacter npc = below ? packetHandler.lowerView.get(npcIndex - LowerView.BASE) : this.npcs[npcIndex];
+			if (below && npc == null) return;
 			npc.hasSceneScreenAnchor = true;
 			npc.sceneScreenCenterX = x + width1 / 2;
 			npc.sceneScreenCenterY = y + height / 2;
@@ -13188,6 +13285,7 @@ public final class mudclient implements Runnable {
             }
             }
 
+			if (below) return;
 			drawCombatEffectOverlay(npc, x, y, width1, height);
 			drawClericCurseOverlay(npc, x, y, width1, height);
 
@@ -13372,6 +13470,117 @@ public final class mudclient implements Runnable {
 		return isCombatBHalf(cameraRelativeDirection);
 	}
 
+	private void drawLowerStreet() {
+		int count = packetHandler.prepareLowerView();
+		if (count == 0 || localPlayer == null) return;
+		int x = localPlayer.currentX / 128, z = localPlayer.currentZ / 128;
+		int originX = packetHandler.getLogicalWorldX(midRegionBaseX + x) - x;
+		int originZ = packetHandler.getLogicalWorldY(midRegionBaseX + x, midRegionBaseZ + z) - z;
+		int level = packetHandler.getLogicalWorldLevel(midRegionBaseZ + z);
+		if (!world.hasLowerStreet(level)) return;
+		for (int i = 0; i < count; i++) {
+			ORSCharacter a = packetHandler.lowerView.get(i);
+			a.hasSceneScreenAnchor = false;
+			int sx = a.currentX - originX * 128, sz = a.currentZ - originZ * 128;
+			if (!canDrawWorldSpriteAtLocalPixel(sx, sz)) continue;
+			if (!world.isLowerViewOpening(sx >> 7, sz >> 7)) continue;
+			int depth = world.lowerViewDepth(level, packetHandler.lowerView.story(i), a.currentX, a.currentZ);
+			int kind = packetHandler.lowerView.kind(i);
+			if (kind == LowerView.DROP) {
+				int id = packetHandler.lowerView.item(i);
+				if (id == -1 && !S_WANT_BANK_NOTES) continue;
+				int face = scene.drawSprite(id < 0 ? -1 : 40000 + id, sz, 0, sx, depth, 96, 64, (byte)109);
+				scene.tagGroundItemSprite(face, id, -1, id < 0);
+			} else if (kind == LowerView.NPC) {
+				NPCDef def = EntityHandler.getNpcDef(a.npcId);
+				scene.drawSprite(20000 + LowerView.BASE + i, sz, 0, sx, depth,
+					def.getCamera1(), def.getCamera2(), (byte)109);
+			} else {
+				scene.drawSprite(5000 + LowerView.BASE + i, sz, 0, sx, depth, 145, 220, (byte)109);
+			}
+			spriteCount++;
+			if (kind != LowerView.DROP && a.assignedProjectile != null)
+				drawLowerSpell(i, a.assignedProjectile, originX, originZ, level);
+			else if (kind != LowerView.DROP && !a.ownsProjectileVisual && a.projectileRange > 0 && a.incomingProjectileSprite != null)
+				drawLowerProjectile(i, a, originX, originZ, level, depth);
+		}
+	}
+
+	private static final int LOWER_SPELL_BASE = spriteProjectileStaticMirrorBase + PROJECTILE_STATIC_MIRROR_SLOTS;
+	private final Sprite[] lowerSpellFrames = new Sprite[LowerView.COMBAT_SLOTS];
+
+	void startLowerSpell(ORSCharacter target) {
+		target.assignedProjectile = null;
+		target.ownsProjectileVisual = false;
+		if (target.incomingProjectileSprite == null) return;
+		SpellAnimation sequence = spellCatalog.projectiles.get(target.incomingProjectileSprite.id);
+		if (!spellFrames.containsSequence(sequence)) return;
+		// Lower actors rotate between snapshot buffers. Resolve the caster by transient key each sample.
+		target.assignedProjectile = new SpellAnimation.Playback(sequence, null, target.projectileRange);
+		target.ownsProjectileVisual = true;
+	}
+
+	private int lowerActorHeight(LowerView view, int slot) {
+		return view.kind(slot) == LowerView.NPC ? EntityHandler.getNpcDef(view.get(slot).npcId).getCamera2()
+			: PLAYER_PROJECTILE_SCENE_HEIGHT;
+	}
+
+	private void drawLowerSpell(int slot, SpellAnimation.Playback playback, int ox, int oz, int level) {
+		LowerView view = packetHandler.lowerView;
+		int source = view.source(slot);
+		if (view.get(source) == null) return;
+		SpellAnimation.Step step = playback.step();
+		int first = step.start.caster ? source : slot, last = step.end.caster ? source : slot;
+		ORSCharacter start = view.get(first), end = view.get(last);
+		double t = playback.fraction();
+		int x = interpolateSpell(start.currentX, end.currentX, t) - ox * 128;
+		int z = interpolateSpell(start.currentZ, end.currentZ, t) - oz * 128;
+		if (!canDrawWorldSpriteAtLocalPixel(x, z) || !world.isLowerViewOpening(x >> 7, z >> 7)) return;
+		int h1 = lowerActorHeight(view, first), h2 = lowerActorHeight(view, last);
+		int y1 = world.lowerViewDepth(level, view.story(first), start.currentX, start.currentZ)
+			- h1 * (1 - step.start.zone) / 2;
+		int y2 = world.lowerViewDepth(level, view.story(last), end.currentX, end.currentZ)
+			- h2 * (1 - step.end.zone) / 2;
+		Sprite art = spellFrames.frame(step.sheet, playback.frame());
+		lowerSpellFrames[slot] = art;
+		int height = Math.max(1, Math.round(interpolateSpell(h1, h2, t) * step.percent / 100f));
+		int width = Math.max(1, height * art.getWidth() / art.getHeight());
+		scene.drawSprite(LOWER_SPELL_BASE + slot, z, 0, x, interpolateSpell(y1, y2, t) + height / 2,
+			width, height, (byte)109);
+		spriteCount++;
+	}
+
+	private void drawLowerProjectile(int slot, ORSCharacter victim, int ox, int oz, int level, int depth) {
+		LowerView view = packetHandler.lowerView;
+		int source = view.source(slot);
+		ORSCharacter caster = view.get(source);
+		int range = victim.visibleProjectileRange(projectileMaxRange);
+		if (caster == null || range < 0) return;
+		SpriteDef art = victim.incomingProjectileSprite;
+		if (ProjectileStaticAnimationCatalog.getDefinition(art.id) != null) {
+			// The standard beam renderer uses the two actors' projected anchors.
+			// It draws a continuous overlay, so reject any span crossing cover.
+			if (LowerView.exposedSpan(caster.currentX - ox * 128, caster.currentZ - oz * 128,
+					victim.currentX - ox * 128, victim.currentZ - oz * 128, world::isLowerViewOpening))
+				queueStaticProjectile(art, caster, victim, range, 0, 0);
+			return;
+		}
+		int x = getProjectileTravelCoordinate(art, caster.currentX, victim.currentX, range) - ox * 128;
+		int z = getProjectileTravelCoordinate(art, caster.currentZ, victim.currentZ, range) - oz * 128;
+		if (!canDrawWorldSpriteAtLocalPixel(x, z) || !world.isLowerViewOpening(x >> 7, z >> 7)) return;
+		boolean fromNpc = view.kind(source) == LowerView.NPC;
+		int from = world.lowerViewDepth(level, view.story(source), caster.currentX, caster.currentZ)
+			- (fromNpc ? EntityHandler.getNpcDef(caster.npcId).getCamera2() : PLAYER_PROJECTILE_SCENE_HEIGHT) / 2;
+		int to = depth - (view.kind(slot) == LowerView.NPC ? EntityHandler.getNpcDef(victim.npcId).getCamera2()
+			: PLAYER_PROJECTILE_SCENE_HEIGHT) / 2;
+		int size = getProjectileSceneSize(art, fromNpc);
+		int y = getProjectileSpriteBottomY(getProjectileTravelCoordinate(art, from, to, range), size);
+		victim.projectileMirrored = shouldMirrorProjectile(art, caster, victim);
+		int sprite = getProjectileSceneSpriteIndex(art, range, victim.projectileMirrored);
+		scene.drawSprite(sprite, z, 0, x, y, size, size, (byte)109);
+		spriteCount++;
+	}
+
 	public final void drawPlayer(int index, int x, int y, int width, int height, int topPixelSkew, int var3,
 								 int overlayMovement) {
 		try {
@@ -13380,7 +13589,12 @@ public final class mudclient implements Runnable {
 				this.resetLoginScreenVariables((byte) -115);
 			}
 
-			ORSCharacter player = this.players[index];
+			boolean below = index >= LowerView.BASE;
+			ORSCharacter player = below ? packetHandler.lowerView.get(index - LowerView.BASE) : this.players[index];
+			if (below && (player == null || player.colourHair >= getPlayerHairColors().length
+					|| player.colourTop >= getPlayerClothingColors().length
+					|| player.colourBottom >= getPlayerClothingColors().length
+					|| player.colourSkin >= getPlayerSkinColors().length)) return;
 			player.hasSceneScreenAnchor = true;
 			player.sceneScreenCenterX = x + width / 2;
 			player.sceneScreenCenterY = y + height / 2;
@@ -13548,6 +13762,7 @@ public final class mudclient implements Runnable {
 					}
 				}
 
+				if (below) return;
 				int overheadY = drawPlayerNametag(player, x + width / 2 + 1, y);
 				int hitSplatAnchor = overheadY;
 				if (player.messageTimeout > 0) {
@@ -14613,6 +14828,10 @@ public final class mudclient implements Runnable {
 				"projection-"+scene.getTerrainProjectionDiagnostic());
 			return false;
 		}
+		if (!editorOpen && LowerView.ENABLED && world.isLowerViewOpening(tile[0], tile[1])) {
+			clearTerrainNavigationReject();
+			return false;
+		}
 		if(!world.isPresentationTerrainFaceTile(tile[0],tile[1])){
 			rememberTerrainNavigationReject(
 				"tile-outside-field tile="+tile[0]+","+tile[1]);
@@ -15127,7 +15346,9 @@ public final class mudclient implements Runnable {
 			boolean nativeTerrainPicking =
 				this.world != null
 					&& this.world.isNativeTerrainAuthorityOnlyActive();
-			if (~var2 != 0 && !nativeTerrainPicking) {
+			if (~var2 != 0 && !nativeTerrainPicking
+				&& !(LowerView.ENABLED && !worldEditorBuildMode
+					&& world.isLowerViewOpening(world.faceTileX[var2], world.faceTileZ[var2]))) {
 				this.menuVisible = true;
 				this.m_rf = this.midRegionBaseX + this.world.faceTileX[var2];
 				this.m_Cg = this.midRegionBaseZ + this.world.faceTileZ[var2];
@@ -20218,6 +20439,10 @@ public final class mudclient implements Runnable {
 				GameInterfaceSettings.cycleTextSize();
 				this.applyGameInterfaceSettings();
 				break;
+			case HIDE_UPPER_FLOORS:
+				GameInterfaceSettings.toggleUpperFloors();
+				saveGameInterfaceSettings();
+				break;
 			case HIDE_ROOFS:
 				this.toggleRoofVisibilitySetting();
 				break;
@@ -22740,6 +22965,7 @@ public final class mudclient implements Runnable {
 					MiscFunctions.netsock_s_M = 0;
 				}
 
+				if (LowerView.ENABLED) packetHandler.lowerView.tickCombat();
 				if (localPlayer != null && localPlayer.clericBuffPlayback != null) localPlayer.clericBuffPlayback.tick();
 				for (updateIndex = 0; updateIndex < this.playerCount; ++updateIndex) {
 					updateEntity = this.players[updateIndex];
@@ -28321,7 +28547,8 @@ public final class mudclient implements Runnable {
 	}
 
 	public boolean isProjectileEffectSceneIndex(int sceneIndex) {
-		return (sceneIndex >= spriteProjectileEffectBase
+		return (sceneIndex >= LOWER_SPELL_BASE && sceneIndex < LOWER_SPELL_BASE + LowerView.COMBAT_SLOTS)
+			|| (sceneIndex >= spriteProjectileEffectBase
 				&& sceneIndex < spriteProjectileEffectBase + PROJECTILE_EFFECT_SCENE_RANGE)
 			|| (sceneIndex >= spriteProjectileEffectMirrorBase
 				&& sceneIndex < spriteProjectileEffectMirrorBase + PROJECTILE_EFFECT_SCENE_RANGE)
@@ -28330,6 +28557,8 @@ public final class mudclient implements Runnable {
 	}
 
 	public Sprite getProjectileEffectSpriteForSceneIndex(int sceneIndex) {
+		if (sceneIndex >= LOWER_SPELL_BASE && sceneIndex < LOWER_SPELL_BASE + LowerView.COMBAT_SLOTS)
+			return lowerSpellFrames[sceneIndex - LOWER_SPELL_BASE];
 		if (sceneIndex >= spriteProjectileStaticMirrorBase
 			&& sceneIndex < spriteProjectileStaticMirrorBase + PROJECTILE_STATIC_MIRROR_SLOTS) {
 			return getMirroredStaticProjectileSprite(sceneIndex - spriteProjectileStaticMirrorBase);
@@ -28776,29 +29005,31 @@ public final class mudclient implements Runnable {
 
 						this.closeClientStreamOnly();
 
-						String ip;
-						if ((Config.SERVER_IP != null)) {
-							ip = Config.SERVER_IP; // allows override if manually set in Config code
-							int port = Config.SERVER_PORT; // allows override if manually set in Config code
+						boolean override = Config.SERVER_IP != null;
+						String ip = override ? Config.SERVER_IP : Config.getServerIp();
+						int port = override ? Config.SERVER_PORT : Config.getServerPort();
+						boolean stagedLoginRequested = BrowserStagedLogin.enabled();
+						boolean desktop = !stagedLoginRequested && (Boolean.getBoolean("spoiledmilk.releaseBuild")
+							|| Boolean.getBoolean("spoiledmilk.desktopWorldStreaming"));
+						boolean browser = stagedLoginRequested && BrowserWorldStreaming.enabled();
+						// Old private servers close the socket on an unknown support action.
+						// Retry just the streaming probe before sending any login details.
+						boolean lower = LowerView.ENABLED;
+						while (true) {
 							this.packetHandler.setClientStream(new Network_Socket(this.packetHandler.openSocket(port, ip), this.packetHandler));
-							this.packetHandler.getClientStream().m_d = MiscFunctions.maxReadTries;
-						} else {
-							ip = Config.getServerIp(); // loads cached server IP addressed
-							int port = Config.getServerPort(); // loads cached port
-							this.packetHandler.setClientStream(new Network_Socket(this.packetHandler.openSocket(port, ip), this.packetHandler));
-							this.packetHandler.getClientStream().m_d = MiscFunctions.maxReadTries;
-						}
-
-						boolean stagedLoginRequested=BrowserStagedLogin.enabled();
-						if (!stagedLoginRequested && (Boolean.getBoolean("spoiledmilk.releaseBuild")
-							|| Boolean.getBoolean("spoiledmilk.desktopWorldStreaming"))
-							&& !BrowserStagedLogin.supportDesktopWorldStreaming(this.packetHandler.getClientStream())) {
+							Network_Socket stream = this.packetHandler.getClientStream();
+							stream.m_d = MiscFunctions.maxReadTries;
+							if (!desktop && !browser) break;
+							if (BrowserStagedLogin.supportStreaming(stream, desktop, lower)) break;
 							this.closeClientStreamOnly();
-							this.showLoginScreenStatus("World Streaming is unavailable.", "Check for an update and try again.");
-							return;
+							if (!lower) {
+								this.showLoginScreenStatus("World Streaming is unavailable.",
+									desktop ? "Check for an update and try again." : "Refresh the game and try again.");
+								return;
+							}
+							lower = false;
 						}
-						if (BrowserWorldStreaming.enabled()
-							&& (!stagedLoginRequested || !BrowserStagedLogin.supportWorldStreaming(this.packetHandler.getClientStream()))) {
+						if (BrowserWorldStreaming.enabled() && !stagedLoginRequested) {
 							this.closeClientStreamOnly();
 							this.showLoginScreenStatus("World Streaming is unavailable.", "Refresh the game and try again.");
 							return;
@@ -31312,13 +31543,15 @@ public final class mudclient implements Runnable {
 		return this.npcsServer[i];
 	}
 
+	static boolean isBowProjectile(int id) {
+		return id == PROJECTILE_TYPES.BOLT.id() || id == PROJECTILE_TYPES.ARROW.id()
+			|| id >= PROJECTILE_TYPES.SARADOMIN_BOLT.id() && id <= PROJECTILE_TYPES.GUTHIX_BOLT.id();
+	}
+
 	boolean startBowShot(int serverIndex, ORSCharacter target, boolean shortbow) {
 		if (target.incomingProjectileSprite == null) return false;
 		int id = target.incomingProjectileSprite.id;
-		boolean bolt = id == PROJECTILE_TYPES.BOLT.id()
-			|| id >= PROJECTILE_TYPES.SARADOMIN_BOLT.id() && id <= PROJECTILE_TYPES.GUTHIX_BOLT.id();
-		if ((!bolt && id != PROJECTILE_TYPES.ARROW.id())
-			|| serverIndex < 0 || serverIndex >= playerServer.length || playerServer[serverIndex] == null) return false;
+		if (!isBowProjectile(id) || serverIndex < 0 || serverIndex >= playerServer.length || playerServer[serverIndex] == null) return false;
 		playerServer[serverIndex].shortbowShot = shortbow;
 		playerServer[serverIndex].startBowShot(target);
 		return true;
@@ -31436,6 +31669,7 @@ public final class mudclient implements Runnable {
 
 	public void setLayeredSceneActivationPending(
 		final boolean pending) {
+		if (!pending) streetModels.finishReturn();
 		this.layeredSceneActivationPending = pending;
 		this.layeredScenePresentationLatch.updatePending(pending);
 	}
@@ -31457,6 +31691,25 @@ public final class mudclient implements Runnable {
 		this.layeredSceneActivationPending = false;
 		this.layeredSceneTerrainStageWaitLogged = false;
 		this.layeredScenePresentationLatch.reset();
+	}
+
+	void prepareNearbyLowerView() {
+		if (LowerView.ENABLED && world != null && localPlayer != null && isRenderer3DWorldReady())
+			world.predictLower(this::nearAscent);
+	}
+
+	private boolean nearAscent() {
+		int x = localPlayer.currentX / 128, z = localPlayer.currentZ / 128;
+		for (int i = 0; i < getGameObjectInstanceCount(); i++) {
+			if (Math.abs(getGameObjectInstanceX(i) - x) > 5 || Math.abs(getGameObjectInstanceZ(i) - z) > 5) continue;
+			GameObjectDef def = EntityHandler.getObjectDef(getGameObjectInstanceID(i));
+			if (def != null && (ascends(def.getCommand1()) || ascends(def.getCommand2()))) return true;
+		}
+		return false;
+	}
+
+	private static boolean ascends(String command) {
+		return "Climb-Up".equalsIgnoreCase(command) || "Go up".equalsIgnoreCase(command);
 	}
 
 	public List<Renderer3DWorldChunkFrame.ChunkMesh> getPreparedTerrainMeshes(boolean includeCenter) {
@@ -31615,6 +31868,16 @@ public final class mudclient implements Runnable {
 		if (legacyPlane < 0 || legacyPlane > 3) {
 			throw new IllegalArgumentException(
 				"Unsupported layered scene compatibility plane: " + legacyPlane);
+		}
+		// Only the matching return packet may claim detached street models.
+		streetModels.enter(nativeTerrainSnapshot, scopeChanged);
+		// Horizontal streaming can leave the building without a scope change.
+		if (!scopeChanged && (!upperFloorCells.isEmpty() || returningFloor != null)
+				&& !World.isBuildingLanding(nativeTerrainSnapshot)
+				&& (nativeTerrainSnapshot == null || !nativeTerrainSnapshot.scopeIdentity().equals(returningScope))) {
+			upperFloorCells.clear();
+			returningFloor = null;
+			returningScope = null;
 		}
 		if (scopeChanged) {
             if (this.getScene() != null) this.getScene().advanceRendererShadowContext();
@@ -33106,7 +33369,7 @@ public final class mudclient implements Runnable {
 		return a + (int)Math.round((b - a) * fraction);
 	}
 
-	private void tickProjectileVisual(ORSCharacter character) {
+	void tickProjectileVisual(ORSCharacter character) {
 		if (character.assignedProjectile != null && !character.assignedProjectile.advance()) character.assignedProjectile = null;
 		if (character.assignedEffect != null && !character.assignedEffect.advance()) character.assignedEffect = null;
 		if (character.projectileImpactTime > 0 && --character.projectileImpactTime <= 0) {
@@ -35375,7 +35638,8 @@ public final class mudclient implements Runnable {
 				&& tileZ >= 0
 				&& tileZ < this.world.collisionFlags[tileX].length) {
 				playerTileCovered =
-					(this.world.collisionFlags[tileX][tileZ] & CollisionFlag.OBJECT) != 0;
+					(this.world.collisionFlags[tileX][tileZ] & CollisionFlag.OBJECT) != 0
+					|| this.world.isInsideBuildingExterior(this.midRegionBaseX + tileX, this.midRegionBaseZ + tileZ);
 			}
 		}
 		return Renderer3DRoofVisibility.resolve(

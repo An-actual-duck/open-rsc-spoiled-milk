@@ -138,6 +138,9 @@ public class PacketHandler {
 	public int getPersistentMovementGeneration() {
 		return persistentMovement.generation();
 	}
+	final LowerView lowerView;
+	orsc.graphics.three.LowerScenery lowerScenery() { return lowerView.scenery(layeredSceneContextState); }
+	int prepareLowerView() { return lowerView.prepare(layeredSceneContextState); }
 	private final LayeredSceneContextState layeredSceneContextState =
 		new LayeredSceneContextState();
 	private final LayeredSceneActivationState layeredSceneActivationState =
@@ -345,6 +348,7 @@ public class PacketHandler {
 		if (pendingLayeredTerrainHaloPrebuild != null) {
 			pendingLayeredTerrainHaloPrebuild.cancel(true);
 		}
+		lowerView.reset();
 		layeredSceneContextState.reset();
 		nativeTerrainRecovery.reset();
 		quarantinedSceneDeltaCount = 0;
@@ -562,6 +566,7 @@ public class PacketHandler {
 		put(154, "LAYERED_TERRAIN_STAGE");
 		put(163, "PREDICTED_SCENERY_CELL");
 		put(164, "SURFACE_SCENERY_CELL");
+		put(169, "LOWER_VIEW");
 		put(155, "SEND_HISCORES");
 		put(157, "LAYERED_SCENE_CONTEXT");
 		put(167, "QUEST_COMPLETION_PRESENTATION");
@@ -573,6 +578,7 @@ public class PacketHandler {
 
 
 	public PacketHandler(mudclient mc) {
+		lowerView = new LowerView(mc);
 		this.mc = mc;
 	}
 
@@ -909,6 +915,7 @@ public class PacketHandler {
 			else if (opcode == 163) updatePredictedSceneryCell(length);
 
 			else if (opcode == 164) updateSurfaceSceneryCell(length);
+			else if (opcode == 169) lowerView.read(packetsIncoming, length, layeredSceneContextState);
 
 				// Hiscores
 			else if (opcode == 155) loadHiscores();
@@ -4469,6 +4476,7 @@ public class PacketHandler {
 		int xTile = record.getX();
 		int zTile = record.getZ();
 		RSModel m = mc.takePreparedIncomingScenery(xTile, zTile, id, dir);
+        if (m == null) m = mc.takeStreetModel(instanceIndex, id, xTile, zTile, dir);
 		if (m == null) {
 			m = mc.cloneBrowserPresentationGameObject(id, BrowserPresentationCloneCache.LEGACY_DELTA);
 			m.addRotation(0, dir * 32, 0);

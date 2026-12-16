@@ -274,6 +274,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			textureCache.uploadReferencedTextures(frame, chunkFrame);
 		}
 
+		boolean hasLowerSurface = false;
 		int requestedChunks = 0;
 		int uploadedChunks = 0;
 		int reusedChunks = 0;
@@ -316,6 +317,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 				continue;
 			}
 
+			hasLowerSurface |= chunk.getLowerSurfaceY() != Integer.MIN_VALUE;
 			requestedChunks++;
 			int roleIndex =
 				OpenGLWorldChunkUploadStats.roleIndex(
@@ -475,7 +477,8 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			}
 		}
 
-		int evictedChunks = evictOverflow();
+		int evictedChunks = evictOverflow(requestedChunks, hasLowerSurface || previousLowerSurface);
+		previousLowerSurface = hasLowerSurface;
 		return new OpenGLWorldChunkUploadStats(
 			requestedChunks,
 			uploadedChunks,
@@ -908,7 +911,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			if (axis < 2) {
 				return null;
 			}
-			int maxY = Integer.MIN_VALUE;
+			int maxY = chunk.getLowerSurfaceY();
 			for (int index = 0; index < axis * axis; index++) {
 				maxY = Math.max(maxY, chunk.getWorldEditorTerrainGridHeight(index));
 			}
@@ -929,7 +932,10 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			int maxZ = Integer.MIN_VALUE;
 			int triangleCount = Math.min(chunk.getTriangleCount(), chunk.getIndexCount() / 3);
 			for (int triangle = 0; triangle < triangleCount; triangle++) {
-				if (chunk.getTriangleModelKind(triangle) != Renderer3DModelKind.TERRAIN) {
+				// View-only lower floors share the structural draw pass. Keep the void fill below them.
+				Renderer3DModelKind kind = chunk.getTriangleModelKind(triangle);
+				if (kind != Renderer3DModelKind.TERRAIN && !(kind == Renderer3DModelKind.WALL
+						&& chunk.getTriangleMaterialFamily(triangle) == Renderer3DMaterialFamily.TERRAIN)) {
 					continue;
 				}
 				for (int corner = 0; corner < 3; corner++) {
@@ -3223,7 +3229,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 		values[at++] = chunk.getVertexNormalY(vertex) / 256.0f;
 		values[at++] = chunk.getVertexNormalZ(vertex) / 256.0f;
 		Renderer3DModelKind modelKind = triangle >= 0 && triangle < chunk.getTriangleCount()
-			? chunk.getTriangleModelKind(triangle)
+			? chunk.getTriangleShadingKind(triangle)
 			: Renderer3DModelKind.UNCLASSIFIED;
 		values[at++] = (float) modelKind.ordinal();
 		Renderer3DMaterialFamily materialFamily = triangle >= 0 && triangle < chunk.getTriangleCount()
@@ -3307,7 +3313,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 		Map<ChunkVertexKey, SmoothDiffuseAccumulator> terrainDiffuseByVertex =
 			new HashMap<ChunkVertexKey, SmoothDiffuseAccumulator>();
 		for (int triangle = 0; triangle < triangleCount; triangle++) {
-			if (chunk.getTriangleModelKind(triangle) != Renderer3DModelKind.TERRAIN) {
+			if (chunk.getTriangleShadingKind(triangle) != Renderer3DModelKind.TERRAIN) {
 				continue;
 			}
 			int diffuse = chunkFaceDiffuseLight(chunk, triangle);
@@ -3328,7 +3334,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 		}
 
 		for (int triangle = 0; triangle < triangleCount; triangle++) {
-			boolean smoothTerrain = chunk.getTriangleModelKind(triangle) == Renderer3DModelKind.TERRAIN;
+			boolean smoothTerrain = chunk.getTriangleShadingKind(triangle) == Renderer3DModelKind.TERRAIN;
 			int faceDiffuse = smoothTerrain ? 0 : chunkFaceDiffuseLight(chunk, triangle);
 			int sourceIndex = triangle * 3;
 			for (int i = 0; i < 3; i++) {
@@ -3762,9 +3768,26 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 		indexUploadBuffer.flip();
 	}
 
-	private int evictOverflow() throws Exception {
+	private boolean previousLowerSurface;
+
+	private int evictOverflow(int requested, boolean towerTransition) throws Exception {
+		if (residentChunks.size() <= MAX_RESIDENT_CHUNKS) return 0;
 		int evictedChunks = 0;
 		Iterator<Map.Entry<WorldChunkBufferKey, WorldChunkBuffer>> iterator = residentChunks.entrySet().iterator();
+		if (towerTransition) {
+			// Animated geometry is rewritten on its next visit. Reclaim those
+			// buffers before evicting the street on a tall climb. Access order
+			// keeps all keys touched by this upload in the protected suffix.
+			int inactive = residentChunks.size() - requested;
+			while (residentChunks.size() > MAX_RESIDENT_CHUNKS && inactive-- > 0 && iterator.hasNext()) {
+				Map.Entry<WorldChunkBufferKey, WorldChunkBuffer> entry = iterator.next();
+				if (entry.getKey().chunkRole != Renderer3DWorldChunkFrame.CHUNK_ROLE_ANIMATED_OBJECTS) continue;
+				entry.getValue().close(gl);
+				iterator.remove();
+				evictedChunks++;
+			}
+			iterator = residentChunks.entrySet().iterator();
+		}
 		while (residentChunks.size() > MAX_RESIDENT_CHUNKS && iterator.hasNext()) {
 			Map.Entry<WorldChunkBufferKey, WorldChunkBuffer> eldest = iterator.next();
 			eldest.getValue().close(gl);
@@ -3800,6 +3823,7 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 			buffer.close(gl);
 		}
 		residentChunks.clear();
+		previousLowerSurface = false;
 		if (remasterShadowMaskTextureId != 0) {
 			gl.glDeleteTextures(remasterShadowMaskTextureId);
 			remasterShadowMaskTextureId = 0;

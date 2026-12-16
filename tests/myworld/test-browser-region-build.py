@@ -8,7 +8,12 @@ classes=suite/'helper-classes';classes.mkdir(exist_ok=True)
 sources=['Client_Base/src/orsc/graphics/three/BrowserRegionBuild.java','tests/myworld/BrowserRegionBuildFixture.java']
 subprocess.run(['javac','-source','8','-target','8','-d',str(classes)]+[str(root/s) for s in sources],check=True)
 results=[]
-for flags,expected in [([],False),(['-Dspoiledmilk.browserRegionBuild=true'],False),(['-Dspoiledmilk.browserBenchmark=true'],False),(['-Dspoiledmilk.browserRegionBuild=true','-Dspoiledmilk.browserBenchmark=true'],True)]:
+for flags,expected in [
+ (['-Dspoiledmilk.lowerViewPilot=true'],False),
+ (['-Dspoiledmilk.browserWorldStreaming=true'],True),
+ (['-Dspoiledmilk.lowerViewPilot=false','-Dspoiledmilk.browserWorldStreaming=true'],False),
+ (['-Dspoiledmilk.lowerViewPilot=true','-Dspoiledmilk.browserWorldStreaming=true'],True),
+ ([],False),(['-Dspoiledmilk.browserRegionBuild=true'],False),(['-Dspoiledmilk.browserBenchmark=true'],False),(['-Dspoiledmilk.browserRegionBuild=true','-Dspoiledmilk.browserBenchmark=true'],True)]:
  p=subprocess.run(['java','-Xmx256m']+flags+['-cp',str(classes),'orsc.graphics.three.BrowserRegionBuildFixture',str(expected).lower()],check=True,text=True,capture_output=True)
  results.append({'flags':flags,'expected':expected,'stdout':p.stdout,'stderr':p.stderr})
 receipt={'sourceInputs':{s:hashlib.sha256((root/s).read_bytes()).hexdigest() for s in sources},'results':results,'scope':'CPU literal FNV/primitive array equality and gating only'}

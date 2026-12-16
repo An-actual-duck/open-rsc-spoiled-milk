@@ -26,7 +26,7 @@ public final class BrowserAnimatedChunkFixture {
             int at=t*9;xyz[at]=t*160+pose;xyz[at+1]=-pose;xyz[at+2]=0;xyz[at+3]=t*160+128;xyz[at+4]=-16;xyz[at+5]=0;xyz[at+6]=t*160;xyz[at+7]=-32;xyz[at+8]=128;
             indices[t*3]=t*3;indices[t*3+1]=t*3+1;indices[t*3+2]=t*3+2;u[t*3+1]=1;v[t*3+2]=1;textures[t]=texture;fallback[t]=0x336699;kinds[t]=Renderer3DModelKind.GAME_OBJECT;
         }
-        return new Renderer3DWorldChunkFrame.ChunkMesh(plane,section,section,origin,origin,xyz,u,v,lights,indices,textures,fallback,kinds,null,0,0,0,true,role,signature);
+        return new Renderer3DWorldChunkFrame.ChunkMesh(plane,section,section,origin,origin,xyz,u,v,lights,indices,textures,fallback,kinds,null,0,0,0,role!=Renderer3DWorldChunkFrame.CHUNK_ROLE_WORLD,role,signature);
     }
     private static Renderer3DWorldChunkFrame world(Renderer3DWorldChunkFrame.ChunkMesh... chunks){return Renderer3DWorldChunkFrame.fromChunks(Arrays.asList(chunks));}
     private static BrowserWebGLBridge.ChunkDraws prepare(BrowserWebGLBridge bridge,Renderer3DFrame frame,Renderer3DWorldChunkFrame.ChunkMesh... chunks){Renderer3DWorldChunkFrame world=world(chunks);Set<WorldChunkBufferKey> active=BrowserWebGLBridge.activeKeys(world);bridge.evictInactive(active);Renderer3DFrame old=RendererFrameLighting.bind(frame);try{return bridge.prepareChunks(frame,world,active);}finally{RendererFrameLighting.restore(old);}}
@@ -55,11 +55,40 @@ public final class BrowserAnimatedChunkFixture {
         for(int n=0;n<520;n++)prepare(bridge,frame,mesh(animated,-1,7,100,n,2,30000+n,0));
         require(backend.resources.size()<=(active?1:512),"OFF bypassed resident bound");long live=0;for(Data data:backend.resources.values())live+=data.vertices.length*4L+data.indices.length*4L;require(live==bytes(bridge),"OFF resident accounting differs from live boundary");
     }
+    private static void lowerPreparation(Renderer3DFrame frame) throws Exception {
+        Backend backend = new Backend();
+        BrowserWebGLBridge bridge = new BrowserWebGLBridge(backend);
+        java.lang.reflect.Method stage = BrowserWebGLBridge.class.getDeclaredMethod(
+            "stageLowerView", Renderer3DFrame.class, Renderer3DWorldChunkFrame.ChunkMesh.class);
+        stage.setAccessible(true);
+        Renderer3DWorldChunkFrame.ChunkMesh floor = mesh(
+            Renderer3DWorldChunkFrame.CHUNK_ROLE_WORLD, 1, 4, 100, 0, 3, 8877, 0);
+        Renderer3DFrame old = RendererFrameLighting.bind(frame);
+        try {
+            setLong(bridge,"residentChunkBytes",224L << 20);
+            for (int i=0;i<8;i++) stage.invoke(bridge,frame,floor);
+            require(backend.uploads==0 && backend.deletes==0,"Forecast displaced resident geometry");
+            setLong(bridge,"residentChunkBytes",0);
+            stage.invoke(bridge,frame,floor);
+            stage.invoke(bridge,frame,null);
+            require(backend.uploads==0 && bytes(bridge)==0,"Partial forecast published");
+            for (int i=0;i<8;i++) stage.invoke(bridge,frame,floor);
+            boolean active = "active".equals(System.getProperty("spoiledmilk.browserCachePolicy"));
+            require(backend.uploads==(active?0:1),"Unexpected forecast cache policy");
+            int id = prepare(bridge,frame,floor.rebasePresentation(128,-128)).draws[0];
+            require(backend.uploads==1,"Reuploaded staged floor");
+            reference(backend,id,frame,active ? floor.rebasePresentation(128,-128) : floor);
+        } finally {
+            RendererFrameLighting.restore(old);
+        }
+    }
+
     public static void main(String[] args)throws Exception{
         System.setProperty("spoiledmilk.renderer3DGeometryCapture","true");
         RendererLightingSettings.setMode(RendererLightingSettings.Mode.DIRECTIONAL);RendererGeometrySettings.setMode(RendererGeometrySettings.Mode.SMOOTH);
         Scene scene=new Scene(new MudClientGraphics(64,64,1),4,16,4);scene.setMidpoints(32,true,64,32,32,9,64);scene.setCamera(0,-4,0,768,0,0,600);scene.setFrustum(0,11,7,1);
         byte[] texture=new byte[4096];Arrays.fill(texture,(byte)1);scene.loadTexture(0,new int[]{0xff00ff,0x112233},0,texture);scene.endScene(0);Renderer3DFrame frame=scene.getRenderer3DFrame();
+        lowerPreparation(frame);
         if(System.getProperty("spoiledmilk.browserAnimatedBufferReuse")==null)require(BrowserWebGLBridge.isAnimatedBufferReuseEnabled(),"Default animated reuse changed");
         if(!BrowserWebGLBridge.isAnimatedBufferReuseEnabled()){
             immutableControl(frame);frame.release();System.out.println("PASS "+checks+" production immutable-pose OFF control checks ("+System.getProperty("spoiledmilk.browserCachePolicy","lru")+"); no GPU/FPS claim");return;

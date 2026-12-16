@@ -1,6 +1,7 @@
 package com.openrsc.server.model.world.region;
 
 import com.openrsc.server.constants.Constants;
+import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.event.rsc.GameTickEventRestorationAtomicRevalidationContract;
 import com.openrsc.server.event.rsc.GameTickEventRestorationCollisionFootprintPlanner;
 import com.openrsc.server.event.rsc.GameTickEventRestorationCollisionFootprintPlanner.Operation;
@@ -3902,6 +3903,133 @@ public class RegionManager {
 		final int maximumLogicalKeys) {
 		return LegacyPackedVisibilityCoverageComparison.compare(
 			location, gridDistance, maximumPackedCells, maximumLogicalKeys);
+	}
+
+	private volatile TowerOpenings towerOpenings;
+
+	// A projection for the private tower preview. Never insert these actors into ViewArea.
+	private TowerOpenings towerOpeningsFor(WorldLocation eye) {
+		WorldCoordinate pos = eye.getCoordinate();
+		if (!isLayeredSpatialRuntimeAuthorityEnabled() || !"global".equals(eye.getWorldSpace().getValue())
+			|| pos.getLevel() < 1 || pos.getLevel() > 5 || pos.getX() < 2 || pos.getX() > 42
+			|| pos.getY() < 432 || pos.getY() > 476) return null;
+		NativeLayeredWorldPackage source = findNativeLayeredWorldPackage(eye).orElse(null);
+		if (source == null || !source.getManifestSha256().equals(
+				"7e2729e5a56b51519279267a9219a9e44fc09d3c3abcb953389ea274e3814674")) return null;
+		TowerOpenings openings = towerOpenings;
+		if (openings == null || openings.source != source) towerOpenings = openings = new TowerOpenings(source);
+		return openings;
+	}
+
+	private UpperFloors upperFloorsFor(WorldLocation eye) {
+		UpperFloors floors = UpperFloors.INSTANCE;
+		if (floors == null || !isLayeredSpatialRuntimeAuthorityEnabled()
+			|| !"global".equals(eye.getWorldSpace().getValue())) return null;
+		NativeLayeredWorldPackage source = findNativeLayeredWorldPackage(eye).orElse(null);
+		return source != null && floors.supports(eye.getCoordinate(), source.getManifestSha256()) ? floors : null;
+	}
+
+	public boolean canObserveLowerWorld(WorldLocation eye) {
+		return towerOpeningsFor(eye) != null || upperFloorsFor(eye) != null;
+	}
+
+	// Same visibility bounds as the full roster, without scanning every region on each movement poll.
+	public boolean lowerStepVisible(Player observer, Mob mob) {
+		WorldLocation eye = observer.getWorldLocation(), location = mob.getWorldLocation();
+		TowerOpenings openings = towerOpeningsFor(eye);
+		if (mob.isRemoved() || !eye.getWorldSpace().equals(location.getWorldSpace())) return false;
+		WorldCoordinate pos = eye.getCoordinate(), point = location.getCoordinate();
+		int x = point.getX(), y = point.getY();
+		if (Math.abs(pos.getX() - x) > 16 || Math.abs(pos.getY() - y) > 22) return false;
+		if (openings == null) {
+			UpperFloors floors = upperFloorsFor(eye);
+			return floors != null && floors.exposed(pos.getLevel(), point);
+		}
+		return openings.visible(pos.getLevel(), x, y, point.getLevel())
+			|| (point.getLevel() == 0 && streetTile(x, y));
+	}
+
+	private static boolean streetTile(int x, int y) {
+		if (x < 0 || x >= 95 || y < 384 || y >= 527) return false;
+		if (x >= 48 || y < 432 || y >= 477) return true;
+		return y >= 475 && x >= 11 && x <= 33;
+	}
+
+	public void visitLowerWorld(Player observer, java.util.function.Consumer<Entity> visitor) {
+		WorldLocation eye = observer.getWorldLocation();
+		WorldCoordinate pos = eye.getCoordinate();
+		TowerOpenings openings = towerOpeningsFor(eye);
+		if (openings == null) {
+			UpperFloors floors = upperFloorsFor(eye);
+			if (floors == null) return;
+			int left = Math.max(0, (pos.getX() & ~7) - 32), north = Math.max(0, (pos.getY() & ~7) - 32);
+			for (int story = pos.getLevel() - 1; story >= 0; story--) {
+				WorldRegionWindow bounds = new WorldRegionWindow(eye.getWorldSpace(), story,
+					left / 48, north / 48, (left+71) / 48, (north+71) / 48);
+				for (Entity e : layeredSpatialEntityIndex.snapshot(bounds).getEntities()) {
+					if (e.isRemoved() || e == observer) continue;
+					WorldLocation loc = e.getWorldLocation();
+					WorldCoordinate p = loc.getCoordinate();
+					if (!eye.getWorldSpace().equals(loc.getWorldSpace()) || p.getLevel() != story
+						|| p.getX() < left || p.getX() >= left+72 || p.getY() < north || p.getY() >= north+72
+						|| !floors.exposed(pos.getLevel(), p)) continue;
+					if (e instanceof GameObject) {
+						GameObject object = (GameObject)e;
+						if (object.getType() == 0 && object.getID() != 41 && object.getID() != 43
+							&& !object.isInvisibleTo(observer)) visitor.accept(object);
+					} else if ((e instanceof Player || e instanceof Npc || e instanceof GroundItem)
+							&& Math.abs(pos.getX()-p.getX()) <= 16 && Math.abs(pos.getY()-p.getY()) <= 22) {
+						visitor.accept(e);
+					}
+				}
+			}
+			return;
+		}
+		for (WorldRegionWindow window : openings.windows(pos.getLevel())) {
+			for (Entity e : layeredSpatialEntityIndex.snapshot(window).getEntities()) {
+				if (e == observer || e.isRemoved()) continue;
+				WorldLocation location = e.getWorldLocation();
+				WorldCoordinate point = location.getCoordinate();
+				if (!eye.getWorldSpace().equals(location.getWorldSpace())
+						|| !openings.visible(pos.getLevel(), point.getX(), point.getY(), point.getLevel())) continue;
+				if (e instanceof GameObject) {
+					GameObject object = (GameObject)e;
+					// The active down-stair model already represents the same flight.
+					if (object.getType() == 0 && object.getID() != 43 && !object.isInvisibleTo(observer)) visitor.accept(e);
+				} else if ((e instanceof Player || e instanceof Npc || e instanceof GroundItem)
+						&& Math.abs(pos.getX() - point.getX()) <= 16 && Math.abs(pos.getY() - point.getY()) <= 22) {
+					visitor.accept(e);
+				}
+			}
+		}
+		// Slide in eight-tile increments. A crossing only changes the outer cells.
+		int left = (pos.getX() & ~7) - 32, north = (pos.getY() & ~7) - 32;
+		WorldLocation street = WorldLocation.global(new WorldCoordinate(left + 36, north + 36, 0));
+		for (Entity e : layeredSpatialEntityIndex.snapshot(WorldRegionWindow.around(street, 36)).getEntities()) {
+			if (!(e instanceof Player || e instanceof Npc || e instanceof GroundItem || e instanceof GameObject)
+					|| e == observer || e.isRemoved()) continue;
+			WorldLocation location = e.getWorldLocation();
+			WorldCoordinate point = location.getCoordinate();
+			int x = point.getX(), y = point.getY();
+			if (!eye.getWorldSpace().equals(location.getWorldSpace()) || point.getLevel() != 0
+					|| x < left || x >= left + 72 || y < north || y >= north + 72) continue;
+			if (e instanceof GameObject) {
+				GameObject object = (GameObject)e;
+				// The double door is anchored one row inside the facade. Send
+				// its live state without exposing objects or actors behind it.
+				boolean entrance = x == 22 && y == 474 && object.getDirection() == 6
+					&& !openings.visible(pos.getLevel(), x, y, 0)
+					&& (object.getID() == SceneryId.DOORS_GENERIC_PASS_CLOSED.id()
+						|| object.getID() == SceneryId.DOORS_GENERIC_PASS_OPEN.id());
+				if ((entrance || streetTile(x, y)) && object.getType() == 0
+						&& !object.isInvisibleTo(observer)) visitor.accept(object);
+				continue;
+			}
+			// Reviewed open columns only. The two stair turrets cover the ends of rows 475 and 476.
+			if (!streetTile(x, y)
+					|| Math.abs(pos.getX() - x) > 16 || Math.abs(y - pos.getY()) > 22) continue;
+			visitor.accept(e);
+		}
 	}
 
 	/**
