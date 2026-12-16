@@ -287,11 +287,16 @@ if __name__ == "__main__":
     if sys.argv[1:] not in ([], ["--check"]):
         raise SystemExit("Usage: build-surface-minimap.py [--check]")
     primary = json.loads((ROOT / "server/world-builder-configs/primary.json").read_text())
-    for name, data, count in bake(ROOT / primary["serverMapRelativePath"]):
+    profile = json.loads((ROOT / "Client_Base/world-builder-configs/installed-client.json").read_text())
+    package = ROOT / primary["serverMapRelativePath"]
+    if hashlib.sha256((package / "manifest.json").read_bytes()).hexdigest() != profile["manifestSha256"]:
+        raise SystemExit("Minimap server manifest differs from the installed client profile")
+    for name, data, count in bake(package):
         target = OUTPUT / name
         if sys.argv[1:]:
             if not target.exists() or target.read_bytes() != data:
-                raise SystemExit(f"Minimap atlas differs from the installed map: {name}")
+                raise SystemExit(f"Minimap atlas differs from the installed map: {name}. "
+                                 "Run python3 scripts/build-surface-minimap.py on this branch and commit the runtime atlases.")
         else:
             OUTPUT.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
