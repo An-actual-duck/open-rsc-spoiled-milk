@@ -28,7 +28,7 @@ public final class IceFiendCombat {
 		player.getCache().store(COCOA, now(player) + WARMTH);
 		Slow.clearChill(player);
 		ActionSender.sendActivePotionEffects(player);
-		player.message("The hot cocoa protects you from Ice Fiend chills for 10 minutes.");
+		player.message("Hot cocoa protects you from Fiend's Chill for 10 minutes.");
 	}
 
 	public static void appendStatuses(Player player, List<ActiveStatusEntry> statuses) {

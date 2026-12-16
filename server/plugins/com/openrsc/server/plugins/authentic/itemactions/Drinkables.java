@@ -391,7 +391,7 @@ public class Drinkables implements OpInvTrigger {
 		int id=item.getCatalogId(), doses=com.openrsc.server.content.ThawingPotion.doses(id);
 		if (!com.openrsc.server.content.ThawingPotion.canDrink(player,id)) {
 			player.message(com.openrsc.server.content.Slow.chilled(player)
-				? "You need hot cocoa to clear the Ice Fiend's chill."
+				? "Only hot cocoa can thaw Fiend's Chill."
 				: "A stronger thawing potion is already active.");
 			return;
 		}

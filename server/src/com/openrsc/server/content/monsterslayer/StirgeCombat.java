@@ -29,7 +29,7 @@ public final class StirgeCombat {
     public static void applyBugOff(Player player) {
         player.getCache().store(PROTECTION,player.getWorld().getServer().getGameClock().currentTimeMillis()+PROTECTION_MILLIS);
         Bleed.clearStirgeWounds(player);
-        player.message("Bug Off keeps stirges from drinking your blood for ten minutes.");
+        player.message("Bug Off protects you from Stirge Bites for 10 minutes.");
         ActionSender.sendActivePotionEffects(player);
     }
     public static void primaryHit(Mob source,Mob target,int damage,boolean suppressed) {

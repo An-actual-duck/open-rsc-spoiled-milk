@@ -11,7 +11,7 @@ public final class BansheeCombat {
 	public static final int NPC_ID = 865;
 	public static final int EARPLUGS_ID = 3324;
 	public static final long PROTECTION_MILLIS = 600_000L;
-	public static final String WAIL_MESSAGE = "The Banshee's wail pierces your eardrums and ripples through your body";
+	public static final String WAIL_MESSAGE = "Banshee Wail pierces your eardrums and ripples through your body";
 	private static final String PROTECTION = "slayer_wax_earplugs_until";
 	private static final String NEXT_ATTACK = "slayer_banshee_next_attack_tick";
 	private BansheeCombat() { }
@@ -51,7 +51,7 @@ public final class BansheeCombat {
 	}
 	public static void applyEarplugs(Player player) {
 		player.getCache().store(PROTECTION, player.getWorld().getServer().getGameClock().currentTimeMillis() + PROTECTION_MILLIS);
-		player.message("You insert the Wax earplugs. They protect you from the Banshee's wail for 10 minutes.");
+		player.message("You insert the Wax earplugs. They protect you from Banshee Wail for 10 minutes.");
 		ActionSender.sendActivePotionEffects(player);
 	}
 	public static void appendStatuses(Player player, List<ActiveStatusEntry> statuses) {

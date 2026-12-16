@@ -16,8 +16,8 @@ public final class TerrorDogCombat {
 	public static final int NPC_ID = 867;
 	public static final int TREATS_ID = 3327;
 	public static final long PROTECTION_MILLIS = 600_000L;
-	public static final String USE_MESSAGE = "You scatter treats all around you.";
-	public static final String EXAMINE = "Something for your dog to chew on for awhile besides you";
+	public static final String USE_MESSAGE = "You scatter treats to prevent Feeding Frenzy for 10 minutes.";
+	public static final String EXAMINE = "Prevents Feeding Frenzy for 10 minutes.";
 	private static final String PROTECTION = "slayer_dog_treats_until";
 	private TerrorDogCombat() { }
 	public static int uses(int id) { return id >= TREATS_ID && id <= TREATS_ID + 2 ? TREATS_ID + 3 - id : 0; }

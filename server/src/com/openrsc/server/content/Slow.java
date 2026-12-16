@@ -120,7 +120,7 @@ public final class Slow {
     if (player.<Long>getAttribute(key, 0L) == until) return;
     boolean first = remaining(player, key) == 0;
     player.setAttribute(key, until);
-    if (first && key.equals(CHILL)) player.message("The Ice Fiend chills you! Drink hot cocoa to prevent Slow 5.");
+    if (first && key.equals(CHILL)) player.message("Fiend's Chill delays your attacks by five ticks. Drink hot cocoa to clear it.");
     notifyPlayer(player);
     if (!first) return;
     // A refresh extends the existing timer. Reveal any underlying Slow when the chill ends.
