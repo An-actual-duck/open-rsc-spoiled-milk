@@ -173,8 +173,9 @@ public class InterfaceOptionHandler implements PayloadProcessor<OptionsStruct, O
 				break;
 			case BANK_ITEM_TABS:
 				if (player.isUsingCustomClient() && player.getConfig().WANT_CUSTOM_BANKS) {
+					boolean needsBankRefresh = !player.getBank().supportsItemTabs() && player.accessingBank();
 					player.setAttribute(Bank.ITEM_TABS_CLIENT_ATTRIBUTE, true);
-					if (player.accessingBank()) ActionSender.showBank(player);
+					if (needsBankRefresh && player.getBank().supportsItemTabs()) ActionSender.showBank(player);
 				}
 				break;
 			case BANK_PLACE_ITEM:

@@ -5457,7 +5457,11 @@ public class PacketHandler {
 			mc.getBank().setTabGaps(gaps);
 			mc.getBank().setTabSorts(sorts);
 			mc.getBank().receiveItemTabs(itemTabs, selectedTab <= 9 ? selectedTab : 0, opening);
-			if (itemTabs == null) mc.getBank().receiveFilterTabs(filterTabs, opening);
+			if (itemTabs == null) {
+				mc.getBank().receiveFilterTabs(filterTabs, opening);
+				// A bank opened without manual tabs can retry after the server has finished login.
+				if (opening) mc.requestBankItemTabs();
+			}
 			mc.getBank().calculateWealth();
 		}
 

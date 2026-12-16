@@ -4,9 +4,12 @@ import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.model.container.*;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.net.Packet;
+import com.openrsc.server.net.rsc.ActionSender;
 import com.openrsc.server.net.rsc.enums.OpcodeOut;
+import com.openrsc.server.net.rsc.handlers.BankHandler;
 import com.openrsc.server.net.rsc.handlers.InterfaceOptionHandler;
 import com.openrsc.server.net.rsc.parsers.impl.PayloadCustomParser;
+import com.openrsc.server.net.rsc.struct.incoming.BankStruct;
 import com.openrsc.server.net.rsc.struct.incoming.OptionsStruct;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -48,6 +51,65 @@ public final class BankOrganizationFixture {
 			}
 		} finally {
 			data.release();
+		}
+	}
+
+	private static void depositOnTab(Player player, int slot, int id, int tab) throws Exception {
+		ByteBuf data = Unpooled.buffer(10).writeShort(id).writeInt(1).writeShort(slot).writeByte(1).writeByte(tab);
+		try {
+			BankStruct request = (BankStruct) new PayloadCustomParser().parse(new Packet(23, data), player);
+			new BankHandler().process(request, player);
+		} finally {
+			data.release();
+		}
+	}
+
+	static void selectAndWithdraw(Player player, int tab, int slot) throws Exception {
+		ByteBuf select = Unpooled.buffer(2).writeByte(38).writeByte(tab);
+		ByteBuf withdraw = Unpooled.buffer(9);
+		try {
+			PayloadCustomParser parser = new PayloadCustomParser();
+			new InterfaceOptionHandler().process((OptionsStruct) parser.parse(new Packet(199, select), player), player);
+			Bank bank = player.getBank();
+			check(bank.activeItemTab() == tab, "selected tab " + tab);
+			int id = bank.getDisplaySlot(slot).getCatalogId();
+			check(bank.itemTabMemberships(bank.getDisplaySlots())[slot] == tab, "source belongs to selected tab");
+			withdraw.writeShort(id).writeInt(1);
+			if (player.getConfig().WANT_BANK_NOTES) withdraw.writeByte(0);
+			withdraw.writeShort(slot);
+			BankStruct request = (BankStruct) parser.parse(new Packet(22, withdraw), player);
+			check(request.sourceSlot == slot, "preserve wide slot");
+			new BankHandler().process(request, player);
+			check(player.getCarriedItems().getInventory().countId(id) == 1, "withdraw from tab " + tab);
+		} finally {
+			select.release();
+			withdraw.release();
+		}
+	}
+
+	private static void checkReloginTabPacket(CurrentCombatHarness h, Player player) throws Exception {
+		player.setClientVersion(10067);
+		player.removeAttribute(Bank.ITEM_TABS_CLIENT_ATTRIBUTE);
+		h.recordOutgoingPackets(player);
+		ActionSender.showBank(player);
+		List<?> packets = (List<?>) CurrentCombatHarness.readPrivateField(player, "outgoingPackets");
+		ByteBuf initial = ((Packet) packets.get(packets.size() - 1)).getBuffer().duplicate();
+		check(initial.readUnsignedShort() == 1 && initial.readableBytes() == 9, "bank has stock but no unregistered tab metadata");
+
+		ByteBuf request = Unpooled.buffer(1).writeByte(37);
+		try {
+			OptionsStruct advertise = (OptionsStruct) new PayloadCustomParser().parse(new Packet(199, request), player);
+			new InterfaceOptionHandler().process(advertise, player);
+			check(h.countOutgoingPackets(player, OpcodeOut.SEND_BANK_OPEN) == 2, "registration refreshes the open bank");
+			ByteBuf refreshed = ((Packet) packets.get(packets.size() - 1)).getBuffer().duplicate();
+			refreshed.skipBytes(11);
+			check(refreshed.readUnsignedByte() == 0, "no saved filter tabs in the manual tab snapshot");
+			refreshed.readUnsignedByte(); // selected tab
+			check(refreshed.readUnsignedByte() == 1, "refreshed snapshot restores the persisted tab membership");
+			new InterfaceOptionHandler().process(advertise, player);
+			check(h.countOutgoingPackets(player, OpcodeOut.SEND_BANK_OPEN) == 2, "duplicate registration leaves the open bank alone");
+		} finally {
+			request.release();
 		}
 	}
 
@@ -104,7 +166,7 @@ public final class BankOrganizationFixture {
 			bank.withdrawItemToInventory(id,1,false,true,1);
 			check(bank.tabGaps()[1][0] == 63, "blank cells ahead of placeholder persist");
 			check(bank.getDisplaySlot(1).getItem() == null && bank.activeItemTab() == 1, "empty pin stays");
-			bank.depositItemFromInventorySlot(0,id,false,1,0);
+			bank.depositItemFromInventorySlot(0,id,false,1,-1);
 			check(bank.getDisplaySlot(1).getItem() != null && inv.size() == 0, "refill in original tab");
 			preset.attemptPresetLoadout();
 			check(Arrays.equals(inv.displaySlots(), new int[]{1,9,29}), "preset roundtrip " + Arrays.toString(inv.displaySlots()));
@@ -117,7 +179,29 @@ public final class BankOrganizationFixture {
 			bank.depositItemFromInventorySlot(2, logs, true, 5, 0);
 			check(inv.get(2).getAmount() == 2 && inv.get(1).getAmount() == 1
 				&& bank.countId(logs) == 5, "noted deposit leaves ordinary item alone");
-			System.out.println("PASS bank grouping, pinned withdrawals, market staging and preset roundtrip");
+			Player dropper = h.player("tab drop", 442, 440);
+			dropper.getClientLimitations().maxItemId = Integer.MAX_VALUE;
+			dropper.getClientLimitations().supportsBankItemPinning = true;
+			dropper.setAttribute(Bank.ITEM_TABS_CLIENT_ATTRIBUTE, true);
+			dropper.setBank(new Bank(dropper));
+			dropper.setAccessingBank(true);
+			Bank dropBank = dropper.getBank();
+			Inventory dropInventory = dropper.getCarriedItems().getInventory();
+			check(dropBank.add(new Item(logs, 5), false), "seed existing bank stack");
+			check(dropInventory.add(new Item(logs, 2, true)), "seed duplicate backpack stack");
+			depositOnTab(dropper, 0, logs, 2);
+			check(dropInventory.get(0).getAmount() == 2 && dropBank.countId(logs) == 5,
+				"invalid tab drop leaves both containers alone");
+			depositOnTab(dropper, 0, logs, 1);
+			check(dropInventory.get(0).getAmount() == 1 && dropBank.countId(logs) == 6,
+				"drop merges just the chosen amount");
+			check(dropBank.itemTabMemberships(dropBank.getDisplaySlots())[0] == 1,
+				"existing stack creates and joins the new tab");
+			dropBank.loadPinnedSlotsFromCache();
+			check(dropBank.selectItemTab(1) && dropBank.itemTabMemberships(dropBank.getDisplaySlots())[0] == 1,
+				"populated tab and merged stock survive loading the cache");
+			checkReloginTabPacket(h, dropper);
+			System.out.println("PASS bank grouping, exact deposits, missing-tab refresh, pinned withdrawals, market staging and preset roundtrip");
 		}
 	}
 }
