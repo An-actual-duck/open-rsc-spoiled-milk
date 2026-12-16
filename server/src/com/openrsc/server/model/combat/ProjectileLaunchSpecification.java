@@ -160,7 +160,7 @@ public final class ProjectileLaunchSpecification {
 		this.magicElement = builder.magicElement;
 		this.startleProcChancePercent = builder.impact == null ? builder.startleProcChancePercent : 0;
 		this.acidPoisonPower = builder.impact == null ? builder.acidPoisonPower : 0;
-		this.frostbiteProcChancePercent = builder.frostbiteProcChancePercent;
+		this.frostbiteProcChancePercent = builder.impact == null ? builder.frostbiteProcChancePercent : 0;
 		this.splinterProcChancePercent = builder.impact == null ? builder.splinterProcChancePercent : 0;
 		this.impact = builder.impact;
 		this.bloodSpell = builder.bloodSpell;

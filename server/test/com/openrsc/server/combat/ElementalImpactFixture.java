@@ -62,10 +62,45 @@ public final class ElementalImpactFixture {
             for(int i=0;i<5;i++)check(!d.applyStagger(1)&&!AttackState.commitAttack(d).isSuppressed(),"recovery");
             check(d.applyStagger(1),"rearmed");
             System.out.println("PASS real elemental projectile impacts");
+            ice(h);
             wood(h);
             pvp(h);
         }
     }
+    static void ice(CurrentCombatHarness h) throws Exception {
+        Player p=h.player("shards",444,450);
+        Npc a=enemy(h,445), b=enemy(h,446), c=enemy(h,447), d=enemy(h,448);
+        cast(h,p,a,Element.ICE,1,0);
+        check(Slow.tier(a)==0,"zero damage ice");
+        cast(h,p,a,Element.ICE,1,2);
+        check(Slow.tier(a)==1 && Slow.tier(b)==0,"single ice");
+        cast(h,p,a,Element.ICE,2,2);
+        check(Slow.tier(a)==1 && Slow.tier(b)==1 && Slow.tier(c)==0,"area ice");
+        cast(h,p,a,Element.ICE,3,2);
+        check(Slow.tier(a)==1 && Slow.tier(b)==1 && Slow.tier(c)==0,"crystal");
+        h.random().scriptDoubles(0.0);
+        a.getSkills().setLevel(3,1);
+        cast(h,p,a,Element.ICE,1,2);
+        check(Bleed.severity(p,b)==3 && Bleed.severity(p,c)==3 && Bleed.severity(p,d)==0,"shards radius");
+        check(c.getLevel(3)==500 && c.getUpdateFlags().hasFiredProjectile(),"visual without extra damage");
+        h.random().scriptDoubles(0.25);
+        b.getSkills().setLevel(3,1);
+        cast(h,p,b,Element.ICE,1,2);
+        check(Bleed.severity(p,d)==0,"failed shatter roll");
+        for(int i=0;i<3;i++)h.advanceOneCombatTick();
+        check(c.getLevel(3)<500,"Bleed pulse");
+        Npc edge=enemy(h,442), outer=enemy(h,441);
+        cast(h,p,edge,Element.ICE,3,1);
+        for(int i=0;i<8;i++)h.advanceOneCombatTick();
+        check(Slow.tier(edge)==0,"Ice Slow expired");
+        cast(h,p,edge,Element.EARTH,2,1);
+        h.random().scriptDoubles(0.0);
+        edge.getSkills().setLevel(3,1);
+        cast(h,p,edge,Element.ICE,1,2);
+        check(Bleed.severity(p,outer)==0,"Earth never restores an expired mark");
+        System.out.println("PASS Ice Slow, death shatter, radius, projectiles and Bleed III");
+    }
+
     static void wood(CurrentCombatHarness h) throws Exception {
         Player p=h.player("sap",448,450);
         p.getSkills().setTemporaryLevelAndMaxStat(3,100,200,false);
@@ -118,6 +153,9 @@ public final class ElementalImpactFixture {
             cast(h,p,a,Element.FIRE,4,0);
             check(Burn.level(a)==2 && Burn.level(b)==1 && Burn.level(party[3])==0 && Burn.level(party[4])==0,
                 "PvP area Burn");
+            cast(h,p,a,Element.ICE,3,1);
+            check(Slow.tier(a)==1 && Slow.tier(b)==1 && Slow.tier(party[3])==0 && Slow.tier(party[4])==0,
+                "allies spared by Ice");
             a.setAntidoteProtection();
             cast(h,p,a,Element.ACID,3,1);
             check(a.getCurrentPoisonPower()==0,"antidote");

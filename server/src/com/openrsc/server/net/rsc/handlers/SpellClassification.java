@@ -290,7 +290,8 @@ final class SpellClassification {
 		else if (isThunderSpell(spell)) element = Element.THUNDER;
 		else if (isAcidSpell(spell)) element = Element.ACID;
 		else if (isWoodSpell(spell)) element = Element.WOOD;
-		else return null; // Ice and non-elemental spells retain their existing effects.
+		else if (isIceSpell(spell)) element = Element.ICE;
+		else return null;
 		return new ElementalImpact(element, getElementalSpellTier(spell));
 	}
 

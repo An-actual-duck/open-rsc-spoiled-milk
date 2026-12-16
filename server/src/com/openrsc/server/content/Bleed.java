@@ -47,6 +47,15 @@ public final class Bleed {
         return applyWound(source,target,severity,false,style);
     }
 
+    /** Shatter rolls once on death. Each shard directly opens a severity III wound. */
+    static boolean iceShard(Player source, Mob target) {
+        if (!alive(source) || !alive(target) || source==target || !source.sharesSpatialDomain(target)
+                || NonCorporealState.blocks(source,target,CombatHarmNature.NONMAGICAL)
+                || target instanceof Player && !PlayerPvpCombat.eligible(source,(Player)target,CombatStyle.MAGIC))
+            return false;
+        return applyWound(source,target,3,false,CombatStyle.MAGIC);
+    }
+
     /** Stirge gimmick: every positive primary hit escalates its own wound; no player roll threshold. */
     public static boolean stirgeHit(Npc source,Player target) {
         if(!com.openrsc.server.content.monsterslayer.StirgeCombat.isStirge(source)
@@ -182,7 +191,7 @@ public final class Bleed {
                 else {ActionSender.sendStat((Player)target,Skill.HITS.id());if(source instanceof Player)PlayerPvpCombat.recordPrimaryDamage(source,(Player)target,result.getActualDamage());}
                 com.openrsc.server.content.monsterslayer.StirgeCombat.drink(source,result.getActualDamage());
                 if(result.isTargetTerminal()) {
-                    finish();source.setKillType(style==CombatStyle.RANGED?KillType.RANGED:KillType.COMBAT);target.killedBy(source);return;
+                    finish();source.setKillType(style==CombatStyle.MAGIC?KillType.MAGIC:style==CombatStyle.RANGED?KillType.RANGED:KillType.COMBAT);target.killedBy(source);return;
                 }
                 if(--remaining<=0)finish();
             }
