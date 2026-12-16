@@ -1,5 +1,6 @@
 package com.openrsc.server.model.container;
 
+import com.openrsc.server.content.LegacyAmuletCompatibility;
 import com.openrsc.server.model.Cache;
 
 import java.util.BitSet;
@@ -184,23 +185,53 @@ final class BankItemTabs {
 		int encoded = cache.hasKey(SORT_KEY) ? cache.getInt(SORT_KEY) : 0;
 		for (int i = 0; i <= LIMIT; i++) sorts[i] = (encoded >>> (3 * i)) & 7;
 		active = 0;
-		for (int chunk = 0; cache.hasKey(KEY + chunk); chunk++) {
-			try {
-				for (String entry : cache.getString(KEY + chunk).split(",")) {
-					int separator = entry.indexOf(':');
-					if (separator < 0) continue;
+		// Recover the remaining chunks if a saved record is missing or malformed.
+		Map<Integer, String> chunks = new TreeMap<>();
+		cache.getCacheMap().forEach((key, value) -> {
+			int index = membershipChunk(key);
+			if (index >= 0 && value instanceof String) chunks.put(index, (String) value);
+		});
+		Map<Integer, Integer> legacyMemberships = new TreeMap<>();
+		for (String chunk : chunks.values()) {
+			for (String entry : chunk.split(",")) {
+				int separator = entry.indexOf(':');
+				if (separator < 0) continue;
+				try {
 					int catalog = Integer.parseInt(entry.substring(0, separator));
 					int tab = Integer.parseInt(entry.substring(separator + 1));
-					if (catalog >= 0 && tab >= 1 && tab <= LIMIT) assign(catalog, tab);
+					if (catalog >= 0 && tab >= 1 && tab <= LIMIT) {
+						int currentCatalog = LegacyAmuletCompatibility.canonicalCatalogId(catalog);
+						if (currentCatalog == catalog) assign(catalog, tab);
+						else legacyMemberships.putIfAbsent(currentCatalog, tab);
+					}
+				} catch (NumberFormatException ignored) {
+					// Keep the other valid memberships in this chunk.
 				}
-			} catch (IllegalArgumentException ignored) {
-				// A malformed preference cannot prevent the account from loading.
 			}
 		}
+		// The bank loads legacy jewelry under its current catalog ID.
+		legacyMemberships.forEach((catalog, tab) -> {
+			if (tabOf(catalog) == 0) assign(catalog, tab);
+		});
 		compact();
 	}
 
+	private static int membershipChunk(String key) {
+		if (!key.startsWith(KEY)) return -1;
+		try {
+			return Integer.parseInt(key.substring(KEY.length()));
+		} catch (NumberFormatException ignored) {
+			return -1;
+		}
+	}
+
 	void save(Cache cache) {
+		synchronized (cache) {
+			writeCache(cache);
+		}
+	}
+
+	private void writeCache(Cache cache) {
 		for (int tab = 0; tab <= LIMIT; tab++) {
 			String prefix = "bank_gaps_v1_" + tab + "_";
 			String value = Base64.getEncoder().encodeToString(gaps[tab].toByteArray());
@@ -226,6 +257,7 @@ final class BankItemTabs {
 			contents.append(value);
 		}
 		if (contents.length() > 0) cache.store(KEY + chunk++, contents.toString());
-		while (cache.hasKey(KEY + chunk)) cache.remove(KEY + chunk++);
+		int writtenChunks = chunk;
+		cache.getCacheMap().keySet().removeIf(key -> membershipChunk(key) >= writtenChunks);
 	}
 }

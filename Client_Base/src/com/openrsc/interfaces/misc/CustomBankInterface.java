@@ -1591,7 +1591,7 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	private boolean movedFromPress(int x, int y) {
-		return Math.abs(x - pressX) >= 8 || Math.abs(y - pressY) >= 8;
+		return ItemDrag.hasMoved(pressX, pressY, x, y);
 	}
 
 	public synchronized boolean endItemPress(int x, int y) {
@@ -1701,10 +1701,10 @@ public final class CustomBankInterface extends BankInterface {
 			return;
 		}
 		boolean rearrange = workspaceLayout || organizeMode != 0;
+		boolean insert = workspaceLayout ? insertBankItems : organizeMode == 2;
 		if (source.bank && hoveredCarriedSlot >= 0) {
 			transferOnClick(workspaceLayout, source, item);
 		} else if (source.bank) {
-			boolean insert = workspaceLayout ? insertBankItems : organizeMode == 2;
 			if (rearrange && !filtersActive() && itemTabs.manual()) {
 				if (hoveredBankSlot < 0) {
 					itemTabs.place(source.slot, source.id, stockIndex);
@@ -1713,7 +1713,7 @@ public final class CustomBankInterface extends BankInterface {
 				}
 			}
 		} else if (hoveredCarriedSlot >= 0) {
-			if (rearrange) mc.sendInventoryReorder(source.slot, hoveredCarriedSlot, !workspaceLayout && organizeMode == 2);
+			if (rearrange) mc.sendInventoryReorder(source.slot, hoveredCarriedSlot, insert);
 		} else if (pointerOverBankStock) {
 			workspaceTransfer(source, item.getAmount(), false);
 		}

@@ -1,7 +1,9 @@
 package com.openrsc.server.combat;
 
 import com.openrsc.server.Server;
+import com.openrsc.server.net.Packet;
 import com.openrsc.server.net.PacketBuilder;
+import io.netty.buffer.ByteBuf;
 import com.openrsc.server.net.rsc.parsers.impl.PayloadCustomParser;
 import com.openrsc.server.net.rsc.struct.incoming.PlayerTradeStruct;
 import com.openrsc.server.net.rsc.handlers.PlayerTradeHandler;
@@ -272,7 +274,7 @@ public final class MarketAtomicityFixture {
         @Override public PlayerFriend[] queryLoadPlayerFriends(Player p){return new PlayerFriend[0];}
         @Override public PlayerIgnore[] queryLoadPlayerIgnored(Player p){return new PlayerIgnore[0];}
         @Override public PlayerQuest[] queryLoadPlayerQuests(Player p){return new PlayerQuest[0];}
-        @Override public PlayerCache[] queryLoadPlayerCache(Player p){return new PlayerCache[0];}
+        @Override public PlayerCache[] queryLoadPlayerCache(Player p) throws GameDatabaseException {return new PlayerCache[0];}
         @Override public PlayerNpcKills[] queryLoadPlayerNpcKills(Player p){return new PlayerNpcKills[0];}
     }
     static final class RecordingLogin extends LoginRequest {
@@ -704,6 +706,76 @@ public final class MarketAtomicityFixture {
         tradeAdmissionFailures(h,store);
     }
 
+    private static void populatedBankRelogin(CurrentCombatHarness h, Provider provider) throws Exception {
+        sql("CREATE TABLE " + P + "player_cache(playerID INTEGER, `key` VARCHAR(32), `type` INTEGER, `value` VARCHAR(150))");
+        h.server().getConfig().SPAWN_AUCTION_NPCS = false;
+        h.server().getConfig().WANT_CUSTOM_BANKS = true;
+        Player owner = player(h);
+        Bank bank = owner.getBank();
+        final int tabs = 8;
+        final int itemsPerTab = 24;
+        for (int id = 200; id < 200 + tabs * itemsPerTab; id++) {
+            check(bank.add(new Item(id), false), "seed bank stock");
+        }
+        for (int tab = 1; tab <= tabs; tab++) {
+            for (int item = 0; item < itemsPerTab; item++) {
+                int catalogId = bank.getDisplaySlot(0).getCatalogId();
+                check(bank.moveItemToTab(0, catalogId, tab), "assign populated tab");
+            }
+        }
+        int[] expected = bank.itemTabMemberships(bank.getDisplaySlots());
+        GameDatabase db = h.server().getDatabase();
+        persist(owner);
+        db.querySavePlayerCache(owner);
+        check(n("SELECT COUNT(*) FROM " + P + "player_cache WHERE `key` LIKE 'bank_item_tabs_v1_%'") > 1,
+            "populated bank uses multiple cache rows");
+        try (Connection connection = open()) {
+            check(new ItemChargeMigration(connection, P).run().converted, "run the release's item-charge migration");
+        }
+        h.logout(owner);
+        LoginDatabase loginDatabase = new LoginDatabase(h.server(), provider) {
+            @Override public PlayerCache[] queryLoadPlayerCache(Player player) throws GameDatabaseException {
+                return db.queryLoadPlayerCache(player);
+            }
+        };
+        set(h.server(), Server.class, "database", loginDatabase);
+        set(h.server(), Server.class, "playerService", new PlayerService(h.world(), h.server().getConfig(), loginDatabase));
+
+        RecordingLogin login = new RecordingLogin(h, owner.getUsername(), 10068);
+        login.process();
+        h.advanceOneCombatTick();
+        h.advanceOneCombatTick();
+        check(login.completed != null && login.completed != owner, "load a fresh actor on relogin");
+        Bank restored = login.completed.getBank();
+        List<Bank.DisplaySlot> stock = restored.getDisplaySlots();
+        check(stock.size() == tabs * itemsPerTab, "relogin keeps all bank stock");
+        int[] actual = restored.itemTabMemberships(stock);
+        for (int i = 0; i < expected.length; i++) {
+            check(expected[i] == actual[i], "relogin tab at slot " + i + " catalog " + stock.get(i).getCatalogId());
+        }
+        check(Arrays.stream(actual).max().orElse(0) == tabs, "relogin after migration restores eight populated tabs");
+
+        check(!login.completed.getAttribute(Bank.ITEM_TABS_CLIENT_ATTRIBUTE, false),
+            "fresh login has yet to send a bank registration packet");
+        login.completed.getClientLimitations().maxItemId = h.server().getEntityHandler().getItemCount() - 1;
+        h.recordOutgoingPackets(login.completed);
+        ActionSender.showBank(login.completed);
+        List<?> packets = (List<?>) CurrentCombatHarness.readPrivateField(login.completed, "outgoingPackets");
+        ByteBuf bankOpen = ((Packet) packets.get(packets.size() - 1)).getBuffer().duplicate();
+        check(bankOpen.readUnsignedShort() == stock.size(), "first bank packet has the restored stock");
+        bankOpen.readUnsignedShort(); // bank capacity
+        for (Bank.DisplaySlot slot : stock) {
+            check(bankOpen.readUnsignedShort() == slot.getCatalogId() && bankOpen.readInt() == slot.getAmount(),
+                "first bank packet contains the item needed to draw each tab icon");
+            bankOpen.readUnsignedByte(); // pin state
+        }
+        check(bankOpen.readUnsignedByte() == 0, "first bank packet uses the manual tab format");
+        bankOpen.readUnsignedByte(); // selected tab
+        for (int tab : expected) {
+            check(bankOpen.readUnsignedByte() == tab, "first bank packet contains the saved tab for each slot");
+        }
+    }
+
     public static void main(String[] args)throws Exception{
         url=System.getenv("MARKET_TEST_JDBC");user=System.getenv("MARKET_TEST_USER");password=System.getenv("MARKET_TEST_PASSWORD");
         if(url==null)throw new IllegalArgumentException("Explicit disposable MARKET_TEST_JDBC required");mysql=url.startsWith("jdbc:mysql:");endpointPort=mysql?Integer.parseInt(System.getenv("MARKET_TEST_PORT")):0;
@@ -714,6 +786,7 @@ public final class MarketAtomicityFixture {
         try(CurrentCombatHarness h=new CurrentCombatHarness();Provider provider=new Provider()){
             installDatabase(h,provider);
             if(mode.equals("charges")) chargeScenarios(h);
+            else if(mode.equals("bank-tabs")) populatedBankRelogin(h, provider);
             else if(mode.contains("trade")) interruptedTrade(h,mode);
             else if(mode.startsWith("crash")){
                 Player p=player(h);equipFromInventory(p);int id=listing(999,1,1,100);Store s=new Store();s.failure=mode.endsWith("before")?"before-commit":"after-commit";s.halt=true;run(s,h,op(MarketOperation.Kind.BUY,p,id,0,1,0));throw new AssertionError("halt missing");

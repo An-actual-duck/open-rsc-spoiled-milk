@@ -1018,16 +1018,17 @@ public abstract class GameDatabase {
 	}
 
 	public void querySavePlayerCache(Player player) throws GameDatabaseException {
-		final int cacheSize = player.getCache().getCacheMap().size();
-		final PlayerCache[] caches = new PlayerCache[cacheSize];
-
+		final Map<String, Object> snapshot;
+		synchronized (player.getCache()) {
+			snapshot = new HashMap<>(player.getCache().getCacheMap());
+		}
+		final PlayerCache[] caches = new PlayerCache[snapshot.size()];
 		int i = 0;
-		for (final String key : player.getCache().getCacheMap().keySet()) {
-			final Object o = player.getCache().getCacheMap().get(key);
-
+		for (final Map.Entry<String, Object> entry : snapshot.entrySet()) {
+			final Object o = entry.getValue();
 			caches[i] = new PlayerCache();
-			caches[i].value = o != null ? o.toString() : null;
-			caches[i].key = key;
+			caches[i].value = o.toString();
+			caches[i].key = entry.getKey();
 
 			if (o instanceof Integer) {
 				caches[i].type = 0;

@@ -105,7 +105,11 @@ public final class BankItemGhostFixture {
 			render(surface, () -> drawInventory.invoke(client, -15252, false));
 			check(!hasGhost(surface, client), "backpack release clears ghost");
 			checkManualBankTabs(client, bank, surface);
-			if (preview) checkNativeDrag(allocator, client, bank);
+			if (preview) {
+				checkNativeDrag(allocator, client, bank);
+				checkFastBackpackDrag(allocator, client, drawInventory);
+				checkBankTabRetry(allocator, client, bank);
+			}
 		}
 		System.out.println("PASS: held item centered on the pointer in the bank and backpack in both desktop layouts");
 	}
@@ -287,6 +291,47 @@ public final class BankItemGhostFixture {
 			check((sent[2] & 255) == (action == 3 ? 22 : 199), "drop packet " + action);
 			if (action != 3) check(sent[3] == new int[]{2,3,44,0,39}[action], "drop operation " + action);
 		}
+	}
+
+	private static void checkFastBackpackDrag(Unsafe allocator, mudclient client, Method drawInventory) throws Exception {
+		client.setShowDialogBank(false);
+		Network_Socket stream = (Network_Socket) allocator.allocateInstance(Network_Socket.class);
+		stream.bufferBits = new RSBuffer_Bits(128);
+		client.packetHandler.setClientStream(stream);
+		field(mudclient.class, "inventoryDragPanelDrawn").setBoolean(client, true);
+		drawInventory.invoke(client, -15252, false);
+		ItemSlotGrid grid = (ItemSlotGrid) field(mudclient.class, "draggableInventory").get(client);
+		positionPointer(client, grid, 2);
+		check(client.beginInventoryPress(client.mouseX, client.mouseY), "fast backpack press captured");
+		field(mudclient.class, "inventoryPressedAt").setLong(client, System.nanoTime() + 1_000_000_000L);
+		positionPointer(client, grid, 5);
+		check(client.endInventoryPress(client.mouseX, client.mouseY), "fast backpack release captured");
+		method(mudclient.class, "handleInventoryDrop", int.class).invoke(client, 5);
+		byte[] sent = stream.bufferBits.dataBuffer;
+		check((sent[2] & 255) == 199 && sent[3] == 4 && sent[7] == 2 && sent[11] == 5,
+			"moving before the hold delay still sends a swap to the exact backpack cell");
+	}
+
+	private static void checkBankTabRetry(Unsafe allocator, mudclient client, CustomBankInterface bank) throws Exception {
+		Network_Socket stream = (Network_Socket) allocator.allocateInstance(Network_Socket.class);
+		stream.bufferBits = new RSBuffer_Bits(128);
+		client.packetHandler.setClientStream(stream);
+		client.setShowDialogBank(false);
+		field(mudclient.class, "bankItemTabsRequested").setBoolean(client, true);
+		// A relogin can receive a bank snapshot with stock and no manual-tab metadata.
+		int[] stockOnly = {0, 2, 1, 244, 0, 1, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 1, 0};
+		applyInventoryPacket(client.packetHandler, "showBank", stockOnly);
+		byte[] sent = stream.bufferBits.dataBuffer;
+		check((sent[2] & 255) == 199 && sent[3] == 37, "bank open retries tab registration after an incomplete login handshake");
+		int position = stream.bufferBits.packetEnd;
+		applyInventoryPacket(client.packetHandler, "showBank", stockOnly);
+		check(stream.bufferBits.packetEnd == position, "a second stock-only refresh does not repeat registration");
+		int[] withTabs = Arrays.copyOf(stockOnly, stockOnly.length + 4);
+		withTabs[stockOnly.length + 2] = 1;
+		withTabs[stockOnly.length + 3] = 2;
+		applyInventoryPacket(client.packetHandler, "showBank", withTabs);
+		Object strip = field(CustomBankInterface.class, "itemTabs").get(bank);
+		check(field(strip.getClass(), "count").getInt(strip) == 2, "the refreshed bank restores both custom tabs");
 	}
 
 	private static void checkSlotPackets(mudclient client) throws Exception {
