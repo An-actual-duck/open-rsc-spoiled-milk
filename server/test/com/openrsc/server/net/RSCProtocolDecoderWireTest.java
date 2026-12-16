@@ -9,6 +9,9 @@ import java.nio.charset.StandardCharsets;
 /** Regression coverage for custom-client framing before authentication. */
 public final class RSCProtocolDecoderWireTest {
 	public static void main(final String[] args) {
+		assertTrue(RSCProtocolDecoder.usesLegacyCustomLogin(10009), "legacy login format");
+		assertTrue(!RSCProtocolDecoder.usesLegacyCustomLogin(10010), "first versioned login format");
+		assertTrue(!RSCProtocolDecoder.usesLegacyCustomLogin(10069), "v0.3.56 uses versioned login");
 		assertCustomLogin(277);
 		assertCustomLogin(278);
 		assertCustomLogin(283);
@@ -104,7 +107,7 @@ public final class RSCProtocolDecoderWireTest {
 		frame[4] = 0;
 		frame[5] = 0;
 		frame[6] = 39;
-		frame[7] = 68; // Custom client version 10052.
+		frame[7] = 85; // Custom client version 10069 (v0.3.56).
 
 		int cursor = 8;
 		final byte[] username = "Builder".getBytes(StandardCharsets.US_ASCII);
