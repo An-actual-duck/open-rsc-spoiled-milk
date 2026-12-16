@@ -107,8 +107,10 @@ public final class DarkBeastCombat {
 	}
 	public static void appendStatuses(Player player, List<ActiveStatusEntry> statuses) {
 		if (markCount(player) == 0) return;
-		long remaining = 0, tick = player.getWorld().getServer().getCurrentTick();
-		for (Charge charge : marks(player).keySet()) remaining = Math.max(remaining, charge.due - tick);
+		// Show the next lightning strike. Each discharge sends a fresh snapshot.
+		long remaining = Long.MAX_VALUE, tick = player.getWorld().getServer().getCurrentTick();
+		for (Charge charge : marks(player).keySet()) remaining = Math.min(remaining, charge.due - tick);
+		if (remaining == Long.MAX_VALUE) return;
 		int seconds = (int)Math.max(1, (remaining * player.getConfig().GAME_TICK + 999) / 1000);
 		statuses.add(ActiveStatusEntry.item("slayer:static_charge", WIPE_ID, seconds));
 	}

@@ -19282,7 +19282,8 @@ public final class mudclient implements Runnable {
 			int height = rowHeight - borderGap;
 			boolean hovered = mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
 			surface.drawBoxAlpha(x, y, width, height, 0x111111, 190);
-			surface.drawBoxBorder(x, width, y, height, hovered ? 0xFFFF00 : 0xB7B7B7);
+			surface.drawBoxBorder(x, width, y, height,
+				hovered ? 0xFFFF00 : status.isCombatHazard() ? 0xFF6050 : 0xB7B7B7);
 			ItemDef itemDef = EntityHandler.getItemDef(status.getIconItemId());
 			Sprite effectIcon = status.isTutorialPrayerPractice()
 				? sideToolbarArtwork.icon(AbilityBook.PRAYER, externalAssetLoader)
@@ -19338,13 +19339,10 @@ public final class mudclient implements Runnable {
 		List<String> details = status.isTutorialPrayerPractice()
 			? java.util.Arrays.asList("Prayer practice", "+100 prayer points")
 			: status.getClericHoverLines();
+		if (details == null) details = status.getSlayerHoverLines();
 		if (details == null) {
-			String tooltip = status.getSlayerHoverText();
-			if (tooltip == null) {
-				ItemDef itemDef = EntityHandler.getItemDef(status.getIconItemId());
-				tooltip = status.isCleric() ? status.getClericHoverText() : itemDef.getName();
-			}
-			details = Collections.singletonList(tooltip);
+			ItemDef itemDef = EntityHandler.getItemDef(status.getIconItemId());
+			details = Collections.singletonList(status.isCleric() ? status.getClericHoverText() : itemDef.getName());
 		}
 		int maxWidth = Math.min(hudPixels(290), Math.max(80, getGameWidth() - x - 2 * gap));
 		List<String> lines = new ArrayList<>();
@@ -19362,7 +19360,7 @@ public final class mudclient implements Runnable {
 		surface.drawBoxAlpha(x, y, width + 2 * gap, height, 0x111111, 225);
 		for (int i = 0; i < lines.size(); i++) {
 			surface.drawString(lines.get(i), x + gap, y + gap + (i + 1) * line - 3,
-				i == 0 && status.isCleric() ? 0xFFFF00 : 0xFFFFFF, font);
+				i == 0 && status.isCombatHazard() ? 0xFF8070 : i == 0 && status.isCleric() ? 0xFFFF00 : 0xFFFFFF, font);
 		}
 	}
 

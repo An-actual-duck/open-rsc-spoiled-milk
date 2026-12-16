@@ -53,7 +53,25 @@ public final class Bleed {
             ||com.openrsc.server.content.monsterslayer.StirgeCombat.protectedByBugOff(target)
             ||!alive(source)||!alive(target)||!source.sharesSpatialDomain(target)
             ||NonCorporealState.blocks(source,target,CombatHarmNature.NONMAGICAL))return false;
-        return applyWound(source,target,1,true,CombatStyle.MELEE);
+        boolean applied=applyWound(source,target,1,true,CombatStyle.MELEE);
+        if(applied) ActionSender.sendActivePotionEffects(target);
+        return applied;
+    }
+
+    /** One HUD timer for all Stirge wounds. Reopening restores pulses without resetting the next tick. */
+    public static int stirgeSeconds(Player target) {
+        synchronized(target) {
+            Wounds wounds=target.getAttribute(KEY,null);
+            if(wounds==null)return 0;
+            long ticks=0;
+            for(Wound wound:wounds.bySource.values()) {
+                if(!com.openrsc.server.content.monsterslayer.StirgeCombat.isStirge(wound.sourceSession)
+                    || !wound.isRunning() || !wound.valid(wound.sourceSession))continue;
+                long next=Math.max(1,wound.getTicksBeforeRun());
+                ticks=Math.max(ticks,next+(wound.remaining-1)*PULSE_TICKS);
+            }
+            return (int)((ticks*target.getConfig().GAME_TICK+999)/1000);
+        }
     }
     private static boolean applyWound(Mob source,Mob target,int severity,boolean escalating,CombatStyle style) {
         synchronized(target) {
@@ -104,7 +122,14 @@ public final class Bleed {
         synchronized(target) {
             Wounds wounds=target.getAttribute(KEY,null);
             target.removeAttribute(KEY);
-            if(wounds!=null)for(Wound wound:wounds.bySource.values())wound.stop();
+            if(wounds==null)return;
+            boolean hadBite=false;
+            for(Wound wound:wounds.bySource.values()) {
+                hadBite |= com.openrsc.server.content.monsterslayer.StirgeCombat.isStirge(wound.sourceSession);
+                wound.stop();
+            }
+            if(hadBite && target instanceof Player && ((Player)target).loggedIn())
+                ActionSender.sendActivePotionEffects((Player)target);
         }
     }
 
@@ -131,6 +156,10 @@ public final class Bleed {
             Wounds wounds=target.getAttribute(KEY,null);
             if(wounds!=null&&wounds.bySource.get(sourceId)==this) {
                 wounds.bySource.remove(sourceId);
+                if(target instanceof Player && ((Player)target).loggedIn()
+                    && com.openrsc.server.content.monsterslayer.StirgeCombat.isStirge(sourceSession)
+                    && !com.openrsc.server.content.monsterslayer.StirgeCombat.protectedByBugOff((Player)target))
+                    ActionSender.sendActivePotionEffects((Player)target);
                 if(wounds.bySource.isEmpty())target.removeAttribute(KEY);
             }
         }

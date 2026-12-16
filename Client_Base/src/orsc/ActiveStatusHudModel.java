@@ -200,7 +200,42 @@ public final class ActiveStatusHudModel {
       return identityKind == 0 && stableIdentity == 385;
     }
 
+    public boolean isCombatHazard() {
+      return identityKind == 2 || (identityKind == 0 && (stableIdentity == 3466 || stableIdentity == 3330));
+    }
+
+    public List<String> getSlayerHoverLines() {
+      String title = getSlayerHoverText();
+      if (title == null) return null;
+      String detail = null;
+      if (identityKind == 2) {
+        switch (stableIdentity) {
+          case 1: detail = "You can't attack. Drink Slime Solvent to clear the spit."; break;
+          case 2: detail = "Freezes your legs briefly and blocks attacks. Apply Eye Drops."; break;
+          case 3: detail = "You can't move, attack or use items. Drink Slime Solvent before fighting."; break;
+          case 4: case 5: case 6:
+            detail = "Delays attacks by " + (stableIdentity - 3) + (stableIdentity == 4 ? " tick." : " ticks.")
+                + " Thawing potions reduce Slow."; break;
+          case 8: detail = "Delays attacks by five ticks and dispels thawing potions. Drink hot cocoa."; break;
+        }
+      } else {
+        switch (stableIdentity) {
+          case 3330: detail = "Lightning is about to strike. Use a Static discharge wipe to clear all marks."; break;
+          case 3466: detail = "You bleed and heal the attacking stirges. Spray Bug Off to clear all bites."; break;
+          case 3462: detail = "Prevents Stirge Bites."; break;
+          case 3478: detail = "Prevents Fiend's Chill. Ordinary Slow is unaffected."; break;
+          case 3318: detail = "Protects against Slimy Spit and Sticky Flesh."; break;
+          case 3321: detail = "Prevents Stony Glare."; break;
+          case 3324: detail = "Blocks Banshee Wail."; break;
+          case 3327: detail = "Prevents Feeding Frenzy."; break;
+        }
+      }
+      return detail == null ? Collections.singletonList(title) : java.util.Arrays.asList(title, detail);
+    }
+
     public String getSlayerHoverText() {
+      if (identityKind == 0 && stableIdentity == 3466) return "Stirge Bite";
+      if (identityKind == 0 && stableIdentity == 3462) return "Bug Off";
       if (identityKind == 2 && stableIdentity == 8) return "Fiend's Chill";
       if (identityKind == 0 && stableIdentity == 3478) return "Hot Cocoa";
       if (identityKind == 2 && stableIdentity == 4) return "Slow 1";

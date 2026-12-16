@@ -29,6 +29,11 @@ public final class IceFiendRewardsFixture {
 			ArrayList<ActiveStatusEntry> statuses = new ArrayList<>();
 			Slow.appendStatus(p, statuses);
 			check(statuses.get(0).getRemainingSeconds() == 30, "timer");
+			check(statuses.get(0).getIconItemId() == 3477 && statuses.get(0).getStableIdentity() == 8, "talon icon for chill");
+			for (int i=0; i<35; i++) statuses.add(ActiveStatusEntry.item("extra:"+i, 100+i, 60));
+			check(com.openrsc.server.content.status.ActiveStatusInventory.select(statuses).getVisible().get(0).getStableIdentity()==8,
+				"hazard remains visible during overflow");
+			statuses.clear();
 			h.clock().advanceMillis(29000);
 			AttackState.commitAttack(p, n);
 			h.clock().advanceMillis(29999);

@@ -43,6 +43,11 @@ public final class StirgeCombat {
     }
     public static void appendStatuses(Player player,List<ActiveStatusEntry> statuses) {
         long remaining=protectionRemaining(player);
-        if(remaining>0)statuses.add(ActiveStatusEntry.item("slayer:bug_off",BUG_OFF,(int)((remaining+999)/1000)));
+        if(remaining>0) {
+            statuses.add(ActiveStatusEntry.item("slayer:bug_off",BUG_OFF,(int)((remaining+999)/1000)));
+            return;
+        }
+        int seconds=Bleed.stirgeSeconds(player);
+        if(seconds>0)statuses.add(ActiveStatusEntry.item("slayer:stirge_bite",SANGUINARY_GLAND,seconds));
     }
 }

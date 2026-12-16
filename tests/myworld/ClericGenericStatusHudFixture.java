@@ -272,11 +272,23 @@ public final class ClericGenericStatusHudFixture {
         "client decremented authoritative counter");
 
     ActiveStatusHudModel frost = new ActiveStatusHudModel();
-    byte[] cocoaPacket = packet(new int[][] {{33, 30}, {3478, 600}}, 0,
+    byte[] cocoaPacket = packet(new int[][] {{3477, 30}, {3478, 600}}, 0,
         new int[][] {{2, 8, 0, 0, 0}, {0, 3478, 0, 0, 0}});
     frost.replace(ActiveStatusPacketDecoder.decode(cocoaPacket), catalog(), 1000L);
     check("Fiend's Chill".equals(frost.snapshot(1000L).getRows().get(0).getSlayerHoverText())
         && "Hot Cocoa".equals(frost.snapshot(1000L).getRows().get(1).getSlayerHoverText()), "chill and cocoa HUD");
+    ActiveStatusHudModel.Row chill = frost.snapshot(1000L).getRows().get(0);
+    check(chill.isCombatHazard() && chill.getIconItemId() == 3477
+        && chill.getSlayerHoverLines().get(1).contains("hot cocoa"), "chill icon and remedy");
+    byte[] bites = packet(new int[][] {{3466, 4}, {3330, 2}, {3324, 600}, {3327, 600}}, 0,
+        new int[][] {{0,3466,0,0,0}, {0,3330,0,0,0}, {0,3324,0,0,0}, {0,3327,0,0,0}});
+    frost.replace(ActiveStatusPacketDecoder.decode(bites), catalog(), 1000L);
+    List<ActiveStatusHudModel.Row> alerts = frost.snapshot(1000L).getRows();
+    check(alerts.get(0).isCombatHazard() && alerts.get(0).getSlayerHoverLines().get(1).contains("Bug Off")
+        && alerts.get(1).isCombatHazard() && alerts.get(1).getSlayerHoverLines().get(1).contains("wipe"), "bite and charge");
+    check(!alerts.get(2).isCombatHazard() && alerts.get(2).getSlayerHoverLines().get(1).contains("Banshee Wail")
+        && alerts.get(3).getSlayerHoverLines().get(1).contains("Feeding Frenzy"), "instant hits only show protection");
+    check(frost.snapshot(5000L).getRows().size()==2, "expired hazards disappear");
     byte[] legacyNoOverflow = packet(prefix, -1, null);
     ActiveStatusHudModel slowModel = new ActiveStatusHudModel();
     byte[] slowPacket =
