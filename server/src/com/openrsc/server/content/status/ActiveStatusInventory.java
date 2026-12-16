@@ -16,6 +16,13 @@ public final class ActiveStatusInventory {
 	public static final int MAX_VISIBLE = 32;
 
 	private static final List<String> AUTHORED_ORDER = Collections.unmodifiableList(Arrays.asList(
+        // Keep active hazards visible even when buffs overflow the HUD.
+        "slayer:static_charge",
+        "slayer:stirge_bite",
+        "slayer:slimy_spit",
+        "slayer:stony_glare",
+        "slayer:abyssal_flesh",
+        "combat:slow",
         "cleric:saradomin_blessing",
         "cleric:guthix_blessing",
         "cleric:zamorak_blessing",
@@ -33,7 +40,6 @@ public final class ActiveStatusInventory {
 		"potion:poison_protection",
 		"potion:antidote_cleanse",
 		"potion:thawing",
-		"slayer:slimy_spit",
 		"slayer:slime_solvent",
 		"potion:ranged_resistance",
 		"potion:regeneration",

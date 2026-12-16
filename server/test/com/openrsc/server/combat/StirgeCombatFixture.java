@@ -48,7 +48,13 @@ public final class StirgeCombatFixture {
             check(damage>=5&&damage<=7,"severity three shared pulse range");
             check(a.getLevel(Skill.HITS.id())-health==damage,"lifesteal equals actual bleed damage");
             StirgeCombat.primaryHit(b,p,1,false);check(Bleed.activeWounds(p)==2&&Bleed.severity(b,p)==1,"separate Stirges own separate wounds");
+            java.util.List<com.openrsc.server.content.status.ActiveStatusEntry> hud=new java.util.ArrayList<>();
+            StirgeCombat.appendStatuses(p,hud);
+            check(hud.size()==1 && hud.get(0).getIconItemId()==3466
+                && hud.get(0).getRemainingSeconds()==(9*p.getConfig().GAME_TICK+999)/1000,"one timer uses latest bite");
             StirgeCombat.applyBugOff(p);check(Bleed.activeWounds(p)==0,"spray clears existing Stirge wounds");
+            hud.clear();StirgeCombat.appendStatuses(p,hud);
+            check(hud.size()==1 && hud.get(0).getIconItemId()==3462,"Bug Off replaces bite");
             victim=p.getLevel(Skill.HITS.id());health=a.getLevel(Skill.HITS.id());ticks(h,9);
             check(p.getLevel(Skill.HITS.id())==victim&&a.getLevel(Skill.HITS.id())==health,"no stale pulse or heal after protection");
             StirgeCombat.primaryHit(a,p,9,false);check(Bleed.activeWounds(p)==0,"protection prevents wound application");
@@ -56,6 +62,11 @@ public final class StirgeCombatFixture {
             StirgeCombat.primaryHit(a,p,1,false);check(Bleed.severity(a,p)==1,"new wound starts at severity one after expiry");
             a.advanceCombatLifecycle();victim=p.getLevel(Skill.HITS.id());ticks(h,3);
             check(Bleed.activeWounds(p)==0&&p.getLevel(Skill.HITS.id())==victim,"source respawn/lifecycle cannot keep draining");
+            check(Bleed.stirgeSeconds(p)==0,"invalid source clears timer");
+            StirgeCombat.primaryHit(b,p,1,false);ticks(h,2);
+            StirgeCombat.primaryHit(b,p,1,false);
+            check(Bleed.stirgeSeconds(p)==(7*p.getConfig().GAME_TICK+999)/1000,"refresh keeps next pulse");
+            ticks(h,7);check(Bleed.stirgeSeconds(p)==0,"final pulse clears timer");
             Player realVictim=player(h);Npc attacker=h.npc(882,451,450);attacker.getSkills().setLevel(Skill.HITS.id(),10);
             boolean opened=false;
             for(int attempt=0;attempt<40&&!opened;attempt++) {
