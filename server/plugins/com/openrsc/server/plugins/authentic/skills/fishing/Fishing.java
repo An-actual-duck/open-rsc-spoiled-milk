@@ -79,6 +79,7 @@ public class Fishing implements OpLocTrigger, UseLocTrigger {
 	private static final FishEntry[] RIVER_SEA_FISH = {TROUT, PIKE, SALMON, TUNA, LOBSTER, SWORDFISH};
 	private static final FishEntry[] LAVA_FISH = {LAVA_EEL};
 
+	private static final FishingLocation DOCK_SHRIMP = new FishingLocation(109, 925, 109, 925, new FishEntry[]{SHRIMP});
 	private static final FishingLocation[] MYWORLD_FISHING_LOCATIONS = {
 		new FishingLocation(489, 25, 500, 38, RIVER_FISH),
 		new FishingLocation(254, 290, 259, 294, SMALL_NET_FISH),
@@ -318,7 +319,7 @@ public class Fishing implements OpLocTrigger, UseLocTrigger {
 
 		FishEntry caught = rollMyWorldFish(player, eligibleFish, rodTier);
 		Item fish = new Item(caught.itemId);
-		boolean rareRewardAwarded = maybeAwardMyWorldFishingSpecialReward(player, rodTier);
+		boolean rareRewardAwarded = location != DOCK_SHRIMP && maybeAwardMyWorldFishingSpecialReward(player, rodTier);
 		if (!rareRewardAwarded) {
 			sendCatchMessage(player, fish);
 			awardFishingCatch(player, object, fish, true);
@@ -581,6 +582,7 @@ public class Fishing implements OpLocTrigger, UseLocTrigger {
 	}
 
 	private FishingLocation getMyWorldFishingLocation(GameObject object) {
+		if (com.openrsc.server.content.SemiTutorialIsland.FISHING_SPOT.equals(object.getWorldLocation())) return DOCK_SHRIMP;
 		for (FishingLocation location : MYWORLD_FISHING_LOCATIONS) {
 			if (location.contains(object.getX(), object.getY())) {
 				return location;

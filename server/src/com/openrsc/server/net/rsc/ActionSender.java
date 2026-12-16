@@ -4,7 +4,6 @@ import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.content.OnlinePlayerList;
 import com.openrsc.server.Server;
 import com.openrsc.server.constants.ItemId;
-import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.content.clan.Clan;
 import com.openrsc.server.content.clan.ClanManager;
 import com.openrsc.server.content.clan.ClanPlayer;
@@ -2519,73 +2518,14 @@ public class ActionSender {
 		tryFinalizeAndSendPacket(OpcodeOut.SEND_INPUT_BOX, struct, player);
 	}
 
-	private static boolean shouldUseMyWorldStarterLoadout(Player player, boolean playerInTutorialLanding) {
-		return player.getConfig().WANT_MYWORLD
-			&& player.getConfig().ARRIVE_LUMBRIDGE
-			&& !playerInTutorialLanding && !SemiTutorialIsland.hasStarted(player);
-	}
-
-	private static boolean addMissingMyWorldStarterBankItem(Player player, int itemId, int targetAmount) {
-		final int currentAmount = player.getBank().countId(itemId);
-		if (currentAmount < targetAmount) {
-			return player.getBank().add(new Item(itemId, targetAmount - currentAmount), false);
-		}
-		return true;
-	}
-
-	private static void addMyWorldStarterLoadout(Player player, boolean includeInventoryItems) {
-		if (includeInventoryItems) {
-			player.getCarriedItems().getInventory().add(new Item(ItemId.TIN_SHORT_SWORD.id()), false);
-			player.getCarriedItems().getInventory().add(new Item(ItemId.TIN_SQUARE_SHIELD.id()), false);
-		}
-
-		final Item[] bankItems = {
-			new Item(ItemId.TIN_AXE.id()),
-			new Item(ItemId.TIN_PICKAXE.id()),
-			new Item(ItemId.SHEARS.id()),
-			new Item(ItemId.FISHING_ROD.id()),
-			new Item(ItemId.SHORTBOW.id()),
-			new Item(ItemId.STAFF.id()),
-			new Item(ItemId.AIR_RUNE.id(), 100),
-			new Item(ItemId.WATER_RUNE.id(), 100),
-			new Item(ItemId.EARTH_RUNE.id(), 100),
-			new Item(ItemId.FIRE_RUNE.id(), 100),
-			new Item(ItemId.MIND_RUNE.id(), 100),
-			new Item(ItemId.LIFE_RUNE.id(), 100),
-			new Item(ItemId.TIN_ARROWS.id(), 100),
-			new Item(ItemId.TINDERBOX.id()),
-			new Item(ItemId.HAMMER.id()),
-			new Item(ItemId.CHISEL.id()),
-			new Item(ItemId.KNIFE.id()),
-			new Item(ItemId.NEEDLE.id()),
-			new Item(ItemId.THREAD.id(), 100),
-			new Item(ItemId.RING_MOULD.id()),
-			new Item(ItemId.NECKLACE_MOULD.id()),
-			new Item(MyWorldItemId.BANGLE_MOULD),
-			new Item(ItemId.HOLY_SYMBOL_MOULD.id()),
-			new Item(ItemId.CAKE_TIN.id()),
-			new Item(ItemId.PIE_DISH.id()),
-			new Item(ItemId.BOLT_MOULD.id()),
-			new Item(ItemId.DART_MOULD.id()),
-			new Item(ItemId.THROWING_KNIFE_MOULD.id()),
-			new Item(ItemId.ARROWHEAD_MOULD.id()),
-			new Item(ItemId.SHURIKEN_MOULD.id()),
-			new Item(ItemId.COINS.id(), 500),
-		};
-
-		boolean addedAllBankItems = true;
-		for (Item item : bankItems) {
-			addedAllBankItems &= addMissingMyWorldStarterBankItem(player, item.getCatalogId(), item.getAmount());
-		}
-		if (addedAllBankItems) {
-			player.getCache().store(MYWORLD_STARTER_BANK_CACHE_KEY, true);
-		}
-	}
-
-	private static void ensureMyWorldStarterLoadout(Player player, boolean playerInTutorialLanding, boolean includeInventoryItems) {
-		if (shouldUseMyWorldStarterLoadout(player, playerInTutorialLanding)
-			&& !player.getCache().hasKey(MYWORLD_STARTER_BANK_CACHE_KEY)) {
-			addMyWorldStarterLoadout(player, includeInventoryItems);
+	/** New characters only. Leaving the island or logging in again never refills coins. */
+	static void giveMyWorldStarterCoins(Player player) {
+		if (!player.getConfig().WANT_MYWORLD || player.getLastLogin() != 0L) return;
+		synchronized (player.getEconomicStateLock()) {
+			if (player.getCache().hasKey(MYWORLD_STARTER_BANK_CACHE_KEY)) return;
+			if (player.getBank().add(new Item(ItemId.COINS.id(), 500), false)) {
+				player.getCache().store(MYWORLD_STARTER_BANK_CACHE_KEY, true);
+			}
 		}
 	}
 
@@ -2615,7 +2555,6 @@ public class ActionSender {
 				sendPlayerOnBlackHole(player);
 				sendUnlockedAppearances(player);
 
-				final boolean playerInTutorialLanding = player.getLocation().inTutorialLanding();
 				final boolean firstLogin = player.getLastLogin() == 0L;
 				final boolean pendingTutorialAppearance = player.isChangingAppearance()
 					|| player.getCache().hasKey("tutorial_appearance");
@@ -2627,8 +2566,8 @@ public class ActionSender {
 				}
 
 				if (firstLogin) {
-					if (shouldUseMyWorldStarterLoadout(player, playerInTutorialLanding)) {
-						addMyWorldStarterLoadout(player, true);
+					if (player.getConfig().WANT_MYWORLD) {
+						giveMyWorldStarterCoins(player);
 					} else if (!player.getConfig().USES_CLASSES && !SemiTutorialIsland.hasStarted(player)) {
 						if (player.getConfig().WANT_OPENPK_POINTS) {
 							for (Item item : player.getWorld().getServer().getConstants().OPENPK_STARTER_ITEMS) {
@@ -2644,7 +2583,6 @@ public class ActionSender {
 					//Block PK chat by default.
 					player.getCache().set("setting_block_global", 3);
 				}
-				ensureMyWorldStarterLoadout(player, playerInTutorialLanding, false);
 
                 sendInventory(player);
                 player.checkEquipment();
@@ -2675,7 +2613,7 @@ public class ActionSender {
 
 				if (firstLogin && SemiTutorialIsland.active(player)) {
 					sendBox(player, "@yel@Welcome to Spoiled Milk.% %@whi@Follow the dock to meet the Island Curator.", true);
-				} else if (playerInTutorialLanding) {
+				} else if (player.getLocation().inTutorialLanding()) {
 					sendBox(player, "@gre@Welcome to the " + player.getConfig().SERVER_NAME + " tutorial.% %Most actions are performed with the mouse. To walk around left click on the ground where you want to walk. To interact with something, first move your mouse pointer over it. Then left click or right click to perform different actions% %Try left clicking on one of the guides to talk to her. She will tell you more about how to play", true);
 				}
 

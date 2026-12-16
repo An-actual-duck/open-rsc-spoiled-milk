@@ -16518,6 +16518,18 @@
       "name": "Mage Tutor",
       "policy": "noncombat_compatibility",
       "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 897,
+      "name": "Fishing Tutor",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 898,
+      "name": "Harvesting Tutor",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
     }
   ]
 }

@@ -264,6 +264,7 @@ public final class EntityHandler {
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/FrostSpecterNpcDefs.json");
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/MysticBlueDragonNpcDefs.json");
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/MageTutorNpcDefs.json");
+			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/GatheringTutorNpcDefs.json");
 		}
 		//loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/NpcDefsExpansion.json");
 		patchNpcs();

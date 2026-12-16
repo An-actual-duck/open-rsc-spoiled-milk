@@ -59,64 +59,25 @@ def main() -> None:
         fail("LoginPacketHandler tutorial-island fallback changed; review Tutorial Island repurpose assumptions")
 
     action_sender_text = ACTION_SENDER.read_text(encoding="utf-8")
+    if "SemiTutorialIsland.placeFirstLogin(loadedPlayer, firstTimeLocation)" not in login_text:
+        fail("New players must use the island when available")
     for required in (
-        "sendMyWorldFirstLoginIntro",
-        "There is no Tutorial Island here",
-        "Check your bank for your starting tools, runes, arrows, and coins.",
-        "open the stats menu and click a skill",
-        "github.com/An-actual-duck/open-rsc-spoiled-milk",
+        "Welcome to RuneScape Spoiled Milk Edition",
+        "www.rscspoiledmilk.com",
+        "open Stats on the toolbar",
         'MYWORLD_STARTER_BANK_CACHE_KEY = "myworld_starter_bank_v1"',
-        "shouldUseMyWorldStarterLoadout",
-        "ensureMyWorldStarterLoadout",
-        "addMissingMyWorldStarterBankItem",
-        "addMyWorldStarterLoadout",
-        "ItemId.TIN_SHORT_SWORD.id()",
-        "ItemId.TIN_SQUARE_SHIELD.id()",
-        "ItemId.TIN_AXE.id()",
-        "ItemId.TIN_PICKAXE.id()",
-        "ItemId.SHORTBOW.id()",
-        "ItemId.STAFF.id()",
-        "ItemId.AIR_RUNE.id(), 100",
-        "ItemId.WATER_RUNE.id(), 100",
-        "ItemId.EARTH_RUNE.id(), 100",
-        "ItemId.FIRE_RUNE.id(), 100",
-        "ItemId.MIND_RUNE.id(), 100",
-        "ItemId.LIFE_RUNE.id(), 100",
-        "ItemId.TIN_ARROWS.id(), 100",
-        "ItemId.TINDERBOX.id()",
-        "ItemId.HAMMER.id()",
-        "ItemId.CHISEL.id()",
-        "ItemId.KNIFE.id()",
-        "ItemId.RING_MOULD.id()",
-        "ItemId.NECKLACE_MOULD.id()",
-        "MyWorldItemId.BANGLE_MOULD",
-        "ItemId.HOLY_SYMBOL_MOULD.id()",
-        "ItemId.BOLT_MOULD.id()",
-        "ItemId.DART_MOULD.id()",
-        "ItemId.THROWING_KNIFE_MOULD.id()",
-        "ItemId.ARROWHEAD_MOULD.id()",
-        "ItemId.SHURIKEN_MOULD.id()",
-        "ItemId.COINS.id(), 500",
-        "player.getBank().countId(itemId)",
+        "giveMyWorldStarterCoins(player);",
+        "player.getLastLogin() != 0L",
+        "player.getCache().hasKey(MYWORLD_STARTER_BANK_CACHE_KEY)",
         "player.getCache().store(MYWORLD_STARTER_BANK_CACHE_KEY, true)",
-        "player.getConfig().WANT_MYWORLD",
-        "player.getConfig().ARRIVE_LUMBRIDGE",
-        "!playerInTutorialLanding",
+        "player.getBank().add(new Item(ItemId.COINS.id(), 500), false)",
+        "else if (!player.getConfig().USES_CLASSES && !SemiTutorialIsland.hasStarted(player))",
     ):
         if required not in action_sender_text:
-            fail(f"MyWorld first-login intro missing guard or copy: {required}")
-
-    if "else if (!player.getConfig().USES_CLASSES)" not in action_sender_text:
-        fail("MyWorld starter loadout should bypass the default configured starter items")
-
-    for removed in (
-        "ItemId.NET.id()",
-        "ItemId.FLY_FISHING_ROD.id()",
-        "ItemId.LOBSTER_POT.id()",
-        "ItemId.HARPOON.id()",
-    ):
-        if removed in action_sender_text:
-            fail(f"MyWorld starter bank should only include the standard fishing rod, not {removed}")
+            fail(f"Missing first-login safeguard or welcome text: {required}")
+    grant = action_sender_text.split("static void giveMyWorldStarterCoins(", 1)[1].split("static void sendLogin(", 1)[0]
+    if grant.count("new Item(") != 1 or "getInventory()" in grant or "addMyWorldStarterLoadout" in action_sender_text:
+        fail("The starting grant must be coins only")
 
     print("PASS: MyWorld first-login spawn policy validated")
 
