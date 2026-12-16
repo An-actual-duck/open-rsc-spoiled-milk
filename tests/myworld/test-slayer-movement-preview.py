@@ -11,6 +11,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'dev/myworld/assets/runtime/sprites/npcs/slayer-monsters'
 JAR = ROOT / 'Client_Base/Open_RSC_Client.jar'
+boss = json.loads((ROOT / 'server/conf/server/defs/MysticBlueDragonNpcDefs.json').read_text())['npcs'][0]
+assert (boss['id'], boss['camera1'], boss['camera2']) == (895, 1187, 855)
 manifest = json.loads((ASSETS / 'provenance.json').read_text())['entries']
 defs = json.loads((ROOT / 'server/conf/server/defs/SlayerMovementPreviewNpcDefs.json').read_text())['npcs']
 assert [d['id'] for d in defs] == list(range(863, 871))

@@ -13254,6 +13254,9 @@ public final class mudclient implements Runnable {
 			}
 			boolean hideSummonDuringArrival = shouldHideSummonDuringArrival(npc);
 			if (!hideSummonDuringArrival) {
+            NpcAtmosphere atmosphere = NpcAtmosphere.forNpc(preview);
+            if (atmosphere != null)
+                atmosphere.behind(getSurface(), npc.serverIndex, attackTime, x, y, width1, height);
             int[] wieldAnimations = null;
             boolean reuseBodyPreparation = this.getSurface().isGpuOwnedSceneSpriteCaptureActive()
                 && BROWSER_NPC_LAYER_PREPARATION
@@ -13283,6 +13286,8 @@ public final class mudclient implements Runnable {
                 drawNpcAnimationLayer(def, def.getSprite(var16), var14, var13, var12,
                     x, y, width1, height, topPixelSkew, npcColourTransform, 1);
             }
+            if (atmosphere != null)
+                atmosphere.inFront(getSurface(), npc.serverIndex, attackTime, x, y, width1, height);
             }
 
 			if (below) return;
