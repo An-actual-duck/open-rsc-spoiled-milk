@@ -76,20 +76,20 @@ public final class SlayerMovementPreviewFixture {
 			require(spin[i].getWidth() == spin[0].getWidth(), "rotation canvas stable");
 			for (int pixel : spin[i].getPixels()) require(pixel == 0 || pixel == 0x888888 || pixel == 0xabcdef, "rotation preserves palette and transparency");
 		}
-		require("Slimy frog spit begone!".equals(EntityHandler.getItemDef(3318).getDescription()),
+		require("Protects against Slimy Spit and Sticky Flesh.".equals(EntityHandler.getItemDef(3318).getDescription()),
 			"Slime Solvent client examine matches approved flavor text");
 		for (int dose = 3; dose >= 1; dose--) {
 			require(("Static discharge wipe (" + dose + ")").equals(EntityHandler.getItemDef(3333-dose).getName()), "wipe uses");
 			require(java.util.Arrays.asList(EntityHandler.getItemDef(3333-dose).getCommand()).contains("Wipe"), "wipe action");
 			require(("Dog Treats (" + dose + ")").equals(EntityHandler.getItemDef(3330 - dose).getName()), "treat uses");
-			require("Something for your dog to chew on for awhile besides you".equals(EntityHandler.getItemDef(3330 - dose).getDescription()), "treat examine");
+			require("Prevents Feeding Frenzy for 10 minutes.".equals(EntityHandler.getItemDef(3330 - dose).getDescription()), "treat examine");
 			require(java.util.Arrays.asList(EntityHandler.getItemDef(3330 - dose).getCommand()).contains("Scatter"), "treat action");
 			require(("Wax earplugs (" + dose + ")").equals(EntityHandler.getItemDef(3327 - dose).getName()), "wax uses");
-			require("Desolve after 10 minutes".equals(EntityHandler.getItemDef(3327 - dose).getDescription()), "wax flavor text");
+			require("Blocks Banshee Wail for 10 minutes.".equals(EntityHandler.getItemDef(3327 - dose).getDescription()), "wax flavor text");
 			require(("Eye Drops (" + dose + ")").equals(EntityHandler.getItemDef(3324 - dose).getName()), "eye drop dose labels");
 			require(("Slime Solvent (" + dose + ")").equals(EntityHandler.getItemDef(3321 - dose).getName()),
 				"solvent dose labels");
-			require("Slimy frog spit begone!".equals(EntityHandler.getItemDef(3321 - dose).getDescription()),
+			require("Protects against Slimy Spit and Sticky Flesh.".equals(EntityHandler.getItemDef(3321 - dose).getDescription()),
 				"partial solvent examine");
 		}
 		ClientExternalAssetLoader loader = new ClientExternalAssetLoader(Paths.get(args[0]), SlayerMovementPreviewFixture.class);

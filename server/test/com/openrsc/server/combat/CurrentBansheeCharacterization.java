@@ -128,7 +128,7 @@ public final class CurrentBansheeCharacterization {
 		long id = p.getCarriedItems().getInventory().get(0).getItemId();
 		for (int next : new int[]{3325, 3326, ItemId.EMPTY_VIAL.id()}) {
 			Item current = p.getCarriedItems().getInventory().get(0);
-			check("Desolve after 10 minutes".equals(current.getDef(h.world()).getDescription()), "exact examine");
+			check("Blocks Banshee Wail for 10 minutes.".equals(current.getDef(h.world()).getDescription()), "exact examine");
 			java.lang.reflect.Method allowed = com.openrsc.server.net.rsc.handlers.ItemActionHandler.class
 				.getDeclaredMethod("isCombatConsumableAction", Item.class, String.class, Player.class);
 			allowed.setAccessible(true);

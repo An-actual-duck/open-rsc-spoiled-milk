@@ -47067,7 +47067,7 @@
     {
       "id": 3318,
       "name": "Slime Solvent (3)",
-      "description": "Slimy frog spit begone!",
+      "description": "Protects against Slimy Spit and Sticky Flesh.",
       "command": "Drink",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47090,7 +47090,7 @@
     {
       "id": 3319,
       "name": "Slime Solvent (2)",
-      "description": "Slimy frog spit begone!",
+      "description": "Protects against Slimy Spit and Sticky Flesh.",
       "command": "Drink",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47113,7 +47113,7 @@
     {
       "id": 3320,
       "name": "Slime Solvent (1)",
-      "description": "Slimy frog spit begone!",
+      "description": "Protects against Slimy Spit and Sticky Flesh.",
       "command": "Drink",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47136,7 +47136,7 @@
     {
       "id": 3321,
       "name": "Eye Drops (3)",
-      "description": "Keep a stony stare out of your eyes!",
+      "description": "Protects against Stony Glare for 10 minutes.",
       "command": "Apply",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47159,7 +47159,7 @@
     {
       "id": 3322,
       "name": "Eye Drops (2)",
-      "description": "Keep a stony stare out of your eyes!",
+      "description": "Protects against Stony Glare for 10 minutes.",
       "command": "Apply",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47182,7 +47182,7 @@
     {
       "id": 3323,
       "name": "Eye Drops (1)",
-      "description": "Keep a stony stare out of your eyes!",
+      "description": "Protects against Stony Glare for 10 minutes.",
       "command": "Apply",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47205,7 +47205,7 @@
     {
       "id": 3324,
       "name": "Wax earplugs (3)",
-      "description": "Desolve after 10 minutes",
+      "description": "Blocks Banshee Wail for 10 minutes.",
       "command": "Insert",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47228,7 +47228,7 @@
     {
       "id": 3325,
       "name": "Wax earplugs (2)",
-      "description": "Desolve after 10 minutes",
+      "description": "Blocks Banshee Wail for 10 minutes.",
       "command": "Insert",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47251,7 +47251,7 @@
     {
       "id": 3326,
       "name": "Wax earplugs (1)",
-      "description": "Desolve after 10 minutes",
+      "description": "Blocks Banshee Wail for 10 minutes.",
       "command": "Insert",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47274,7 +47274,7 @@
     {
       "id": 3327,
       "name": "Dog Treats (3)",
-      "description": "Something for your dog to chew on for awhile besides you",
+      "description": "Prevents Feeding Frenzy for 10 minutes.",
       "command": "Scatter",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47297,7 +47297,7 @@
     {
       "id": 3328,
       "name": "Dog Treats (2)",
-      "description": "Something for your dog to chew on for awhile besides you",
+      "description": "Prevents Feeding Frenzy for 10 minutes.",
       "command": "Scatter",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47320,7 +47320,7 @@
     {
       "id": 3329,
       "name": "Dog Treats (1)",
-      "description": "Something for your dog to chew on for awhile besides you",
+      "description": "Prevents Feeding Frenzy for 10 minutes.",
       "command": "Scatter",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47343,7 +47343,7 @@
     {
       "id": 3330,
       "name": "Static discharge wipe (3)",
-      "description": "Wipe away a dangerous static charge.",
+      "description": "Clears Static Charge before lightning strikes.",
       "command": "Wipe",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47366,7 +47366,7 @@
     {
       "id": 3331,
       "name": "Static discharge wipe (2)",
-      "description": "Wipe away a dangerous static charge.",
+      "description": "Clears Static Charge before lightning strikes.",
       "command": "Wipe",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -47389,7 +47389,7 @@
     {
       "id": 3332,
       "name": "Static discharge wipe (1)",
-      "description": "Wipe away a dangerous static charge.",
+      "description": "Clears Static Charge before lightning strikes.",
       "command": "Wipe",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -49990,7 +49990,7 @@
     {
       "id": 3462,
       "name": "Bug Off (3)",
-      "description": "Keeps pesky stirges from drinking your blood.",
+      "description": "Clears Stirge Bites and prevents them for 10 minutes.",
       "command": "Spray",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -50013,7 +50013,7 @@
     {
       "id": 3463,
       "name": "Bug Off (2)",
-      "description": "Keeps pesky stirges from drinking your blood.",
+      "description": "Clears Stirge Bites and prevents them for 10 minutes.",
       "command": "Spray",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -50036,7 +50036,7 @@
     {
       "id": 3464,
       "name": "Bug Off (1)",
-      "description": "Keeps pesky stirges from drinking your blood.",
+      "description": "Clears Stirge Bites and prevents them for 10 minutes.",
       "command": "Spray",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -50376,7 +50376,7 @@
     {
       "id": 3478,
       "name": "Cup of Hot Cocoa",
-      "description": "Removes Ice Fiend Slow and prevents it for 10 minutes.",
+      "description": "Clears Fiend's Chill and prevents it for 10 minutes. Ordinary Slow is unaffected.",
       "command": "Drink",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,

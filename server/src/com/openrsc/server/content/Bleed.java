@@ -64,7 +64,7 @@ public final class Bleed {
                 existing.remaining=PULSES;existing.style=style;
                 existing.severity=escalating?Math.min(3,existing.severity+1):Math.max(existing.severity,severity);
                 if(source instanceof Player)((Player)source).message("You reopen the wound");
-                else ((Player)target).message("The stirge deepens your wound (Bleed "+existing.severity+").");
+                else ((Player)target).message("Your Stirge Bite worsens (severity "+existing.severity+").");
                 showWound(target);
                 return true;
             }
@@ -73,7 +73,7 @@ public final class Bleed {
             if(!target.getWorld().getServer().getGameEventHandler().add(wound))return false;
             wounds.bySource.put(source.getUUID(),wound);
             if(source instanceof Player)((Player)source).message(severity==1?"You open up a minor wound":severity==2?"You open up a wound":"You open up a sizable wound");
-            else ((Player)target).message("The stirge opens a bleeding wound.");
+            else ((Player)target).message("A Stirge Bite leaves you bleeding!");
             showWound(target);
             return true;
         }

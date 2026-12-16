@@ -318,7 +318,7 @@ final class SkillGuideTopics {
 				article("Experience brews",
 					"Use a Skiller's Brew for non-combat experience or a Warrior's Brew for combat experience. Regular brews give 20% for 30 minutes. Strong brews give 40% for 60 minutes."),
 				article("Thawing potions",
-					"Thawing potions reduce Slow by one, two or three stages for 10 minutes. The Ice Fiend's chill dispels them. Drink hot cocoa for that instead."),
+					"Thawing potions reduce Slow by one, two or three stages for 10 minutes. Fiend's Chill dispels thawing potions. Hot cocoa clears and prevents Fiend's Chill for 10 minutes."),
 				article("Antidotes and stat restore",
 					"Antidotes help poison wear off for 10 minutes. The strongest active dose applies, and another dose of the same strength refreshes it. Stat restore reverses stat reductions and protects against them."));
 			if (Config.S_WANT_CUSTOM_SPRITES) {

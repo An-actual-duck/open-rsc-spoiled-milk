@@ -5704,31 +5704,31 @@ public class EntityHandler {
 		for (int dose = 3; dose >= 1; dose--) {
 			int itemId = 3321 - dose;
 			setCustomItemDefinition(itemId, new ItemDef("Slime Solvent (" + dose + ")",
-				"Slimy frog spit begone!", "Drink",
+				"Protects against Slimy Spit and Sticky Flesh.", "Drink",
 				0, -1, "external-png:slime-solvent@20x29", false, false, 0, 0, false, true, false, itemId));
 		}
 		for (int dose = 3; dose >= 1; dose--) {
 			int itemId = 3324 - dose;
 			setCustomItemDefinition(itemId, new ItemDef("Eye Drops (" + dose + ")",
-				"Keep a stony stare out of your eyes!", "Apply",
+				"Protects against Stony Glare for 10 minutes.", "Apply",
 				0, -1, "external-png:eye-drops@14x22", false, false, 0, 0, false, true, false, itemId));
 		}
 		for (int uses = 3; uses >= 1; uses--) {
 			int itemId = 3327 - uses;
 			setCustomItemDefinition(itemId, new ItemDef("Wax earplugs (" + uses + ")",
-				"Desolve after 10 minutes", "Insert",
+				"Blocks Banshee Wail for 10 minutes.", "Insert",
 				0, -1, "external-png:wax-earplugs@30x15", false, false, 0, 0, false, true, false, itemId));
 		}
 		for (int uses = 3; uses >= 1; uses--) {
 			int itemId = 3330 - uses;
 			setCustomItemDefinition(itemId, new ItemDef("Dog Treats (" + uses + ")",
-				"Something for your dog to chew on for awhile besides you", "Scatter",
+				"Prevents Feeding Frenzy for 10 minutes.", "Scatter",
 				0, -1, "external-png:dog-treats@34x28", false, false, 0, 0, false, true, false, itemId));
 		}
 		for (int uses = 3; uses >= 1; uses--) {
 			int itemId = 3333 - uses;
 			setCustomItemDefinition(itemId, new ItemDef("Static discharge wipe (" + uses + ")",
-				"Wipe away a dangerous static charge.", "Wipe",
+				"Clears Static Charge before lightning strikes.", "Wipe",
 				0, -1, "external-png:static-wipes@30x27", false, false, 0, 0, false, true, false, itemId));
 		}
 	}
@@ -7332,7 +7332,7 @@ public class EntityHandler {
     }
 
     private static void addScimitarCoatingDefinitions() {
-        for(int id=3462;id<=3464;id++)setCustomItemDefinition(id,new ItemDef("Bug Off ("+(3465-id)+")", "Keeps pesky stirges from drinking your blood.", "Spray",0,-1,"external-png:bug-off",false,false,0,0,false,true,false,id));
+        for(int id=3462;id<=3464;id++)setCustomItemDefinition(id,new ItemDef("Bug Off ("+(3465-id)+")", "Clears Stirge Bites and prevents them for 10 minutes.", "Spray",0,-1,"external-png:bug-off",false,false,0,0,false,true,false,id));
         setCustomItemDefinition(3465,new ItemDef("Empty Bug Off can","An empty can of Bug Off.","",0,-1,"external-png:bug-off",false,false,0,0,false,true,false,3465));
         setCustomItemDefinition(3466,new ItemDef("Sanguinary gland","A stirge gland whose secretions keep blood from clotting.","",100,-1,"external-png:sanguinary-gland",false,false,0,0,false,false,true,3466));
         // Dark-red vial and native dripping blade overlays.
@@ -10663,7 +10663,7 @@ public class EntityHandler {
 				"", 0, -1, "external-png:ice-fiend-hide@38x24", false, false, 0, 0, false, false, true, 3476));
 			setCustomItemDefinition(3477, new ItemDef("Fiend's Talon", "Trade five talons and 85 Elite points to Doran for an Ice Fiend's Claw.",
 				"", 0, -1, "external-png:fiend-talon@34x22", false, false, 0, 0, false, false, true, 3477));
-			setCustomItemDefinition(3478, new ItemDef("Cup of Hot Cocoa", "Removes Ice Fiend Slow and prevents it for 10 minutes.",
+			setCustomItemDefinition(3478, new ItemDef("Cup of Hot Cocoa", "Clears Fiend's Chill and prevents it for 10 minutes. Ordinary Slow is unaffected.",
 				"Drink", 0, -1, "external-png:hot-cocoa@29x29", false, false, 0, 0, false, true, false, 3478));
 			setCustomItemDefinition(3479, new ItemDef("Ice Fiend's Claw", "+8 melee power, no defense. Melee hits have a 10% chance to inflict Slow I.",
 				"", 0, -1, "external-png:ice-fiend-claw@38x28", false, true, 256, 0, false, false, true, 3479));

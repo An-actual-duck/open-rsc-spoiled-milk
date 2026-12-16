@@ -68,7 +68,7 @@ public final class GiantFrogCombat {
 		player.getCache().store(SOLVENT, now(player) + SOLVENT_MILLIS);
 		clearSpit(player);
 		AbyssalDemonCombat.clearTrap(player);
-		player.message("Slime Solvent protects you from sticky flesh and saliva for 10 minutes.");
+		player.message("Slime Solvent protects you from Sticky Flesh and Slimy Spit for 10 minutes.");
 		ActionSender.sendActivePotionEffects(player);
 	}
 	public static void drainSolvent(Player player, long millis) {

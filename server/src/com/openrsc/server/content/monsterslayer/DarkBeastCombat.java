@@ -102,7 +102,7 @@ public final class DarkBeastCombat {
 	public static int uses(int id) { return id >= WIPE_ID && id <= WIPE_ID + 2 ? WIPE_ID + 3 - id : 0; }
 	public static void wipe(Player player) {
 		marks(player).clear();
-		player.message("You wipe away the static charge.");
+		player.message("You wipe away Static Charge.");
 		ActionSender.sendActivePotionEffects(player);
 	}
 	public static void appendStatuses(Player player, List<ActiveStatusEntry> statuses) {
@@ -123,7 +123,7 @@ public final class DarkBeastCombat {
 			if (!live(player) || !npc.sharesSpatialDomain(player) || !npc.withinRange(player, RADIUS)) continue;
 			charge.players.add(player);
 			marks(player).put(charge, CombatParticipantSnapshot.capture(player));
-			player.message("The air feels tingly");
+			player.message("The air feels tingly. Use a wipe to clear Static Charge!");
 			ActionSender.sendActivePotionEffects(player);
 		}
 		npc.getWorld().getServer().getGameEventHandler().add(charge);

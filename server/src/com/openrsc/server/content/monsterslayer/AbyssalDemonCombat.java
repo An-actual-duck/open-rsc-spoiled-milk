@@ -21,7 +21,7 @@ public final class AbyssalDemonCombat {
 	public static final int NPC_ID = 870, RADIUS = 1, RECOVERY_TICKS = 4;
 	public static final long TRAP_MILLIS = 3000, SOLVENT_DRAIN_MILLIS = 5000;
 	public static final int IMMUNITY_TICKS = 2;
-  public static final String TRAP_MESSAGE = "Its sticky flesh wraps around you, you're trapped";
+  public static final String TRAP_MESSAGE = "Sticky Flesh wraps around you. You're trapped!";
 	public static final String RELEASE_MESSAGE = "You manage to break free";
 	private static final String TRAP = "abyssal_flesh_trap", STATE = "abyssal_attack_state";
 	private AbyssalDemonCombat() { }

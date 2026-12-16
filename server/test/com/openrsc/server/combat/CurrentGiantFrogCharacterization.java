@@ -43,7 +43,7 @@ final class CurrentGiantFrogCharacterization {
 			check(genericDrinkHandler.blockOpInv(drinker, 0,
 				new com.openrsc.server.model.container.Item(com.openrsc.server.constants.ItemId.BEER.id()), "Drink"),
 				"ordinary drinks retain generic handler");
-			check("Slimy frog spit begone!".equals(bottle.getDef(harness.world()).getDescription()), "solvent examine flavor");
+			check("Protects against Slimy Spit and Sticky Flesh.".equals(bottle.getDef(harness.world()).getDescription()), "solvent examine flavor");
 			java.lang.reflect.Method drink = plugin.getClass().getMethod("onOpInv", Player.class,
 				Integer.class, com.openrsc.server.model.container.Item.class, String.class);
 			drink.invoke(plugin, drinker, 0, bottle, "Drink");
