@@ -35,6 +35,7 @@ jobs:
       - name: Upload exact Ant products
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: ant-products
           if-no-files-found: error
           path: |
@@ -46,6 +47,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: javac-reports
           if-no-files-found: warn
           path: output/diagnostics/static-analysis/
@@ -83,6 +85,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: static-analysis-reports
           if-no-files-found: warn
           path: output/diagnostics/static-analysis/
