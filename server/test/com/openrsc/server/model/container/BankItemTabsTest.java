@@ -47,6 +47,14 @@ public final class BankItemTabsTest {
 		loaded.save(cache);
 		check(cache.getCacheMap().isEmpty(), "collapsed tabs clear persisted memberships");
 
+		cache.store("bank_item_tabs_v1_2", "200:1,broken:2,201:2");
+		loaded.load(cache);
+		check(loaded.tabOf(200) == 1 && loaded.tabOf(201) == 2, "missing and malformed cache records preserve valid memberships");
+		loaded.collapse(1);
+		loaded.collapse(1);
+		loaded.save(cache);
+		check(cache.getCacheMap().isEmpty(), "obsolete chunks after a missing record are cleared");
+
 		BankPinLayout.Layout layout = BankPinLayout.build(Arrays.asList(10, 20, 30),
 			Collections.singletonMap(2, 99), 30);
 		Set<Integer> collapsed = new HashSet<>(Arrays.asList(20, 99));

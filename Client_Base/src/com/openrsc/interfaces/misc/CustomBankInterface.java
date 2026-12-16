@@ -1225,10 +1225,13 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	public synchronized void receiveItemTabs(int[] memberships, int selected, boolean opening) {
+		// An older server can send saved filter tabs before the manual layout.
+		// Treat that handoff as a fresh view so a legacy query cannot hide stock.
+		boolean enteringManualTabs = memberships != null && !itemTabs.supported();
 		boolean changed = itemTabs.receive(memberships, selected, bankItems);
 		if (changed) contentsRevision++;
 		if (memberships != null && (opening || changed)) {
-			if (opening) applyBankFilters(BankFilterSettings.ALL);
+			if (opening || enteringManualTabs) applyBankFilters(BankFilterSettings.ALL);
 			bank.resetListToIndex(bankScroll, 0);
 			workspace.resetStockScroll();
 			if (opening) presetMode = false;
@@ -1591,7 +1594,7 @@ public final class CustomBankInterface extends BankInterface {
 	}
 
 	private boolean movedFromPress(int x, int y) {
-		return Math.abs(x - pressX) >= 8 || Math.abs(y - pressY) >= 8;
+		return ItemDrag.hasMoved(pressX, pressY, x, y);
 	}
 
 	public synchronized boolean endItemPress(int x, int y) {
@@ -1649,8 +1652,8 @@ public final class CustomBankInterface extends BankInterface {
 			return;
 		}
 		int target = desktopRelease.tab;
-		if (itemHeld) itemTabs.swap(tab, target);
-		else if (tab == target) itemTabs.select(tab);
+		if (tab == target) itemTabs.select(tab);
+		else if (itemHeld) itemTabs.swap(tab, target);
 		cancelItemPress();
 		mc.setMouseClick(0);
 	}
@@ -1701,10 +1704,10 @@ public final class CustomBankInterface extends BankInterface {
 			return;
 		}
 		boolean rearrange = workspaceLayout || organizeMode != 0;
+		boolean insert = workspaceLayout ? insertBankItems : organizeMode == 2;
 		if (source.bank && hoveredCarriedSlot >= 0) {
 			transferOnClick(workspaceLayout, source, item);
 		} else if (source.bank) {
-			boolean insert = workspaceLayout ? insertBankItems : organizeMode == 2;
 			if (rearrange && !filtersActive() && itemTabs.manual()) {
 				if (hoveredBankSlot < 0) {
 					itemTabs.place(source.slot, source.id, stockIndex);
@@ -1713,7 +1716,7 @@ public final class CustomBankInterface extends BankInterface {
 				}
 			}
 		} else if (hoveredCarriedSlot >= 0) {
-			if (rearrange) mc.sendInventoryReorder(source.slot, hoveredCarriedSlot, !workspaceLayout && organizeMode == 2);
+			if (rearrange) mc.sendInventoryReorder(source.slot, hoveredCarriedSlot, insert);
 		} else if (pointerOverBankStock) {
 			workspaceTransfer(source, item.getAmount(), false);
 		}

@@ -105,7 +105,12 @@ public final class BankItemGhostFixture {
 			render(surface, () -> drawInventory.invoke(client, -15252, false));
 			check(!hasGhost(surface, client), "backpack release clears ghost");
 			checkManualBankTabs(client, bank, surface);
-			if (preview) checkNativeDrag(allocator, client, bank);
+			if (preview) {
+				checkNativeDrag(allocator, client, bank);
+				checkFastBackpackDrag(allocator, client, drawInventory);
+				checkBankTabRetry(allocator, client, bank);
+				checkFullBankTabs(allocator, client, bank);
+			}
 		}
 		System.out.println("PASS: held item centered on the pointer in the bank and backpack in both desktop layouts");
 	}
@@ -286,6 +291,114 @@ public final class BankItemGhostFixture {
 			byte[] sent = stream.bufferBits.dataBuffer;
 			check((sent[2] & 255) == (action == 3 ? 22 : 199), "drop packet " + action);
 			if (action != 3) check(sent[3] == new int[]{2,3,44,0,39}[action], "drop operation " + action);
+		}
+	}
+
+	private static void checkFastBackpackDrag(Unsafe allocator, mudclient client, Method drawInventory) throws Exception {
+		client.setShowDialogBank(false);
+		Network_Socket stream = (Network_Socket) allocator.allocateInstance(Network_Socket.class);
+		stream.bufferBits = new RSBuffer_Bits(128);
+		client.packetHandler.setClientStream(stream);
+		field(mudclient.class, "inventoryDragPanelDrawn").setBoolean(client, true);
+		drawInventory.invoke(client, -15252, false);
+		ItemSlotGrid grid = (ItemSlotGrid) field(mudclient.class, "draggableInventory").get(client);
+		positionPointer(client, grid, 2);
+		check(client.beginInventoryPress(client.mouseX, client.mouseY), "fast backpack press captured");
+		field(mudclient.class, "inventoryPressedAt").setLong(client, System.nanoTime() + 1_000_000_000L);
+		positionPointer(client, grid, 5);
+		check(client.endInventoryPress(client.mouseX, client.mouseY), "fast backpack release captured");
+		method(mudclient.class, "handleInventoryDrop", int.class).invoke(client, 5);
+		byte[] sent = stream.bufferBits.dataBuffer;
+		check((sent[2] & 255) == 199 && sent[3] == 4 && sent[7] == 2 && sent[11] == 5,
+			"moving before the hold delay still sends a swap to the exact backpack cell");
+	}
+
+	private static void checkBankTabRetry(Unsafe allocator, mudclient client, CustomBankInterface bank) throws Exception {
+		Network_Socket stream = (Network_Socket) allocator.allocateInstance(Network_Socket.class);
+		stream.bufferBits = new RSBuffer_Bits(128);
+		client.packetHandler.setClientStream(stream);
+		client.setShowDialogBank(false);
+		field(mudclient.class, "bankItemTabsRequested").setBoolean(client, true);
+		// A relogin can receive a bank snapshot with stock and no manual-tab metadata.
+		int[] stockOnly = {0, 2, 1, 244, 0, 1, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 1, 0};
+		applyInventoryPacket(client.packetHandler, "showBank", stockOnly);
+		byte[] sent = stream.bufferBits.dataBuffer;
+		check((sent[2] & 255) == 199 && sent[3] == 37, "bank open retries tab registration after an incomplete login handshake");
+		int position = stream.bufferBits.packetEnd;
+		applyInventoryPacket(client.packetHandler, "showBank", stockOnly);
+		check(stream.bufferBits.packetEnd == position, "a second stock-only refresh does not repeat registration");
+		bank.receiveFilterTabs(new String[]{"1|0|0|missing"}, true);
+		int[] withTabs = Arrays.copyOf(stockOnly, stockOnly.length + 4);
+		withTabs[stockOnly.length + 2] = 1;
+		withTabs[stockOnly.length + 3] = 2;
+		applyInventoryPacket(client.packetHandler, "showBank", withTabs);
+		Object strip = field(CustomBankInterface.class, "itemTabs").get(bank);
+		check(field(strip.getClass(), "count").getInt(strip) == 2, "the refreshed bank restores both custom tabs");
+		bank.onRender();
+		check(bank.bank.getControlText(bank.bankSearch).isEmpty(), "legacy filters must not hide stock after restoring tabs");
+	}
+
+	private static void checkFullBankTabs(Unsafe allocator, mudclient client, CustomBankInterface bank) throws Exception {
+		// Full tab strip and a gap in the middle. All stock must be available without searching.
+		int size = 119;
+		client.setShowDialogBank(false);
+		for (int selected = 0; selected <= 9; selected++) {
+			RSBuffer_Bits data = new RSBuffer_Bits(2048);
+			data.putShort(size);
+			data.putShort(500);
+			for (int i = 0; i < size; i++) {
+				data.putShort(1 + i % 3);
+				data.putInt(1);
+				data.putByte(0);
+			}
+			data.putByte(0);
+			data.putByte(selected);
+			for (int i = 0; i < size; i++) data.putByte(i % 10);
+			for (int t = 0; t < 10; t++) data.putByte(0);
+			for (int t = 0; t < 10; t++) {
+				data.putShort(t == 5 ? 1 : 0);
+				if (t == 5) data.putByte(17);
+			}
+			data.putShort(0);
+			int length = data.packetEnd;
+			data.packetEnd = 0;
+			field(PacketHandler.class, "packetsIncoming").set(client.packetHandler, data);
+			method(PacketHandler.class, "showBank", int.class).invoke(client.packetHandler, length);
+			client.setMouseClick(0);
+			bank.onRender();
+			java.util.List<?> visible = (java.util.List<?>) field(CustomBankInterface.class, "visibleStock").get(bank);
+			java.util.BitSet seen = new java.util.BitSet();
+			for (Object item : visible) {
+				if (item != null) seen.set(field(item.getClass(), "bankID").getInt(item));
+			}
+			for (int i = 0; i < size; i++) check(seen.get(i) == (selected == 0 || i % 10 == selected),
+				"stock without search, tab " + selected + " slot " + i);
+			if (selected > 0) {
+				Network_Socket withdrawal = (Network_Socket) allocator.allocateInstance(Network_Socket.class);
+				withdrawal.bufferBits = new RSBuffer_Bits(128);
+				client.packetHandler.setClientStream(withdrawal);
+				ItemSlotGrid grid = (ItemSlotGrid) field(CustomBankInterface.class, "bankItemGrid").get(bank);
+				positionPointer(client, grid, selected == 5 ? 1 : 0);
+				check(bank.beginItemPress(client.mouseX, client.mouseY), "press first item");
+				check(bank.endItemPress(client.mouseX, client.mouseY), "release first item");
+				bank.onRender();
+				byte[] request = withdrawal.bufferBits.dataBuffer;
+				check(request[2] == 22 && request[4] == 1 + selected % 3 && request[11] == selected,
+					"withdraw uses physical slot from tab " + selected);
+			}
+			if (selected == 9) break;
+			Object strip = field(CustomBankInterface.class, "itemTabs").get(bank);
+			ItemSlotGrid tabs = (ItemSlotGrid) field(strip.getClass(), "hitBoxes").get(strip);
+			positionPointer(client, tabs, selected + 1);
+			Network_Socket stream = (Network_Socket) allocator.allocateInstance(Network_Socket.class);
+			stream.bufferBits = new RSBuffer_Bits(128);
+			client.packetHandler.setClientStream(stream);
+			check(bank.beginItemPress(client.mouseX, client.mouseY), "press tab");
+			if (selected % 2 == 0) field(CustomBankInterface.class, "itemPressedAt").setLong(bank, System.nanoTime() - 300000000L);
+			check(bank.endItemPress(client.mouseX, client.mouseY), "release tab");
+			bank.onRender();
+			byte[] sent = stream.bufferBits.dataBuffer;
+			check((sent[2] & 255) == 199 && sent[3] == 38 && sent[4] == selected + 1, "select tab " + (selected + 1));
 		}
 	}
 

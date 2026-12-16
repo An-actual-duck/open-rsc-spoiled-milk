@@ -524,6 +524,7 @@ public final class mudclient implements Runnable {
 	private boolean actionProgressActive = false;
 	private boolean craftingTabsRegistered;
 	private boolean inventorySlotLayoutRequested;
+	private boolean bankItemTabsRequested;
 	private boolean attackPoseRequested;
 	private boolean attackPosesEnabled;
 	private int actionProgressItemId = -1;
@@ -1227,7 +1228,8 @@ public final class mudclient implements Runnable {
 	private int draggedInventoryId;
 	private boolean draggedInventoryNoted;
 	private long inventoryPressedAt;
-	private boolean inventoryReleasedAfterHold;
+	private boolean inventoryReleasedAsDrag;
+	private int inventoryPressX, inventoryPressY;
 	private int releasedInventorySlot = -1;
 
 	private AccomplishmentsLayout accomplishmentsLayout;
@@ -14540,13 +14542,9 @@ public final class mudclient implements Runnable {
 				packetHandler.getClientStream().newPacket(199);
 				packetHandler.getClientStream().bufferBits.putByte(36);
 				packetHandler.getClientStream().finishPacket();
-				if (S_WANT_CUSTOM_BANKS) {
-					packetHandler.getClientStream().newPacket(199);
-					packetHandler.getClientStream().bufferBits.putByte(37);
-					packetHandler.getClientStream().finishPacket();
-				}
 				inventorySlotLayoutRequested = true;
 			}
+			if (S_WANT_CUSTOM_BANKS && !bankItemTabsRequested) requestBankItemTabs();
 			if (!craftingTabsRegistered && usesCraftingInterfacePreview()) {
 				packetHandler.getClientStream().newPacket(199);
 				packetHandler.getClientStream().bufferBits.putByte(28);
@@ -15530,6 +15528,8 @@ public final class mudclient implements Runnable {
 		draggedInventoryId = getInventoryItemID(slot);
 		draggedInventoryNoted = getInventoryItem(slot).getNoted();
 		inventoryPressedAt = System.nanoTime();
+		inventoryPressX = x;
+		inventoryPressY = y;
 		releasedInventorySlot = -1;
 		lastMouseAction = 0;
 		return true;
@@ -15537,7 +15537,7 @@ public final class mudclient implements Runnable {
 
 	public synchronized boolean endInventoryPress(int x, int y) {
 		if (draggedInventorySlot < 0) return false;
-		inventoryReleasedAfterHold = ItemDrag.hasHeld(inventoryPressedAt, System.nanoTime());
+		inventoryReleasedAsDrag = isInventoryDrag(x, y);
 		releasedInventorySlot = draggableInventory == null ? -1 : draggableInventory.slotAt(x, y);
 		if (releasedInventorySlot < 0) draggedInventorySlot = -1;
 		return true;
@@ -15561,7 +15561,7 @@ public final class mudclient implements Runnable {
 		if (draggedInventorySlot < 0 || releasedInventorySlot < 0) return;
 		int from = draggedInventorySlot;
 		int target = releasedInventorySlot;
-		boolean dragged = inventoryReleasedAfterHold;
+		boolean dragged = inventoryReleasedAsDrag;
 		draggedInventorySlot = releasedInventorySlot = -1;
 		if (target >= inventoryCapacity || draggedInventoryIndex(from) < 0) return;
 		if (!dragged || target == from) {
@@ -15654,7 +15654,12 @@ public final class mudclient implements Runnable {
 
 	private synchronized int updateInventoryDrag(int hovered) {
 		handleInventoryDrop(hovered);
-		return ItemDrag.hasHeld(inventoryPressedAt, System.nanoTime()) ? draggedInventoryIndex(draggedInventorySlot) : -1;
+		return isInventoryDrag(mouseX, mouseY) ? draggedInventoryIndex(draggedInventorySlot) : -1;
+	}
+
+	private boolean isInventoryDrag(int x, int y) {
+		return ItemDrag.hasHeld(inventoryPressedAt, System.nanoTime())
+			|| ItemDrag.hasMoved(inventoryPressX, inventoryPressY, x, y);
 	}
 
 	private int draggedInventoryIndex(int cell) {
@@ -29636,6 +29641,7 @@ public final class mudclient implements Runnable {
 			}
 			craftingTabsRegistered = false;
 			inventorySlotLayoutRequested = false;
+			bankItemTabsRequested = false;
 			inventoryDisplaySlots = null;
 			attackPoseRequested = false;
 			attackPosesEnabled = false;
@@ -35635,6 +35641,13 @@ public final class mudclient implements Runnable {
 				panelMessageTabs.scrollMethodList(control, x);
 			}
 		}
+	}
+
+	void requestBankItemTabs() {
+		packetHandler.getClientStream().newPacket(199);
+		packetHandler.getClientStream().bufferBits.putByte(37);
+		packetHandler.getClientStream().finishPacket();
+		bankItemTabsRequested = true;
 	}
 
 	public boolean isShowDialogBank() {

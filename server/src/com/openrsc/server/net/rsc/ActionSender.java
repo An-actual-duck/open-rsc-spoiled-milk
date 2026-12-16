@@ -2193,12 +2193,22 @@ public class ActionSender {
 	 * Show the bank window
 	 */
 	public static void showBank(Player player) {
+		// Slot IDs, tab memberships, gap masks and charges describe the same stock.
+		Bank bank = player.getBank();
+		BankStruct snapshot;
+		synchronized (bank.getItems()) {
+			snapshot = bankSnapshot(player, bank);
+		}
+		tryFinalizeAndSendPacket(OpcodeOut.SEND_BANK_OPEN, snapshot, player);
+	}
+
+	private static BankStruct bankSnapshot(Player player, Bank bank) {
 		final boolean includePins = player.isUsingCustomClient()
 			&& player.getConfig().WANT_CUSTOM_BANKS
 			&& player.getClientLimitations().supportsBankItemPinning;
 		final List<Bank.DisplaySlot> displaySlots = includePins
-			? player.getBank().getDisplaySlots() : Collections.emptyList();
-		int itemsInBank = includePins ? displaySlots.size() : player.getBank().size();
+			? bank.getDisplaySlots() : Collections.emptyList();
+		int itemsInBank = includePins ? displaySlots.size() : bank.size();
 		if (!player.isUsingCustomClient()) {
 			if ((player.getWorld().getServer().getConfig().MEMBER_WORLD && itemsInBank > 192) ||
 				(!player.getWorld().getServer().getConfig().MEMBER_WORLD && itemsInBank > 48)) {
@@ -2216,11 +2226,11 @@ public class ActionSender {
 		struct.catalogIDs = new int[itemsInBank];
 		struct.amount = new int[itemsInBank];
 		struct.includesPinMetadata = includePins;
-		if (player.getBank().supportsItemTabs()) {
-			struct.itemTabs = player.getBank().itemTabMemberships(displaySlots);
-			struct.activeItemTab = player.getBank().activeItemTab();
-			struct.tabSorts = player.getBank().tabSorts();
-			struct.tabGaps = player.getBank().tabGaps();
+		if (bank.supportsItemTabs()) {
+			struct.itemTabs = bank.itemTabMemberships(displaySlots);
+			struct.activeItemTab = bank.activeItemTab();
+			struct.tabSorts = bank.tabSorts();
+			struct.tabGaps = bank.tabGaps();
 			if (com.openrsc.server.database.ItemChargeStorage.ENABLED && struct.tabGaps != null) {
 				struct.balances = new java.util.LinkedHashMap<>();
 				for (int slot = 0; slot < displaySlots.size(); slot++) {
@@ -2241,16 +2251,14 @@ public class ActionSender {
 				struct.pinned[i] = slot.isPinned();
 			}
 		} else {
-			synchronized (player.getBank().getItems()) {
-				int i = 0;
-				for (Item item : player.getBank().getItems()) {
-					struct.catalogIDs[i] = item.getSafeItemId(player);
-					struct.amount[i] = item.getAmount();
-					i++;
-				}
+			int i = 0;
+			for (Item item : bank.getItems()) {
+				struct.catalogIDs[i] = item.getSafeItemId(player);
+				struct.amount[i] = item.getAmount();
+				i++;
 			}
 		}
-		tryFinalizeAndSendPacket(OpcodeOut.SEND_BANK_OPEN, struct, player);
+		return struct;
 	}
 
 	public static void showBankOther(Player player, List<Item> bank) {
