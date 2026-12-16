@@ -22,6 +22,8 @@ public final class SharedBurnFixture {
             n.getSkills().setTemporaryLevelAndMaxStat(3,500,500,false);
             Burn.apply(a,n,Effect.SPELL,3);
             GameTickEvent first=timer(n);
+            int flashes=0;
+            check(n.getUpdateFlags().getCombatEffects().isEmpty(),"no flame on application");
             for(int tier=3; tier>0; tier--) {
                 for(int hit=1; hit<=3; hit++) {
                     int hp=n.getLevel(3);
@@ -29,6 +31,9 @@ public final class SharedBurnFixture {
                     check(Burn.level(n)==tier && n.getLevel(3)==hp,"no early hit");
                     first.doRun();
                     check(n.getLevel(3)==hp-tier,"damage per tier");
+                    check(n.getUpdateFlags().getCombatEffects().size()==++flashes
+                        && n.getUpdateFlags().getCombatEffect().get().getEffectType()
+                        ==com.openrsc.server.model.entity.update.CombatEffect.BURN_PULSE,"one flame per pulse");
                 }
                 check(Burn.level(n)==tier-1,"three pulses per tier");
             }
