@@ -46,7 +46,14 @@ and the training rat's appearance is approved.
 | Summoning tutor | Uses Life runes to introduce summoning. Can supply runes when appropriate. |
 | Melee tutor | Requests a tin scythe and sends the player into the shared dungeon to try area-of-effect melee. |
 | Ranged tutor | Requests tin shuriken and uses the same dungeon to introduce the ranged weapon and combat. |
+| Mage Tutor | NPC 896, in Water robes at (115, 964, 0). Gives 20 Water and 20 Mind runes once for Water Ball practice. Offers repeatable questions on all eight elements. |
 | Sickly Half Dead Rat | Training enemy already placed on level `-1` in the saved map. |
+
+The server places the Mage Tutor beside the two combat tutors unless the map
+already supplies one. Ten rat tails buy 10 Air, 10 Water, 10 Earth, 10 Fire
+and 40 Mind runes once. Casting is optional. This is a separate reward from
+the Enchanting Tutor's Body runes and counts toward the Curator's exit check.
+Insufficient inventory space leaves the supplies or trade available for retry.
 
 The cave south of the Worship building contains stone rocks and a pickaxe.
 The chisel for the sigil lesson is on the table behind the Worship Tutor.

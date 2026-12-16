@@ -20,6 +20,102 @@ final class WorkshopLessons {
 
     private WorkshopLessons() {}
 
+    private static final String WATER_PRACTICE = "semi_tut_water_practice";
+    private static final int PRACTICE_CASTS = 20;
+
+    static void mageTutor(Player player, Npc npc) {
+        if (!SemiTutorialIsland.active(player)) return;
+        if (!player.getCache().hasKey(WATER_PRACTICE)) {
+            npcsay(player, npc, "See those rats down in the mine?",
+                "Wait until a few bunch up, then cast Water Ball on the middle one.",
+                "The splash will catch the rats beside it, too.");
+            if (!giveWaterRunes(player)) {
+                npcsay(player, npc, "Make room for water and mind runes, then come back.");
+                return;
+            }
+            npcsay(player, npc, "Here are enough runes for " + PRACTICE_CASTS + " casts.",
+                "Bring me 10 rat tails and I'll give you runes to try the other elements.");
+        }
+        npcsay(player, npc, "Anything you'd like to know?");
+        while (SemiTutorialIsland.active(player)) {
+            int choice = multi(player, npc, "What's special about the four basic elements?",
+                "What about spells that combine two elements?",
+                "Any reward for these rat tails?", "That's all for now");
+            if (choice == 2) {
+                IslandRewards.MAGIC.offer(player, npc);
+                return;
+            }
+            if (choice != 0 && choice != 1) return;
+            if (!elementQuestions(player, npc, choice == 1)) return;
+        }
+    }
+
+    private static boolean elementQuestions(Player player, Npc npc, boolean combined) {
+        while (SemiTutorialIsland.active(player)) {
+            int answer = combined
+                ? multi(player, npc, "What's special about thunder spells?", "What's special about ice spells?",
+                    "What's special about acid spells?", "What's special about wood spells?", "Back")
+                : multi(player, npc, "What's special about water spells?", "What's special about fire spells?",
+                    "What's special about earth spells?", "What's special about air spells?", "Back");
+            if (answer < 0 || answer > 4) return false;
+            if (answer == 4) return true;
+            switch (answer + (combined ? 4 : 0)) {
+                case 0:
+                    npcsay(player, npc, "Water splashes onto nearby enemies.",
+                        "Water Ball splashes a quarter of the damage.",
+                        "Water Vortex splashes the whole hit up to two tiles away.");
+                    break;
+                case 1:
+                    npcsay(player, npc, "Fire keeps burning after the hit.",
+                        "The flames die down in stages. Hit them again to stoke the fire.");
+                    break;
+                case 2:
+                    npcsay(player, npc, "Earth spells poison your target.",
+                        "From Earth Hammer onwards, they slow its attacks too.");
+                    break;
+                case 3:
+                    npcsay(player, npc, "Air can stagger an enemy, costing it its next attack.",
+                        "It'll find its footing for a few attacks after that.");
+                    break;
+                case 4:
+                    npcsay(player, npc, "Lightning can jump from one enemy to another.",
+                        "With stronger spells it can even jump back to the first one.");
+                    break;
+                case 5:
+                    npcsay(player, npc, "Ice slows attacks. Stronger spells slow whole groups.",
+                        "Kill a foe slowed by Ice Crystal and it might shatter.",
+                        "The shards make nearby enemies bleed.");
+                    break;
+                case 6:
+                    npcsay(player, npc, "Acid builds up a stronger poison than earth.",
+                        "Keep hitting the same enemy to make the venom more potent.");
+                    break;
+                case 7:
+                    npcsay(player, npc, "Wood can root a foe and drain its health to heal you.",
+                        "Mind your distance. A rooted enemy can still attack!");
+                    break;
+                default: return false;
+            }
+        }
+        return false;
+    }
+
+    static boolean giveWaterRunes(Player player) {
+        Inventory inventory = player.getCarriedItems().getInventory();
+        synchronized (player.getEconomicStateLock()) {
+            synchronized (inventory.getItems()) {
+                if (!SemiTutorialIsland.active(player) || player.getCache().hasKey(WATER_PRACTICE)) return false;
+                Inventory staged = inventory.copyForTransaction();
+                if (!IslandRewards.stageReward(staged, ItemId.WATER_RUNE, PRACTICE_CASTS)
+                    || !IslandRewards.stageReward(staged, ItemId.MIND_RUNE, PRACTICE_CASTS)) return false;
+                inventory.publishTransaction(staged);
+                player.getCache().store(WATER_PRACTICE, true);
+                com.openrsc.server.net.rsc.ActionSender.sendInventory(player);
+                return true;
+            }
+        }
+    }
+
     static void leatherArmorTutor(Player player, Npc npc) {
         if (!SemiTutorialIsland.active(player)) return;
         if (!player.getCache().hasKey(HIDE_INTRO)) {
