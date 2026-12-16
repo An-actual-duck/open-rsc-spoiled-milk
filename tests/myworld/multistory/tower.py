@@ -32,7 +32,7 @@ def prepare(source, destination):
     if len(levels) != 6:
         raise ValueError("Missing tower levels")
     records = [list(tile.iter_unpack(levels[n])) for n in range(6)]
-    installed = sha(manifest) == "c02eca4ea5b7a9dfa7669afb78bb6a2b1c2ab7ab1c98f5bc2dfeb588d5635084"
+    installed = sha(manifest) == "4eca54c1b03ce1b8816814d9e3556f8135ffedec178a9828e2dd3c5e4712e15c"
     # The release map has no roof on the ground plane. Project the first
     # floor footprint (including stair openings) onto the visual cap only.
     if installed:

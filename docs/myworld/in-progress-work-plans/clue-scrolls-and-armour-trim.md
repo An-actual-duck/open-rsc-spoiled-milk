@@ -40,7 +40,7 @@ or `--check` to verify the cache. Atlas cells run left to right, top to bottom.
 Cell 0 is the 48×32 ground canvas. Cells 1–18 hold equipped frames 00–17 at their
 native sizes and offsets.
 
-The local MyWorld configuration enables `want_clue_scroll_pilot` and
-`custom_sprites`. The hosted configuration leaves the pilot disabled. Players need a client that supports the new item and
+The local and hosted MyWorld configurations enable `want_clue_scroll_pilot` and
+`custom_sprites`. Players need a client that supports the new item and
 appearance IDs. The equipped Dragon square shield reward uses its approved red
 Dragon artwork.

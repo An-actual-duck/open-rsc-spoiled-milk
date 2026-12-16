@@ -2184,6 +2184,9 @@ public final class Player extends Mob {
 		addXpBrewStatus(statuses, "warrior");
 		addTimedPotionStatus(statuses, "stat_reduction_protection", "stat_reduction_protection_expires_at", now);
 		addPoisonProtectionStatus(statuses, now);
+		addPotionStatus(statuses, "thawing",
+			com.openrsc.server.content.ThawingPotion.item(this),
+			com.openrsc.server.content.ThawingPotion.remaining(this));
 		addPotionStatus(statuses, "antidote_cleanse",
 			com.openrsc.server.content.AntidoteCleansing.itemId(this),
 			com.openrsc.server.content.AntidoteCleansing.remainingMillis(this));

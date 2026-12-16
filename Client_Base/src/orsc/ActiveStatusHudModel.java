@@ -205,6 +205,7 @@ public final class ActiveStatusHudModel {
       if (identityKind == 0 && stableIdentity == 3478) return "Hot Cocoa";
       if (identityKind == 2 && stableIdentity == 4) return "Slow 1";
       if (identityKind == 2 && stableIdentity == 5) return "Slow 2";
+      if (identityKind == 2 && stableIdentity == 6) return "Slow 3";
       if (identityKind == 0 && stableIdentity == 3318) return "Slime Solvent";
       if (identityKind == 0 && stableIdentity == 3321) return "Eye Drops";
       if (identityKind == 0 && stableIdentity == 3324) return "Wax earplugs";

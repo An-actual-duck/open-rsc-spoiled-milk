@@ -1182,6 +1182,9 @@ public final class SkillGuideInterface {
 				skillMenuEntries.add(new SkillMenuItem(3402, "8", "Weak Antidote - Marrentill & Giant Spider Eggs"));
 				skillMenuEntries.add(new SkillMenuItem(1474, "22", "Antidote - Marrentill & red spiders' eggs"));
 				skillMenuEntries.add(new SkillMenuItem(3405, "38", "Strong Antidote - Marrentill & Jungle Spider Eggs"));
+				skillMenuEntries.add(new SkillMenuItem(3639, "8", "Weak Thawing Potion - Marrentill & Snowcap Mushroom"));
+				skillMenuEntries.add(new SkillMenuItem(3642, "22", "Thawing Potion - Marrentill & Winter Ivy"));
+				skillMenuEntries.add(new SkillMenuItem(3645, "38", "Strong Thawing Potion - Marrentill & Crystalline Rose"));
                 skillMenuEntries.add(new SkillMenuItem(3471,"","Grind a Naga scale with a pestle and mortar before mixing anti-coagulant"));
                 skillMenuEntries.add(new SkillMenuItem(3447,"33","Anti-coagulant - Harralander, Sanguinary gland & ground naga scale; one use"));
                 skillMenuEntries.add(new SkillMenuItem(3447,"","Apply to an uncoated scimitar; hard primary hits open bleeding wounds"));

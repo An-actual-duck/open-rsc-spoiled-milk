@@ -6,7 +6,8 @@ import java.sql.*;
 /** Transitional switch for isolated rehearsals. No automatic live conversion. */
 public final class ItemChargeStorage {
     private ItemChargeStorage() {}
-    public static final boolean ENABLED = Boolean.getBoolean("spoiledmilk.test.itemCharges");
+    public static final boolean ENABLED = Boolean.getBoolean("spoiledmilk.itemCharges")
+        || Boolean.getBoolean("spoiledmilk.test.itemCharges");
 
     public static void read(ResultSet row, ItemStatus status) throws SQLException {
         if (ENABLED) ItemChargeCodec.read(status,row.getString("charge_state"));

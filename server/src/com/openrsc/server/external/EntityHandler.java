@@ -290,6 +290,7 @@ public final class EntityHandler {
 		applyWhiteEquipmentAppearances();
 		if (getServer().getConfig().WANT_MYWORLD && getServer().getConfig().WANT_CUSTOM_SPRITES) {
 			loadClueRewardItems();
+			loadThawingPotions();
 		}
 		LOGGER.info("Loaded " + items.size() + " item definitions");
 
@@ -625,6 +626,20 @@ public final class EntityHandler {
 		}
 		catch (Exception e) {
 			LOGGER.error(e);
+		}
+	}
+
+	private void loadThawingPotions() {
+		for (int tier = 1; tier <= 3; tier++) {
+			String name = tier == 1 ? "Weak Thawing Potion" : tier == 2 ? "Thawing Potion" : "Strong Thawing Potion";
+			for (int n = 0; n < 3; n++) {
+				int id = com.openrsc.server.content.ThawingPotion.FIRST + (tier - 1) * 3 + n;
+				int price = 48 * tier * (3 - n);
+				String description = (3 - n) + " dose(s). Reduces ordinary Slow by " + tier + " for 10 minutes.";
+				if (id < items.size() && items.get(id) != null) throw new IllegalStateException("Item collision " + id);
+				addItemDefinition(new ItemDefinition(id, name, description, new String[]{"Drink"},
+					false, false, false, false, false, 0, 0, -1, 0, -1, 0L, 0, 0, 0, 0, price, true));
+			}
 		}
 	}
 

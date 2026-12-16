@@ -933,10 +933,14 @@
     </target>
 
     <target name="runserver">
+        <condition property="persistentCharges" value="true" else="false">
+            <equals arg1="${confFile}" arg2="myworld-host"/>
+        </condition>
         <echo message="Starting the server with G1 GC on Java ${ant.java.version}."/>
         <java classname="com.openrsc.server.Server" fork="true" failonerror="true">
             <!-- usage: `ant runserver -DconfFile=myworld` to run server with config file myworld.conf -->
             <arg value="${confFile}.conf"/>
+            <sysproperty key="spoiledmilk.itemCharges" value="${persistentCharges}"/>
             <jvmarg line="-XX:+IgnoreUnrecognizedVMOptions -Xdiag -XX:+UseG1GC -XX:MaxGCPauseMillis=100 -XX:NewSize=64m -DcoloredLogging=${coloredLogging} ${benchmarkJvmArgs}"/>
             <classpath>
                 <pathelement location="${lib}/log4j-api-2.25.6.jar"/>

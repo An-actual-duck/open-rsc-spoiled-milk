@@ -324,3 +324,30 @@ Repeat after database reload. The total alone cannot detect a swap.
 
 Keep the release checks with the deployment review. No live migration,
 balancing change or public shutdown is authorized by this record.
+
+### Hosted SQLite cutover preparation (15 December 2026)
+
+The hosted Ant target selects `spoiledmilk.itemCharges=true` for
+`myworld-host`. Startup verifies the marker and schema. It never recharges
+items automatically. Local disposable fixtures still support the test property.
+
+1. Follow the Oracle shutdown and verified backup procedure. For the final
+   conversion all writers must remain offline. Use the actual database file
+   under the live data directory, leaving the deployment symlink intact.
+2. Build the candidate server in a separate checkout. Run
+   `python3 scripts/prepare-item-charges.py SOURCE NEW_FILE` there, using a fresh
+   filename beside the original database on the same filesystem. The helper
+   opens SOURCE read-only, creates a private SQLite backup, converts that copy,
+   verifies startup, repeats the migration to prove idempotence and checks
+   integrity. A failed command leaves the original intact. Never promote a
+   partial copy or reuse it as input.
+3. Review counts and free space. Preserve the old file and its associated SQLite
+   sidecars together. Resolve any active WAL or journal before changing the
+   database at the canonical path. Install only the verified copy, with the same
+   owner and mode 0600. Keep the host closed to players until login, banking,
+   charge consumption and restart checks pass.
+4. For pre-opening rollback restore the previous database and release together.
+   After players resume, a stale backup would discard progress. Stop and
+   reconcile any new writes before considering rollback.
+
+No live data was used for the development rehearsal.

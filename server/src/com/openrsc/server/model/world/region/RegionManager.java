@@ -3915,7 +3915,7 @@ public class RegionManager {
 			|| pos.getY() < 432 || pos.getY() > 476) return null;
 		NativeLayeredWorldPackage source = findNativeLayeredWorldPackage(eye).orElse(null);
 		if (source == null || !source.getManifestSha256().equals(
-				"c02eca4ea5b7a9dfa7669afb78bb6a2b1c2ab7ab1c98f5bc2dfeb588d5635084")) return null;
+				"4eca54c1b03ce1b8816814d9e3556f8135ffedec178a9828e2dd3c5e4712e15c")) return null;
 		TowerOpenings openings = towerOpenings;
 		if (openings == null || openings.source != source) towerOpenings = openings = new TowerOpenings(source);
 		return openings;

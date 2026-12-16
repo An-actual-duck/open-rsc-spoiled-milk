@@ -32,6 +32,7 @@ public final class ActiveStatusInventory {
 		"potion:melee_resistance",
 		"potion:poison_protection",
 		"potion:antidote_cleanse",
+		"potion:thawing",
 		"slayer:slimy_spit",
 		"slayer:slime_solvent",
 		"potion:ranged_resistance",

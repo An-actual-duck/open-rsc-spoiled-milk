@@ -17,6 +17,7 @@ public final class Slow {
   public static final int POWER_PER_TIER = 10, CAP_BUFFER = 2;
   public static final int CAP_ONE = POWER_PER_TIER + CAP_BUFFER;
   public static final int CAP_TWO = 2 * POWER_PER_TIER + CAP_BUFFER;
+  public static final int CAP_THREE = 3 * POWER_PER_TIER + CAP_BUFFER;
   public static final int DECAY_POWER = 2, DECAY_TICKS = 4;
   private static final String KEY = "combat_slow_power";
 
@@ -65,8 +66,8 @@ public final class Slow {
     if (now >= state.nextDecay) {
       int previous = state.power / POWER_PER_TIER;
       long pulses = (now - state.nextDecay) / DECAY_TICKS + 1;
-      // At most eleven pulses can matter; bound multiplication even after a large clock jump.
-      state.power -= (int) Math.min(state.power, Math.min(pulses, CAP_TWO) * DECAY_POWER);
+      // At most sixteen pulses can matter; bound multiplication even after a large clock jump.
+      state.power -= (int) Math.min(state.power, Math.min(pulses, CAP_THREE) * DECAY_POWER);
       if (state.power == 0) discard(mob, state);
       else state.nextDecay += pulses * DECAY_TICKS;
       int current = state.power / POWER_PER_TIER;
@@ -99,6 +100,10 @@ public final class Slow {
     return Math.max(0, until - mob.getWorld().getServer().getGameClock().currentTimeMillis());
   }
 
+  public static boolean chilled(Player player) {
+    return remaining(player, CHILL) > 0;
+  }
+
   public static void chill(Player player) {
     timedSlow(player, CHILL);
   }
@@ -110,6 +115,7 @@ public final class Slow {
   private static void timedSlow(Player player, String key) {
     if (!live(player) || MysticDragonArmor.worn(player)) return;
     long now = player.getWorld().getServer().getGameClock().currentTimeMillis();
+    if (key.equals(CHILL)) ThawingPotion.dissipate(player);
     long until = now + 30_000L;
     if (player.<Long>getAttribute(key, 0L) == until) return;
     boolean first = remaining(player, key) == 0;
@@ -153,7 +159,8 @@ public final class Slow {
     if (MysticDragonArmor.worn(mob)) return 0;
     if (remaining(mob, CHILL) > 0) return 5;
     int floor = remaining(mob, FROST_BREATH) > 0 ? 1 : auraTier(mob);
-    return Math.max(power(mob) / POWER_PER_TIER, floor);
+    int protection = mob instanceof Player ? ThawingPotion.tier(ThawingPotion.item((Player) mob)) : 0;
+    return Math.max(0, Math.max(power(mob) / POWER_PER_TIER, floor) - protection);
   }
 
   /** Call once at commitment, never to move a deadline during readiness polling. */
@@ -247,7 +254,7 @@ public final class Slow {
   }
 
   public static void apply(final Mob mob, int amount, int sourceCap) {
-    if (!live(mob) || MysticDragonArmor.worn(mob) || amount <= 0 || (sourceCap != CAP_ONE && sourceCap != CAP_TWO)) return;
+    if (!live(mob) || MysticDragonArmor.worn(mob) || amount <= 0 || (sourceCap != CAP_ONE && sourceCap != CAP_TWO && sourceCap != CAP_THREE)) return;
     State existing = state(mob);
     final int oldPower = existing == null ? 0 : existing.power;
     if (existing == null) {
@@ -308,6 +315,8 @@ public final class Slow {
     State s = state(player);
     int tier = s == null ? 0 : s.power / POWER_PER_TIER;
     long frostSeconds = (remaining(player, FROST_BREATH) + 999) / 1000;
+    int effective = tier(player);
+    if (effective == 0) return;
     if (tier == 0) {
       if (frostSeconds > 0) statuses.add(ActiveStatusEntry.slow(1, (int) frostSeconds));
       return;
@@ -317,6 +326,6 @@ public final class Slow {
     long seconds = (ticks * player.getConfig().GAME_TICK + 999) / 1000;
     if (tier == 1) seconds = Math.max(seconds, frostSeconds);
     statuses.add(
-        ActiveStatusEntry.slow(tier, (int) Math.max(1, Math.min(Integer.MAX_VALUE, seconds))));
+        ActiveStatusEntry.slow(effective, (int) Math.max(1, Math.min(Integer.MAX_VALUE, seconds))));
   }
 }
