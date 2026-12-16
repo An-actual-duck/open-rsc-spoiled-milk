@@ -370,6 +370,8 @@ final class MatchedSpellArt {
 		// poison-applied
 		bind(ON_ENTITY, new int[]{119},
 			part("animation/pimen/Acid VFX 01 - 15/Acid VFX 12/Acid VFX 12(64x48).png", 16, 1, 0, 16, 24));
+		bind(ON_ENTITY, new int[]{137},
+			part("animation/core/Burn Flicker.png", 8, 1, 0, 8, 16));
 		// blow_smoke
 		bind(PROJECTILE, new int[]{7},
 			part("animation/pimen/Smoke Effect 01/Smoke VFX3.png", 10, 1, 0, 8, 64));

@@ -135,7 +135,6 @@ public final class Burn {
             state.recalculate(true);
             target.setAttribute(STATE, state);
         }
-        target.getUpdateFlags().setCombatEffect(new CombatEffect(target, CombatEffect.ELDER_DRAGON_BURN));
         notifyHud(target);
     }
 
@@ -187,6 +186,7 @@ public final class Burn {
             Player owner = state.sources.get(state.sources.size()-1).resolve(target);
             if (owner == null) { clear(target); return; }
             Player wearer = state.armor(target, true);
+            target.getUpdateFlags().setCombatEffect(new CombatEffect(target, CombatEffect.BURN_PULSE));
             ElderGreenDragonArmorEffect.pulse(owner, wearer, target, state.level);
             if (target.getAttribute(STATE, null) != state) return;
             if (target.getLevel(Skill.HITS.id()) <= 0) { clear(target); return; }

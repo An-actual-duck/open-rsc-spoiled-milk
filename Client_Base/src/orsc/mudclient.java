@@ -271,7 +271,8 @@ public final class mudclient implements Runnable {
 	public static final int COMBAT_EFFECT_EXPLOSION = COMBAT_EFFECT_FIRE_BOMB;
 	public static final int COMBAT_EFFECT_WATER_VORTEX = COMBAT_EFFECT_KRAKEN;
 	public static final int COMBAT_EFFECT_FIRE_PILLAR = COMBAT_EFFECT_PHOENIX;
-	public static final int COMBAT_EFFECT_COUNT = 119; // Includes shared poison application.
+	public static final int COMBAT_EFFECT_BURN_PULSE = 137; // 120 through 136 are weapon poses.
+	public static final int COMBAT_EFFECT_COUNT = COMBAT_EFFECT_BURN_PULSE;
 	public static final int COMBAT_EFFECT_FRAME_SLOTS = 64;
 	public static final int HELLFIRE_COMBAT_EFFECT_FRAMES = COMBAT_EFFECT_FRAME_SLOTS;
 	private static final int COMBAT_EFFECT_FRAME_TICKS = 3;
@@ -28597,6 +28598,7 @@ public final class mudclient implements Runnable {
 	}
 
 	public String getCombatEffectName(int effectType) {
+		if (effectType == COMBAT_EFFECT_BURN_PULSE) return "burn-pulse";
         if (effectType >= COMBAT_EFFECT_BRIAR_SEED_BURST && effectType <= COMBAT_EFFECT_POISON_APPLIED) {
             CombatEffectAnimationCatalog.Definition definition=CombatEffectAnimationCatalog.getDefinition(effectType);
             return definition==null ? "unknown" : definition.getKey();
