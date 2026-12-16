@@ -77,6 +77,16 @@ public final class SemiTutorialIsland {
             && world.getNpc(NpcId.WORSHIP_TUTOR.id(), 91, 93, 947, 949) != null;
     }
 
+    /** Supplement the shipped workshop until a map author places the tutor explicitly. */
+    public static void populateMageTutor(World world) {
+        if (!world.getServer().getConfig().WANT_MYWORLD || !mapReady(world)
+            || world.getNpc(NpcId.MELEE_TUTOR.id(), 111, 113, 964, 966) == null
+            || world.getNpc(NpcId.RANGED_TUTOR.id(), 115, 117, 966, 968) == null
+            || world.getNpc(NpcId.MAGE_TUTOR.id(), 0, 195, 921, 1007) != null) return;
+        world.registerNpc(new com.openrsc.server.model.entity.npc.Npc(
+            world, NpcId.MAGE_TUTOR.id(), location(115, 964, 0), 1));
+    }
+
     public static void placeFirstLogin(Player player, Point fallback) {
         if (player.getConfig().WANT_MYWORLD && player.isUsingCustomClient() && mapReady(player.getWorld())) {
             player.getCache().store(STARTED, true);

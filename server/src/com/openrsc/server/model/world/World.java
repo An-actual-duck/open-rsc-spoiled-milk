@@ -501,6 +501,7 @@ public final class World implements SimpleSubscriber<FishingTrawler>, Runnable {
 			getRegionManager().preflightNativeLayeredPlacements();
 			getWorldLoader().getWorldPopulator().populateWorld();
 			getRegionManager().populateNativeLayeredPlacements();
+			com.openrsc.server.content.SemiTutorialIsland.populateMageTutor(this);
 			getNpcDrops().load();
 
 			if (PathValidation.DEBUG) {

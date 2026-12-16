@@ -30,7 +30,8 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
     public boolean blockTalkNpc(Player player, Npc npc) {
         int id = npc.getID();
         return SemiTutorialIsland.isOnIsland(player)
-            && id >= NpcId.ISLAND_CURATOR.id() && id <= NpcId.ENCHANTING_TUTOR.id();
+            && ((id >= NpcId.ISLAND_CURATOR.id() && id <= NpcId.ENCHANTING_TUTOR.id())
+                || id == NpcId.MAGE_TUTOR.id());
     }
 
     @Override
@@ -68,6 +69,9 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                 break;
             case RANGED_TUTOR:
                 WorkshopLessons.rangedTutor(player, npc);
+                break;
+            case MAGE_TUTOR:
+                WorkshopLessons.mageTutor(player, npc);
                 break;
             case ENCHANTING_TUTOR:
                 WorkshopLessons.enchantingTutor(player, npc);

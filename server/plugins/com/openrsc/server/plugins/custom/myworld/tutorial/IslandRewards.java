@@ -25,8 +25,10 @@ enum IslandRewards {
     HIDES("hides", "Cow leather supplies", "enough cow hides and thread to make a full cow leather set",
         ItemId.COW_HIDE, 12),
     BONES("bones", "Worship supplies", "10 bones", ItemId.BONES, 10),
+    MAGIC("magic", "Magic supplies", "10 of each elemental rune and 40 mind runes", ItemId.MIND_RUNE, 40),
     RUNES("runes", "Summoning supplies", "20 body runes", ItemId.BODY_RUNE, 20);
 
+    private static final ItemId[] ELEMENTS = {ItemId.AIR_RUNE, ItemId.WATER_RUNE, ItemId.EARTH_RUNE, ItemId.FIRE_RUNE};
     private static final int TAILS = 10;
     private static final int TAIL_ID = ItemId.TUTORIAL_RATS_TAIL.id();
 
@@ -114,6 +116,11 @@ enum IslandRewards {
                     return Redemption.NO_INVENTORY_SPACE;
                 }
 
+                if (this == MAGIC) {
+                    for (ItemId rune : ELEMENTS) {
+                        if (!stageReward(staged, rune, 10)) return Redemption.NO_INVENTORY_SPACE;
+                    }
+                }
                 inventory.publishTransaction(staged);
                 player.getCache().store(claimedKey, true);
                 for (XpAward award : experience) {
@@ -121,6 +128,9 @@ enum IslandRewards {
                     rows.add(award.displayed + " " + award.name + " XP");
                 }
                 if (amount > 0) rows.add(itemRow(player, item, amount));
+                if (this == MAGIC) {
+                    for (ItemId rune : ELEMENTS) rows.add(itemRow(player, rune, 10));
+                }
                 if (thread > 0) rows.add(itemRow(player, ItemId.THREAD, thread));
                 ActionSender.sendInventory(player);
             }
@@ -138,7 +148,7 @@ enum IslandRewards {
         return used > 1 ? 6 : 5;
     }
 
-    private static boolean stageReward(Inventory staged, ItemId item, int amount) {
+    static boolean stageReward(Inventory staged, ItemId item, int amount) {
         return staged.canHold(item.id(), amount) && staged.add(new Item(item.id(), amount), false);
     }
 
