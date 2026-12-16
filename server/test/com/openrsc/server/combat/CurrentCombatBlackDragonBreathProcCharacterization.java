@@ -74,8 +74,8 @@ final class CurrentCombatBlackDragonBreathProcCharacterization {
 			assertNoDamage(target, source, 20, 0,
 				path + " zero-roll Black Dragon follow-up");
 		}
-		assertMarker(source, BLACK_MARKER,
-			path + " marker retained through follow-up");
+		assertMarker(source, "",
+			path + " marker consumed by follow-up");
 		assertRandomTranscript(harness, path, random,
 			path + " chance-then-payload draw order");
 	}
@@ -164,8 +164,8 @@ final class CurrentCombatBlackDragonBreathProcCharacterization {
 		random = primeNoDrawRandom(harness, path, 0xA075F6L);
 		invokeLeatherEffects(
 			path, event, wrongMarkerSource, wrongMarkerTarget, 7);
-		assertBreathEffect(wrongMarkerSource,
-			path + " shared KBD-marker presentation");
+		assertNoBreathEffect(wrongMarkerSource,
+			path + " wrong-marker Black presentation");
 		assertNoDamage(wrongMarkerTarget, wrongMarkerSource, 20, 0,
 			path + " wrong-marker Black damage");
 		assertRandomTranscript(harness, path, random,

@@ -152,6 +152,7 @@ public class ServerConfiguration {
 		public boolean WANT_CLANS;
 		public boolean WANT_KILL_FEED;
 		public boolean WANT_MYWORLD;
+		public boolean WANT_CLUE_SCROLL_PILOT;
 		public boolean WANT_PVP;
 	public boolean FOG_TOGGLE;
 	public boolean GROUND_ITEM_TOGGLE;
@@ -789,6 +790,7 @@ public class ServerConfiguration {
 		WANT_CUSTOM_QUESTS = tryReadBool("want_custom_quests").orElse(false);
 		WANT_SLAYER_TOWER_TASKS = tryReadBool("want_slayer_tower_tasks").orElse(false);
 		WANT_MYWORLD = tryReadBool("want_myworld").orElse(false);
+		WANT_CLUE_SCROLL_PILOT = WANT_MYWORLD && tryReadBool("want_clue_scroll_pilot").orElse(false);
 		SPAWN_AUCTION_NPCS = tryReadBool("spawn_auction_npcs").orElse(false);
 		SPAWN_IRON_MAN_NPCS = tryReadBool("spawn_iron_man_npcs").orElse(false);
 		SHOW_FLOATING_NAMETAGS = tryReadBool("show_floating_nametags").orElse(false);

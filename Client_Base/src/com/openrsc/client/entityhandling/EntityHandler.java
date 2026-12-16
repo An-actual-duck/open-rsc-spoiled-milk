@@ -8484,6 +8484,7 @@ public class EntityHandler {
 				animations.add(new AnimationDef(family, "equipment", 0x61b9ec, 0, true, false, 0));
 			animations.add(new AnimationDef("longbow", "equipment", 0x72D6FA, 0, false, false, 0)); // appearance 1260
 		}
+		ClueArmourDefinitions.appendAnimations(animations);
 	}
 
 	private static void verifyAnimationDefinition(int appearanceId, String expectedName, int expectedColour) {
@@ -10713,6 +10714,7 @@ public class EntityHandler {
 			20, -1, "external-png:winter-ivy@36x26", false, false, 0, 0, false, false, true, 3500));
 		setCustomItemDefinition(3501, new ItemDef("Crystalline Rose", "Its petals glisten like shards of ice.", "",
 			32, -1, "external-png:crystalline-rose@26x27", false, false, 0, 0, false, false, true, 3501));
+		ClueArmourDefinitions.addItems(id -> items.get(id), item -> setCustomItemDefinition(item.id, item));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

@@ -3,6 +3,7 @@ package com.openrsc.server.model.entity.npc;
 import com.openrsc.server.constants.*;
 import com.openrsc.server.constants.custom.MyWorldItemId;
 import com.openrsc.server.content.npccombat.MysticBlueDragon;
+import com.openrsc.server.content.ClueTrails;
 import com.openrsc.server.content.DropTable;
 import com.openrsc.server.content.Summoning;
 import com.openrsc.server.content.minigame.monsterslayer.MonsterSlayerTaskService;
@@ -64,6 +65,7 @@ public class Npc extends Mob {
 	/** -1 inherits the NPC definition, 0 disables respawn, positive values are seconds. */
 	private int authoredRespawnSeconds = -1;
 	private boolean isRespawning = false;
+	private boolean clueScrollRolled;
 	private boolean executedAggroScript = false;
 	private final NpcOwnerPreservationLifecycleGate
 		layeredOwnerLifecycleGate =
@@ -860,7 +862,7 @@ public class Npc extends Mob {
 		owner.getWorld().getServer().getPluginHandler().handlePlugin(KillNpcTrigger.class, owner, new Object[]{owner, this});
 		if (pluginOwnsDeath) {
 			if (this.getID() == NpcId.RAT_TUTORIAL.id()) {
-				remove();
+				removeAfterCreditedCombatKill(owner);
 			}
 			return;
 		}
@@ -928,6 +930,7 @@ public class Npc extends Mob {
 		}
 
 		deathListeners.clear();
+		rollClueScroll(owner);
 		remove();
 	}
 
@@ -1149,6 +1152,19 @@ public class Npc extends Mob {
 		}
 		owner.playerServerMessage(MessageType.QUEST, "@ora@Your death necklace shines brightly");
 		return new Item(item.getCatalogId(), item.getAmount() + bonusItems, item.getNoted());
+	}
+
+	private void rollClueScroll(Player owner) {
+		if (owner == null || !getConfig().WANT_CLUE_SCROLL_PILOT || !getConfig().WANT_CUSTOM_SPRITES
+			|| clueScrollRolled || !getDef().isAttackable()) {
+			return;
+		}
+		clueScrollRolled = true;
+		ClueTrails.Tier tier = ClueTrails.forKill(getNPCCombatLevel());
+		if (tier != null && worldAllowsDrop(new Item(tier.scrollId))
+			&& ClueTrails.rollScroll(tier, DataConversions::random)) {
+			getWorld().registerItem(createNpcGroundItem(owner, tier.scrollId, 1, false, true));
+		}
 	}
 
 	private GroundItem createNpcGroundItem(Player owner, int itemId, int amount, boolean noted, boolean personalDrop) {
@@ -1721,6 +1737,19 @@ public class Npc extends Mob {
 		public boolean isLifecycleAuthority() { return false; }
 	}
 
+	/** Completes a kill whose death is owned by a quest or minigame script. */
+	public void removeAfterCreditedCombatKill(Player owner) {
+		beginLayeredOwnerLifecycleOperation();
+		try {
+			if (!isRemoved()) {
+				rollClueScroll(owner);
+			}
+			removeWithinLayeredOwnerLifecycle();
+		} finally {
+			endLayeredOwnerLifecycleOperation();
+		}
+	}
+
 	public void remove() {
 		beginLayeredOwnerLifecycleOperation();
 		try {
@@ -1771,6 +1800,7 @@ public class Npc extends Mob {
 						// lifetime clean even if a stale/late effect escaped removal.
 						n.curePoison();
 						n.killed = false;
+						n.clueScrollRolled = false;
 						n.setRemoved(false);
 						n.removeAttribute(DEATH_VISUAL_TICK_ATTRIBUTE);
 						// Rejoin both authoritative logical membership and the
