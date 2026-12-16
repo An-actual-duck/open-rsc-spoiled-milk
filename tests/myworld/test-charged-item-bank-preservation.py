@@ -28,6 +28,8 @@ def main():
                            cwd=runtime, check=True, timeout=100)
         for name, enabled, modes in [
             ("charges", True, ["charges"]),
+            ("bank-tabs", False, ["bank-tabs"]),
+            ("charged-bank-tabs", True, ["bank-tabs"]),
             ("trade-before", True, ["crash-trade-before", "recover-trade-before"]),
             ("trade-after", True, ["crash-trade", "recover-trade"]),
             ("ordinary", False, ["test", "crash-before", "recover-before", "crash", "recover"]),

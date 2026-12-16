@@ -25,6 +25,7 @@ public class Bank {
 	 */
 	private static final Logger LOGGER = LogManager.getLogger();
 	public static final String ITEM_TABS_CLIENT_ATTRIBUTE = "bank_item_tabs_client";
+	private static final int ITEM_TABS_ON_LOGIN_VERSION = 10068;
 	private static final String ITEM_PINS_CACHE_KEY = "bank_item_pins";
 
 	// TODO: Use an ItemContainer rather than a list here.
@@ -659,7 +660,8 @@ public class Bank {
 	}
 
 	public boolean supportsItemTabs() {
-		return supportsPinnedBankDisplay() && player.getAttribute(ITEM_TABS_CLIENT_ATTRIBUTE, false);
+		return supportsPinnedBankDisplay() && (player.getAttribute(ITEM_TABS_CLIENT_ATTRIBUTE, false)
+			|| (player.getConfig().WANT_MYWORLD && player.getClientVersion() >= ITEM_TABS_ON_LOGIN_VERSION));
 	}
 
 	public int[] itemTabMemberships(List<DisplaySlot> display) {
@@ -768,12 +770,16 @@ public class Bank {
 			DisplaySlot source = getDisplaySlotInternal(slot);
 			if (source == null || source.getCatalogId() != expectedId || !itemTabs.validDrop(tab)
 				|| itemTabs.tabOf(expectedId) == tab) return false;
-			moveTabItemsToEnd(Collections.singleton(expectedId));
-			itemTabs.assign(expectedId, tab);
-			refreshItemTabs();
-			itemTabs.save(player.getCache());
+			moveCatalogToItemTab(expectedId, tab);
 			return true;
 		}
+	}
+
+	private void moveCatalogToItemTab(int catalogId, int tab) {
+		moveTabItemsToEnd(Collections.singleton(catalogId));
+		itemTabs.assign(catalogId, tab);
+		refreshItemTabs();
+		itemTabs.save(player.getCache());
 	}
 
 	public boolean collapseItemTab(int tab) {
@@ -1007,6 +1013,8 @@ public class Bank {
 					|| source.getNoted() != noted || requestedAmount <= 0) return;
 				ItemDefinition def = source.getDef(player.getWorld());
 				if (def == null) return;
+				boolean tabDrop = depositTab >= 0 && player.accessingBank() && supportsItemTabs();
+				if (tabDrop && !itemTabs.validDrop(depositTab)) return;
 
 				int amount = Math.min(requestedAmount, inventory.countId(catalogId, Optional.of(noted)));
 				Item bankItem = source.copy();
@@ -1051,8 +1059,14 @@ public class Bank {
 						else bankItem.absorb(part);
 					}
 				}
-				if (!add(bankItem, true, depositTab)) return;
+				if (!add(bankItem, !tabDrop, tabDrop ? depositTab : -1)) return;
 				for (Item transfer : transfers) inventory.remove(transfer, false);
+				if (tabDrop) {
+					int depositedId = bankItem.getCatalogId();
+					// The tab belongs to the entire catalog entry, including any existing stack or pin.
+					if (itemTabs.tabOf(depositedId) != depositTab) moveCatalogToItemTab(depositedId, depositTab);
+					ActionSender.showBank(player);
+				}
 				ActionSender.sendInventory(player);
 			}
 		}
