@@ -94,6 +94,17 @@ public final class ActiveStatusEntry {
 			iconItemId, remainingSeconds, 0, CounterKind.NONE, 0);
 	}
 
+	public static ActiveStatusEntry entangle(int drain, int seconds) {
+		return new ActiveStatusEntry("combat:entangle", IdentityKind.SLAYER, 10,
+			34, seconds, drain, CounterKind.NONE, 0);
+	}
+
+	// The counter advances on attacks only. The client shows attacks instead of a clock.
+	public static ActiveStatusEntry stagger(int count, boolean recovering) {
+		return new ActiveStatusEntry("combat:stagger", IdentityKind.SLAYER, recovering ? 12 : 11,
+			33, Integer.MAX_VALUE, Math.min(255, count), CounterKind.NONE, 0);
+	}
+
 	public static ActiveStatusEntry burn(int level, int stageSeconds, int totalSeconds) {
 		if (level < 1 || level > 6 || totalSeconds < stageSeconds || totalSeconds > 65535)
 			throw new IllegalArgumentException("Invalid burn status");

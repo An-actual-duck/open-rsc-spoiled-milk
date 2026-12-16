@@ -23,6 +23,8 @@ public final class ActiveStatusInventory {
         "slayer:stony_glare",
         "slayer:abyssal_flesh",
         "combat:slow",
+        "combat:entangle",
+        "combat:stagger",
         "combat:burn",
         "cleric:saradomin_blessing",
         "cleric:guthix_blessing",

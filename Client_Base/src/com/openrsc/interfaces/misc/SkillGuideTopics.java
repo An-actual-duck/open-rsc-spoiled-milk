@@ -173,10 +173,15 @@ final class SkillGuideTopics {
 				"Toggle autocast on a combat spell to use it when you attack. Healing spells have their own cooldown."),
 			article("Teleporting", "Teleport spells charge for a short time before moving you."));
 		page(topics, "Spell effects",
-			article("Elemental effects",
-				"Air spells can make attacks Unsteady, water can Dampen maximum damage, earth can Slow actions and fire can Scorch defenses. Withering combines these effects."),
-			article("Other effects",
-				"Thunder can briefly Startle an enemy. Acid can corrode and poison, ice can reflect damage through Frostbite, and wood can Splinter into another enemy."));
+			article("Air · Stagger", "A damaging hit can cancel the next attack. The target then gets five normal attacks before it can be staggered again."),
+			article("Water · Splash", "Nearby enemies take a share of the main hit, rounded up. Water Vortex deals the full amount within two tiles."),
+			article("Earth · Miasma", "Damaging hits build poison. Earth Hammer and stronger spells also delay attacks by one tick."),
+			article("Fire · Burn", "Burn hits every two ticks and drops one level after three hits. Each extra source adds a level up to Burn VI. Another application rekindles the fire.",
+				"Fireball needs damage. Higher spells work even on a zero. Explosion and Fire Pillar spread Burn without splashing direct damage."),
+			article("Thunder · Chain", "Damaging hits have a 50% chance to chain. Each jump can return to an earlier enemy. Thunder Ball and Thunder Bird reach two tiles per jump. Thunder Strike reaches three."),
+			article("Acid · Venom", "Every damaging hit builds poison. Each ten power adds one damage per pulse. Poison weakens over time."),
+			article("Wood · Entangle and Sap", "A damaging hit can root an enemy and drain health into you each tick. Rooted enemies can still attack. After release they resist roots for five ticks."),
+			article("Ice · Frostbite", "Can reflect damage back at an attacker."));
 		// The exact per-spell timing and requirements are shown in the Magic panel.
 	}
 

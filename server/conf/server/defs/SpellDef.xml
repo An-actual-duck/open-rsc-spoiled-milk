@@ -9,7 +9,7 @@
       </requiredRunes>
       <exp>88</exp>
       <name>Wind Arrow</name>
-      <description>Applies Weaker Unsteady for 5 attacks</description>
+      <description>10% chance to stagger for one attack</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -23,7 +23,7 @@
       </requiredRunes>
       <exp>88</exp>
       <name>Water Ball</name>
-      <description>Applies Weaker Dampen for 5 attacks</description>
+      <description>Splash 25% within 1 tile</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -37,7 +37,7 @@
       </requiredRunes>
       <exp>88</exp>
       <name>Rock Throw</name>
-      <description>Applies up to Slow 1</description>
+      <description>Miasma adds 10 poison power, up to 10</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -51,7 +51,7 @@
       </requiredRunes>
       <exp>88</exp>
       <name>Fireball</name>
-      <description>Applies Weaker Scorch for 5 attacks</description>
+      <description>Burn I on damage</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -66,7 +66,7 @@
       </requiredRunes>
       <exp>120</exp>
       <name>Thunder Ball</name>
-      <description>Dual-element thunder damage</description>
+      <description>50% chance to chain once for 25%</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -96,7 +96,7 @@
       </requiredRunes>
       <exp>120</exp>
       <name>Acid Drop</name>
-      <description>Dual-element acid damage</description>
+      <description>Venom adds 10 poison power, up to 20</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -111,7 +111,7 @@
       </requiredRunes>
       <exp>120</exp>
       <name>Spore</name>
-      <description>Dual-element wood damage</description>
+      <description>20% chance to root for 3 ticks and sap 1 HP per tick</description>
       <members>false</members>
       <evil>false</evil>
     </SpellDef>
@@ -226,7 +226,7 @@
       </requiredRunes>
       <exp>216</exp>
       <name>Wind Slash</name>
-      <description>Applies Weak Unsteady for 5 attacks</description>
+      <description>20% chance to stagger for one attack</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -240,7 +240,7 @@
       </requiredRunes>
       <exp>216</exp>
       <name>Water Burst</name>
-      <description>Applies Weak Dampen for 5 attacks</description>
+      <description>Splash 50% within 1 tile</description>
       <members>false</members>
       <evil>false</evil>
     </SpellDef>
@@ -254,7 +254,7 @@
       </requiredRunes>
       <exp>216</exp>
       <name>Earth Hammer</name>
-      <description>Applies up to Slow 1</description>
+      <description>Slow I and 10 poison power, up to 10</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -268,7 +268,7 @@
       </requiredRunes>
       <exp>216</exp>
       <name>Fire Claw</name>
-      <description>Applies Weak Scorch for 5 attacks</description>
+      <description>Burn I even on a zero</description>
       <members>false</members>
       <evil>false</evil>
     </SpellDef>
@@ -283,7 +283,7 @@
       </requiredRunes>
       <exp>280</exp>
 		<name>Thunder Bird</name>
-      <description>Dual-element thunder damage</description>
+      <description>50% chance to chain twice for 50% then 25%</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -313,7 +313,7 @@
       </requiredRunes>
       <exp>280</exp>
 		<name>Acid Splash</name>
-      <description>Dual-element acid damage</description>
+      <description>Venom adds 15 poison power, up to 35</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -328,7 +328,7 @@
       </requiredRunes>
       <exp>280</exp>
       <name>Wood Drill</name>
-      <description>Dual-element wood damage</description>
+      <description>30% chance to root for 5 ticks and sap 1 HP per tick</description>
       <members>false</members>
       <evil>false</evil>
     </SpellDef>
@@ -384,7 +384,7 @@
       </requiredRunes>
       <exp>392</exp>
       <name>Tornado</name>
-      <description>Applies Strong Unsteady for 5 attacks</description>
+      <description>30% chance to stagger for one attack</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -398,7 +398,7 @@
       </requiredRunes>
       <exp>392</exp>
       <name>Water Eruption</name>
-      <description>Applies Strong Dampen for 5 attacks</description>
+      <description>Splash 75% within 1 tile</description>
       <members>false</members>
       <evil>false</evil>
     </SpellDef>
@@ -412,7 +412,7 @@
       </requiredRunes>
       <exp>392</exp>
       <name>Earth Burst</name>
-      <description>Applies up to Slow 2</description>
+      <description>Slow I and 10 poison power, up to 20</description>
       <members>false</members>
       <evil>false</evil>
     </SpellDef>
@@ -426,7 +426,7 @@
       </requiredRunes>
       <exp>392</exp>
       <name>Explosion</name>
-      <description>Applies Strong Scorch for 5 attacks</description>
+      <description>Burn I within 1 tile even on a zero</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -441,7 +441,7 @@
       </requiredRunes>
       <exp>480</exp>
       <name>Thunder Strike</name>
-      <description>Dual-element thunder damage</description>
+      <description>50% chance to chain three times for 75%, 50%, then 25%</description>
       <members>true</members>
       <evil>true</evil>
     </SpellDef>
@@ -471,7 +471,7 @@
       </requiredRunes>
       <exp>480</exp>
       <name>Acid Gush</name>
-      <description>Dual-element acid damage</description>
+      <description>Venom adds 20 poison power, up to 50</description>
       <members>true</members>
       <evil>true</evil>
     </SpellDef>
@@ -486,7 +486,7 @@
       </requiredRunes>
       <exp>480</exp>
       <name>Battering Ram</name>
-      <description>Dual-element wood damage</description>
+      <description>40% chance to root for 7 ticks and sap 2 HP per tick</description>
       <members>true</members>
       <evil>false</evil>
     </SpellDef>
@@ -529,7 +529,7 @@
       </requiredRunes>
       <exp>576</exp>
       <name>Wind Beam</name>
-      <description>Applies Stronger Unsteady for 5 attacks</description>
+      <description>40% chance to stagger for one attack</description>
       <members>true</members>
       <evil>false</evil>
     </SpellDef>
@@ -543,7 +543,7 @@
       </requiredRunes>
       <exp>576</exp>
       <name>Water Vortex</name>
-      <description>Applies Stronger Dampen for 5 attacks</description>
+      <description>Splash 100% within 2 tiles</description>
       <members>true</members>
       <evil>false</evil>
     </SpellDef>
@@ -557,7 +557,7 @@
       </requiredRunes>
       <exp>576</exp>
       <name>Earth Impale</name>
-      <description>Applies up to Slow 2</description>
+      <description>Slow I and 15 poison power, up to 30</description>
       <members>true</members>
       <evil>false</evil>
     </SpellDef>
@@ -571,7 +571,7 @@
       </requiredRunes>
       <exp>576</exp>
       <name>Fire Pillar</name>
-      <description>Applies Stronger Scorch for 5 attacks</description>
+      <description>Burn II on target and Burn I within 2 tiles</description>
       <members>true</members>
       <evil>false</evil>
     </SpellDef>

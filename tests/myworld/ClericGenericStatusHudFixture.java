@@ -296,6 +296,15 @@ public final class ClericGenericStatusHudFixture {
         && fire.getRemainingSeconds()==2 && fire.getRemainingCounter()==10
         && fire.getSlayerHoverLines().get(3).contains("10 seconds"), "Burn has stage and total timers");
     check(frost.snapshot(5000L).getRows().isEmpty(), "missing refresh never leaves stale Burn");
+    byte[] roots = packet(new int[][] {{34,5},{33,Integer.MAX_VALUE}}, 0,
+        new int[][] {{2,10,2,0,0},{2,11,1,0,0}});
+    frost.replace(ActiveStatusPacketDecoder.decode(roots), catalog(), 1000L);
+    check(frost.snapshot(1000L).getRows().get(0).getSlayerHoverLines().get(1).contains("2 HP")
+        && frost.snapshot(6000L).getRows().get(0).countsAttacks(), "Sap expires, Stagger counts attacks");
+    byte[] recovery = packet(new int[][] {{33,Integer.MAX_VALUE}}, 0, new int[][] {{2,12,5,0,0}});
+    frost.replace(ActiveStatusPacketDecoder.decode(recovery), catalog(),1000L);
+    ActiveStatusHudModel.Row recovering=frost.snapshot(1000L).getRows().get(0);
+    check(recovering.countsAttacks() && !recovering.isCombatHazard() && recovering.getRank()==5,"Stagger immunity");
     byte[] legacyNoOverflow = packet(prefix, -1, null);
     ActiveStatusHudModel slowModel = new ActiveStatusHudModel();
     byte[] slowPacket =

@@ -17254,7 +17254,7 @@ public final class mudclient implements Runnable {
 				lines.add("Magic level " + required);
 				if (metadata != null) {
 					lines.add("Max hit " + getElementalSpellMaxHit(metadata));
-					lines.addAll(ClericTextLayout.wrap("Applies " + metadata.getEffectName(), width, measure));
+					lines.addAll(ClericTextLayout.wrap(metadata.getEffectSummary(), width, measure));
 				} else {
 					lines.addAll(ClericTextLayout.wrap(getGeneralSpellDescription(spell), width, measure));
 				}
@@ -18572,8 +18572,8 @@ public final class mudclient implements Runnable {
 
 	private String getBriefSpellDescription(SpellDef spellDef, ElementalSpellDisplayMetadata metadata) {
 		if (metadata != null) {
-			return "Max hit: " + this.getElementalSpellMaxHit(metadata) + ". Applies "
-				+ metadata.getEffectName() + ".";
+			return "Max hit: " + this.getElementalSpellMaxHit(metadata) + ". "
+				+ metadata.getEffectSummary() + ".";
 		}
 		return this.shortenTooltipDescription(getGeneralSpellDescription(spellDef));
 	}
@@ -19287,6 +19287,8 @@ public final class mudclient implements Runnable {
 			ItemDef itemDef = EntityHandler.getItemDef(status.getIconItemId());
 			// A full flame from the existing burn animation. The fire rune is the fallback.
 			Sprite effectIcon = status.isBurn() ? getCombatEffectSprite(63, 7)
+				: status.isEntangled() ? getSpellIconSprite(7)
+				: status.countsAttacks() ? getSpellIconSprite(0)
 				: status.isTutorialPrayerPractice()
 				? sideToolbarArtwork.icon(AbilityBook.PRAYER, externalAssetLoader)
 				: status.isCleric() ? getClericIconSprite(status.getStableIdentity()) : null;
@@ -19300,7 +19302,8 @@ public final class mudclient implements Runnable {
 			}
 			int timerX = x + (width + iconWidth) / 2;
 			int baseline = chatLayout == null ? y + 15 : y + (height + line) / 2 - 3;
-			surface.drawColoredStringCentered(timerX, formatPotionCountdown(status.getRemainingSeconds()),
+			surface.drawColoredStringCentered(timerX, status.countsAttacks() ? status.getRank() + (status.getRank() == 1 ? " atk" : " atks")
+				: formatPotionCountdown(status.getRemainingSeconds()),
 				0xFFFFFF, 0, font, baseline);
 			String badge = status.getCounterBadge();
 			if (!badge.isEmpty()) {

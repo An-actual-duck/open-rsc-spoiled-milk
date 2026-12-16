@@ -21,14 +21,14 @@ public final class ElementalSpellDisplayMetadata {
 	private static final int BLOOD_RUNE = 619;
 
 	public enum Classification {
-		AIR("Unsteady"),
-		WATER("Dampen"),
-		EARTH("Slow"),
-		FIRE("Scorch"),
-		THUNDER("Startle"),
+		AIR("Stagger"),
+		WATER("Splash"),
+		EARTH("Miasma"),
+		FIRE("Burn"),
+		THUNDER("Chain"),
 		ICE("Frostbite"),
-		ACID("Corrode"),
-		WOOD("Splinter");
+		ACID("Venom"),
+		WOOD("Entangle");
 
 		private final String effectName;
 
@@ -59,9 +59,7 @@ public final class ElementalSpellDisplayMetadata {
 		this.baseDamage = getTierBaseDamage(tier) * (isDual(classification) ? 1.2D : 1.0D);
 		this.damageCapPercent = (tier + 1) * 0.20D;
 		this.damageWord = getTierDamageWord(tier);
-		this.effectName = isDual(classification)
-			? classification.getEffectName()
-			: getTierEffectQualifier(tier) + " " + classification.getEffectName();
+		this.effectName = classification.getEffectName();
 	}
 
 	public static ElementalSpellDisplayMetadata resolve(int spellIndex, SpellDef spell) {
@@ -193,10 +191,6 @@ public final class ElementalSpellDisplayMetadata {
 		return tier == 1 ? "minor" : tier == 2 ? "moderate" : tier == 3 ? "major" : "heavy";
 	}
 
-	private static String getTierEffectQualifier(int tier) {
-    return tier == 1 ? "Weaker" : tier == 2 ? "Weak" : tier == 3 ? "Strong" : "Stronger";
-	}
-
 	public int getSpellIndex() {
 		return spellIndex;
 	}
@@ -233,16 +227,30 @@ public final class ElementalSpellDisplayMetadata {
 		return effectName;
 	}
 
-	public String getGuideTooltip() {
-    if (classification == Classification.THUNDER) {
-      return "Deals "
-          + damageWord
-          + " damage. Startle staggers the opponent for 1 attack; then 5 unstaggered attacks before"
-          + " reapplication.";
-    }
-		if (isDualElement()) {
-			return "Deals " + damageWord + " damage. Can " + effectName + ".";
+	public String getEffectSummary() {
+		switch (classification) {
+			case FIRE:
+				if (tier == 1) return "Burn I on damage";
+				if (tier == 2) return "Burn I even on a zero";
+				if (tier == 3) return "Burn I within 1 tile, even on a zero";
+				return "Burn II on target, Burn I within 2 tiles";
+			case WATER:
+				return "Splash " + (25 * tier) + "% within " + (tier == 4 ? "2 tiles" : "1 tile");
+			case EARTH:
+				return "Miasma: " + (tier == 4 ? 15 : 10) + " poison power (max " + Math.max(1, tier-1)*10
+					+ ")" + (tier >= 2 ? " and Slow I" : "");
+			case AIR: return (tier*10) + "% to stagger for one attack";
+			case THUNDER:
+				return "50% to chain " + (tier == 1 ? "once (25%)" : tier == 2 ? "twice (50%, 25%)" : "3 times (75%, 50%, 25%)");
+			case ACID: return "Venom: " + (5+tier*5) + " poison power (max " + (5+tier*15) + ")";
+			case WOOD: return (10+tier*10) + "% to root for " + (tier*2+1) + " ticks and sap "
+					+ (tier == 3 ? 2 : 1) + " HP per tick";
+			default: return "Applies " + effectName;
 		}
-		return "Deals " + damageWord + " damage. Applies " + effectName + ".";
+	}
+
+	public String getGuideTooltip() {
+		if (classification == Classification.ICE) return "Deals " + damageWord + " damage. Can Frostbite.";
+		return "Deals " + damageWord + " damage. " + getEffectSummary() + ".";
 	}
 }

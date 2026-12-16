@@ -75,6 +75,7 @@ public class WalkingQueue {
 
 	/** Existing void facade remains compatible; only an actual queued displacement earns cadence. */
 	public boolean processNextMovementAndReport() {
+		if (com.openrsc.server.content.Entangle.rooted(mob)) return false;
 		if (com.openrsc.server.content.monsterslayer.SlayerRewardCombat.whipBlocked(mob)) return false;
 		if (com.openrsc.server.content.monsterslayer.AbyssalDemonCombat.actionsBlocked(mob)) return false;
 		if (com.openrsc.server.content.monsterslayer.CockatriceCombat.movementBlocked(mob)) return false;

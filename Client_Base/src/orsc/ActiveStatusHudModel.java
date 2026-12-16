@@ -202,12 +202,20 @@ public final class ActiveStatusHudModel {
       return identityKind == 0 && stableIdentity == 385;
     }
 
+    public boolean isEntangled() {
+      return identityKind == 2 && stableIdentity == 10;
+    }
+
+    public boolean countsAttacks() {
+      return identityKind == 2 && (stableIdentity == 11 || stableIdentity == 12);
+    }
+
     public boolean isBurn() {
       return identityKind == 2 && stableIdentity == 9;
     }
 
     public boolean isCombatHazard() {
-      return identityKind == 2 || (identityKind == 0 && (stableIdentity == 3466 || stableIdentity == 3330));
+      return (identityKind == 2 && stableIdentity != 12) || (identityKind == 0 && (stableIdentity == 3466 || stableIdentity == 3330));
     }
 
     public List<String> getSlayerHoverLines() {
@@ -216,6 +224,9 @@ public final class ActiveStatusHudModel {
       String detail = null;
       if (identityKind == 2) {
         switch (stableIdentity) {
+          case 10: detail = "Rooted. Lose " + rank + " HP each tick to the caster. You can still attack."; break;
+          case 11: detail = "Your next attack will be lost."; break;
+          case 12: detail = "You can attack normally. Stagger cannot affect you until recovery ends."; break;
           case 9:
             return java.util.Arrays.asList(title, rank + " damage every two ticks.",
                 "Loses a level every three hits.",
@@ -244,6 +255,8 @@ public final class ActiveStatusHudModel {
     }
 
     public String getSlayerHoverText() {
+      if (isEntangled()) return "Entangle and Sap";
+      if (countsAttacks()) return stableIdentity == 11 ? "Stagger" : "Stagger recovery";
       if (isBurn()) return "Burn " + rank;
       if (identityKind == 0 && stableIdentity == 3466) return "Stirge Bite";
       if (identityKind == 0 && stableIdentity == 3462) return "Bug Off";
