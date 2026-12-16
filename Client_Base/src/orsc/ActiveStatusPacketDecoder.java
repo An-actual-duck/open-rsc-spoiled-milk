@@ -92,6 +92,10 @@ public final class ActiveStatusPacketDecoder {
 			return stableIdentity == iconItemId && rank == 0
 				&& counterKind == 0 && remainingCounter == 0;
 		}
+		if (identityKind == 2 && stableIdentity == 10)
+			return iconItemId == 34 && rank >= 1 && rank <= 2 && counterKind == 0 && remainingCounter == 0;
+		if (identityKind == 2 && (stableIdentity == 11 || stableIdentity == 12))
+			return iconItemId == 33 && rank > 0 && counterKind == 0 && remainingCounter == 0;
 		if (identityKind == 2 && stableIdentity == 9)
 			return iconItemId == 31 && rank >= 1 && rank <= 6 && counterKind == 3 && remainingCounter > 0;
 		if (identityKind == 2) return ((stableIdentity >= 1 && stableIdentity <= 6) || stableIdentity == 8) && rank == 0

@@ -1,5 +1,7 @@
 package com.openrsc.server.net.rsc.handlers;
 
+import com.openrsc.server.content.ElementalImpact;
+import com.openrsc.server.content.ElementalImpact.Element;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.Spells;
 import com.openrsc.server.external.SpellDef;
@@ -277,6 +279,19 @@ final class SpellClassification {
 		return spellEnum == Spells.ZAMORAKS_APOCOLYPSE
 			|| spellEnum == Spells.SARADOMIN_SOUL_SLASH
 			|| spellEnum == Spells.CLAW_OF_GUTHIX;
+	}
+
+	static ElementalImpact impact(Spells spell) {
+		Element element;
+		if (isAirSpell(spell) && spell != Spells.WIND_BOLT_R) element = Element.AIR;
+		else if (isWaterSpell(spell)) element = Element.WATER;
+		else if (isEarthSpell(spell)) element = Element.EARTH;
+		else if (isFireSpell(spell)) element = Element.FIRE;
+		else if (isThunderSpell(spell)) element = Element.THUNDER;
+		else if (isAcidSpell(spell)) element = Element.ACID;
+		else if (isWoodSpell(spell)) element = Element.WOOD;
+		else return null; // Ice and non-elemental spells retain their existing effects.
+		return new ElementalImpact(element, getElementalSpellTier(spell));
 	}
 
 	static int getElementalSpellTier(final Spells spellEnum) {

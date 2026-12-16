@@ -982,16 +982,16 @@ public final class SkillGuideInterface {
 				addContextNote("Spells", "Casting", new SkillMenuItem(35, "", "Combat spells can be toggled for auto-cast"));
 				addContextNote("Spells", "Casting", new SkillMenuItem(36, "", "Heal spells have their own cooldown"));
 				addContextNote("Spells", "Casting", new SkillMenuItem(42, "", "Teleport spells charge before moving you"));
-				addContextNote("Spells", "Spell effects", new SkillMenuItem(33, "", "Unsteady lowers average damage for 5 attacks"));
-				addContextNote("Spells", "Spell effects", new SkillMenuItem(32, "", "Dampen lowers max damage for 5 attacks"));
-				addContextNote("Spells", "Spell effects", new SkillMenuItem(34, "", "Slow 1 / Slow 2: delays combat actions by 1 / 2 ticks; fades over time"));
-				addContextNote("Spells", "Spell effects", new SkillMenuItem(31, "", "Scorch lowers defense for 5 attacks"));
-				addContextNote("Spells", "Spell effects", new SkillMenuItem(41, "", "Withering combines all elemental debuffs"));
+				addContextNote("Spells", "Spell effects", new SkillMenuItem(33, "", "Air can Stagger enemies for one attack, followed by five attacks of immunity"));
+				addContextNote("Spells", "Spell effects", new SkillMenuItem(32, "", "Water splashes nearby enemies for 25% to 100% of the primary hit"));
+				addContextNote("Spells", "Spell effects", new SkillMenuItem(34, "", "Earth poisons enemies and adds Slow I from Earth Hammer onward"));
+				addContextNote("Spells", "Spell effects", new SkillMenuItem(31, "", "Fire applies Burn. Every three hits it loses a level"));
+				addContextNote("Spells", "Spell effects", new SkillMenuItem(41, "", "Burn gains one level per extra source, up to Burn VI"));
 				addContextNote("Equipment", "More info", new SkillMenuItem(701, "", "Chaos gauntlets raise mind-rune combat spells to the chaos-rune damage cap"));
-				addContextNote("Spells", "Spell effects", new SkillMenuItem(31, "", "Thunder can Startle: staggers for 1 attack; then 5 unstaggered attacks before reapplication"));
-				addContextNote("Spells", "Spell effects", new SkillMenuItem(34, "", "Acid spells can Corrode and apply poison"));
+				addContextNote("Spells", "Spell effects", new SkillMenuItem(31, "", "Thunder has a 50% chance to chain between nearby enemies"));
+				addContextNote("Spells", "Spell effects", new SkillMenuItem(34, "", "Acid builds stronger poison with every damaging hit"));
 				addContextNote("Spells", "Spell effects", new SkillMenuItem(33, "", "Ice spells can Frostbite and reflect damage"));
-				addContextNote("Spells", "Spell effects", new SkillMenuItem(32, "", "Wood spells can Splinter to hit another eligible enemy"));
+				addContextNote("Spells", "Spell effects", new SkillMenuItem(32, "", "Wood can Entangle enemies and sap their health while rooted"));
 				addPvpGuideInfo();
 			}
 		}

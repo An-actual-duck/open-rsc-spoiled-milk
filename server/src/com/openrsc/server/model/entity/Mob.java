@@ -1597,6 +1597,7 @@ public abstract class Mob extends Entity {
 	 * GAME LOGIC
 	 */
 	public void cure() {
+        com.openrsc.server.content.Entangle.clear(this);
         com.openrsc.server.content.Bleed.clear(this);
 		curePoison();
 		extinguish();

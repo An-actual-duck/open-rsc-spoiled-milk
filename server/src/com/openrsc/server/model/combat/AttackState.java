@@ -38,9 +38,24 @@ public final class AttackState {
         && (!(mob instanceof Player) || ((Player) mob).loggedIn());
   }
 
+  public static void appendStatus(Player player, java.util.List<com.openrsc.server.content.status.ActiveStatusEntry> rows) {
+    AttackState active = player.getAttribute(KEY, null);
+    if (active == null || !active.lifetime.matches(player)) return;
+    int pending = active.stagger.pendingAttacks(), recovery = active.stagger.recoveryAttacks();
+    if (pending > 0 || recovery > 0)
+      rows.add(com.openrsc.server.content.status.ActiveStatusEntry.stagger(pending > 0 ? pending : recovery, pending == 0));
+  }
+
+  private static void refresh(Mob mob) {
+    if (mob instanceof Player && ((Player)mob).loggedIn())
+      com.openrsc.server.net.rsc.ActionSender.sendActivePotionEffects((Player)mob);
+  }
+
   public static boolean stagger(Mob mob, int attacks) {
     synchronized (mob) {
-      return live(mob) && state(mob).stagger.apply(attacks);
+      if (!live(mob) || !state(mob).stagger.apply(attacks)) return false;
+      refresh(mob);
+      return true;
     }
   }
 
@@ -64,7 +79,10 @@ public final class AttackState {
       AttackState state = state(mob);
       state.cadence.committed();
       NonCorporealState.attackCommitted(mob);
-      return state.stagger.commit();
+      boolean changed = state.stagger.pendingAttacks() > 0 || state.stagger.recoveryAttacks() > 0;
+      AttackCommitment result = state.stagger.commit();
+      if (changed) refresh(mob);
+      return result;
     }
   }
 
@@ -83,13 +101,16 @@ public final class AttackState {
   public static void clearStagger(Mob mob) {
     synchronized (mob) {
       state(mob).stagger.clear();
+      refresh(mob);
     }
   }
 
   public static void clear(Mob mob) {
     if (mob == null) return;
     synchronized (mob) {
+      AttackState old = mob.getAttribute(KEY, null);
       mob.removeAttribute(KEY);
+      if (old != null && (old.stagger.pendingAttacks()>0 || old.stagger.recoveryAttacks()>0)) refresh(mob);
     }
   }
 

@@ -2344,6 +2344,7 @@ public class SpellHandler implements PayloadProcessor<SpellStruct, OpcodeIn> {
 									ProjectileLaunchSpecification.Producer.PLAYER_MAGIC,
 									damage, 1)
 									.chase(setChasing)
+									.elementalImpact(getPlayer().getConfig().WANT_MYWORLD ? SpellClassification.impact(spellEnum) : null)
 									.elementalDebuffs(windAccuracyDebuffPercent,
 										waterMaxHitDebuffPercent,
 										earthAttackSpeedDebuffPercent,

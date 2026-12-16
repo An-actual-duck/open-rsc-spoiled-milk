@@ -776,6 +776,9 @@ public class ProjectileEvent extends SingleTickEvent {
 			return;
 		}
 
+		com.openrsc.server.content.ElementalImpact impact = launchSnapshot.getSpecification().getElementalImpact();
+		if (impact != null && caster instanceof Player && !attackSuppressed && !phaseBlocked
+				&& impact.resolve((Player)caster, opponent, godPrimaryResult, getUUID())) return;
     if (!attackSuppressed) applySplinterOnHitEffect();
 		if (opponent.getSkills().getLevel(Skill.HITS.id()) <= 0) {
 			if (caster.isPlayer() && opponent.isNpc()) {

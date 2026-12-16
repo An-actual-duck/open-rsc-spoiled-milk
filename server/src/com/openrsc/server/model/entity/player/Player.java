@@ -2175,6 +2175,8 @@ public final class Player extends Mob {
 	public List<ActiveStatusEntry> getActivePotionEffectStatuses() {
 		final ArrayList<ActiveStatusEntry> statuses = new ArrayList<>();
 		com.openrsc.server.content.Slow.appendStatus(this, statuses);
+		com.openrsc.server.content.Entangle.appendStatus(this, statuses);
+		com.openrsc.server.model.combat.AttackState.appendStatus(this, statuses);
 		Burn.appendStatus(this, statuses);
 		final long now = System.currentTimeMillis();
 		syncHerblawSkillPotionBonuses();

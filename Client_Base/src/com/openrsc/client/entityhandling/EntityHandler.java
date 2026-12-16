@@ -8500,28 +8500,28 @@ public class EntityHandler {
 		LinkedHashMap<Integer, Integer> runes = new LinkedHashMap<Integer, Integer>();
 		runes.put(33, 1);
 		runes.put(35, 1);
-		spells.add(new SpellDef("Wind Arrow", "Applies Weaker Unsteady for 5 attacks",
+		spells.add(new SpellDef("Wind Arrow", "10% chance to stagger for one attack",
 			1, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(32, 1);
 		runes.put(35, 1);
-		spells.add(new SpellDef("Water Ball", "Applies Weaker Dampen for 5 attacks",
+		spells.add(new SpellDef("Water Ball", "Splash 25% within 1 tile",
 			1, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 1);
 		runes.put(35, 1);
-		spells.add(new SpellDef("Rock Throw", "Applies up to Slow 1",
+		spells.add(new SpellDef("Rock Throw", "Miasma adds 10 poison power, up to 10",
 			1, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 1);
 		runes.put(35, 1);
-		spells.add(new SpellDef("Fireball", "Applies Weaker Scorch for 5 attacks",
+		spells.add(new SpellDef("Fireball", "Burn I on damage",
 			1, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 1);
 		runes.put(32, 1);
 		runes.put(35, 1);
-		spells.add(new SpellDef("Thunder Ball", "Dual-element thunder damage",
+		spells.add(new SpellDef("Thunder Ball", "50% chance to chain once for 25%",
 			10, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(33, 1);
@@ -8533,13 +8533,13 @@ public class EntityHandler {
 		runes.put(31, 1);
 		runes.put(34, 1);
 		runes.put(35, 1);
-		spells.add(new SpellDef("Acid Drop", "Dual-element acid damage",
+		spells.add(new SpellDef("Acid Drop", "Venom adds 10 poison power, up to 20",
 			10, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 1);
 		runes.put(32, 1);
 		runes.put(35, 1);
-		spells.add(new SpellDef("Spore", "Dual-element wood damage",
+		spells.add(new SpellDef("Spore", "20% chance to root for 3 ticks and sap 1 HP per tick",
 			10, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 1);
@@ -8585,28 +8585,28 @@ public class EntityHandler {
 		runes.clear();
 		runes.put(33, 2);
 		runes.put(41, 1);
-		spells.add(new SpellDef("Wind Slash", "Applies Weak Unsteady for 5 attacks", 20,
+		spells.add(new SpellDef("Wind Slash", "20% chance to stagger for one attack", 20,
 			2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(32, 2);
 		runes.put(41, 1);
-		spells.add(new SpellDef("Water Burst", "Applies Weak Dampen for 5 attacks", 20,
+		spells.add(new SpellDef("Water Burst", "Splash 50% within 1 tile", 20,
 			2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 2);
 		runes.put(41, 1);
-		spells.add(new SpellDef("Earth Hammer", "Applies up to Slow 1",
+		spells.add(new SpellDef("Earth Hammer", "Slow I and 10 poison power, up to 10",
 			20, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 2);
 		runes.put(41, 1);
-		spells.add(new SpellDef("Fire Claw", "Applies Weak Scorch for 5 attacks", 20,
+		spells.add(new SpellDef("Fire Claw", "Burn I even on a zero", 20,
 			2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 2);
 		runes.put(32, 2);
 		runes.put(41, 1);
-		spells.add(new SpellDef("Thunder Bird", "Dual-element thunder damage",
+		spells.add(new SpellDef("Thunder Bird", "50% chance to chain twice for 50% then 25%",
 			30, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(33, 2);
@@ -8618,13 +8618,13 @@ public class EntityHandler {
 		runes.put(31, 2);
 		runes.put(34, 2);
 		runes.put(41, 1);
-		spells.add(new SpellDef("Acid Splash", "Dual-element acid damage",
+		spells.add(new SpellDef("Acid Splash", "Venom adds 15 poison power, up to 35",
 			30, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 2);
 		runes.put(32, 2);
 		runes.put(41, 1);
-		spells.add(new SpellDef("Wood Drill", "Dual-element wood damage",
+		spells.add(new SpellDef("Wood Drill", "30% chance to root for 5 ticks and sap 1 HP per tick",
 			30, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 5);
@@ -8646,28 +8646,28 @@ public class EntityHandler {
 		runes.clear();
 		runes.put(33, 3);
 		runes.put(38, 1);
-		spells.add(new SpellDef("Tornado", "Applies Strong Unsteady for 5 attacks",
+		spells.add(new SpellDef("Tornado", "30% chance to stagger for one attack",
 			40, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(32, 3);
 		runes.put(38, 1);
-		spells.add(new SpellDef("Water Eruption", "Applies Strong Dampen for 5 attacks",
+		spells.add(new SpellDef("Water Eruption", "Splash 75% within 1 tile",
 			40, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 3);
 		runes.put(38, 1);
-		spells.add(new SpellDef("Earth Burst", "Applies up to Slow 2",
+		spells.add(new SpellDef("Earth Burst", "Slow I and 10 poison power, up to 20",
 			40, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 3);
 		runes.put(38, 1);
-		spells.add(new SpellDef("Explosion", "Applies Strong Scorch for 5 attacks",
+		spells.add(new SpellDef("Explosion", "Burn I within 1 tile even on a zero",
 			40, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 3);
 		runes.put(32, 3);
 		runes.put(38, 1);
-		spells.add(new SpellDef("Thunder Strike", "Dual-element thunder damage",
+		spells.add(new SpellDef("Thunder Strike", "50% chance to chain three times for 75%, 50%, then 25%",
 			50, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(33, 3);
@@ -8679,13 +8679,13 @@ public class EntityHandler {
 		runes.put(31, 3);
 		runes.put(34, 3);
 		runes.put(38, 1);
-		spells.add(new SpellDef("Acid Gush", "Dual-element acid damage",
+		spells.add(new SpellDef("Acid Gush", "Venom adds 20 poison power, up to 50",
 			50, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 3);
 		runes.put(32, 3);
 		runes.put(38, 1);
-		spells.add(new SpellDef("Battering Ram", "Dual-element wood damage",
+		spells.add(new SpellDef("Battering Ram", "40% chance to root for 7 ticks and sap 2 HP per tick",
 			50, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 5);
@@ -8701,22 +8701,22 @@ public class EntityHandler {
 		runes.clear();
 		runes.put(33, 4);
 		runes.put(619, 1);
-		spells.add(new SpellDef("Wind Beam", "Applies Stronger Unsteady for 5 attacks",
+		spells.add(new SpellDef("Wind Beam", "40% chance to stagger for one attack",
 			60, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(32, 4);
 		runes.put(619, 1);
-		spells.add(new SpellDef("Water Vortex", "Applies Stronger Dampen for 5 attacks",
+		spells.add(new SpellDef("Water Vortex", "Splash 100% within 2 tiles",
 			60, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 4);
 		runes.put(619, 1);
-		spells.add(new SpellDef("Earth Impale", "Applies up to Slow 2",
+		spells.add(new SpellDef("Earth Impale", "Slow I and 15 poison power, up to 30",
 			60, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 4);
 		runes.put(619, 1);
-		spells.add(new SpellDef("Fire Pillar", "Applies Stronger Scorch for 5 attacks",
+		spells.add(new SpellDef("Fire Pillar", "Burn II on target and Burn I within 2 tiles",
 			60, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(35, 3);

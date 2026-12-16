@@ -1,5 +1,6 @@
 package com.openrsc.server.model.combat;
 
+import com.openrsc.server.content.ElementalImpact;
 import com.openrsc.server.event.rsc.DuplicationStrategy;
 import com.openrsc.server.model.entity.npc.NpcMagicElement;
 
@@ -126,6 +127,8 @@ public final class ProjectileLaunchSpecification {
 	private final int acidPoisonPower;
 	private final int frostbiteProcChancePercent;
 	private final int splinterProcChancePercent;
+	private final ElementalImpact impact;
+	public ElementalImpact getElementalImpact() { return impact; }
 	private final boolean bloodSpell;
 	private final int thunderSpireTier;
 	private final double thunderSpirePower;
@@ -146,19 +149,20 @@ public final class ProjectileLaunchSpecification {
 		this.attackType = builder.attackType;
 		this.shouldChase = builder.shouldChase;
 		this.poisonWeaponId = builder.poisonWeaponId;
-		this.windAccuracyDebuffPercent = builder.windAccuracyDebuffPercent;
-		this.waterMaxHitDebuffPercent = builder.waterMaxHitDebuffPercent;
-		this.earthAttackSpeedDebuffPercent = builder.earthAttackSpeedDebuffPercent;
-		this.fireDefenseDebuffPercent = builder.fireDefenseDebuffPercent;
+		this.windAccuracyDebuffPercent = builder.impact == null ? builder.windAccuracyDebuffPercent : 0;
+		this.waterMaxHitDebuffPercent = builder.impact == null ? builder.waterMaxHitDebuffPercent : 0;
+		this.earthAttackSpeedDebuffPercent = builder.impact == null ? builder.earthAttackSpeedDebuffPercent : 0;
+		this.fireDefenseDebuffPercent = builder.impact == null ? builder.fireDefenseDebuffPercent : 0;
 		this.projectileType = builder.projectileType;
 		this.impactEffectType = builder.impactEffectType;
 		this.showProjectile = builder.showProjectile;
 		this.npcMagicGodLine = builder.npcMagicGodLine;
 		this.magicElement = builder.magicElement;
-		this.startleProcChancePercent = builder.startleProcChancePercent;
-		this.acidPoisonPower = builder.acidPoisonPower;
+		this.startleProcChancePercent = builder.impact == null ? builder.startleProcChancePercent : 0;
+		this.acidPoisonPower = builder.impact == null ? builder.acidPoisonPower : 0;
 		this.frostbiteProcChancePercent = builder.frostbiteProcChancePercent;
-		this.splinterProcChancePercent = builder.splinterProcChancePercent;
+		this.splinterProcChancePercent = builder.impact == null ? builder.splinterProcChancePercent : 0;
+		this.impact = builder.impact;
 		this.bloodSpell = builder.bloodSpell;
 		this.thunderSpireTier = builder.thunderSpireTier;
 		this.thunderSpirePower = builder.thunderSpirePower;
@@ -307,6 +311,12 @@ public final class ProjectileLaunchSpecification {
 		private int acidPoisonPower;
 		private int frostbiteProcChancePercent;
 		private int splinterProcChancePercent;
+		private ElementalImpact impact;
+		public Builder elementalImpact(ElementalImpact value) {
+			if (value != null && producer != Producer.PLAYER_MAGIC) throw new IllegalArgumentException("Player magic required");
+			this.impact = value;
+			return this;
+		}
 		private boolean bloodSpell;
 		private int thunderSpireTier;
 		private double thunderSpirePower;

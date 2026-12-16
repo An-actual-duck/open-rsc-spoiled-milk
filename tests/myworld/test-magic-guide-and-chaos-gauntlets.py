@@ -64,10 +64,10 @@ def main() -> None:
     classification = SPELL_CLASSIFICATION.read_text(encoding="utf-8")
 
     require(guide, "Chaos gauntlets raise mind-rune combat spells to the chaos-rune damage cap", "Magic guide chaos gauntlet line")
-    require(guide, "Thunder can Startle: staggers for 1 attack; then 5 unstaggered attacks before reapplication", "Magic guide Thunder dual-effect line")
-    require(guide, "Acid spells can Corrode and apply poison", "Magic guide Acid dual-effect line")
+    require(guide, "Thunder has a 50% chance to chain between nearby enemies", "Magic guide Thunder dual-effect line")
+    require(guide, "Acid builds stronger poison with every damaging hit", "Magic guide Acid dual-effect line")
     require(guide, "Ice spells can Frostbite and reflect damage", "Magic guide Ice dual-effect line")
-    require(guide, "Wood spells can Splinter to hit another eligible enemy", "Magic guide Wood dual-effect line")
+    require(guide, "Wood can Entangle enemies and sap their health while rooted", "Magic guide Wood dual-effect line")
 
     mind_combat_spells = get_regular_mind_combat_spell_names()
     if mind_combat_spells != set(MIND_COMBAT_SPELLS):
