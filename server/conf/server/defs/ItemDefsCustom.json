@@ -19093,7 +19093,7 @@
     {
       "id": 2082,
       "name": "Beginner's Death Wizard Hat",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -19139,7 +19139,7 @@
     {
       "id": 2084,
       "name": "Beginner's Blood Wizard Hat",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -19392,7 +19392,7 @@
     {
       "id": 2095,
       "name": "Beginner's Death Robe Top",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -19438,7 +19438,7 @@
     {
       "id": 2097,
       "name": "Beginner's Blood Robe Top",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -19691,7 +19691,7 @@
     {
       "id": 2108,
       "name": "Beginner's Death Robe Skirt",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -19737,7 +19737,7 @@
     {
       "id": 2110,
       "name": "Beginner's Blood Robe Skirt",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -26890,7 +26890,7 @@
     {
       "id": 2421,
       "name": "Novice Death Wizard Hat",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -26913,7 +26913,7 @@
     {
       "id": 2422,
       "name": "Apprentice Death Wizard Hat",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -26936,7 +26936,7 @@
     {
       "id": 2423,
       "name": "Adept Death Wizard Hat",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -26959,7 +26959,7 @@
     {
       "id": 2424,
       "name": "Expert Death Wizard Hat",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -26982,7 +26982,7 @@
     {
       "id": 2425,
       "name": "Master Death Wizard Hat",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27005,7 +27005,7 @@
     {
       "id": 2426,
       "name": "Mystic Death Wizard Hat",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27028,7 +27028,7 @@
     {
       "id": 2427,
       "name": "Arcane Death Wizard Hat",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27051,7 +27051,7 @@
     {
       "id": 2428,
       "name": "Elder Death Wizard Hat",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27074,7 +27074,7 @@
     {
       "id": 2429,
       "name": "Mythic Death Wizard Hat",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27097,7 +27097,7 @@
     {
       "id": 2430,
       "name": "Novice Blood Wizard Hat",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27120,7 +27120,7 @@
     {
       "id": 2431,
       "name": "Apprentice Blood Wizard Hat",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27143,7 +27143,7 @@
     {
       "id": 2432,
       "name": "Adept Blood Wizard Hat",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27166,7 +27166,7 @@
     {
       "id": 2433,
       "name": "Expert Blood Wizard Hat",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27189,7 +27189,7 @@
     {
       "id": 2434,
       "name": "Master Blood Wizard Hat",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27212,7 +27212,7 @@
     {
       "id": 2435,
       "name": "Mystic Blood Wizard Hat",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27235,7 +27235,7 @@
     {
       "id": 2436,
       "name": "Arcane Blood Wizard Hat",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27258,7 +27258,7 @@
     {
       "id": 2437,
       "name": "Elder Blood Wizard Hat",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -27281,7 +27281,7 @@
     {
       "id": 2438,
       "name": "Mythic Blood Wizard Hat",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29581,7 +29581,7 @@
     {
       "id": 2538,
       "name": "Novice Death Robe Top",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29604,7 +29604,7 @@
     {
       "id": 2539,
       "name": "Apprentice Death Robe Top",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29627,7 +29627,7 @@
     {
       "id": 2540,
       "name": "Adept Death Robe Top",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29650,7 +29650,7 @@
     {
       "id": 2541,
       "name": "Expert Death Robe Top",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29673,7 +29673,7 @@
     {
       "id": 2542,
       "name": "Master Death Robe Top",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29696,7 +29696,7 @@
     {
       "id": 2543,
       "name": "Mystic Death Robe Top",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29719,7 +29719,7 @@
     {
       "id": 2544,
       "name": "Arcane Death Robe Top",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29742,7 +29742,7 @@
     {
       "id": 2545,
       "name": "Elder Death Robe Top",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29765,7 +29765,7 @@
     {
       "id": 2546,
       "name": "Mythic Death Robe Top",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29788,7 +29788,7 @@
     {
       "id": 2547,
       "name": "Novice Blood Robe Top",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29811,7 +29811,7 @@
     {
       "id": 2548,
       "name": "Apprentice Blood Robe Top",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29834,7 +29834,7 @@
     {
       "id": 2549,
       "name": "Adept Blood Robe Top",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29857,7 +29857,7 @@
     {
       "id": 2550,
       "name": "Expert Blood Robe Top",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29880,7 +29880,7 @@
     {
       "id": 2551,
       "name": "Master Blood Robe Top",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29903,7 +29903,7 @@
     {
       "id": 2552,
       "name": "Mystic Blood Robe Top",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29926,7 +29926,7 @@
     {
       "id": 2553,
       "name": "Arcane Blood Robe Top",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29949,7 +29949,7 @@
     {
       "id": 2554,
       "name": "Elder Blood Robe Top",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -29972,7 +29972,7 @@
     {
       "id": 2555,
       "name": "Mythic Blood Robe Top",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32272,7 +32272,7 @@
     {
       "id": 2655,
       "name": "Novice Death Robe Skirt",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32295,7 +32295,7 @@
     {
       "id": 2656,
       "name": "Apprentice Death Robe Skirt",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32318,7 +32318,7 @@
     {
       "id": 2657,
       "name": "Adept Death Robe Skirt",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32341,7 +32341,7 @@
     {
       "id": 2658,
       "name": "Expert Death Robe Skirt",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32364,7 +32364,7 @@
     {
       "id": 2659,
       "name": "Master Death Robe Skirt",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32387,7 +32387,7 @@
     {
       "id": 2660,
       "name": "Mystic Death Robe Skirt",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32410,7 +32410,7 @@
     {
       "id": 2661,
       "name": "Arcane Death Robe Skirt",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32433,7 +32433,7 @@
     {
       "id": 2662,
       "name": "Elder Death Robe Skirt",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32456,7 +32456,7 @@
     {
       "id": 2663,
       "name": "Mythic Death Robe Skirt",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32479,7 +32479,7 @@
     {
       "id": 2664,
       "name": "Novice Blood Robe Skirt",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32502,7 +32502,7 @@
     {
       "id": 2665,
       "name": "Apprentice Blood Robe Skirt",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32525,7 +32525,7 @@
     {
       "id": 2666,
       "name": "Adept Blood Robe Skirt",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32548,7 +32548,7 @@
     {
       "id": 2667,
       "name": "Expert Blood Robe Skirt",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32571,7 +32571,7 @@
     {
       "id": 2668,
       "name": "Master Blood Robe Skirt",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32594,7 +32594,7 @@
     {
       "id": 2669,
       "name": "Mystic Blood Robe Skirt",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32617,7 +32617,7 @@
     {
       "id": 2670,
       "name": "Arcane Blood Robe Skirt",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32640,7 +32640,7 @@
     {
       "id": 2671,
       "name": "Elder Blood Robe Skirt",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -32663,7 +32663,7 @@
     {
       "id": 2672,
       "name": "Mythic Blood Robe Skirt",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -37815,7 +37815,7 @@
     {
       "id": 2896,
       "name": "Beginner's Death Wizard Gloves",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -37838,7 +37838,7 @@
     {
       "id": 2897,
       "name": "Novice Death Wizard Gloves",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -37861,7 +37861,7 @@
     {
       "id": 2898,
       "name": "Apprentice Death Wizard Gloves",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -37884,7 +37884,7 @@
     {
       "id": 2899,
       "name": "Adept Death Wizard Gloves",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -37907,7 +37907,7 @@
     {
       "id": 2900,
       "name": "Expert Death Wizard Gloves",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -37930,7 +37930,7 @@
     {
       "id": 2901,
       "name": "Master Death Wizard Gloves",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -37953,7 +37953,7 @@
     {
       "id": 2902,
       "name": "Mystic Death Wizard Gloves",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -37976,7 +37976,7 @@
     {
       "id": 2903,
       "name": "Arcane Death Wizard Gloves",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -37999,7 +37999,7 @@
     {
       "id": 2904,
       "name": "Elder Death Wizard Gloves",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38022,7 +38022,7 @@
     {
       "id": 2905,
       "name": "Mythic Death Wizard Gloves",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38045,7 +38045,7 @@
     {
       "id": 2906,
       "name": "Beginner's Blood Wizard Gloves",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38068,7 +38068,7 @@
     {
       "id": 2907,
       "name": "Novice Blood Wizard Gloves",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38091,7 +38091,7 @@
     {
       "id": 2908,
       "name": "Apprentice Blood Wizard Gloves",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38114,7 +38114,7 @@
     {
       "id": 2909,
       "name": "Adept Blood Wizard Gloves",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38137,7 +38137,7 @@
     {
       "id": 2910,
       "name": "Expert Blood Wizard Gloves",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38160,7 +38160,7 @@
     {
       "id": 2911,
       "name": "Master Blood Wizard Gloves",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38183,7 +38183,7 @@
     {
       "id": 2912,
       "name": "Mystic Blood Wizard Gloves",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38206,7 +38206,7 @@
     {
       "id": 2913,
       "name": "Arcane Blood Wizard Gloves",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38229,7 +38229,7 @@
     {
       "id": 2914,
       "name": "Elder Blood Wizard Gloves",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -38252,7 +38252,7 @@
     {
       "id": 2915,
       "name": "Mythic Blood Wizard Gloves",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41035,7 +41035,7 @@
     {
       "id": 3036,
       "name": "Beginner's Death Wizard Boots",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41058,7 +41058,7 @@
     {
       "id": 3037,
       "name": "Novice Death Wizard Boots",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41081,7 +41081,7 @@
     {
       "id": 3038,
       "name": "Apprentice Death Wizard Boots",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41104,7 +41104,7 @@
     {
       "id": 3039,
       "name": "Adept Death Wizard Boots",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41127,7 +41127,7 @@
     {
       "id": 3040,
       "name": "Expert Death Wizard Boots",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41150,7 +41150,7 @@
     {
       "id": 3041,
       "name": "Master Death Wizard Boots",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41173,7 +41173,7 @@
     {
       "id": 3042,
       "name": "Mystic Death Wizard Boots",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41196,7 +41196,7 @@
     {
       "id": 3043,
       "name": "Arcane Death Wizard Boots",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41219,7 +41219,7 @@
     {
       "id": 3044,
       "name": "Elder Death Wizard Boots",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41242,7 +41242,7 @@
     {
       "id": 3045,
       "name": "Mythic Death Wizard Boots",
-      "description": "10% chance to not use death runes with casting\nOverkill splashes for 2% per robe tier.",
+      "description": "10% chance to not use death runes with casting\nSplash 2% of overkill damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41265,7 +41265,7 @@
     {
       "id": 3046,
       "name": "Beginner's Blood Wizard Boots",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41288,7 +41288,7 @@
     {
       "id": 3047,
       "name": "Novice Blood Wizard Boots",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41311,7 +41311,7 @@
     {
       "id": 3048,
       "name": "Apprentice Blood Wizard Boots",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41334,7 +41334,7 @@
     {
       "id": 3049,
       "name": "Adept Blood Wizard Boots",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41357,7 +41357,7 @@
     {
       "id": 3050,
       "name": "Expert Blood Wizard Boots",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41380,7 +41380,7 @@
     {
       "id": 3051,
       "name": "Master Blood Wizard Boots",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41403,7 +41403,7 @@
     {
       "id": 3052,
       "name": "Mystic Blood Wizard Boots",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41426,7 +41426,7 @@
     {
       "id": 3053,
       "name": "Arcane Blood Wizard Boots",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41449,7 +41449,7 @@
     {
       "id": 3054,
       "name": "Elder Blood Wizard Boots",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -41472,7 +41472,7 @@
     {
       "id": 3055,
       "name": "Mythic Blood Wizard Boots",
-      "description": "10% chance to not use blood runes with casting\nBlood spells splash for 2% per robe tier.",
+      "description": "10% chance to not use blood runes with casting\nBlood spells splash 2% of their damage per robe tier.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
