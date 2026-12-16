@@ -25,12 +25,16 @@ enum IslandRewards {
     HIDES("hides", "Cow leather supplies", "enough cow hides and thread to make a full cow leather set",
         ItemId.COW_HIDE, 12),
     BONES("bones", "Worship supplies", "10 bones", ItemId.BONES, 10),
-    MAGIC("magic", "Magic supplies", "10 of each elemental rune and 40 mind runes", ItemId.MIND_RUNE, 40),
+    FISHING("fishing", "Fishing", ItemId.RAW_SHRIMP, Skill.FISHING, "raw shrimp"),
+    HARVESTING("harvesting", "Harvesting", ItemId.FERN_LEAF, Skill.HARVESTING, "fern leaves"),
+    MAGIC("magic", "Magic supplies", "100 air, earth and fire runes each, plus 80 water and 80 mind runes", ItemId.MIND_RUNE, 80),
     RUNES("runes", "Summoning supplies", "20 body runes", ItemId.BODY_RUNE, 20);
 
     private static final ItemId[] ELEMENTS = {ItemId.AIR_RUNE, ItemId.WATER_RUNE, ItemId.EARTH_RUNE, ItemId.FIRE_RUNE};
     private static final int TAILS = 10;
-    private static final int TAIL_ID = ItemId.TUTORIAL_RATS_TAIL.id();
+    private final ItemId payment;
+    private final int price;
+    private final String resource;
 
     private final String claimedKey;
     private final String title;
@@ -44,6 +48,19 @@ enum IslandRewards {
     }
 
     IslandRewards(String key, String title, String offer, ItemId item, int amount, XpAward... experience) {
+        this(key, title, offer, item, amount, ItemId.TUTORIAL_RATS_TAIL, TAILS, "rat tails", experience);
+    }
+
+    IslandRewards(String key, String name, ItemId payment, Skill skill, String resource) {
+        this(key, name + " training", "100 " + name + " XP", ItemId.NOTHING, 0, payment, 5, resource,
+            new XpAward(skill, name, 100));
+    }
+
+    IslandRewards(String key, String title, String offer, ItemId item, int amount,
+                  ItemId payment, int price, String resource, XpAward... experience) {
+        this.payment = payment;
+        this.price = price;
+        this.resource = resource;
         this.claimedKey = "semi_tut_reward_" + key;
         this.title = title;
         this.offer = offer;
@@ -69,17 +86,17 @@ enum IslandRewards {
             return;
         }
         String offerLine = this == BONES ? "I can give you 10 more bones for 10 rat tails."
-            : "If you bring me " + TAILS + " rat tails, I'll give you " + offer + ".";
+            : "If you bring me " + price + " " + resource + ", I'll give you " + offer + ".";
         npcsay(player, npc, offerLine,
             "I can make that trade once.");
         offerChoice(player, npc);
     }
 
     void offerChoice(Player player, Npc npc) {
-        if (multi(player, npc, "I have rat tails for you", "I don't have any for you") != 0) return;
+        if (multi(player, npc, "I have " + resource + " for you", "I don't have any for you") != 0) return;
         List<String> rows = new ArrayList<>();
         Redemption result = redeem(player, rows);
-        if (result == Redemption.NOT_ENOUGH_TAILS) {
+        if (result == Redemption.NOT_ENOUGH_ITEMS) {
             npcsay(player, npc, "You don't seem to have enough");
         } else if (result == Redemption.NO_INVENTORY_SPACE) {
             if (this == HIDES) {
@@ -97,17 +114,17 @@ enum IslandRewards {
         synchronized (player.getEconomicStateLock()) {
             synchronized (inventory.getItems()) {
                 if (!SemiTutorialIsland.active(player) || claimed(player)) return Redemption.SKIPPED;
-                if (inventory.countId(TAIL_ID, Optional.of(false)) < TAILS) {
-                    return Redemption.NOT_ENOUGH_TAILS;
+                if (inventory.countId(payment.id(), Optional.of(false)) < price) {
+                    return Redemption.NOT_ENOUGH_ITEMS;
                 }
                 if (experience.length > 0 && player.isExperienceFrozen()) {
                     player.message("Enable experience gain before claiming this training reward.");
                     return Redemption.SKIPPED;
                 }
                 Inventory staged = inventory.copyForTransaction();
-                Item lastTail = staged.get(staged.getLastIndexById(TAIL_ID, Optional.of(false)));
-                if (lastTail == null
-                    || staged.remove(new Item(TAIL_ID, TAILS, false, lastTail.getItemId()), false) == -1) {
+                Item lastItem = staged.get(staged.getLastIndexById(payment.id(), Optional.of(false)));
+                if (lastItem == null
+                    || staged.remove(new Item(payment.id(), price, false, lastItem.getItemId()), false) == -1) {
                     return Redemption.SKIPPED;
                 }
                 int thread = this == HIDES ? threadReels(player) : 0;
@@ -118,7 +135,7 @@ enum IslandRewards {
 
                 if (this == MAGIC) {
                     for (ItemId rune : ELEMENTS) {
-                        if (!stageReward(staged, rune, 10)) return Redemption.NO_INVENTORY_SPACE;
+                        if (!stageReward(staged, rune, elementalAmount(rune))) return Redemption.NO_INVENTORY_SPACE;
                     }
                 }
                 inventory.publishTransaction(staged);
@@ -129,7 +146,7 @@ enum IslandRewards {
                 }
                 if (amount > 0) rows.add(itemRow(player, item, amount));
                 if (this == MAGIC) {
-                    for (ItemId rune : ELEMENTS) rows.add(itemRow(player, rune, 10));
+                    for (ItemId rune : ELEMENTS) rows.add(itemRow(player, rune, elementalAmount(rune)));
                 }
                 if (thread > 0) rows.add(itemRow(player, ItemId.THREAD, thread));
                 ActionSender.sendInventory(player);
@@ -139,7 +156,12 @@ enum IslandRewards {
     }
 
     private enum Redemption {
-        NOT_ENOUGH_TAILS, NO_INVENTORY_SPACE, SKIPPED, AWARDED
+        NOT_ENOUGH_ITEMS, NO_INVENTORY_SPACE, SKIPPED, AWARDED
+    }
+
+    // Water Ball practice already supplied twenty Water and twenty Mind runes.
+    private static int elementalAmount(ItemId rune) {
+        return rune == ItemId.WATER_RUNE ? 80 : 100;
     }
 
     private static int threadReels(Player player) {

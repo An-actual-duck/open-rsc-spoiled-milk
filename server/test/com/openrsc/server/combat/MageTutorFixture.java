@@ -30,8 +30,8 @@ public final class MageTutorFixture {
         try (CurrentCombatHarness h = new CurrentCombatHarness()) {
             h.world().getRegionManager().preflightNativeLayeredPlacements();
             h.world().getRegionManager().populateNativeLayeredPlacements();
-            SemiTutorialIsland.populateMageTutor(h.world());
-            SemiTutorialIsland.populateMageTutor(h.world());
+            SemiTutorialIsland.populateLessons(h.world());
+            SemiTutorialIsland.populateLessons(h.world());
             int count = 0;
             for (Npc n : h.world().getNpcs()) if (n.getID()==896) count++;
             Npc npc = h.world().getNpc(NpcId.MAGE_TUTOR.id(),114,116,963,965);
@@ -62,7 +62,7 @@ public final class MageTutorFixture {
             Method redeem = rewards.getDeclaredMethod("redeem",Player.class,List.class);
             redeem.setAccessible(true);
             List<String> rows = new ArrayList<>();
-            check("NOT_ENOUGH_TAILS".equals(redeem.invoke(magic,p,rows).toString()),"missing tails");
+            check("NOT_ENOUGH_ITEMS".equals(redeem.invoke(magic,p,rows).toString()),"missing tails");
             int tail = ItemId.TUTORIAL_RATS_TAIL.id();
             for(int i=0;i<10;i++) {
                 check(bag.remove(bag.get(0),false)!=-1,"remove bone");
@@ -70,8 +70,8 @@ public final class MageTutorFixture {
             }
             check(bag.getItems().size()==bag.getCapacity(),"inventory full before redeeming ten separate tails");
             check("AWARDED".equals(redeem.invoke(magic,p,rows).toString()) && rows.size()==5,"tail slot freed");
-            check(bag.countId(tail)==0 && bag.countId(35)==60 && bag.countId(32)==30
-                && bag.countId(33)==10 && bag.countId(34)==10 && bag.countId(31)==10,"rune quantities");
+            check(bag.countId(tail)==0 && bag.countId(35)==100 && bag.countId(32)==100
+                && bag.countId(33)==100 && bag.countId(34)==100 && bag.countId(31)==100,"rune quantities");
             check("SKIPPED".equals(redeem.invoke(magic,p,rows).toString()),"one reward");
             // Move a second authored rat into splash range, as it can roam up to five tiles.
             Npc primary = null, neighbor = null;

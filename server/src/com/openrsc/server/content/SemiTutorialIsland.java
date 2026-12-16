@@ -13,6 +13,10 @@ import com.openrsc.server.model.world.coordinate.WorldCoordinate;
 import com.openrsc.server.model.world.coordinate.WorldLocation;
 import com.openrsc.server.model.world.coordinate.WorldRegionWindow;
 import com.openrsc.server.net.rsc.ActionSender;
+import com.openrsc.server.external.GameObjectLoc;
+import com.openrsc.server.io.NativeLayeredGroundItemPlacement;
+import com.openrsc.server.model.entity.npc.Npc;
+import com.openrsc.server.model.world.region.RegionManager;
 import java.util.List;
 
 public final class SemiTutorialIsland {
@@ -77,13 +81,46 @@ public final class SemiTutorialIsland {
             && world.getNpc(NpcId.WORSHIP_TUTOR.id(), 91, 93, 947, 949) != null;
     }
 
+    public static final WorldLocation FISHING_SPOT = location(109, 925, 0);
+
+    /** Additional lessons for the existing island, without rewriting the authored map. */
+    public static void populateLessons(World world) {
+        if (!world.getServer().getConfig().WANT_MYWORLD || !mapReady(world)) return;
+        populateMageTutor(world);
+        if (world.getNpc(NpcId.FISHING_TUTOR.id(), 0, 195, 921, 1007) == null)
+            world.registerNpc(new Npc(world, NpcId.FISHING_TUTOR.id(), location(106, 941, 0), 1));
+        if (world.getNpc(NpcId.HARVESTING_TUTOR.id(), 0, 195, 921, 1007) == null)
+            world.registerNpc(new Npc(world, NpcId.HARVESTING_TUTOR.id(), location(116, 971, 0), 1));
+        tool(world, ItemId.FISHING_ROD, 108, 925);
+        tool(world, ItemId.SHEARS, 116, 972);
+        tool(world, ItemId.TIN_AXE, 113, 971);
+        tool(world, ItemId.KNIFE, 114, 971);
+        RegionManager regions = world.getRegionManager();
+        if (regions.findNativeLayeredScenery(FISHING_SPOT) == null) {
+            WorldCoordinate pos = FISHING_SPOT.getCoordinate();
+            GameObject spot = new GameObject(world, new GameObjectLoc(192, pos.getX(), pos.getY(), 0, 0));
+            spot.setInitialWorldLocation(FISHING_SPOT);
+            regions.markNativeLayeredPlacement(spot, "island.dock.fishing", RegionManager.NATIVE_LAYERED_SCENERY_KIND);
+            world.registerGameObject(spot);
+        }
+    }
+
+    private static void tool(World world, ItemId item, int x, int y) {
+        WorldLocation tile = location(x,y,0);
+        for (GroundItem nearby : world.getRegionManager().snapshotGroundItems(WorldRegionWindow.around(tile,0))) {
+            if (tile.equals(nearby.getWorldLocation())) return;
+        }
+        world.registerNativeLayeredGroundItem(NativeLayeredGroundItemPlacement.authored(
+            "island.tool." + item.id(), item.id(), tile, 1, 10));
+    }
+
     /** Supplement the shipped workshop until a map author places the tutor explicitly. */
-    public static void populateMageTutor(World world) {
+    private static void populateMageTutor(World world) {
         if (!world.getServer().getConfig().WANT_MYWORLD || !mapReady(world)
             || world.getNpc(NpcId.MELEE_TUTOR.id(), 111, 113, 964, 966) == null
             || world.getNpc(NpcId.RANGED_TUTOR.id(), 115, 117, 966, 968) == null
             || world.getNpc(NpcId.MAGE_TUTOR.id(), 0, 195, 921, 1007) != null) return;
-        world.registerNpc(new com.openrsc.server.model.entity.npc.Npc(
+        world.registerNpc(new Npc(
             world, NpcId.MAGE_TUTOR.id(), location(115, 964, 0), 1));
     }
 

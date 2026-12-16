@@ -47,11 +47,13 @@ and the training rat's appearance is approved.
 | Melee tutor | Requests a tin scythe and sends the player into the shared dungeon to try area-of-effect melee. |
 | Ranged tutor | Requests tin shuriken and uses the same dungeon to introduce the ranged weapon and combat. |
 | Mage Tutor | NPC 896, in Water robes at (115, 964, 0). Gives 20 Water and 20 Mind runes once for Water Ball practice. Offers repeatable questions on all eight elements. |
+| Fishing Tutor | NPC 897 at (106, 941, 0). Explains equipped rods, fishing spots and catch tiers. |
+| Harvesting Tutor | NPC 898 at (116, 971, 0). Explains equipping shears, material requirements and other harvestables. |
 | Sickly Half Dead Rat | Training enemy already placed on level `-1` in the saved map. |
 
 The server places the Mage Tutor beside the two combat tutors unless the map
-already supplies one. Ten rat tails buy 10 Air, 10 Water, 10 Earth, 10 Fire
-and 40 Mind runes once. Casting is optional. This is a separate reward from
+already supplies one. Ten rat tails buy 100 Air, 80 Water, 100 Earth, 100 Fire
+and 80 Mind runes once. Including practice, the total issued is 100 of each. Casting is optional. This is a separate reward from
 the Enchanting Tutor's Body runes and counts toward the Curator's exit check.
 Insufficient inventory space leaves the supplies or trade available for retry.
 
@@ -247,7 +249,7 @@ XP increase.
 >
 > Talk to me again if you want to learn about cleric spells
 
-Show the completion reward screen and give **9 bones**. The next talk with the
+The extra bones are now a one-time trade after Blessing. The next talk with the
 tutor starts the Cleric and Blessing lesson.
 
 With ordinary bones, a player starting at zero devotion with their chosen
@@ -317,22 +319,9 @@ and explains what else it can make.
 >
 > But don't waste them, buffs only work on party members
 
-Show the completion reward screen and give **50 Grace sigils**. Each of the
-two lesson rewards counts toward the Island Curator's all-rewards check.
-
-#### Repeat visits after both lessons
-
-> I don't have any more to teach you
->
-> But I'll trade you rats tails for bones
-
-| Option | Player dialogue | Result |
-| --- | --- | --- |
-| 1 | “Take em all” | Exchange the player's tutorial rat tails, item 3475, for bones. |
-| 2 | “Not my precious rat tails!” | End the conversation. |
-
-The exchange rate is open. The earlier outline also included explaining
-prayer point reserves and immediate refunds. Where to cover that remains open.
+Give **50 Grace sigils** and open the questions menu. Include a one-time
+trade of 10 rat tails for 10 bones and a lesson on prayer reservations
+with a temporary island-only practice boost.
 
 ### Enchanting and Summoning
 
@@ -359,16 +348,37 @@ combat objectives and other supplied tools are open.
 
 ## Starter rewards and exit
 
-The proposed delivery method is to move the automatic starter-bank supplies
-into optional lesson completion rewards. The Worship Tutor awards 9 bones for
-the devotion lesson and 50 Grace sigils for the Cleric and Blessing lesson.
-Both use the completion reward screen, with private progress and reward
-tracking for the curator's departure check.
+New characters receive **500 coins only** in the bank on first login,
+including the mainland fallback. Skipping the island keeps the coins and
+earned supplies. Returning characters receive no top-up. The temporary
+prayer boost ends on departure. See [ActionSender](../../../server/src/com/openrsc/server/net/rsc/ActionSender.java).
 
-The remaining lesson reward bundles and how already-earned rewards are
-handled on exit still need decisions. The current welcome and starter-bank
-logic is tracked in [ActionSender](../../../server/src/com/openrsc/server/net/rsc/ActionSender.java)
-and described in the [server R2 plan](server-r2-plan.md#L198).
+### Gathering lessons
+
+The Fishing Tutor sends players back through the Curator's office to the
+dock. Equip the rod at (108, 925) and fish the adjacent shrimp spot at
+(109, 925). This practice spot only gives raw shrimp. The Harvesting Tutor
+stands south of the workshop beside Tin shears at (116, 972). The existing
+ferns, including (118, 972), accept those shears. A Tin hatchet at (113, 971)
+and a knife at (114, 971) are free pickups. All four tools respawn after
+ten seconds. Coordinates are on level 0. These are runtime additions to
+the shipped island, outside the saved editor project.
+
+### One-time trades
+
+| Tutor | Payment | Reward |
+| --- | --- | --- |
+| Fishing | 5 raw shrimp | 100 Fishing XP |
+| Harvesting | 5 fern leaves | 100 Harvesting XP |
+| Mage | 10 rat tails | 100 Air, Earth and Fire runes each, 80 Water and 80 Mind |
+| Melee | 10 rat tails | 250 Melee XP and 100 Smithing XP |
+| Ranged | 10 rat tails | 250 Ranged XP and 50 Tin shuriken |
+| Leather Armor | 10 rat tails | 12 cow hides and thread for one set |
+| Worship | 10 rat tails | 10 bones |
+| Enchanting | 10 rat tails | 20 Body runes |
+
+All eight trades count toward the Curator's departure check. Questions
+remain available after redemption. No trade gives quest points.
 
 ## Existing game content and wiring to check
 
@@ -403,5 +413,4 @@ and described in the [server R2 plan](server-r2-plan.md#L198).
   quantity, Grace sigil variant and rat-tail exchange rate.
 - Identify the Island Curator's door on the saved map and confirm the dungeon
   entrance and workstation interactions.
-- Confirm what replaces the starter-bank grant, when rewards are delivered,
-  and which items players can take with them on exit.
+- Check the bank and gatherer placements during the next visual island playthrough.
