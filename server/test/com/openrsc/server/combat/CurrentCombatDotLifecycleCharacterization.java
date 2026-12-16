@@ -26,7 +26,7 @@ import com.openrsc.server.model.entity.update.HitSplat;
 import com.openrsc.server.model.combat.dot.PeriodicEffectProvenance;
 import com.openrsc.server.model.combat.dot.PeriodicEffectSourceKind;
 import com.openrsc.server.model.combat.DamageRequest;
-import com.openrsc.server.model.combat.dot.ElderArmorBurnState;
+import com.openrsc.server.content.Burn;
 import com.openrsc.server.model.combat.dot.ElderGreenDragonBurnState;
 import com.openrsc.server.model.combat.dot.PoisonDurableRecord;
 import com.openrsc.server.model.combat.dot.PoisonTargetPolicy;
@@ -984,7 +984,7 @@ final class CurrentCombatDotLifecycleCharacterization {
 		final Npc armorTarget = npcWithHits(harness, 651, 680, 20);
 		ElderGreenDragonArmorEffect.applyBurn(armorSource, armorTarget);
 		final GameTickEvent armorBurn = armorTarget.getAttribute(
-			"elder_green_dragon_armor_burn_event", null);
+			"shared_burn_event", null);
 		assertNotNull(armorBurn, "Elder armor burn fixture is active");
 		harness.logout(armorSource);
 		armorBurn.run();
@@ -993,7 +993,7 @@ final class CurrentCombatDotLifecycleCharacterization {
 		assertFalse(armorBurn.isRunning(),
 			"Elder armor burn stops after source logout");
 		assertNull(armorTarget.getAttribute(
-			"elder_green_dragon_armor_burn_event", null),
+			"shared_burn_event", null),
 			"Elder armor burn clears target state after source logout");
 
 		final Npc dragon = harness.npc(
@@ -1029,37 +1029,37 @@ final class CurrentCombatDotLifecycleCharacterization {
 		final Npc armorTarget = npcWithHits(harness, 672, 680, 20);
 		ElderGreenDragonArmorEffect.applyBurn(firstArmorSource, armorTarget);
 		final GameTickEvent armorEvent = armorTarget.getAttribute(
-			"elder_green_dragon_armor_burn_event", null);
+			"shared_burn_event", null);
 		assertNotNull(armorEvent, "armor burn owns exactly one scheduler event");
 		assertEquals(1, eventCount(harness, armorTarget,
-			"Elder Green Dragon Armor Burn"),
+			"Shared Burn"),
 			"armor burn has one event after first application");
-		final ElderArmorBurnState firstArmorState = armorTarget.getAttribute(
-			"elder_green_dragon_armor_burn_state", null);
+		final Burn.State firstArmorState = armorTarget.getAttribute(
+			"shared_burn_state", null);
 		assertEquals(firstArmorSource.getUUID(), firstArmorState.getProvenance().getSourceId(),
 			"armor burn state stores player identity rather than a live player");
 		armorEvent.run();
 		ElderGreenDragonArmorEffect.applyBurn(secondArmorSource, armorTarget);
-		final ElderArmorBurnState refreshedArmorState = armorTarget.getAttribute(
-			"elder_green_dragon_armor_burn_state", null);
+		final Burn.State refreshedArmorState = armorTarget.getAttribute(
+			"shared_burn_state", null);
 		assertEquals(secondArmorSource.getUUID(), refreshedArmorState.getProvenance().getSourceId(),
 			"armor refresh transfers ownership to the new successful source");
 		assertEquals(ElderGreenDragonArmorEffect.BURN_PULSES,
 			refreshedArmorState.getPulsesRemaining(),
-			"armor refresh restores its full five-pulse duration");
+			"armor refresh restores its full three-pulse duration");
 		assertTrue(armorEvent == armorTarget.getAttribute(
-			"elder_green_dragon_armor_burn_event", null),
+			"shared_burn_event", null),
 			"armor refresh retains the one active scheduler");
 		assertEquals(1, eventCount(harness, armorTarget,
-			"Elder Green Dragon Armor Burn"),
+			"Shared Burn"),
 			"armor refresh never stacks scheduler events");
-		armorTarget.setAttribute("elder_green_dragon_armor_burn_event", "corrupt");
+		armorTarget.setAttribute("shared_burn_event", "corrupt");
 		ElderGreenDragonArmorEffect.applyBurn(secondArmorSource, armorTarget);
 		assertNotNull(armorTarget.getAttribute(
-			"elder_green_dragon_armor_burn_event", null),
+			"shared_burn_event", null),
 			"malformed armor scheduler marker is repaired on reapplication");
 		armorTarget.remove();
-		assertNull(armorTarget.getAttribute("elder_green_dragon_armor_burn_state", null),
+		assertNull(armorTarget.getAttribute("shared_burn_state", null),
 			"NPC removal immediately clears armor burn state");
 
 		final Npc firstDragon = harness.npc(NpcId.ELDER_GREEN_DRAGON.id(), 674, 680);

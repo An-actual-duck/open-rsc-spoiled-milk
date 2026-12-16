@@ -6,7 +6,7 @@ import com.openrsc.server.GameStateUpdater;
 import com.openrsc.server.constants.Skills;
 import com.openrsc.server.constants.*;
 import com.openrsc.server.content.EnchantingItemEffects;
-import com.openrsc.server.content.ElderGreenDragonArmorEffect;
+import com.openrsc.server.content.Burn;
 import com.openrsc.server.content.Leach;
 import com.openrsc.server.content.Summoning;
 import com.openrsc.server.content.achievement.Achievement;
@@ -2175,6 +2175,7 @@ public final class Player extends Mob {
 	public List<ActiveStatusEntry> getActivePotionEffectStatuses() {
 		final ArrayList<ActiveStatusEntry> statuses = new ArrayList<>();
 		com.openrsc.server.content.Slow.appendStatus(this, statuses);
+		Burn.appendStatus(this, statuses);
 		final long now = System.currentTimeMillis();
 		syncHerblawSkillPotionBonuses();
 		addTimedPotionStatus(statuses, "brawn", "potion_brawn_expires_at", now);
@@ -4191,8 +4192,8 @@ public final class Player extends Mob {
 
 	public void setLoggedIn(final boolean loggedIn) {
 		if (this.loggedIn && !loggedIn) {
-			// Elder burns are session-bound target effects, not durable poison.
-			ElderGreenDragonArmorEffect.clearBurn(this);
+			// Both burns end with the target session.
+			Burn.clear(this);
 			ElderGreenDragonSpecialAttacks.clearBurn(this);
 			attackTransaction.cancelCurrent(
 				AttackTransactionResult.Reason.PARTICIPANT_CHANGED);

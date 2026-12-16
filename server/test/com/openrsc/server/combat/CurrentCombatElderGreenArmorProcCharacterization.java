@@ -19,7 +19,7 @@ final class CurrentCombatElderGreenArmorProcCharacterization {
 		wearer.getSkills().setTemporaryLevelAndMaxStat(3, 500, 500, false);
 		Npc enemy = harness.npc(3, 451, 450), neighbor = harness.npc(3, 452, 450), far = harness.npc(3, 453, 450);
 		for (Npc n : new Npc[]{enemy, neighbor, far}) n.getSkills().setTemporaryLevelAndMaxStat(3, 100, 100, false);
-		String key = "elder_green_dragon_armor_burn_event";
+		String key = "shared_burn_event";
 		strike(neighbor, wearer, 1, CombatStyle.MAGIC);
 		assertTrue(neighbor.getAttribute(key, null) == null, "outside retaliation range");
 		harness.server().getResolvedDamageTransaction().apply(
@@ -44,9 +44,9 @@ final class CurrentCombatElderGreenArmorProcCharacterization {
 		burn.doRun();
 		assertTrue(enemy.getLevel(3) == 94 && neighbor.getLevel(3) == 95, "single roll plus pulse");
 		assertTrue(far.getLevel(3) == 100 && neighbor.getAttribute(key, null) == null, "bounded, no spread");
-		for (int i = 0; i < 8; i++) burn.doRun();
-		assertTrue(enemy.getLevel(3) == 90 && neighbor.getLevel(3) == 95, "5% boundary and zero blast");
-		assertTrue(enemy.getAttribute(key, null) == null, "expires after ten ticks");
+		for (int i = 0; i < 4; i++) burn.doRun();
+		assertTrue(enemy.getLevel(3) == 92 && neighbor.getLevel(3) == 95, "5% boundary and zero blast");
+		assertTrue(enemy.getAttribute(key, null) == null, "expires after six ticks");
 		assertTrue(strike(enemy, wearer, 10, CombatStyle.MELEE) == 10, "first hit unweakened");
 		// Simulate an already-burning enemy that has left the wearer's radius.
 		com.openrsc.server.content.ElderGreenDragonArmorEffect.applyBurn(wearer, far);

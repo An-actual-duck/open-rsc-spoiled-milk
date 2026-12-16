@@ -213,7 +213,7 @@ final class CurrentCombatOwnedDamageCharacterization {
 		ElderGreenDragonArmorEffect.applyBurn(guarded, guardedPrimary);
 		harness.random().reset(101);
 		harness.random().scriptInts(0, 4);
-		Object burn = guardedPrimary.getAttribute("elder_green_dragon_armor_burn_event", null);
+		Object burn = guardedPrimary.getAttribute("shared_burn_event", null);
 		invoke(burn, "run", new Class<?>[0]);
 		assertEquals(15, guardedPrimary.getLevel(Skill.HITS.id()), "Guard Dog preserves combustion");
 		assertEquals(20, guardedSecondary.getLevel(Skill.HITS.id()), "Guard Dog suppresses splash");

@@ -289,6 +289,13 @@ public final class ClericGenericStatusHudFixture {
     check(!alerts.get(2).isCombatHazard() && alerts.get(2).getSlayerHoverLines().get(1).contains("Banshee Wail")
         && alerts.get(3).getSlayerHoverLines().get(1).contains("Feeding Frenzy"), "instant hits only show protection");
     check(frost.snapshot(5000L).getRows().size()==2, "expired hazards disappear");
+    byte[] burn = packet(new int[][] {{31, 4}}, 0, new int[][] {{2, 9, 3, 3, 12}});
+    frost.replace(ActiveStatusPacketDecoder.decode(burn), catalog(), 1000L);
+    ActiveStatusHudModel.Row fire = frost.snapshot(3000L).getRows().get(0);
+    check(fire.isBurn() && fire.isCombatHazard() && "3".equals(fire.getCounterBadge())
+        && fire.getRemainingSeconds()==2 && fire.getRemainingCounter()==10
+        && fire.getSlayerHoverLines().get(3).contains("10 seconds"), "Burn has stage and total timers");
+    check(frost.snapshot(5000L).getRows().isEmpty(), "missing refresh never leaves stale Burn");
     byte[] legacyNoOverflow = packet(prefix, -1, null);
     ActiveStatusHudModel slowModel = new ActiveStatusHudModel();
     byte[] slowPacket =

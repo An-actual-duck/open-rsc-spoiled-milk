@@ -70,7 +70,9 @@ public final class ActiveStatusHudModel {
               stored.packet.getStableIdentity(),
               stored.packet.getRank(),
               stored.packet.getCounterKind(),
-              stored.packet.getRemainingCounter(),
+              stored.packet.getCounterKind() == 3
+                  ? (int)Math.max(1, stored.packet.getRemainingCounter() - (stored.packet.getRemainingSeconds() - seconds))
+                  : stored.packet.getRemainingCounter(),
               stored.spell));
     }
     return new Snapshot(rows, overflowCount);
@@ -200,6 +202,10 @@ public final class ActiveStatusHudModel {
       return identityKind == 0 && stableIdentity == 385;
     }
 
+    public boolean isBurn() {
+      return identityKind == 2 && stableIdentity == 9;
+    }
+
     public boolean isCombatHazard() {
       return identityKind == 2 || (identityKind == 0 && (stableIdentity == 3466 || stableIdentity == 3330));
     }
@@ -210,6 +216,10 @@ public final class ActiveStatusHudModel {
       String detail = null;
       if (identityKind == 2) {
         switch (stableIdentity) {
+          case 9:
+            return java.util.Arrays.asList(title, rank + " damage every two ticks.",
+                "Loses a level every three hits.",
+                "Goes out in about " + remainingCounter + (remainingCounter == 1 ? " second." : " seconds."));
           case 1: detail = "You can't attack. Drink Slime Solvent to clear the spit."; break;
           case 2: detail = "Freezes your legs briefly and blocks attacks. Apply Eye Drops."; break;
           case 3: detail = "You can't move, attack or use items. Drink Slime Solvent before fighting."; break;
@@ -234,6 +244,7 @@ public final class ActiveStatusHudModel {
     }
 
     public String getSlayerHoverText() {
+      if (isBurn()) return "Burn " + rank;
       if (identityKind == 0 && stableIdentity == 3466) return "Stirge Bite";
       if (identityKind == 0 && stableIdentity == 3462) return "Bug Off";
       if (identityKind == 2 && stableIdentity == 8) return "Fiend's Chill";
@@ -264,6 +275,7 @@ public final class ActiveStatusHudModel {
     }
 
     public String getCounterBadge() {
+      if (isBurn()) return Integer.toString(rank);
       return isCleric()
               && (clericSpell.getEffectRank(rank).getPresentationKind()
                   == ClericBlessingContract.BLESSING_PRESENTATION

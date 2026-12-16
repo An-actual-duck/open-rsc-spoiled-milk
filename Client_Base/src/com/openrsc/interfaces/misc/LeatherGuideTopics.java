@@ -54,7 +54,7 @@ final class LeatherGuideTopics {
 			"Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.");
 		add(bonuses, "Balrog hide", "Hell's Inferno can deal extra fire damage, weaken the target's defenses and hit nearby enemies.");
 		add(bonuses, "Elder green dragon hide",
-			"Adjacent attackers suffer Burn I, even if they hit zero. It deals 1 damage every two ticks and reduces their damage by 20%. Each nearby burn tick has a 5% chance to deal 0-5 damage to the burning enemy and foes within one tile of it.");
+			"Adjacent attackers suffer Burn I, even if they hit zero. Burn I hits for 1 damage three times over about 4 seconds. Each extra source adds one level, up to Burn VI. Burn loses a level every three hits. Reapplying it restores its peak. The set reduces damage from burning attackers by 20%. Each nearby burn tick has a 5% chance to deal 0-5 damage to the burning enemy and foes within one tile of it.");
 		add(bonuses, "Mystic Blue Dragon hide",
 			"Resist movement locks and Slow, including Slayer effects. Enemies within two tiles suffer Slow I. Each damaging hit has a 10% chance to strike that enemy for 5–20 extra non-magic damage.");
 		topics.put("Set bonuses", bonuses);

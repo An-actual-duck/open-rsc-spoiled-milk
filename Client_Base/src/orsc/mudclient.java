@@ -19285,7 +19285,9 @@ public final class mudclient implements Runnable {
 			surface.drawBoxBorder(x, width, y, height,
 				hovered ? 0xFFFF00 : status.isCombatHazard() ? 0xFF6050 : 0xB7B7B7);
 			ItemDef itemDef = EntityHandler.getItemDef(status.getIconItemId());
-			Sprite effectIcon = status.isTutorialPrayerPractice()
+			// A full flame from the existing burn animation. The fire rune is the fallback.
+			Sprite effectIcon = status.isBurn() ? getCombatEffectSprite(63, 7)
+				: status.isTutorialPrayerPractice()
 				? sideToolbarArtwork.icon(AbilityBook.PRAYER, externalAssetLoader)
 				: status.isCleric() ? getClericIconSprite(status.getStableIdentity()) : null;
 			int iconX = x + borderGap;
