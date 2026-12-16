@@ -16057,7 +16057,7 @@
     {
       "id": 1950,
       "name": "Elder-green-dragon-hide coif",
-      "description": "Coif made from elder green dragon leather. Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
+      "description": "Coif made from elder green dragon leather. Full set: adjacent attackers suffer Burn I for about 4 seconds, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -16080,7 +16080,7 @@
     {
       "id": 1951,
       "name": "Elder-green-dragon-hide gloves",
-      "description": "Gloves made from elder green dragon leather. Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
+      "description": "Gloves made from elder green dragon leather. Full set: adjacent attackers suffer Burn I for about 4 seconds, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -16103,7 +16103,7 @@
     {
       "id": 1952,
       "name": "Elder-green-dragon-hide boots",
-      "description": "Boots made from elder green dragon leather. Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
+      "description": "Boots made from elder green dragon leather. Full set: adjacent attackers suffer Burn I for about 4 seconds, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -16126,7 +16126,7 @@
     {
       "id": 1953,
       "name": "Elder-green-dragon-hide chaps",
-      "description": "Chaps made from elder green dragon leather. Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
+      "description": "Chaps made from elder green dragon leather. Full set: adjacent attackers suffer Burn I for about 4 seconds, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -16149,7 +16149,7 @@
     {
       "id": 1954,
       "name": "Elder-green-dragon-hide cuirass",
-      "description": "Cuirass made from elder green dragon leather. Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
+      "description": "Cuirass made from elder green dragon leather. Full set: adjacent attackers suffer Burn I for about 4 seconds, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,

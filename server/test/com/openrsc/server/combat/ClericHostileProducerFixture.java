@@ -180,16 +180,16 @@ public final class ClericHostileProducerFixture {
       for (com.openrsc.server.event.rsc.GameTickEvent event :
           h.server().getGameEventHandler().getEvents())
         if (event.getOwner() == target
-            && event.getClass().getName().contains("ElderArmorBurnEvent")) burn = event;
+            && event == target.getAttribute("shared_burn_event", null)) burn = event;
       check(burn != null, "real armor burn producer scheduled");
       burn.run();
       check(
           target.getLevel(Skill.HITS.id()) == before,
           "reviewed armor burn blocked while phase still spends its pulse");
       NonCorporealState.clearOwned(target, owner);
-      for (int i = 0; i < 4; i++) burn.run();
+      for (int i = 0; i < 2; i++) burn.run();
       check(
-          before - target.getLevel(Skill.HITS.id()) == 4,
+          before - target.getLevel(Skill.HITS.id()) == 2,
           "no catch-up for phased armor burn pulse");
       System.out.println(
           "PASS " + checks + " real summon and reflection weakness producer assertions");

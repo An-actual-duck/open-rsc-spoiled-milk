@@ -443,7 +443,7 @@ public enum SecondaryEffectDescriptor {
 		ParticipantGate.PLAYER_SOURCE_TO_MOB, ZeroDamageRule.TIMER_PULSE,
 		RandomTiming.NONE, StateOwner.TARGET_DOT,
 		RecursionPolicy.CONTENT_OWNED, PresentationPolicy.HIT_SPLAT,
-		"ElderGreenDragonArmorEffect.ElderArmorBurnEvent", "Elder armor characterization"),
+		"Burn.Pulse", "Elder armor characterization"),
 	ELDER_GREEN_DRAGON_BURN_PULSE("semantic.elder-green-dragon-burn-pulse",
 		phases(Phase.PERIODIC_TICK), styles(Style.SPECIAL),
 		ParticipantGate.ELDER_DRAGON_TO_PLAYER, ZeroDamageRule.TIMER_PULSE,

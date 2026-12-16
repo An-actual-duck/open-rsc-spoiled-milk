@@ -3,18 +3,13 @@ package com.openrsc.server.content;
 import java.util.Collections;
 import java.util.List;
 import com.openrsc.server.constants.Skill;
-import com.openrsc.server.event.rsc.DuplicationStrategy;
-import com.openrsc.server.event.rsc.GameTickEvent;
 import com.openrsc.server.model.combat.DamageRequest;
 import com.openrsc.server.model.combat.DamageResult;
 import com.openrsc.server.model.combat.SecondaryEffectPolicy;
-import com.openrsc.server.model.combat.dot.ElderArmorBurnState;
-import com.openrsc.server.model.combat.dot.PeriodicEffectProvenance;
 import com.openrsc.server.model.entity.KillType;
 import com.openrsc.server.model.entity.Mob;
 import com.openrsc.server.model.entity.npc.Npc;
 import com.openrsc.server.model.entity.player.Player;
-import com.openrsc.server.model.entity.update.CombatEffect;
 import com.openrsc.server.model.entity.update.HitSplat;
 import com.openrsc.server.model.states.CombatState;
 import com.openrsc.server.net.rsc.ActionSender;
@@ -23,12 +18,7 @@ import com.openrsc.server.util.rsc.CombatEffectUtil;
 /** Player-owned damage and refreshable burn for the Elder Green Dragon armor set. */
 public final class ElderGreenDragonArmorEffect {
 	public static final int BURN_DAMAGE = 1;
-	public static final int BURN_PULSES = 5;
-
-	private static final String BURN_EVENT_KEY =
-		"elder_green_dragon_armor_burn_event";
-	private static final String BURN_STATE_KEY =
-		"elder_green_dragon_armor_burn_state";
+	public static final int BURN_PULSES = Burn.STAGE_TICKS / Burn.INTERVAL;
 
 	private ElderGreenDragonArmorEffect() {
 	}
@@ -40,7 +30,7 @@ public final class ElderGreenDragonArmorEffect {
 
 	public static DamageRequest weaken(DamageRequest hit) {
 		int damage = hit.getResolvedDamage();
-		if (damage <= 0 || !directAttack(hit) || hit.getSource().getAttribute(BURN_STATE_KEY, null) == null)
+		if (damage <= 0 || !directAttack(hit) || !Burn.weakened(hit.getSource()))
 			return hit;
 		return hit.withResolvedDamage((int) ((4L * damage + 2) / 5));
 	}
@@ -64,63 +54,12 @@ public final class ElderGreenDragonArmorEffect {
 			SecondaryEffectPolicy.ELDER_GREEN_DRAGON_ARMOR_TRUE_DAMAGE);
 	}
 
-	public static void applyBurn(final Player source, final Mob target) {
-		if (!isValidSource(source) || !isValidTarget(target)) {
-			return;
-		}
-		synchronized (target) {
-			final PeriodicEffectProvenance provenance =
-				PeriodicEffectProvenance.player(source.getUUID());
-			final Object eventAttribute = target.getAttribute(BURN_EVENT_KEY, null);
-			ElderArmorBurnEvent existing = eventAttribute instanceof ElderArmorBurnEvent
-				? (ElderArmorBurnEvent) eventAttribute : null;
-			if (eventAttribute != null && existing == null) {
-				target.removeAttribute(BURN_EVENT_KEY);
-				existing = findRunningBurnEvent(target);
-				if (existing != null) {
-					target.setAttribute(BURN_EVENT_KEY, existing);
-				}
-			}
-			if (existing != null && existing.isRunning()) {
-				target.setAttribute(BURN_STATE_KEY, ElderArmorBurnState.of(
-					provenance, BURN_PULSES));
-			} else {
-				target.removeAttribute(BURN_EVENT_KEY);
-				final ElderArmorBurnEvent burn = new ElderArmorBurnEvent(target);
-				if (!target.getWorld().getServer().getGameEventHandler().add(burn)) {
-					return;
-				}
-				target.setAttribute(BURN_STATE_KEY, ElderArmorBurnState.of(
-					provenance, BURN_PULSES));
-				target.setAttribute(BURN_EVENT_KEY, burn);
-			}
-		}
-		target.getUpdateFlags().setCombatEffect(
-			new CombatEffect(target, CombatEffect.ELDER_DRAGON_BURN));
+	public static void applyBurn(Player source, Mob target) {
+		Burn.apply(source, target, Burn.Effect.ELDER_ARMOR, BURN_DAMAGE);
 	}
 
-	private static ElderArmorBurnEvent findRunningBurnEvent(final Mob target) {
-		for (GameTickEvent event : target.getWorld().getServer()
-				.getGameEventHandler().getEvents()) {
-			if (event instanceof ElderArmorBurnEvent && event.isRunning()
-					&& event.getOwner() == target) {
-				return (ElderArmorBurnEvent) event;
-			}
-		}
-		return null;
-	}
-
-	/** Clears only this armor-owned burn; generic burn remains retired. */
-	public static void clearBurn(final Mob target) {
-		if (target == null) return;
-		synchronized (target) {
-			final Object attribute = target.getAttribute(BURN_EVENT_KEY, null);
-			if (attribute instanceof ElderArmorBurnEvent) {
-				((ElderArmorBurnEvent) attribute).stop();
-			}
-			target.removeAttribute(BURN_EVENT_KEY);
-			target.removeAttribute(BURN_STATE_KEY);
-		}
+	public static void clearBurn(Mob target) {
+		Burn.clear(target);
 	}
 
 	private static int inflictOwnedDamage(final Player source, final Mob target,
@@ -162,57 +101,24 @@ public final class ElderGreenDragonArmorEffect {
 			&& target.getSkills().getLevel(Skill.HITS.id()) > 0;
 	}
 
-	private static final class ElderArmorBurnEvent extends GameTickEvent {
-		private final Mob target;
-
-		private ElderArmorBurnEvent(final Mob target) {
-			super(target.getWorld(), target, 2, "Elder Green Dragon Armor Burn",
-				DuplicationStrategy.ONE_PER_MOB);
-			this.target = target;
-		}
-
-		@Override
-		public void run() {
-			final ElderArmorBurnState state = target.getAttribute(BURN_STATE_KEY, null);
-			final Player currentSource = state == null ? null
-				: target.getWorld().getPlayerByUUID(state.getProvenance().getSourceId());
-			if (!isValidSource(currentSource) || !isValidTarget(target)) {
-				clear();
-				return;
-			}
-			// Snapshot around the burning enemy before a lethal pulse can remove it.
-			int blast = 0;
-			List<? extends Mob> neighbors = Collections.emptyList();
-			if (nearby(currentSource, target) && currentSource.hasFullElderGreenDragonSet()) {
-				com.openrsc.server.runtime.GameRandom random = target.getWorld().getServer().getCombatRandom();
-				if (random.nextInt(100) < 5) blast = random.nextInt(6);
-				if (blast > 0) {
-					neighbors = target.isNpc()
-						? CombatEffectUtil.findPlayerOwnedNpcSplashTargets(currentSource, (Npc) target, 1)
-						: CombatEffectUtil.findPlayerOwnedPvpSplashTargets(currentSource, (Player) target, 1);
-				}
-			}
-			inflictOwnedDamage(currentSource, target, BURN_DAMAGE,
-				SecondaryEffectPolicy.ELDER_GREEN_DRAGON_ARMOR_BURN);
+	static void pulse(Player owner, Player wearer, Mob target, int damage) {
+		// Snapshot around the burning enemy before a lethal pulse can remove it.
+		int blast = 0;
+		List<? extends Mob> neighbors = Collections.emptyList();
+		if (wearer != null) {
+			com.openrsc.server.runtime.GameRandom random = target.getWorld().getServer().getCombatRandom();
+			if (random.nextInt(100) < 5) blast = random.nextInt(6);
 			if (blast > 0) {
-				inflictTrueDamage(currentSource, target, blast);
-				for (Mob enemy : neighbors) inflictTrueDamage(currentSource, enemy, blast);
-			}
-			if (target.getAttribute(BURN_STATE_KEY, null) != state) return;
-			final ElderArmorBurnState next = state.afterPulse();
-			if (next == null || target.getSkills().getLevel(Skill.HITS.id()) <= 0) {
-				clear();
-			} else {
-				target.setAttribute(BURN_STATE_KEY, next);
+				neighbors = target.isNpc()
+					? CombatEffectUtil.findPlayerOwnedNpcSplashTargets(wearer, (Npc) target, 1)
+					: CombatEffectUtil.findPlayerOwnedPvpSplashTargets(wearer, (Player) target, 1);
 			}
 		}
-
-		private void clear() {
-			if (target.getAttribute(BURN_EVENT_KEY, null) == this) {
-				target.removeAttribute(BURN_EVENT_KEY);
-			}
-			target.removeAttribute(BURN_STATE_KEY);
-			stop();
+		inflictOwnedDamage(owner, target, damage,
+			SecondaryEffectPolicy.ELDER_GREEN_DRAGON_ARMOR_BURN);
+		if (blast > 0) {
+			inflictTrueDamage(wearer, target, blast);
+			for (Mob enemy : neighbors) inflictTrueDamage(wearer, enemy, blast);
 		}
 	}
 }

@@ -6961,7 +6961,7 @@ public class EntityHandler {
 		setLeatherSetDescription(1935, 1939, "Full black-demon-hide set: 20% chance for infernal fire, max hit 12.");
 		setLeatherSetDescription(1940, 1944, "Full black-dragon-hide set: 20% chance for dragon breath, max hit 30.");
 		setLeatherSetDescription(1945, 1949, "Full balrog-hide set: 40% chance for Hell's Inferno, max hit 18, with AOE splash.");
-		setLeatherSetDescription(1950, 1954, "Full set: adjacent attackers suffer Burn I, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.");
+		setLeatherSetDescription(1950, 1954, "Full set: adjacent attackers suffer Burn I for about 4 seconds, even on a zero hit. Burning enemies deal 20% less damage. Nearby burn ticks have a 5% chance to combust for 0-5 area damage.");
 		setLeatherSetDescription(3313, 3317, "Full KBD-hide set: 40% chance to deal 0-10 acid damage and apply 20 poison power (max 40). Poison ticks 10% faster until cured.");
 	}
 

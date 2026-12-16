@@ -168,12 +168,15 @@ def main() -> int:
         "random.nextInt(6)",
         "withinRange(enemy, 1)",
         "BURN_DAMAGE = 1",
-        "BURN_PULSES = 5",
+        "Burn.apply(source, target, Burn.Effect.ELDER_ARMOR",
         "findPlayerOwnedNpcSplashTargets",
         "findPlayerOwnedPvpSplashTargets",
-        "PeriodicEffectProvenance.player(source.getUUID())",
-        "ElderArmorBurnState.of(",
-        "existing.isRunning()",
+    ))
+    require_all(read("server/src/com/openrsc/server/content/Burn.java"), (
+        "STAGE_TICKS = 6, INTERVAL = 2",
+        "state.recalculate(true)",
+        "source.getUUID()",
+        "event.isRunning()",
     ))
     assert 'return "elder_green"' not in equipment
     for event_path in (

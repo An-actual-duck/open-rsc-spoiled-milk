@@ -21,7 +21,8 @@ public final class ActiveStatusEntry {
 	public enum CounterKind {
 		NONE(0),
 		CHARGES(1),
-		PULSES(2);
+		PULSES(2),
+		BURN_SECONDS(3);
 
 		private final int code;
 
@@ -91,6 +92,13 @@ public final class ActiveStatusEntry {
 		if (effectCode < 1 || effectCode > 3) throw new IllegalArgumentException("Unknown Slayer status");
 		return new ActiveStatusEntry(stableKey, IdentityKind.SLAYER, effectCode,
 			iconItemId, remainingSeconds, 0, CounterKind.NONE, 0);
+	}
+
+	public static ActiveStatusEntry burn(int level, int stageSeconds, int totalSeconds) {
+		if (level < 1 || level > 6 || totalSeconds < stageSeconds || totalSeconds > 65535)
+			throw new IllegalArgumentException("Invalid burn status");
+		return new ActiveStatusEntry("combat:burn", IdentityKind.SLAYER, 9,
+			31, stageSeconds, level, CounterKind.BURN_SECONDS, totalSeconds);
 	}
 
 	public static ActiveStatusEntry slow(int tier, int remainingSeconds) {

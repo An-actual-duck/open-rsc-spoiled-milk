@@ -2,7 +2,7 @@ package com.openrsc.server.model.entity;
 
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.PoisonPowerReduction;
-import com.openrsc.server.content.ElderGreenDragonArmorEffect;
+import com.openrsc.server.content.Burn;
 import com.openrsc.server.content.Summoning;
 import com.openrsc.server.event.rsc.impl.combat.ElderGreenDragonSpecialAttacks;
 import com.openrsc.server.event.rsc.DuplicationStrategy;
@@ -1600,7 +1600,6 @@ public abstract class Mob extends Entity {
         com.openrsc.server.content.Bleed.clear(this);
 		curePoison();
 		extinguish();
-		ElderGreenDragonArmorEffect.clearBurn(this);
 		if (isPlayer()) {
 			ElderGreenDragonSpecialAttacks.clearBurn((Player) this);
 		}
@@ -1629,7 +1628,8 @@ public abstract class Mob extends Entity {
 	}
 
 	public void extinguish() {
-		// Generic burn is retired. Remove any legacy runtime marker defensively:
+		Burn.clear(this);
+		// Also remove markers left by the retired cache-based implementation.
 		// old cache data or an invalid marker must never survive a lifecycle end.
 		final Object marker = getAttribute("burnEvent", null);
 		if (marker instanceof GameTickEvent) {
