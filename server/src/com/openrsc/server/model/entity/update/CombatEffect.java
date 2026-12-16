@@ -11,7 +11,7 @@ public class CombatEffect {
     public static final int BRIAR_SEED_BURST=116, REVELATION_GAIN=117, BLEED_WOUND=118, POISON_APPLIED=119;
     // Wire IDs 120 to 136 are reserved for weapon poses.
     public static final int BURN_PULSE = 137;
-    public static final int FIRST_BURN_PULSE_CLIENT_VERSION = 10068;
+    public static final int FIRST_BURN_PULSE_CLIENT_VERSION = 10069;
     public static final int FIRST_POISON_VISUAL_CLIENT_VERSION=10062;
     public static final int FIRST_PROC_VISUAL_CLIENT_VERSION=10061;
 
