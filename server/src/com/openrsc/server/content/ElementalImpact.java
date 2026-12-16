@@ -18,12 +18,12 @@ import java.util.UUID;
 
 /** Immutable launch data. Only the original player spell invokes this handler. */
 public final class ElementalImpact {
-    public enum Element { FIRE, WATER, AIR, EARTH, THUNDER, ACID, WOOD }
+    public enum Element { FIRE, WATER, AIR, EARTH, THUNDER, ACID, WOOD, ICE }
     public final Element element;
     public final int tier;
 
     public ElementalImpact(Element element, int tier) {
-        boolean dual = element == Element.THUNDER || element == Element.ACID || element == Element.WOOD;
+        boolean dual = element == Element.THUNDER || element == Element.ACID || element == Element.WOOD || element == Element.ICE;
         if (element == null || tier < 1 || tier > (dual ? 3 : 4))
             throw new IllegalArgumentException("Invalid elemental spell");
         this.element = element;
@@ -57,6 +57,16 @@ public final class ElementalImpact {
                 break;
             case THUNDER:
                 if (CombatLuck.roll(caster,0.5,random)) return chain(caster,primary,full,event,random);
+                break;
+            case ICE:
+                if (live(primary)) Slow.ice(caster,primary,tier);
+                if (tier >= 2) for (Mob enemy : nearby(caster,primary,1)) {
+                    if (enemy instanceof Player) {
+                        caster.setSkulledOn((Player)enemy);
+                        enemy.setCombatTimer();
+                    }
+                    Slow.ice(caster,enemy,tier);
+                }
                 break;
             case EARTH:
                 if (live(primary)) {
@@ -94,6 +104,22 @@ public final class ElementalImpact {
             CombatEffectUtil.findPlayerOwnedNpcSplashTargets(caster,(Npc)center,radius));
         enemies.removeIf(n -> !live(n) || !caster.sharesSpatialDomain(n));
         return enemies;
+    }
+
+    static void shatter(Player caster, Mob center) {
+        if (!live(caster) || !caster.sharesSpatialDomain(center)
+                || !CombatLuck.roll(caster,0.25,caster.getWorld().getServer().getCombatRandom())) return;
+        for (Mob enemy : nearby(caster,center,2)) {
+            if (!Bleed.iceShard(caster,enemy)) continue;
+            if (enemy instanceof Player) {
+                caster.setSkulledOn((Player)enemy);
+                enemy.setCombatTimer();
+            }
+            enemy.getUpdateFlags().setProjectile(new Projectile(center,enemy,Projectile.ICICLE_SHOT));
+            // The source may already be gone from the viewer's roster by the next update.
+            enemy.getUpdateFlags().setCombatEffect(new com.openrsc.server.model.entity.update.CombatEffect(
+                enemy, com.openrsc.server.model.entity.update.CombatEffect.ICE_CRYSTAL));
+        }
     }
 
     private boolean chain(Player caster,Mob primary,int full,UUID event,GameRandom random) {

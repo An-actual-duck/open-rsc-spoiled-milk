@@ -990,7 +990,7 @@ public final class SkillGuideInterface {
 				addContextNote("Equipment", "More info", new SkillMenuItem(701, "", "Chaos gauntlets raise mind-rune combat spells to the chaos-rune damage cap"));
 				addContextNote("Spells", "Spell effects", new SkillMenuItem(31, "", "Thunder has a 50% chance to chain between nearby enemies"));
 				addContextNote("Spells", "Spell effects", new SkillMenuItem(34, "", "Acid builds stronger poison with every damaging hit"));
-				addContextNote("Spells", "Spell effects", new SkillMenuItem(33, "", "Ice spells can Frostbite and reflect damage"));
+				addContextNote("Spells", "Spell effects", new SkillMenuItem(33, "", "Ice slows enemies. Ice Crystal can shatter them on death"));
 				addContextNote("Spells", "Spell effects", new SkillMenuItem(32, "", "Wood can Entangle enemies and sap their health while rooted"));
 				addPvpGuideInfo();
 			}

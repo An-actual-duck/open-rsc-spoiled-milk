@@ -31,17 +31,20 @@ CLASSIFICATION_METHODS = {
     "ACID": "isAcidSpell",
     "WOOD": "isWoodSpell",
 }
-EFFECTS = {
-    "AIR": "Unsteady",
-    "WATER": "Dampen",
-    "EARTH": "Slow",
-    "FIRE": "Scorch",
-    "THUNDER": "Startle",
-    "ICE": "Frostbite",
-    "ACID": "Corrode",
-    "WOOD": "Splinter",
+EFFECTS = dict(AIR="Stagger", WATER="Splash", EARTH="Miasma", FIRE="Burn",
+               THUNDER="Chain", ICE="Slow", ACID="Venom", WOOD="Entangle")
+SUMMARIES = {
+    "AIR": [f"{chance}% to stagger for one attack" for chance in (10, 20, 30, 40)],
+    "WATER": ["Splash 25% within 1 tile", "Splash 50% within 1 tile", "Splash 75% within 1 tile", "Splash 100% within 2 tiles"],
+    "EARTH": ["Miasma: 10 poison power (max 10)", "Miasma: 10 poison power (max 10) and Slow I",
+              "Miasma: 10 poison power (max 20) and Slow I", "Miasma: 15 poison power (max 30) and Slow I"],
+    "FIRE": ["Burn I on damage", "Burn I even on a zero", "Burn I within 1 tile, even on a zero", "Burn II on target, Burn I within 2 tiles"],
+    "THUNDER": ["50% to chain once (25%)", "50% to chain twice (50%, 25%)", "50% to chain 3 times (75%, 50%, 25%)"],
+    "ICE": ["Slow I on damage", "Slow I within 1 tile", "Slow I (1 tile), 25% to shatter on death (Bleed III, 2 tiles)"],
+    "ACID": ["Venom: 10 poison power (max 20)", "Venom: 15 poison power (max 35)", "Venom: 20 poison power (max 50)"],
+    "WOOD": [f"{chance}% to root for {ticks} ticks and sap {drain} HP per tick"
+             for chance, ticks, drain in ((20, 3, 1), (30, 5, 1), (40, 7, 2))],
 }
-QUALIFIERS = {1: "Weaker", 2: "Weak", 3: "Strong", 4: "Stronger"}
 DAMAGE_WORDS = {1: "minor", 2: "moderate", 3: "major", 4: "heavy"}
 
 
@@ -247,12 +250,7 @@ def main() -> int:
         tier = server["tier"]
         dual = classification in {"THUNDER", "ICE", "ACID", "WOOD"}
         effect = EFFECTS[classification]
-        if not dual:
-            effect = f"{QUALIFIERS[tier]} {effect}"
-        guide = (
-            f"Deals {DAMAGE_WORDS[tier]} damage. Can {effect}."
-            if dual else f"Deals {DAMAGE_WORDS[tier]} damage. Applies {effect}."
-        )
+        guide = f"Deals {DAMAGE_WORDS[tier]} damage. {SUMMARIES[classification][tier - 1]}."
         require(row["name"] == spells[index]["name"], f"Index {index} name drifted")
         require(row["tier"] == tier, f"Index {index} tier differs from server cap")
         require(row["classification"] == classification, f"Index {index} classification drifted")

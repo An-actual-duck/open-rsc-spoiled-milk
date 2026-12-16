@@ -26,7 +26,7 @@ public final class ElementalSpellDisplayMetadata {
 		EARTH("Miasma"),
 		FIRE("Burn"),
 		THUNDER("Chain"),
-		ICE("Frostbite"),
+		ICE("Slow"),
 		ACID("Venom"),
 		WOOD("Entangle");
 
@@ -243,6 +243,10 @@ public final class ElementalSpellDisplayMetadata {
 			case THUNDER:
 				return "50% to chain " + (tier == 1 ? "once (25%)" : tier == 2 ? "twice (50%, 25%)" : "3 times (75%, 50%, 25%)");
 			case ACID: return "Venom: " + (5+tier*5) + " poison power (max " + (5+tier*15) + ")";
+			case ICE:
+				if (tier == 1) return "Slow I on damage";
+				if (tier == 2) return "Slow I within 1 tile";
+				return "Slow I (1 tile), 25% to shatter on death (Bleed III, 2 tiles)";
 			case WOOD: return (10+tier*10) + "% to root for " + (tier*2+1) + " ticks and sap "
 					+ (tier == 3 ? 2 : 1) + " HP per tick";
 			default: return "Applies " + effectName;
@@ -250,7 +254,6 @@ public final class ElementalSpellDisplayMetadata {
 	}
 
 	public String getGuideTooltip() {
-		if (classification == Classification.ICE) return "Deals " + damageWord + " damage. Can Frostbite.";
 		return "Deals " + damageWord + " damage. " + getEffectSummary() + ".";
 	}
 }

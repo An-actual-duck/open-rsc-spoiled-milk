@@ -181,7 +181,8 @@ final class SkillGuideTopics {
 			article("Thunder · Chain", "Damaging hits have a 50% chance to chain. Each jump can return to an earlier enemy. Thunder Ball and Thunder Bird reach two tiles per jump. Thunder Strike reaches three."),
 			article("Acid · Venom", "Every damaging hit builds poison. Each ten power adds one damage per pulse. Poison weakens over time."),
 			article("Wood · Entangle and Sap", "A damaging hit can root an enemy and drain health into you each tick. Rooted enemies can still attack. After release they resist roots for five ticks."),
-			article("Ice · Frostbite", "Can reflect damage back at an attacker."));
+			article("Ice · Slow and Shatter", "Icicle Shot inflicts Slow I on a damaging hit. Ice Slash and Ice Crystal also slow enemies within one tile of the target.",
+				"Enemies that die while slowed by Ice Crystal have a 25% chance to shatter. Ice spikes inflict Bleed III on enemies within two tiles of the fallen enemy."));
 		// The exact per-spell timing and requirements are shown in the Magic panel.
 	}
 

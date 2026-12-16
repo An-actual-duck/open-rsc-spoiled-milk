@@ -81,7 +81,7 @@
       </requiredRunes>
       <exp>120</exp>
       <name>Icicle Shot</name>
-      <description>Dual-element ice damage</description>
+      <description>Slow I on damage</description>
       <members>false</members>
       <evil>false</evil>
     </SpellDef>
@@ -298,7 +298,7 @@
       </requiredRunes>
       <exp>280</exp>
 		<name>Ice Slash</name>
-      <description>Dual-element ice damage</description>
+      <description>Slow I within 1 tile</description>
       <members>false</members>
       <evil>false</evil>
     </SpellDef>
@@ -456,7 +456,7 @@
       </requiredRunes>
       <exp>480</exp>
       <name>Ice Crystal</name>
-      <description>Dual-element ice damage</description>
+      <description>Slow I within 1 tile. 25% to shatter on death and inflict Bleed III within 2 tiles</description>
       <members>true</members>
       <evil>false</evil>
     </SpellDef>

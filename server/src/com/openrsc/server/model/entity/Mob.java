@@ -2220,7 +2220,16 @@ public abstract class Mob extends Entity {
 
 	/** Acquires ordinary death ownership without moving any death policy. */
 	public final DeathTransition tryBeginDeathLifecycle(final Mob killer) {
-		return deathLifecycleAuthority.tryBegin(killer);
+		DeathTransition transition = deathLifecycleAuthority.tryBegin(killer);
+		if (transition.isStarted()) {
+			try {
+				com.openrsc.server.content.Slow.onDeath(this);
+			} catch (RuntimeException failure) {
+				// A secondary spell must never prevent the committed death from completing.
+				LOGGER.error("Ice shatter failed for " + getUUID(), failure);
+			}
+		}
+		return transition;
 	}
 
 	public final boolean markDeathLifecycleDead(final DeathContext context) {

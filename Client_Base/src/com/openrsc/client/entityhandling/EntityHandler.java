@@ -8527,7 +8527,7 @@ public class EntityHandler {
 		runes.put(33, 1);
 		runes.put(32, 1);
 		runes.put(35, 1);
-		spells.add(new SpellDef("Icicle Shot", "Dual-element ice damage",
+		spells.add(new SpellDef("Icicle Shot", "Slow I on damage",
 			10, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 1);
@@ -8612,7 +8612,7 @@ public class EntityHandler {
 		runes.put(33, 2);
 		runes.put(32, 2);
 		runes.put(41, 1);
-		spells.add(new SpellDef("Ice Slash", "Dual-element ice damage",
+		spells.add(new SpellDef("Ice Slash", "Slow I within 1 tile",
 			30, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 2);
@@ -8673,7 +8673,7 @@ public class EntityHandler {
 		runes.put(33, 3);
 		runes.put(32, 3);
 		runes.put(38, 1);
-		spells.add(new SpellDef("Ice Crystal", "Dual-element ice damage",
+		spells.add(new SpellDef("Ice Crystal", "Slow I within 1 tile. 25% to shatter on death and inflict Bleed III within 2 tiles",
 			50, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(31, 3);
