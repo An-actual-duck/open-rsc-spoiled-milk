@@ -369,6 +369,29 @@ public class EntityHandler {
 		tiles.add(new TileDef(83, 7, 0, SNOW_TEXTURE, 0xeef2fc)); // Floor overlay 58: Powdery Rocky Snow.
 		tiles.add(new TileDef(83, 7, 1, SNOW_TEXTURE, 0xeef2fc)); // Floor overlay 59: unwalkable Powdery Rocky Snow.
 		tiles.add(new TileDef(-26426, 6, 1)); // Floor overlay 60: unwalkable, blended cliff grey (#C8C8C8).
+		// Sand overlays 61–82, from pale sand to ochre. Each pair is walkable then blocked.
+		tiles.add(new TileDef(-32732, 6, 0)); // #F8F0D8
+		tiles.add(new TileDef(-32732, 6, 1));
+		tiles.add(new TileDef(-32697, 6, 0)); // #F8E8C0
+		tiles.add(new TileDef(-32697, 6, 1));
+		tiles.add(new TileDef(-32662, 6, 0)); // #F8E0A8
+		tiles.add(new TileDef(-32662, 6, 1));
+		tiles.add(new TileDef(-32627, 6, 0)); // #F8D890
+		tiles.add(new TileDef(-32627, 6, 1));
+		tiles.add(new TileDef(-31568, 6, 0)); // #F0D078
+		tiles.add(new TileDef(-31568, 6, 1));
+		tiles.add(new TileDef(-30478, 6, 0)); // #E8C068
+		tiles.add(new TileDef(-30478, 6, 1));
+		tiles.add(new TileDef(-28364, 6, 0)); // #D8B058
+		tiles.add(new TileDef(-28364, 6, 1));
+		tiles.add(new TileDef(-26251, 6, 0)); // #C8A050
+		tiles.add(new TileDef(-26251, 6, 1));
+		tiles.add(new TileDef(-24138, 6, 0)); // #B89048
+		tiles.add(new TileDef(-24138, 6, 1));
+		tiles.add(new TileDef(-22025, 6, 0)); // #A88040
+		tiles.add(new TileDef(-22025, 6, 1));
+		tiles.add(new TileDef(-19912, 6, 0)); // #987038
+		tiles.add(new TileDef(-19912, 6, 1));
 	}
 
 	private static void loadElevationDefinitions() {

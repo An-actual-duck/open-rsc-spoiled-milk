@@ -111,6 +111,18 @@ public final class TerrainColourBlendLevelsFixture {
         loadTiles.setAccessible(true);
         loadTiles.invoke(null);
 
+        for (int id = 61; id <= 82; id++) {
+            TileDef sand = definitions.get(id - 1);
+            boolean blocked = id % 2 == 0;
+            check(sand.getTileValue() == TileDef.BLENDED_COLOUR
+                && sand.getColour() == definitions.get(blocked ? id - 2 : id).getColour(),
+                "Sand pair mismatch at overlay " + id);
+            tile(sectors, 31, 30).groundOverlay = (byte) id;
+            Object sandFace = face(world, sourceType, source, 0, 31, 30);
+            check(flag(sandFace, "collisionFullBlock") == blocked && flag(sandFace, "terrainVariationEligible"),
+                "Incorrect sand collision or blending at overlay " + id);
+        }
+
         TileDef hardCliff = definitions.get(8);
         TileDef blendedCliff = definitions.get(59);
         check(hardCliff.getColour() == blendedCliff.getColour()
