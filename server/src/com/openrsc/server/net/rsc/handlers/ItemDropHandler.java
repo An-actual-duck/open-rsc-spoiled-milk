@@ -59,14 +59,14 @@ public final class ItemDropHandler implements PayloadProcessor<ItemCommandStruct
 			int slot = player.getCarriedItems().getEquipment().searchEquipmentForItem(realid);
 			if (slot != -1) {
 				tempitem = player.getCarriedItems().getEquipment().get(slot);
-				if (!respectDropX) {
+				if (tempitem != null && !respectDropX) {
 					amount = tempitem.getAmount();
 				}
 			}
 		} else {
 			if (inventorySlot != -1) {
 				tempitem = player.getCarriedItems().getInventory().get(inventorySlot);
-				if (!respectDropX) {
+				if (tempitem != null && !respectDropX) {
 					amount = tempitem.getAmount();
 				}
 			}
@@ -75,7 +75,7 @@ public final class ItemDropHandler implements PayloadProcessor<ItemCommandStruct
 		if (tempitem == null || tempitem.getCatalogId() == ItemId.NOTHING.id()) {
 			return;
 		}
-		final Item item = new Item(tempitem.getCatalogId(), amount, tempitem.getNoted(), tempitem.getItemId());
+		final Item item = tempitem.copy();
 
 		if (amount <= 0) {
 			return;
@@ -106,7 +106,8 @@ public final class ItemDropHandler implements PayloadProcessor<ItemCommandStruct
 		final boolean fromInventory = inventorySlot != -1;
 
 		// Set temporary amount until event executes and double checks.
-		item.getItemStatus().setAmount(amount);
+		if (item.hasCharges()) item.setAttribute("requestedDropAmount", amount);
+		else item.getItemStatus().setAmount(amount);
 
 		// Set up our player to drop an item after walking
 		if (!player.getWalkingQueue().finished()) {

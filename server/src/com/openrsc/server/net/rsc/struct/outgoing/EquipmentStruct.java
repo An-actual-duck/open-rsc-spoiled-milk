@@ -4,6 +4,7 @@ import com.openrsc.server.net.rsc.enums.OpcodeOut;
 import com.openrsc.server.net.rsc.struct.AbstractStruct;
 
 public class EquipmentStruct extends AbstractStruct<OpcodeOut> {
+	public com.openrsc.server.model.container.ItemCharges[] balances;
 
 	public int equipmentCount;
 	public int realCount; // discarding null items

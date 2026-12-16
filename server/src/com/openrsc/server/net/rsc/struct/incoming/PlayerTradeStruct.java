@@ -7,6 +7,8 @@ public class PlayerTradeStruct extends AbstractStruct<OpcodeIn> {
 
 	public int targetPlayerID;
 	public int tradeCount;
+	public int[] sourceSlots;
+	public int revision;
 	public int[] tradeCatalogIDs;
 	public int[] tradeAmounts;
 	public boolean[] tradeNoted;

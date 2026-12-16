@@ -929,6 +929,9 @@ public class Server implements Runnable {
 				LOGGER.info("Connecting to Database...");
 				try {
 					getDatabase().open();
+					new com.openrsc.server.database.ItemChargeMigration(
+						((JDBCDatabase)getDatabase()).getConnection().getConnection(), getConfig().DB_TABLE_PREFIX)
+						.verifyStartup(com.openrsc.server.database.ItemChargeStorage.ENABLED);
 				} catch (final Exception ex) {
 					LOGGER.error("Exception opening database", ex);
 					SystemUtil.exit(1);

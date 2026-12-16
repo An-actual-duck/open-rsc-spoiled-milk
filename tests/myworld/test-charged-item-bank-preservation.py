@@ -1,48 +1,47 @@
-#!/usr/bin/env python3
+"""Exercise actual inventory and bank methods inside an isolated game fixture."""
 from pathlib import Path
-
+import os
+import subprocess
+import tempfile
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-BANK = ROOT / "server/src/com/openrsc/server/model/container/Bank.java"
-INVENTORY = ROOT / "server/src/com/openrsc/server/model/container/Inventory.java"
-DATABASE = ROOT / "server/src/com/openrsc/server/database/GameDatabase.java"
+OUT = ROOT / "output/tests/persistent-charges"
+JAVA = Path(os.environ.get("JAVA_HOME", "/home/justin/jdk8u482-b08")) / "bin"
 
 
-def require(text: str, snippet: str, label: str) -> None:
-    if snippet not in text:
-        raise SystemExit(f"FAIL: {label} missing expected snippet: {snippet}")
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=OUT) as tmp:
+        runtime = Path(tmp) / "runtime"
+        subprocess.run([sys.executable, "tests/myworld/prepare-cleric-well-fixture.py", str(runtime)],
+                       cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+        classpath = os.pathsep.join([tmp, str(ROOT/"server/core-gameplay-overlay.jar"),
+                                    str(ROOT/"server/core.jar"), str(ROOT/"server/plugins.jar"), str(ROOT/"server/lib/*")])
+        tests = ["BankOrganizationFixture", "ItemChargeTransferFixture"]
+        subprocess.run([str(JAVA/"javac"), "-proc:none", "-sourcepath", "server/test", "-cp", classpath, "-d", tmp,
+                        *["server/test/com/openrsc/server/combat/" + name + ".java"
+                          for name in ["CurrentCombatHarness", "MarketAtomicityFixture", *tests]]], cwd=ROOT, check=True)
+        for name in tests:
+            subprocess.run([str(JAVA/"java"), "-Xmx512m", "-Dspoiledmilk.test.itemCharges=true",
+                            "-cp", classpath, "com.openrsc.server.combat." + name],
+                           cwd=runtime, check=True, timeout=100)
+        for name, enabled, modes in [
+            ("charges", True, ["charges"]),
+            ("trade-before", True, ["crash-trade-before", "recover-trade-before"]),
+            ("trade-after", True, ["crash-trade", "recover-trade"]),
+            ("ordinary", False, ["test", "crash-before", "recover-before", "crash", "recover"]),
+        ]:
+            env = dict(os.environ, MARKET_TEST_JDBC="jdbc:sqlite:" + str(Path(tmp)/(name+".sqlite")),
+                       MARKET_TEST_USER="", MARKET_TEST_PASSWORD="")
+            for mode in modes:
+                status = subprocess.run([str(JAVA/"java"), "-Xmx512m",
+                                         "-Dspoiledmilk.test.itemCharges=" + str(enabled).lower(),
+                                         "-cp", classpath, "com.openrsc.server.combat.MarketAtomicityFixture", mode],
+                                        cwd=runtime, env=env, timeout=100)
+                if status.returncode != (77 if mode.startswith("crash") else 0):
+                    raise RuntimeError(f"{mode} exited with {status.returncode}")
 
-
-def forbid(text: str, snippet: str, label: str) -> None:
-    if snippet in text:
-        raise SystemExit(f"FAIL: {label} contains forbidden snippet: {snippet}")
-
-
-def main() -> None:
-    bank = BANK.read_text(encoding="utf-8")
-    inventory = INVENTORY.read_text(encoding="utf-8")
-    database = DATABASE.read_text(encoding="utf-8")
-
-    require(bank, "copyItemForBank(itemToAdd, itemToAdd.getAmount(), itemID)", "Bank new stack copy")
-    require(bank, "copyItemForBank(itemToAdd, itemToAdd.getAmount() - remainingSize, itemID)", "Bank overflow copy")
-    require(bank, "rememberLastItemDurability(existingStack, itemToAdd);", "Bank stack durability merge")
-    require(bank, "item.getItemStatus().setDurability(bankItem.getItemStatus().getDurability());", "Bank withdraw durability copy")
-    require(bank, "Item itemToAdd = depositItem.copy();", "Bank deposit source copy")
-    require(bank, "itemToAdd.setCatalogId(itemToAddCatalogId);", "Bank deposit id normalization")
-    require(bank, "itemToAdd.setAmount(itemToAddAmount);", "Bank deposit amount normalization")
-    require(bank, "copyItemForTransfer(item, requestedAmount, item.getNoted())", "Bank stackable withdrawal copy")
-    require(bank, "copyItemForTransfer(item, 1, item.getNoted())", "Bank unstackable withdrawal copy")
-    forbid(bank, "Item itemToAdd = new Item(itemToAddCatalogId, itemToAddAmount);", "Bank deposit durability reset")
-
-    require(inventory,
-            "existingStack.getItemStatus().setDurability(itemToAdd.getItemStatus().getDurability());",
-            "Inventory stack durability merge")
-    require(database,
-            "entry.durability = item.getItemStatus().getDurability();",
-            "Inventory save durability persistence")
-    forbid(database, "inventory[i].durability = 100;", "Inventory save durability reset")
-
-    print("PASS: charged item durability is preserved through bank/inventory stack flows")
 
 
 if __name__ == "__main__":

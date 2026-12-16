@@ -8,6 +8,8 @@ import com.openrsc.server.external.ItemDefinition;
 import com.openrsc.server.external.ItemLoc;
 import com.openrsc.server.io.NativeLayeredGroundItemPlacement;
 import com.openrsc.server.model.Point;
+import com.openrsc.server.model.container.Item;
+import com.openrsc.server.model.container.ItemStatus;
 import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.model.world.AuthoredLayeredGroundItemRegistry;
 import com.openrsc.server.model.world.World;
@@ -15,6 +17,25 @@ import com.openrsc.server.model.world.coordinate.WorldCoordinate;
 import com.openrsc.server.model.world.coordinate.WorldLocation;
 
 public class GroundItem extends Entity {
+	private ItemStatus droppedStatus;
+
+	public GroundItem retainStatus(Item source) {
+		if (source.hasCharges()) {
+			if (source.getCatalogId()!=getID() || source.getNoted()!=getNoted() || source.getAmount()!=getAmount())
+				throw new IllegalArgumentException("Ground stack does not match transfer");
+			droppedStatus = source.getItemStatus().copy();
+			droppedStatus.setWielded(false);
+		}
+		return this;
+	}
+
+	public Item pickupCopy() {
+		if (droppedStatus == null) return new Item(getID(), getAmount(), getNoted());
+		if (droppedStatus.getCatalogId()!=getID() || droppedStatus.getNoted()!=getNoted() || droppedStatus.getAmount()!=getAmount())
+			throw new IllegalStateException("Ground stack changed without splitting charges");
+		return new Item(Item.ITEM_ID_UNASSIGNED, droppedStatus.copy());
+	}
+
 	/**
 	 * Amount (for stackables)
 	 */

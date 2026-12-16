@@ -6,6 +6,7 @@ import com.openrsc.server.net.rsc.struct.AbstractStruct;
 public class BankStruct extends AbstractStruct<OpcodeOut> {
 
 	public int itemsStoredSize;
+	public java.util.Map<Integer, com.openrsc.server.model.container.ItemCharges> balances;
 	public int maxBankSize;
 	public int[] catalogIDs;
 	public int[] amount;

@@ -68,12 +68,49 @@ public class Item implements Comparable<Item> {
 		itemStatus.setAmount(amount);
 		itemStatus.setNoted(noted);
 		itemStatus.setDurability(EnchantingItemEffects.getInitialItemDurability(catalogId));
-	this.itemId = itemId;
+		if (amount > 0 && com.openrsc.server.database.ItemChargeStorage.ENABLED && ItemCharges.capacityFor(catalogId) > 0)
+			itemStatus.setCharges(ItemCharges.full(catalogId, amount));
+		this.itemId = itemId;
 	}
 
 	public Item(long itemId, ItemStatus itemStatus) {
 		this.itemId = itemId;
 		this.itemStatus = itemStatus;
+	}
+
+	public boolean hasCharges() { return itemStatus.getCharges() != null; }
+
+	/** Select copies without changing the live source. */
+	public Item portion(int amount) {
+		if (amount <= 0 || amount > getAmount()) throw new IllegalArgumentException("Invalid source quantity");
+		Item copy = copy();
+		copy.setWielded(false);
+		return copy.takePortion(amount);
+	}
+
+	/** Only for a detached working stack or an already admitted removal. */
+	public Item takePortion(int amount) {
+		if (amount <= 0 || amount > getAmount()) throw new IllegalArgumentException("Invalid source quantity");
+		if (hasCharges()) return new Item(itemId, itemStatus.splitCharges(amount, null));
+		Item result = copy();
+		result.setAmount(amount);
+		changeAmount(-amount);
+		return result;
+	}
+
+	public void absorb(Item incoming) {
+		if (hasCharges() || incoming.hasCharges()) {
+			setItemStatus(itemStatus.mergeCharges(incoming.itemStatus));
+		} else {
+			setAmount(Math.addExact(getAmount(), incoming.getAmount()));
+			itemStatus.setDurability(incoming.itemStatus.getDurability());
+		}
+	}
+
+	public void setRemainingCharges(int balance) {
+		if (!hasCharges() || getAmount() != 1 || getNoted())
+			throw new IllegalStateException("Select a single unnoted charged item");
+		itemStatus.setCharges(ItemCharges.of(getCatalogId(), java.util.Collections.singletonMap(balance, 1)));
 	}
 
 	public Item copy() {
@@ -88,10 +125,7 @@ public class Item implements Comparable<Item> {
 	}
 
 	public Item copyWithItemId(long newItemId) {
-		Item copy = new Item(getCatalogId(), getAmount(), getNoted(), newItemId);
-		copy.getItemStatus().setWielded(isWielded());
-		copy.getItemStatus().setDurability(getItemStatus().getDurability());
-		return copy;
+		return new Item(newItemId, itemStatus.copy());
 	}
 	//--------------------------------------------------------------
 	//Class member modifiers----------------------------------------

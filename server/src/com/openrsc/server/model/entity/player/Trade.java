@@ -1,11 +1,22 @@
 package com.openrsc.server.model.entity.player;
 
+import com.openrsc.server.content.market.TradeSettlement;
 import com.openrsc.server.model.container.ContainerListener;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.container.ItemContainer;
 import com.openrsc.server.net.rsc.ActionSender;
 
 public class Trade implements ContainerListener {
+
+	private static final java.util.concurrent.atomic.AtomicInteger NEXT = new java.util.concurrent.atomic.AtomicInteger();
+	private int revision;
+	private TradeSettlement.Offer selections;
+
+	public int revision() { return revision; }
+	public TradeSettlement.Offer selections() { return selections; }
+	public void advanceRevision() {
+		revision = NEXT.updateAndGet(i -> i == Integer.MAX_VALUE ? 1 : i + 1);
+	}
 
 	private Player player;
 	private Player tradeRecipient;
@@ -81,6 +92,11 @@ public class Trade implements ContainerListener {
 
 	public void resetOffer() {
 		tradeOffer.clear();
+		selections = null;
+		if (tradeActive && com.openrsc.server.database.ItemChargeStorage.ENABLED) {
+			selections = new TradeSettlement.Offer(player);
+			advanceRevision();
+		} else revision = 0;
 	}
 
 	public boolean isTradeAccepted() {

@@ -912,6 +912,22 @@ public final class EnchantingItemEffects {
 		return getTierArrayValue(tier, SOUL_RING_SURVIVAL_CHANCES);
 	}
 
+	public static boolean ownsRechargeTarget(Player player, Item target) {
+		if (target == null || target.getNoted() || target.getAmount() != 1) return false;
+		for (Item equipped : player.getCarriedItems().getEquipment().getList())
+			if (equipped == target) return true;
+		return player.getCarriedItems().getInventory().getItems().stream().anyMatch(i -> i == target);
+	}
+
+	public static int[] rechargeableCatalogs() {
+		return java.util.stream.Stream.of(
+			getTieredLineItemsByAltar(LAW_ALTAR, SPECIAL_AMULET_LINES),
+			getTieredLineItemsByAltar(LAW_ALTAR, SPECIAL_RING_LINES),
+			getTieredLineItemsByAltar(LAW_ALTAR, STANDARD_NECKLACE_LINES),
+			getTieredLineItemsByAltar(NATURE_ALTAR, SPECIAL_AMULET_LINES))
+			.flatMapToInt(java.util.Arrays::stream).distinct().toArray();
+	}
+
 	public static int getLawItemMaxCharges(final int itemId) {
 		if (getTierForAltar(itemId, SPECIAL_AMULET_LINES, LAW_ALTAR) != -1) {
 			return 3;
@@ -943,6 +959,7 @@ public final class EnchantingItemEffects {
 		if (maxCharges <= 0) {
 			return 0;
 		}
+		if (item.hasCharges()) return item.getItemStatus().getCharges().singleBalance();
 		final String cacheKey = getNatureAlchemyChargesCacheKey(item.getCatalogId());
 		int charges = player.getCache().hasKey(cacheKey) ? player.getCache().getInt(cacheKey) : maxCharges;
 		charges = clamp(charges, 0, maxCharges);
@@ -960,6 +977,11 @@ public final class EnchantingItemEffects {
 			return;
 		}
 		final int clampedCharges = clamp(charges, 0, maxCharges);
+		if (item.hasCharges()) {
+			item.setRemainingCharges(clampedCharges);
+			com.openrsc.server.net.rsc.ActionSender.refreshChargeDisplay(player, item);
+			return;
+		}
 		player.getCache().set(getNatureAlchemyChargesCacheKey(item.getCatalogId()), clampedCharges);
 		item.getItemStatus().setDurability(clampedCharges);
 	}
@@ -976,6 +998,7 @@ public final class EnchantingItemEffects {
 		if (maxCharges <= 0) {
 			return 0;
 		}
+		if (item.hasCharges()) return item.getItemStatus().getCharges().singleBalance();
 		final String cacheKey = getLawBankingChargesCacheKey(item.getCatalogId());
 		int charges = player.getCache().hasKey(cacheKey)
 			? player.getCache().getInt(cacheKey)
@@ -995,6 +1018,11 @@ public final class EnchantingItemEffects {
 			return;
 		}
 		final int clampedCharges = clamp(charges, 0, maxCharges);
+		if (item.hasCharges()) {
+			item.setRemainingCharges(clampedCharges);
+			com.openrsc.server.net.rsc.ActionSender.refreshChargeDisplay(player, item);
+			return;
+		}
 		player.getCache().set(getLawBankingChargesCacheKey(item.getCatalogId()), clampedCharges);
 		item.getItemStatus().setDurability(clampedCharges);
 	}

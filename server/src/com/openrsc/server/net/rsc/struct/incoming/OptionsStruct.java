@@ -19,6 +19,7 @@ public class OptionsStruct extends AbstractStruct<OpcodeIn> {
 	public int id;
 	public int amount;
 	public int price;
+	public Integer listingBalance;
 	public String name;
 	public String tag;
 	public String player;

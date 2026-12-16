@@ -35,6 +35,16 @@ public class Item {
 	 * Remaining charges on the object [NOT USED]
 	 */
 	private int charges;
+	public ChargeSummary chargeSummary;
+	// Trade metadata comes from the server for both offer and confirmation.
+	public String tradeBalance = "";
+	public String[] tradeRows = new String[0];
+
+	public void setTradeBalance(String label) {
+		tradeBalance = label;
+		tradeRows = label.isEmpty() ? new String[0] : label.split(", ");
+	}
+	public int tradeSource = -1;
 	//</editor-fold>
 	@Override
 	public Item clone() {
@@ -45,6 +55,7 @@ public class Item {
 		ret.noted = this.noted;
 		ret.durability = this.durability;
 		ret.charges = this.charges;
+		ret.chargeSummary = chargeSummary;
 		return ret;
 	}
 	//<editor-fold desc="Constructors">

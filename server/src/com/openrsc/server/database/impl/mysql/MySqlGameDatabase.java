@@ -1,5 +1,7 @@
 package com.openrsc.server.database.impl.mysql;
 
+import com.openrsc.server.database.ItemChargeStorage;
+
 import com.openrsc.server.Server;
 import com.openrsc.server.content.achievement.Achievement;
 import com.openrsc.server.content.achievement.AchievementReward;
@@ -659,12 +661,14 @@ public class MySqlGameDatabase extends JDBCDatabase {
 				final PlayerInventory invItem = new PlayerInventory();
 				invItem.itemId = result.getLong("itemId");
 				invItem.slot = result.getInt("slot");
-				invItem.item = new Item(result.getInt("catalogId"));
+				invItem.item = new Item(invItem.itemId, new ItemStatus());
+				invItem.item.setCatalogId(result.getInt("catalogId"));
 				invItem.item.setItemId(invItem.itemId);
 				invItem.item.getItemStatus().setAmount(result.getInt("amount"));
 				invItem.item.getItemStatus().setNoted(result.getInt("noted") == 1);
 				invItem.item.getItemStatus().setWielded(result.getInt("wielded") == 1);
 				invItem.item.getItemStatus().setDurability(result.getInt("durability"));
+				ItemChargeStorage.read(result, invItem.item.getItemStatus());
 				list.add(invItem);
 			}
 		} catch (final SQLException ex) {
@@ -690,6 +694,7 @@ public class MySqlGameDatabase extends JDBCDatabase {
 					itemStatus.setNoted(result.getInt("noted") == 1);
 					itemStatus.setWielded(result.getInt("wielded") == 1);
 					itemStatus.setDurability(result.getInt("durability"));
+					ItemChargeStorage.read(result, itemStatus);
 					equipped.itemStatus = itemStatus;
 
 					list.add(equipped);
@@ -717,6 +722,7 @@ public class MySqlGameDatabase extends JDBCDatabase {
 				itemStatus.setNoted(result.getInt("noted") == 1);
 				itemStatus.setWielded(result.getInt("wielded") == 1);
 				itemStatus.setDurability(result.getInt("durability"));
+				ItemChargeStorage.read(result, itemStatus);
 				bankItem.itemStatus = itemStatus;
 
 				list.add(bankItem);
@@ -1633,6 +1639,7 @@ public class MySqlGameDatabase extends JDBCDatabase {
 				statement2.setInt(4, item.noted ? 1 : 0);
 				statement2.setInt(5, item.wielded ? 1 : 0);
 				statement2.setInt(6, item.durability);
+				if (ItemChargeStorage.ENABLED) ItemChargeStorage.bind(statement2, 7, item.item.getItemStatus());
 				statement2.addBatch();
 			}
 
@@ -1644,12 +1651,16 @@ public class MySqlGameDatabase extends JDBCDatabase {
 		}
 	}
 
+	protected void emptyEquipmentRows(int playerId) throws GameDatabaseException, SQLException {
+		updateLongs(getMySqlQueries().save_DeleteEquip, playerId);
+	}
+
 	@Override
 	public void querySavePlayerEquipped(final int playerId, final PlayerEquipped[] equipment) throws GameDatabaseException {
 		try (final PreparedStatement statement = getConnection().prepareStatement(getMySqlQueries().save_EquipmentAdd);
 			 final PreparedStatement statement2 = getConnection().prepareStatement(getMySqlQueries().save_ItemCreate)) {
 
-			updateLongs(getMySqlQueries().save_DeleteEquip, playerId);
+			emptyEquipmentRows(playerId);
 			for (final PlayerEquipped item : equipment) {
 				statement.setInt(1, playerId);
 				statement.setLong(2, item.itemId);
@@ -1661,6 +1672,7 @@ public class MySqlGameDatabase extends JDBCDatabase {
 				statement2.setInt(4, item.itemStatus.getNoted() ? 1 : 0);
 				statement2.setInt(5, 1);
 				statement2.setInt(6, item.itemStatus.getDurability());
+				ItemChargeStorage.bind(statement2, 7, item.itemStatus);
 				statement2.addBatch();
 			}
 
@@ -1692,6 +1704,7 @@ public class MySqlGameDatabase extends JDBCDatabase {
 					statement2.setInt(4, item.itemStatus.getNoted() ? 1 : 0);
 					statement2.setInt(5, 0);
 					statement2.setInt(6, item.itemStatus.getDurability());
+					ItemChargeStorage.bind(statement2, 7, item.itemStatus);
 					statement2.addBatch();
 				}
 
@@ -2027,11 +2040,13 @@ public class MySqlGameDatabase extends JDBCDatabase {
 	public long queryItemCreate(final Item item) throws GameDatabaseException {
 		long itemId = -1;
 		try (final PreparedStatement statement = getConnection().prepareStatement(getMySqlQueries().save_ItemCreate, 1)) {
-			statement.setInt(1, item.getCatalogId());
-			statement.setInt(2, item.getItemStatus().getAmount());
-			statement.setInt(3, item.getItemStatus().getNoted() ? 1 : 0);
-			statement.setInt(4, item.getItemStatus().isWielded() ? 1 : 0);
-			statement.setInt(5, item.getItemStatus().getDurability());
+			statement.setNull(1, java.sql.Types.BIGINT);
+			statement.setInt(2, item.getCatalogId());
+			statement.setInt(3, item.getItemStatus().getAmount());
+			statement.setInt(4, item.getItemStatus().getNoted() ? 1 : 0);
+			statement.setInt(5, item.getItemStatus().isWielded() ? 1 : 0);
+			statement.setInt(6, item.getItemStatus().getDurability());
+			ItemChargeStorage.bind(statement, 7, item.getItemStatus());
 			statement.executeUpdate();
 
 			try (final ResultSet rs = statement.getGeneratedKeys()) {
@@ -2069,7 +2084,8 @@ public class MySqlGameDatabase extends JDBCDatabase {
 				statement.setInt(2, item.getNoted() ? 1 : 0);
 				statement.setInt(3, item.isWielded() ? 1 : 0);
 				statement.setInt(4, item.getItemStatus().getDurability());
-				statement.setLong(5, item.getItemId());
+				ItemChargeStorage.bind(statement, 5, item.getItemStatus());
+				statement.setLong(ItemChargeStorage.ENABLED ? 6 : 5, item.getItemId());
 
 				statement.executeUpdate();
 			}
@@ -2184,6 +2200,9 @@ public class MySqlGameDatabase extends JDBCDatabase {
 	public void queryBankRemovePartialStack(final int playerId, final Item item, final int amountToRemove) throws GameDatabaseException {
 		synchronized (itemIDList) {
 			try (final PreparedStatement statement = getConnection().prepareStatement(getMySqlQueries().save_BankRemovePartialStack)) {
+				if (item.getItemStatus().getCharges() != null) {
+					throw new GameDatabaseException(MySqlGameDatabase.class, "Use a complete status write for charged bank withdrawals");
+				}
 				if (item.getAmount() - amountToRemove < 1) {
 					throw new GameDatabaseException(MySqlGameDatabase.class, "StackIsZero");
 				}

@@ -6,18 +6,24 @@ import java.util.UUID;
 
 /** One server-created request identity, retained when that queued request is retried. */
 public final class MarketOperation {
-    public enum Kind { BUY, CREATE, CANCEL, COLLECT, MODERATE, EXPIRE }
+    public enum Kind { BUY, CREATE, CANCEL, COLLECT, MODERATE, EXPIRE, TRADE }
     public final UUID id;
     public final Kind kind;
     public final Player actor;
     public final int actorId, auctionId, catalogId, amount, price;
     private final CombatParticipantSnapshot session;
+    public final Integer listingBalance;
 
     public MarketOperation(Kind kind, Player actor, int auctionId, int catalogId, int amount, int price) {
-        this(UUID.randomUUID(), kind, actor, auctionId, catalogId, amount, price);
+        this(kind, actor, auctionId, catalogId, amount, price, null);
     }
 
-    private MarketOperation(UUID id, Kind kind, Player actor, int auctionId, int catalogId, int amount, int price) {
+    public MarketOperation(Kind kind, Player actor, int auctionId, int catalogId, int amount, int price, Integer listingBalance) {
+        this(UUID.randomUUID(), kind, actor, auctionId, catalogId, amount, price, listingBalance);
+    }
+
+    private MarketOperation(UUID id, Kind kind, Player actor, int auctionId, int catalogId, int amount, int price, Integer listingBalance) {
+        this.listingBalance = listingBalance;
         this.id = id; this.kind = kind; this.actor = actor;
         actorId = actor == null ? 0 : actor.getDatabaseID();
         session = actor == null ? null : CombatParticipantSnapshot.capture(actor);
@@ -26,7 +32,7 @@ public final class MarketOperation {
 
     public static MarketOperation expiry(int auctionId) {
         UUID id = UUID.nameUUIDFromBytes(("market-expiry-v1:" + auctionId).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        return new MarketOperation(id, Kind.EXPIRE, null, auctionId, 0, 0, 0);
+        return new MarketOperation(id, Kind.EXPIRE, null, auctionId, 0, 0, 0, null);
     }
 
     public boolean hasCurrentActor() {
@@ -37,5 +43,5 @@ public final class MarketOperation {
             && actor.getWorld().getPlayerID(actorId) == actor;
     }
 
-    public String requestKey() { return auctionId + ":" + catalogId + ":" + amount + ":" + price; }
+    public String requestKey() { return auctionId + ":" + catalogId + ":" + amount + ":" + price + (listingBalance == null ? "" : ":" + listingBalance); }
 }

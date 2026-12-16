@@ -865,20 +865,19 @@ public final class Summoning {
 			|| !groundItem.belongsTo(owner)) {
 			return false;
 		}
-		return tryLootGoblinCollectStackableItem(owner, groundItem.getID(), groundItem.getAmount(), groundItem.getNoted());
+		return tryLootGoblinCollectStackableItem(owner, groundItem.pickupCopy());
 	}
 
 	public static boolean tryLootGoblinCollectStackableItem(final Player owner, final int itemId, final int amount) {
-		return tryLootGoblinCollectStackableItem(owner, itemId, amount, false);
+		return amount > 0 && tryLootGoblinCollectStackableItem(owner, new Item(itemId, amount));
 	}
 
-	private static boolean tryLootGoblinCollectStackableItem(final Player owner, final int itemId, final int amount, final boolean noted) {
-		if (owner == null || amount <= 0 || !hasLootGoblin(owner)) {
+	private static boolean tryLootGoblinCollectStackableItem(final Player owner, final Item item) {
+		if (owner == null || item.getAmount() <= 0 || !hasLootGoblin(owner)) {
 			return false;
 		}
-		final Item item = new Item(itemId, amount, noted);
 		final ItemDefinition definition = item.getDef(owner.getWorld());
-		if (definition == null || (!definition.isStackable() && !noted)) {
+		if (definition == null || (!definition.isStackable() && !item.getNoted())) {
 			return false;
 		}
 		final Inventory inventory = owner.getCarriedItems().getInventory();

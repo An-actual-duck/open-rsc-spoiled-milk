@@ -408,7 +408,7 @@ public final class AuctionHouse {
 					priceEach = price / ahItem.getAmount();
 				}
 
-				graphics.drawString(def.getName(), listX - 17, listY + boxHeight / 2 - 14, 0xffffff, 2);
+				graphics.drawString(ahItem.label(), listX - 17, listY + boxHeight / 2 - 14, 0xffffff, 2);
 				graphics.drawString("Buyout:", listX - 17, listY + boxHeight / 2 + 10 - 8, 0xc1b575, 0);
 				graphics.drawString("Each:", listX + 90, listY + boxHeight / 2 + 10 - 8, 0xc1b575, 0);
 
@@ -477,12 +477,17 @@ public final class AuctionHouse {
 	}
 
 	void sendCreateAuction(int itemId, int quantity, int price) {
+		sendCreateAuction(itemId, quantity, price, null);
+	}
+
+	void sendCreateAuction(int itemId, int quantity, int price, Integer balance) {
 		mc.packetHandler.getClientStream().newPacket(199);
 		mc.packetHandler.getClientStream().bufferBits.putByte(10);
 		mc.packetHandler.getClientStream().bufferBits.putByte(1);
 		mc.packetHandler.getClientStream().bufferBits.putInt(itemId);
 		mc.packetHandler.getClientStream().bufferBits.putInt(quantity);
 		mc.packetHandler.getClientStream().bufferBits.putInt(price);
+		if (balance != null) mc.packetHandler.getClientStream().bufferBits.putShort(balance);
 		mc.packetHandler.getClientStream().finishPacket();
 	}
 
@@ -669,7 +674,7 @@ public final class AuctionHouse {
 		for (AuctionItem item : auctionItems) {
 			ItemDef def = EntityHandler.getItemDef(item.getItemID());
 
-			String itemName = def.getName().toLowerCase();
+			String itemName = item.label().toLowerCase();
 			String exactItemName = def.getName().toLowerCase();
 			String[] command = def.getCommand();
 
@@ -828,7 +833,7 @@ public final class AuctionHouse {
 					priceEach = price / ahItem.getAmount();
 				}
 
-				graphics.drawString(mc.ellipsize(def.getName(), 22), listX + 50, listY + boxHeight / 2, 0xffffff, 2);
+				graphics.drawString(mc.ellipsize(ahItem.label(), 22), listX + 50, listY + boxHeight / 2, 0xffffff, 2);
 				// #TIMELIMIT
 				// graphics.drawString(getTime(ahItem) + " hours", listX + 200, listY + boxHeight / 2, 0xffffff, 2);
 				graphics.drawString(basicNumber(priceEach) + " gp (ea)", listX + 295, listY + boxHeight / 2 - 8, 0xffffff, 0);
@@ -876,7 +881,7 @@ public final class AuctionHouse {
 			graphics.drawBoxBorder(selectX + 2, 390, selectY, 197 + 1, 0x343434);
 			graphics.drawLineHoriz(selectX + 6, selectY + 100, 382, 0x222222);
 
-			graphics.drawString("Selected item: " + def.getName(), selectX + 2, selectY - 10, 0xffffff, 1);
+			graphics.drawString("Selected item: " + ahItem.label(), selectX + 2, selectY - 10, 0xffffff, 1);
 
 			graphics.drawString("Description: " + def.getDescription(), selectX + 8, selectY + 15, 0xffffff, 1);
 
@@ -1108,7 +1113,13 @@ public final class AuctionHouse {
 	}
 
 	public void addAuction(int auctionID, int itemID, int amount, int price, String seller, int hoursLeft) {
-		auctionItems.add(new AuctionItem(auctionID, itemID, amount, price, seller, hoursLeft));
+		addAuction(auctionID, itemID, amount, price, seller, hoursLeft, null);
+	}
+
+	public void addAuction(int auctionID, int itemID, int amount, int price, String seller, int hoursLeft, Integer balance) {
+		AuctionItem entry = new AuctionItem(auctionID, itemID, amount, price, seller, hoursLeft);
+		entry.balance = balance;
+		auctionItems.add(entry);
 		revision++;
 	}
 
@@ -1182,6 +1193,14 @@ public final class AuctionHouse {
 
 
 class AuctionItem {
+	Integer balance;
+
+	static String condition(Integer value) {
+		return value == null ? "" : value == 0 ? "[Empty] " : "[Full] ";
+	}
+
+	String label() { return condition(balance) + item.getItemDef().getName(); }
+
 
 	private int auctionID, price;
 	private String seller;

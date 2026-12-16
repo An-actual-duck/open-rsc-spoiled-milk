@@ -214,8 +214,9 @@ public class Inventory {
 			if (player.getConfig().WANT_MYWORLD && !itemDef.isStackable() && !itemToAdd.getNoted() && itemToAdd.getAmount() > 1) {
 				boolean addedAll = true;
 				final int amountToAdd = itemToAdd.getAmount();
+				Item pending = itemToAdd.copy();
 				for (int i = 0; i < amountToAdd; i++) {
-					if (!add(new Item(itemToAdd.getCatalogId(), 1, false), sendInventory)) {
+					if (!add(pending.takePortion(1), sendInventory)) {
 						addedAll = false;
 					}
 				}
@@ -227,7 +228,7 @@ public class Inventory {
 				player.message("Your client could not receive " + itemToAdd.getDef(player.getWorld()).getName() + ", it drops to the ground!");
 				player.getWorld().registerItem(
 					new GroundItem(player.getWorld(), itemToAdd.getCatalogId(), player.getX(), player.getY(),
-						itemToAdd.getAmount(), player, itemToAdd.getNoted()),
+						itemToAdd.getAmount(), player, itemToAdd.getNoted()).retainStatus(itemToAdd),
 					player.getConfig().GAME_TICK * 150);
 
 				return false;
@@ -267,7 +268,7 @@ public class Inventory {
 					}
 					player.getWorld().registerItem(
 						new GroundItem(player.getWorld(), itemToAdd.getCatalogId(), player.getX(), player.getY(),
-							itemToAdd.getAmount(), player, itemToAdd.getNoted()),
+							itemToAdd.getAmount(), player, itemToAdd.getNoted()).retainStatus(itemToAdd),
 							player.getConfig().GAME_TICK * 150);
 
 					return false;
@@ -294,8 +295,7 @@ public class Inventory {
 				if (remainingSize >= itemToAdd.getAmount()) {
 
 					// Update the Database and Server Inventory
-					existingStack.changeAmount(itemToAdd.getAmount());
-					existingStack.getItemStatus().setDurability(itemToAdd.getItemStatus().getDurability());
+					existingStack.absorb(itemToAdd);
 
 					//Update the Client
 					if (sendInventory)
@@ -306,7 +306,7 @@ public class Inventory {
 
 					// Determine how much is left over
 					itemToAdd = itemToAdd.copy();
-					itemToAdd.setAmount(itemToAdd.getAmount() - remainingSize);
+					Item filling = itemToAdd.takePortion(remainingSize);
 
 					// Make sure they have room in the inventory for the second stack.
 					if (list.size() >= getCapacity()) {
@@ -316,14 +316,13 @@ public class Inventory {
 						}
 						player.getWorld().registerItem(
 							new GroundItem(player.getWorld(), itemToAdd.getCatalogId(), player.getX(), player.getY(),
-								itemToAdd.getAmount(), player, itemToAdd.getNoted()),
+								itemToAdd.getAmount(), player, itemToAdd.getNoted()).retainStatus(itemToAdd),
 								player.getConfig().GAME_TICK * 150);
 						return false;
 					}
 
 					// Update the existing stack amount to max value
-					existingStack.setAmount(MAXSTACK);
-					existingStack.getItemStatus().setDurability(itemToAdd.getItemStatus().getDurability());
+					existingStack.absorb(filling);
 					long itemID = player.getWorld().getServer().getDatabase().incrementMaxItemId(player);
 					itemToAdd = itemToAdd.copyWithItemId(itemID);
 
@@ -411,7 +410,8 @@ public class Inventory {
 					} else {
 
 						// Update the Database and Server Bank
-						inventoryItem.changeAmount(-amountToRemove);
+						if (inventoryItem.hasCharges()) inventoryItem.takePortion(amountToRemove);
+						else inventoryItem.changeAmount(-amountToRemove);
 						amountToRemove = 0;
 
 						// Update the client
@@ -572,7 +572,8 @@ public class Inventory {
 				return false;
 			}
 			if (targetStack != null) {
-				targetStack.changeAmount(newItem.getAmount());
+				if (newItem.hasCharges()) targetStack.absorb(newItem);
+				else targetStack.changeAmount(newItem.getAmount());
 				list.removeIf(existing -> existing.getCatalogId() == sourceItems.getCatalogId()
 					&& existing.getNoted() == sourceItems.getNoted());
 			} else {
@@ -782,7 +783,7 @@ public class Inventory {
 	public DeathItems previewOnDeath() {
 		List<Item> items = orderedDeathItems();
 		int keptCount = player.keepsInventoryOnDeath() ? items.size() : keptOnDeathCount(items);
-		items.replaceAll(item -> new Item(item.getCatalogId(), item.getAmount(), item.getNoted()));
+		items.replaceAll(item -> item.copyWithItemId(Item.ITEM_ID_UNASSIGNED));
 		return new DeathItems(items, keptCount);
 	}
 
@@ -795,10 +796,16 @@ public class Inventory {
 		// Remove items from inventory and drop them to either: the player, the mob, or the world
 		while (iterator.hasNext()) {
 			Item item = iterator.next();
-			item = new Item(item.getCatalogId(), item.getAmount(), item.getNoted());
+			Item owned = item;
+			item = item.hasCharges() ? item.copy() : new Item(item.getCatalogId(), item.getAmount(), item.getNoted());
 
 			// Try to remove the item from the player's inventory
-			if (player.getCarriedItems().remove(item, false) == -1) continue;
+			if (item.hasCharges()) {
+				Equipment equipment = player.getCarriedItems().getEquipment();
+				if (getItems().stream().anyMatch(current -> current == owned)) {
+					if (remove(item, false) == -1) continue;
+				} else if (equipment.remove(owned, owned.getAmount(), false) == -1) continue;
+			} else if (player.getCarriedItems().remove(item, false) == -1) continue;
 
 			// Log the item removed
 			deathLog.addDroppedItem(item);
@@ -806,7 +813,7 @@ public class Inventory {
 			// Island death drops remain with the player.
 			if (SemiTutorialIsland.isOnIsland(player) || item.getDef(player.getWorld()).isUntradable()) {
 				final GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(),
-					deathLocation, item.getAmount(), player, item.getNoted());
+					deathLocation, item.getAmount(), player, item.getNoted()).retainStatus(item);
 				player.getWorld().registerItem(groundItem, player.getConfig().GAME_TICK * 1000);
 				continue;
 			}
@@ -814,7 +821,7 @@ public class Inventory {
 			// Drop to the world if mob is null or npc
 			if (mob == null || mob.isNpc()) {
 				final GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(),
-					deathLocation, item.getAmount(), null, item.getNoted());
+					deathLocation, item.getAmount(), null, item.getNoted()).retainStatus(item);
 				groundItem.setAttribute("killedByMob", player.getUsernameHash());
 				player.getWorld().registerItem(groundItem, player.getConfig().GAME_TICK * 1000);
 
@@ -827,7 +834,7 @@ public class Inventory {
 			final Player dropOwner = playerMob.getIronMan() == IronmanMode.None.id() ? playerMob : player;
 
 			final GroundItem groundItem = new GroundItem(player.getWorld(), item.getCatalogId(),
-				deathLocation, item.getAmount(), dropOwner, item.getNoted());
+				deathLocation, item.getAmount(), dropOwner, item.getNoted()).retainStatus(item);
 
 			groundItem.setAttribute("playerKill", true);
 			groundItem.setAttribute("killerHash", playerMob.getUsernameHash());

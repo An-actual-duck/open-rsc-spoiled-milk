@@ -56,10 +56,14 @@ final class BankFilterSettings {
 	}
 
 	boolean matches(ItemDef definition) {
+		return matches(definition, "");
+	}
+
+	boolean matches(ItemDef definition, String condition) {
 		if (definition == null || definition.getName() == null) return false;
 		if (!isActive()) return true;
 		boolean hasSearch = !query.isEmpty();
-		boolean searchMatch = hasSearch && definition.getName().toLowerCase(Locale.ENGLISH).contains(query);
+		boolean searchMatch = hasSearch && (condition + definition.getName()).toLowerCase(Locale.ENGLISH).contains(query);
 		if (tags.isEmpty()) return searchMatch;
 		if (hasSearch && andMode && !searchMatch) return false;
 		if (!andMode && searchMatch) return true;

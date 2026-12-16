@@ -746,6 +746,16 @@ public class Equipment {
 						request.item.getCatalogId(), Optional.of(false)
 					)
 				);
+				if (request.item.hasCharges()) {
+					toEquip = null;
+					for (Item candidate : player.getCarriedItems().getInventory().getItems()) {
+						if (candidate.getItemId() == request.item.getItemId() && candidate.equals(request.item)
+							&& !candidate.getNoted() && candidate.getItemId() != Item.ITEM_ID_UNASSIGNED) {
+							toEquip = candidate;
+							break;
+						}
+					}
+				}
 				if (toEquip == null)
 					return false;
 
@@ -774,9 +784,9 @@ public class Equipment {
 						}
 					}
 					player.getCarriedItems().getInventory().add( // Add to inventory
-						new Item(id, item.getAmount()), updateClient);
+						item.hasCharges() ? item.portion(item.getAmount()) : new Item(id, item.getAmount()), updateClient);
 				}
-				int addedSlot = add(new Item(toEquip.getCatalogId(), toEquip.getAmount()));
+				int addedSlot = add(toEquip.hasCharges() ? toEquip.copy() : new Item(toEquip.getCatalogId(), toEquip.getAmount()));
 				debugJewelryEquip("equipment_add", request.item,
 					"addedSlot=" + addedSlot
 						+ " ringNow=" + describeEquipmentSlot(EquipmentSlot.SLOT_RING.getIndex())
@@ -845,6 +855,7 @@ public class Equipment {
 				}
 
 				if (!itemDef.isStackable()) {
+					Item selected = toEquip.portion(1);
 					player.getBank().remove(toEquip.getCatalogId(), 1, updateClient);
 					for (Item item : itemsToUnequip) {
 						int id = item.getCatalogId();
@@ -857,26 +868,19 @@ public class Equipment {
 							}
 						}
 
-						player.getBank().add(new Item(id, item.getAmount()), updateClient);
+						player.getBank().add(item.hasCharges() ? item.portion(item.getAmount()) : new Item(id, item.getAmount()), updateClient);
 					}
 
-					if (toEquip.getAmount() > 1) {
-						if (add(new Item(toEquip.getCatalogId(), 1)) == -1) {
-							player.getBank().add(new Item(toEquip.getCatalogId(), 1), updateClient);
-							return false;
-						}
-					} else {
-						if (add(request.item) == -1) {
-							player.getBank().add(request.item, updateClient);
-							return false;
-						}
+					if (add(selected) == -1) {
+						player.getBank().add(selected, updateClient);
+						return false;
 					}
 				} else {
 					int amountToRemoveAndEquip = Math.min(toEquip.getAmount(), request.item.getAmount());
 
 					player.getBank().remove(toEquip.getCatalogId(), amountToRemoveAndEquip, updateClient);
 					for (Item item : itemsToUnequip) {
-						player.getBank().add(new Item(item.getCatalogId(), item.getAmount()), updateClient);
+						player.getBank().add(item.portion(item.getAmount()), updateClient);
 					}
 
 					if (amountToRemoveAndEquip != request.item.getAmount()) {
@@ -2478,7 +2482,7 @@ public class Equipment {
 			return false;
 		}
 
-		final Item bankItem = new Item(item.getCatalogId(), item.getAmount(), item.getNoted());
+		final Item bankItem = item.hasCharges() ? item.portion(item.getAmount()) : new Item(item.getCatalogId(), item.getAmount(), item.getNoted());
 		if (!player.getBank().canHold(bankItem)) {
 			return false;
 		}

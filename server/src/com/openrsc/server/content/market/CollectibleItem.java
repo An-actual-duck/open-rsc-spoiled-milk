@@ -1,6 +1,7 @@
 package com.openrsc.server.content.market;
 
 public class CollectibleItem {
+	public Integer chargeBalance;
 	public int claim_id;
 	public String explanation;
 	public int item_amount;

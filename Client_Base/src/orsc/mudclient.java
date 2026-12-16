@@ -1,5 +1,7 @@
 package orsc;
 
+import com.openrsc.client.entityhandling.instances.ChargeSummary;
+
 import orsc.GameInterfaceSettings.Element;
 import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.entityhandling.SlayerMovementPreview;
@@ -675,6 +677,7 @@ public final class mudclient implements Runnable {
 	//private final int[] inventoryItemSize = new int[S_PLAYER_INVENTORY_SLOTS];
 	public ItemDef[] equippedItems = new ItemDef[S_PLAYER_SLOT_COUNT];
 	public int[] equippedItemAmount = new int[S_PLAYER_SLOT_COUNT];
+	final ChargeSummary[] equippedCharges = new ChargeSummary[S_PLAYER_SLOT_COUNT];
 	public Thread clientBaseThread = null;
 	public int threadState = 0;
 	public String chatMessageInput = "";
@@ -1531,6 +1534,8 @@ public final class mudclient implements Runnable {
 	private int tradePreviewFirstRow, tradeReviewFirstRow;
 	private TradeQuantityTarget tradePreviewTarget;
 	private int tradeItemCount = 0;
+	boolean exactTrade;
+	int tradeRevision;
 	private boolean tradeRecipientAccepted = false;
 	private int tradeRecipientConfirmItemsCount = 0;
 	private String tradeRecipientConfirmName;
@@ -9369,13 +9374,16 @@ public final class mudclient implements Runnable {
 	}
 
 	private boolean usesTradePreview() {
-		return chatLayout != null && (showDialogTrade || showDialogTradeConfirm);
+		return (chatLayout != null || exactTrade) && (showDialogTrade || showDialogTradeConfirm);
 	}
 
 	private TradeWindowLayout tradeWindowLayout(boolean review) {
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
-		return new TradeWindowLayout(getGameWidth(), chatLayout.entryTop(), inventoryCapacity, review,
-			Math.max(tradeConfirmItemsCount, tradeRecipientConfirmItemsCount), GameInterfaceSettings.size(), text, getSurface().fontHeight(text.labelFont), getSurface().fontHeight(text.bodyFont));
+		int bottom = chatLayout == null ? getGameHeight() - 24 : chatLayout.entryTop();
+		int rows = review ? Math.max(tradeRows(tradeConfirm, tradeConfirmItemsCount),
+			tradeRows(tradeRecipientConfirm, tradeRecipientConfirmItemsCount)) : 0;
+		return new TradeWindowLayout(getGameWidth(), bottom, inventoryCapacity, review,
+			rows, GameInterfaceSettings.size(), text, getSurface().fontHeight(text.labelFont), getSurface().fontHeight(text.bodyFont));
 	}
 
 	private void drawTradePreview() {
@@ -9398,7 +9406,9 @@ public final class mudclient implements Runnable {
 			: offered >= 0 && offered < tradeItemCount ? trade[offered]
 			: received >= 0 && received < tradeRecipientItemsCount ? tradeRecipient[received] : null;
 		if (hovered != null && hovered.getItemDef() != null) {
-			drawTradeText(tradeItemName(hovered) + "  " + hovered.getItemDef().getDescription(), layout.firstColumn,
+			String detail = tradeItemName(hovered);
+			if (hovered.chargeSummary == null && hovered.tradeBalance.isEmpty()) detail += "  " + hovered.getItemDef().getDescription();
+			drawTradeText(detail, layout.firstColumn,
 				layout.detailY, layout.window.width - 2 * layout.padding, layout.labelFont, InterfacePalette.TEXT);
 		}
 		drawTradeButton(layout.accept, tradeAccepted ? "Accepted" : "Accept", layout.bodyFont, !tradeAccepted);
@@ -9435,7 +9445,7 @@ public final class mudclient implements Runnable {
 		if (mouseButtonClick != 0 && !layout.window.contains(mouseX, mouseY)) {
 			declineTradePreview();
 		} else if (mouseButtonClick == 2) {
-			if (inInventory || inOffer) openTradePreviewMenu(inInventory ? inventory[carried] : trade[offered], inInventory);
+			if (inInventory || inOffer) openTradePreviewMenu(inInventory ? inventory[carried] : trade[offered], inInventory, inInventory ? carried : offered);
 		} else if (mouseButtonClick == 1 && layout.decline.contains(mouseX, mouseY)) {
 			declineTradePreview();
 		} else if (mouseButtonClick == 1 && !tradeAccepted && layout.accept.contains(mouseX, mouseY)) {
@@ -9450,13 +9460,13 @@ public final class mudclient implements Runnable {
 		mouseButtonItemCountIncrement = 0;
 	}
 
-	private void openTradePreviewMenu(Item item, boolean offer) {
+	private void openTradePreviewMenu(Item item, boolean offer, int slot) {
 		if (item.getItemDef() == null) return;
 		String action = offer ? "Offer " : "Remove ";
 		String[] labels = {action + "1", action + "5", action + "10", action + "All", action + "X"};
 		MudClientGraphics surface = getSurface();
 		GameInterfaceSettings.TextSize text = GameInterfaceSettings.textSize();
-		tradePreviewTarget = new TradeQuantityTarget(item.getItemDef().id, item.getNoted(), offer);
+		tradePreviewTarget = new TradeQuantityTarget(item, offer, slot, tradeRevision);
 		tradePreviewFirstRow = 0;
 		tradePreviewWheel.set(0);
 		tradePreviewMenu = new ContextMenuLayout(getGameWidth(), getGameHeight(), mouseX, mouseY,
@@ -9482,13 +9492,9 @@ public final class mudclient implements Runnable {
 		if (target == null || !showDialogTrade || quantity <= 0) return;
 		Item[] items = target.offer ? inventory : trade;
 		int count = target.offer ? inventoryItemCount : tradeItemCount;
-		for (int slot = 0; slot < count; slot++) {
-			Item item = items[slot];
-			if (item.getItemDef() == null || item.getItemDef().id != target.id || item.getNoted() != target.noted) continue;
-			if (target.offer) tradeOffer(quantity, slot);
-			else tradeRemove(quantity, (byte) 124, slot);
-			return;
-		}
+		if (!target.matches(items, count, tradeRevision)) return;
+		if (target.offer) tradeOffer(quantity, target.slot);
+		else tradeRemove(quantity, (byte) 124, target.slot);
 	}
 
 	private boolean isTradePreviewQuantityPrompt() {
@@ -9541,7 +9547,8 @@ public final class mudclient implements Runnable {
 
 	private void drawTradeReviewPreview() {
 		TradeWindowLayout layout = tradeWindowLayout(true);
-		int maxScroll = Math.max(0, Math.max(tradeConfirmItemsCount, tradeRecipientConfirmItemsCount) - layout.reviewRows);
+		int maxScroll = Math.max(0, Math.max(tradeRows(tradeConfirm, tradeConfirmItemsCount),
+			tradeRows(tradeRecipientConfirm, tradeRecipientConfirmItemsCount)) - layout.reviewRows);
 		tradeReviewFirstRow = Math.max(0, Math.min(maxScroll, tradeReviewFirstRow + tradePreviewWheel.getAndSet(0)));
 		if (mouseButtonClick == 1) {
 			if (!layout.window.contains(mouseX, mouseY) || layout.decline.contains(mouseX, mouseY)) {
@@ -9583,6 +9590,8 @@ public final class mudclient implements Runnable {
 
 	private void sendTradePreviewPacket(int opcode) {
 		packetHandler.getClientStream().newPacket(opcode);
+		if (exactTrade && (opcode == 55 || opcode == 104))
+			packetHandler.getClientStream().bufferBits.putInt(tradeRevision);
 		packetHandler.getClientStream().finishPacket();
 	}
 
@@ -9611,10 +9620,17 @@ public final class mudclient implements Runnable {
 			int iconWidth = Math.min(grid.cellWidth - 4, 3 * iconHeight / 2);
 			drawInventoryPreviewIcon(item.getItemDef(), item.getNoted(), x + (grid.cellWidth - iconWidth) / 2,
 				y + 2, iconWidth, iconHeight);
+			drawChargeMark(item.chargeSummary, x, y, grid.cellWidth, grid.cellHeight);
 			if (item.getNoted() || item.getItemDef().isStackable()) {
 				drawInventoryPreviewCount(item.getAmount(), x + 3, y + 1, grid.cellWidth - 6, grid.cellHeight, layout.labelFont);
 			}
 		}
+	}
+
+	static int tradeRows(Item[] items, int count) {
+		int rows = count;
+		for (int i = 0; i < count; i++) rows += items[i].tradeRows.length;
+		return rows;
 	}
 
 	private void drawTradeReviewColumn(TradeWindowLayout layout, int x, String title, Item[] items, int count) {
@@ -9626,22 +9642,31 @@ public final class mudclient implements Runnable {
 				layout.columnWidth, layout.bodyFont, InterfacePalette.MUTED_TEXT);
 			return;
 		}
-		for (int row = 0; row < layout.reviewRows && tradeReviewFirstRow + row < count; row++) {
-			Item item = items[tradeReviewFirstRow + row];
+		int row = -tradeReviewFirstRow;
+		for (int i = 0; i < count && row < layout.reviewRows; i++) {
+			Item item = items[i];
 			if (item.getItemDef() == null) continue;
-			int y = layout.reviewTop + row * layout.lineHeight;
-			getSurface().drawBox(x, y, layout.columnWidth, layout.lineHeight - 1, InterfacePalette.ROW);
-			String amount = item.getNoted() || item.getItemDef().isStackable()
-				? Integer.toString(item.getAmount()) : "";
-			int amountWidth = getSurface().stringWidth(layout.labelFont, amount);
-			int baseline = tradeTextBaseline(y, layout.lineHeight, layout.labelFont);
-			drawTradeText(tradeItemName(item), x + 5, baseline, layout.columnWidth - amountWidth - 15, layout.labelFont, 0xFFFFFF);
-			getSurface().drawString(amount, x + layout.columnWidth - 5 - amountWidth, baseline, 0xFFDC82, layout.labelFont);
+			for (int line = -1; line < item.tradeRows.length && row < layout.reviewRows; line++, row++) {
+				if (row < 0) continue;
+				int y = layout.reviewTop + row * layout.lineHeight;
+				getSurface().drawBox(x, y, layout.columnWidth, layout.lineHeight - 1, InterfacePalette.ROW);
+				String amount = line == -1 && (item.getNoted() || item.getItemDef().isStackable())
+					? Integer.toString(item.getAmount()) : "";
+				int amountWidth = getSurface().stringWidth(layout.labelFont, amount);
+				int baseline = tradeTextBaseline(y, layout.lineHeight, layout.labelFont);
+				String label = line < 0 ? item.getItemDef().getName() + (item.getNoted() ? " (Noted)" : "")
+					: "   " + item.tradeRows[line] + " charges";
+				drawTradeText(label, x + 5, baseline, layout.columnWidth - amountWidth - 15, layout.labelFont,
+					line < 0 ? 0xFFFFFF : 0xFFDC82);
+				getSurface().drawString(amount, x + layout.columnWidth - 5 - amountWidth, baseline, 0xFFDC82, layout.labelFont);
+			}
 		}
 	}
 
 	private String tradeItemName(Item item) {
-		return item.getItemDef().getName() + (item.getNoted() ? " (Noted)" : "");
+		return (item.chargeSummary != null ? item.chargeSummary.label() + "  " : item.tradeRows.length > 2
+			? "Mixed (" + item.tradeRows.length + " balances)  " : item.tradeBalance.isEmpty() ? "" : item.tradeBalance + "  ")
+			+ item.getItemDef().getName() + (item.getNoted() ? " (Noted)" : "");
 	}
 
 	private void drawTradeButton(Rectangle bounds, String label, int font, boolean enabled) {
@@ -9664,14 +9689,29 @@ public final class mudclient implements Runnable {
 		surface.drawString(label, x, y, color, font);
 	}
 
-	private static final class TradeQuantityTarget {
-		final int id;
+	static final class TradeQuantityTarget {
+		final int id, slot, revision, amount;
 		final boolean noted, offer;
+		final ChargeSummary summary;
+		final String balance;
 
-		TradeQuantityTarget(int id, boolean noted, boolean offer) {
-			this.id = id;
-			this.noted = noted;
+		TradeQuantityTarget(Item item, boolean offer, int slot, int revision) {
+			this.id = item.getItemDef().id;
+			this.noted = item.getNoted();
 			this.offer = offer;
+			this.slot = slot;
+			this.revision = revision;
+			this.amount = item.getAmount();
+			this.summary = item.chargeSummary;
+			this.balance = item.tradeBalance;
+		}
+
+		boolean matches(Item[] items, int count, int currentRevision) {
+			if (slot < 0 || slot >= count || currentRevision != revision) return false;
+			Item item = items[slot];
+			return item != null && item.getItemDef() != null && item.getItemDef().id == id
+				&& item.getNoted() == noted && item.getAmount() == amount
+				&& item.chargeSummary == summary && balance.equals(item.tradeBalance);
 		}
 	}
 
@@ -9713,8 +9753,7 @@ public final class mudclient implements Runnable {
 
 							if (mouseLX >= 217 && mouseLY >= 238 && mouseLX <= 286 && mouseLY <= 259) {
 								this.tradeAccepted = true;
-								this.packetHandler.getClientStream().newPacket(55);
-								this.packetHandler.getClientStream().finishPacket();
+								sendTradePreviewPacket(55);
 							}
 
 							if (mouseLX >= 394 && mouseLY >= 238 && mouseLX < 463 && mouseLY < 259) {
@@ -14263,8 +14302,7 @@ public final class mudclient implements Runnable {
 				if (this.mouseX >= var2 + 118 - 35 && this.mouseX <= var2 + 118 + 70 && this.mouseY >= var3 + 238
 					&& this.mouseY <= 238 + var3 + 21) {
 					this.tradeConfirmAccepted = true;
-					this.packetHandler.getClientStream().newPacket(104);
-					this.packetHandler.getClientStream().finishPacket();
+					sendTradePreviewPacket(104);
 				}
 
 				if (352 + var2 - 35 <= this.mouseX && this.mouseX <= var2 + 423 && this.mouseY >= var3 + 238
@@ -15550,6 +15588,22 @@ public final class mudclient implements Runnable {
 		packetHandler.getClientStream().finishPacket();
 	}
 
+	public ChargeSummary getEquippedCharges(int slot) {
+		return equippedCharges[slot];
+	}
+
+	public void drawChargeMark(ChargeSummary charges, int x, int y, int width, int height) {
+		if (charges == null) return;
+		int size = Math.max(4, Math.min(width, height) / 6);
+		getSurface().drawBoxAlpha(x + width - size - 3, y + height - size - 3, size, size, charges.color(), 255);
+		getSurface().drawBoxBorder(x + width - size - 4, size + 2, y + height - size - 4, size + 2, 0x111111);
+	}
+
+	static String itemMenuName(String name, ChargeSummary charges) {
+		if (charges == null) return name;
+		return name + " (" + charges.lowest + (charges.lowest == charges.highest ? "" : "-" + charges.highest) + ")";
+	}
+
 	private void drawInventoryPreview(InventoryEquipmentLayout layout, boolean acceptInput) {
 		MudClientGraphics surface = getSurface();
 		int hovered = acceptInput ? layout.inventorySlotAt(mouseX, mouseY) : -1;
@@ -15580,6 +15634,7 @@ public final class mudclient implements Runnable {
 				drawInventoryPreviewIcon(def, item.getNoted(),
 					x + (layout.cellWidth - iconWidth) / 2, y + (layout.cellHeight - iconHeight) / 2,
 					iconWidth, iconHeight);
+				drawChargeMark(item.chargeSummary, x, y, layout.cellWidth, layout.cellHeight);
 				if (def.isStackable()) {
 					drawInventoryPreviewCount(getInventoryItemSize(index), x + countInset, y, layout.cellWidth - 2 * countInset,
 						layout.cellHeight, layout.bodyFont);
@@ -15666,6 +15721,7 @@ public final class mudclient implements Runnable {
 					item == null ? 0xA0FFFFFF : 0xD0FFFFFF);
 				if (item != null) {
 					drawInventoryPreviewIcon(item, false, x, y, slotWidth, slotHeight);
+					drawChargeMark(equippedCharges[slot], x, y, slotWidth, slotHeight);
 					if (item.isStackable()) {
 						drawInventoryPreviewCount(equippedItemAmount[slot], x + 2, y, slotWidth - 4, slotHeight, layout.bodyFont);
 					}
@@ -15725,17 +15781,18 @@ public final class mudclient implements Runnable {
 		int id = getInventoryItemID(slot);
 		Item item = getInventoryItem(slot);
 		ItemDef def = item.getItemDef();
+		String actor = "@lre@" + itemMenuName(EntityHandler.getItemDef(id, item.getNoted()).getName(), item.chargeSummary);
 		int vId = id;
 		if (item.getNoted()) {
 			vId = (vId + 1) * -1;
 		}
 		if (this.ratNoteSelectionActive) {
 			this.menuCommon.addItem(0, "Turn into certs", 0, 0,
-				"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName(),
+				actor,
 				slot, null, MenuItemAction.ITEM_COMMAND, 0, null, null);
 		} else if (this.camelBankSelectionActive) {
 			this.menuCommon.addItem(0, "Send to bank", 0, 0,
-				"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName(),
+				actor,
 				slot, null, MenuItemAction.ITEM_COMMAND, 0, null, null);
 		} else if (this.selectedSpell >= 0) {
 			SpellDef spellDef = EntityHandler.getSpellDef(selectedSpell);
@@ -15748,7 +15805,7 @@ public final class mudclient implements Runnable {
 					return;
 				}
 				this.menuCommon.addCharacterItem_WithID(slot,
-					"@lre@" + EntityHandler.getItemDef(id).getName(),
+					actor,
 					MenuItemAction.ITEM_CAST_SPELL,
 					"Cast " + EntityHandler.getSpellDef(selectedSpell).getName() + " on",
 					this.selectedSpell);
@@ -15756,63 +15813,64 @@ public final class mudclient implements Runnable {
 		} else if (this.selectedItemInventoryIndex < 0) {
 			if (getInventoryItemEquippedID(slot) == 1 && !S_WANT_EQUIPMENT_TAB) {
 				this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_UNEQUIP_FROM_INVENTORY, "Remove",
-					"@lre@" + EntityHandler.getItemDef(id).getName());
+					actor);
 			} else if (InventoryEquipMenuPolicy.canOfferEquip(def, item.getNoted())) {
 				String equipCommand = InventoryEquipMenuPolicy.actionLabel(def);
 				this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_EQUIP_FROM_INVENTORY, equipCommand,
-					"@lre@" + def.getName());
+					actor);
 			}
 
 			if (def.getCommand() != null
 				&& !item.getNoted()) {
 				for (int p = def.getCommand().length - 1; p >= 0; p--) {
-					this.menuCommon.addItem(0, EntityHandler.getItemDef(id).getCommand()[p], p, 0, "@lre@" + EntityHandler.getItemDef(id).getName(), slot, null, MenuItemAction.ITEM_COMMAND, 0, null, null);
+					this.menuCommon.addItem(0, EntityHandler.getItemDef(id).getCommand()[p], p, 0, actor, slot, null, MenuItemAction.ITEM_COMMAND, 0, null, null);
 				}
 			}
 
 			if (S_WANT_DROP_X && def.getCommand() != null
 				&& def.getCommand()[0].equalsIgnoreCase("bury")
 				&& !item.getNoted()) {
-				this.menuCommon.addItem(0, "Bury All", 0, 0, "@lre@" + EntityHandler.getItemDef(id).getName(), slot, null, MenuItemAction.ITEM_COMMAND_ALL, 0, null, null);
+				this.menuCommon.addItem(0, "Bury All", 0, 0, actor, slot, null, MenuItemAction.ITEM_COMMAND_ALL, 0, null, null);
 			}
 
 			if (!hasInventoryUseCommand(def.getCommand())) {
 				this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_USE, "Use",
-					"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName());
+					actor);
 			}
 			this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_DROP, "Drop",
-				"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName());
+				actor);
 			if (S_WANT_DROP_X) {
 				this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_DROP_X, "Drop X",
-					"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName());
+					actor);
 				this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_DROP_ALL, "Drop All",
-					"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName());
+					actor);
 			}
 			this.menuCommon.addCharacterItem(vId, MenuItemAction.ITEM_EXAMINE, "Examine",
-				"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName()
+				actor
 					+ (localPlayer.isDev() ? " @or1@(" + id + ")" : ""));
 		} else {
 			this.menuCommon.addCharacterItem_WithID(slot,
-				"@lre@" + EntityHandler.getItemDef(id, item.getNoted()).getName(), MenuItemAction.ITEM_USE_ITEM,
+				actor, MenuItemAction.ITEM_USE_ITEM,
 				"Use " + this.m_ig + " with", this.selectedItemInventoryIndex);
 		}
 	}
 
 	private void addEquipmentSlotMenu(int slot) {
+		String actor = "@lre@" + itemMenuName(equippedItems[slot].getName(), equippedCharges[slot]);
 		this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_UNEQUIP_FROM_EQUIPMENT, "Remove",
-			"@lre@" + equippedItems[slot].getName());
+			actor);
 		if (equippedItems[slot].getCommand() != null)
 			for (int p = 0; p < equippedItems[slot].getCommand().length; p++) {
-				this.menuCommon.addItem(0, equippedItems[slot].getCommand()[p], p, 0, "@lre@" + equippedItems[slot].getName(), slot, null, MenuItemAction.ITEM_COMMAND_EQUIPTAB, 0, null, null);
+				this.menuCommon.addItem(0, equippedItems[slot].getCommand()[p], p, 0, actor, slot, null, MenuItemAction.ITEM_COMMAND_EQUIPTAB, 0, null, null);
 			}
 		if (!hasInventoryUseCommand(equippedItems[slot].getCommand())) {
 			this.menuCommon.addCharacterItem(slot, MenuItemAction.ITEM_USE_EQUIPTAB, "Use",
-				"@lre@" + equippedItems[slot].getName());
+				actor);
 		}
 		this.menuCommon.addCharacterItem(equippedItems[slot].id, MenuItemAction.ITEM_DROP_EQUIPTAB, "Drop",
-			"@lre@" + equippedItems[slot].getName());
+			actor);
 		this.menuCommon.addCharacterItem(equippedItems[slot].id, MenuItemAction.ITEM_EXAMINE, "Examine",
-			"@lre@" + equippedItems[slot].getName()
+			actor
 				+ (localPlayer.isDev() ? " @or1@(" + equippedItems[slot].id + ")" : ""));
 	}
 
@@ -34091,7 +34149,79 @@ public final class mudclient implements Runnable {
 		}
 	}
 
+	// Publish only acknowledged offers. The player sends slots and quantities, never charges.
+	void sendExactOffer(int[] slots, int[] counts, int size) {
+		packetHandler.getClientStream().newPacket(46);
+		packetHandler.getClientStream().bufferBits.putByte(128 | size);
+		for (int i = 0; i < size; i++) {
+			packetHandler.getClientStream().bufferBits.putShort(getInventoryItemID(slots[i]));
+			packetHandler.getClientStream().bufferBits.putInt(counts[i]);
+			packetHandler.getClientStream().bufferBits.putShort(inventory[slots[i]].getNoted() ? 1 : 0);
+			packetHandler.getClientStream().bufferBits.putByte(slots[i]);
+		}
+		packetHandler.getClientStream().finishPacket();
+		tradeRevision = 0;
+		tradeAccepted = tradeRecipientAccepted = false;
+	}
+
+	private void editExactOffer(boolean add, int slot, int count) {
+		if (tradeRevision == 0) return;
+		int[] slots = new int[12], counts = new int[12];
+		boolean[] used = new boolean[inventoryItemCount];
+		int size = 0;
+		Item chosen = add ? inventory[slot] : trade[slot];
+		int remaining = count < 0 ? Math.max(1, mouseButtonItemCountIncrement) : count;
+		// Remove the clicked copy first, even when another necklace has the same name.
+		for (int i = 0; i < tradeItemCount; i++) {
+			int source = trade[i].tradeSource;
+			if (source < 0 || source >= inventoryItemCount || getTradeItemID(i) != getInventoryItemID(source)
+					|| trade[i].getNoted() != inventory[source].getNoted()) return;
+			int amount = getTradeItemSize(i);
+			if (!add && i == slot) {
+				int taken = Math.min(remaining, amount);
+				amount -= taken;
+				remaining -= taken;
+			}
+			// Repeated clicks on one rechargeable piece must never select a different copy.
+			if (add && source == slot && chosen.chargeSummary != null && !chosen.getNoted()) return;
+			if (add && source == slot && (chosen.getItemDef().isStackable() || chosen.getNoted())) {
+				amount = (int)Math.min((long)amount + remaining, getInventoryItemSize(slot));
+				remaining = 0;
+			}
+			if (amount > 0) {
+				used[source] = true;
+				slots[size] = source;
+				counts[size++] = amount;
+			}
+		}
+		if (add) {
+			for (int j = 0; j < inventoryItemCount && remaining > 0 && size < 12; j++) {
+				int source = (slot + j) % inventoryItemCount;
+				if (used[source] || getInventoryItemID(source) != getInventoryItemID(slot)
+						|| inventory[source].getNoted() != chosen.getNoted()) continue;
+				slots[size] = source;
+				counts[size] = Math.min(remaining, getInventoryItemSize(source));
+				remaining -= counts[size++];
+			}
+		} else {
+			for (int j = size - 1; j >= 0 && remaining > 0; j--) {
+				if (getInventoryItemID(slots[j]) != getTradeItemID(slot)
+						|| inventory[slots[j]].getNoted() != chosen.getNoted()) continue;
+				int taken = Math.min(counts[j], remaining);
+				remaining -= taken;
+				counts[j] -= taken;
+				if (counts[j] == 0) {
+					System.arraycopy(slots, j + 1, slots, j, size - j - 1);
+					System.arraycopy(counts, j + 1, counts, j, size - j - 1);
+					size--;
+				}
+			}
+		}
+		sendExactOffer(slots, counts, size);
+	}
+
 	private void tradeOffer(int count, int slot) {
+		if (exactTrade) { editExactOffer(true, slot, count); return; }
 		try {
 
 			boolean offerSuccess = false;
@@ -34178,6 +34308,7 @@ public final class mudclient implements Runnable {
 	}
 
 	private void tradeRemove(int count, byte var2, int slot) {
+		if (exactTrade) { editExactOffer(false, slot, count); return; }
 		try {
 			Item item = getTradeItem(slot);
 			ItemDef def = item.getItemDef();

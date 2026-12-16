@@ -854,7 +854,7 @@ public abstract class GameDatabase {
 				Item item = carried.get(i);
 				PlayerInventory entry = new PlayerInventory();
 				entry.itemId = item.getItemId();
-				entry.item = item;
+				entry.item = item.copy();
 				entry.wielded = item.isWielded();
 				entry.slot = slots[i];
 				entry.amount = item.getAmount();
@@ -880,7 +880,7 @@ public abstract class GameDatabase {
 					final PlayerEquipped equipment = new PlayerEquipped();
 					equipment.playerId = player.getDatabaseID();
 					equipment.itemId = item.getItemId();
-					equipment.itemStatus = item.getItemStatus();
+					equipment.itemStatus = item.getItemStatus().copy();
 					list.add(equipment);
 				}
 			}
@@ -898,7 +898,7 @@ public abstract class GameDatabase {
 		for (int i = 0; i < bankSize; i++) {
 			bank[i] = new PlayerBank();
 			bank[i].itemId = player.getBank().get(i).getItemId();
-			bank[i].itemStatus = player.getBank().get(i).getItemStatus();
+			bank[i].itemStatus = player.getBank().get(i).getItemStatus().copy();
 		}
 
 		savePlayerBank(player.getDatabaseID(), bank);

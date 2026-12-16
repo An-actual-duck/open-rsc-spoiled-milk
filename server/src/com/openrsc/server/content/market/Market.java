@@ -75,8 +75,14 @@ public class Market implements Runnable {
 	}
 
 	public void addNewAuctionItemTask(final Player player, final int itemID, final int amount, final int price) {
-		queueMutation(player, new NewMarketItemTask(player, new MarketItem(-1, itemID, amount, amount, price,
-			player.getDatabaseID(), player.getUsername(), "", System.currentTimeMillis() / 1000)));
+		addNewAuctionItemTask(player, itemID, amount, price, null);
+	}
+
+	public void addNewAuctionItemTask(Player player, int itemID, int amount, int price, Integer balance) {
+		MarketItem request = new MarketItem(-1, itemID, amount, amount, price,
+			player.getDatabaseID(), player.getUsername(), "", System.currentTimeMillis() / 1000);
+		request.chargeBalance = balance;
+		queueMutation(player, new NewMarketItemTask(player, request));
 	}
 
 	public void addRequestOpenAuctionHouseTask(final Player player) {
