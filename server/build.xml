@@ -626,7 +626,7 @@
             <classpath><pathelement location="${combat.build.core}"/><fileset dir="${lib}" includes="*.jar"/></classpath>
         </javac>
         <java classname="com.openrsc.server.combat.ClueTrailsFixture" fork="true" maxmemory="512m"
-              failonerror="true" dir="${basedir}" outputproperty="clues.output">
+              failonerror="false" dir="${basedir}" resultproperty="clues.exit" outputproperty="clues.output">
             <classpath>
                 <pathelement location="${lib}/log4j-api-2.25.6.jar"/>
                 <pathelement location="${lib}/log4j-core-2.25.6.jar"/>
@@ -638,6 +638,7 @@
             </classpath>
         </java>
         <echo message="${clues.output}"/>
+        <fail message="Clue trail fixture failed"><condition><not><equals arg1="${clues.exit}" arg2="0"/></not></condition></fail>
         <condition property="clues.completed"><contains string="${clues.output}" substring="PASS clue trails:"/></condition>
         <fail unless="clues.completed" message="Clue trail fixture exited without its completion marker."/>
     </target>

@@ -93,8 +93,19 @@ public final class LowerScenery {
             int depth = straight ? def.getHeight() : def.getWidth();
             int y = regional() ? page.skin.heightAt(story,(x+page.skin.sectorX*48)*128 + width*64,
                 (z+page.skin.sectorZ*48)*128 + depth*64) : story > 0 ? page.skin.datum(story) : page.skin.streetHeight(x * 128 + width * 64, (432 + z) * 128 + depth * 64);
+            int first = y - page.skin.datum(page.level), second = 0;
+            if (TerrainDrape.enabled(def)) {
+                int wx = (x + page.skin.sectorX * 48) * 128;
+                int wz = (z + page.skin.sectorZ * 48) * 128;
+                int datum = page.skin.datum(page.level);
+                first = TerrainDrape.pack(page.skin.heightAt(story, wx, wz) - datum,
+                    page.skin.heightAt(story, wx + 128, wz) - datum);
+                second = TerrainDrape.pack(page.skin.heightAt(story, wx, wz + 128) - datum,
+                    page.skin.heightAt(story, wx + 128, wz + 128) - datum);
+                if (!TerrainDrape.available(first, second)) continue;
+            }
             models[count] = StaticSceneryModels.gameObject(clone, def, id, x - ox, z - oz,
-                direction, 128, count, y - page.skin.datum(page.level));
+                direction, 128, count, first, second);
             count++;
         }
         if (count == 0) return null;
