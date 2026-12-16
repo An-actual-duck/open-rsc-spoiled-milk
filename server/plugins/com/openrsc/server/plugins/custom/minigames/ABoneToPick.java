@@ -41,7 +41,7 @@ public class ABoneToPick implements TimedEventTrigger, TalkNpcTrigger, KillNpcTr
 		npc.killed = false;
 		if (ifheld(player, ItemId.BONECRUSHER.id())) {
 			// Actually die
-			npc.remove();
+			npc.removeAfterCreditedCombatKill(player);
 			delay();
 			mes("You quickly pick them up");
 			if (npc.getID() == NpcId.SPOOKIE.id()) {
@@ -54,7 +54,7 @@ public class ABoneToPick implements TimedEventTrigger, TalkNpcTrigger, KillNpcTr
 		} else {
 			GroundItem bones = new GroundItem(player.getWorld(), ItemId.BONES.id(), npc.getX(), npc.getY(), 1, player);
 			// Remove the skeleton
-			npc.remove();
+			npc.removeAfterCreditedCombatKill(player);
 			// Spawn bones
 			player.getWorld().registerItem(bones);
 			// Delay for a bit

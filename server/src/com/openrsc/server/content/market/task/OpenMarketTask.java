@@ -50,7 +50,7 @@ public class OpenMarketTask extends MarketTask {
 		AuctionPacketChunk() {
 			builder = new PacketBuilder();
 			builder.setID(132);
-			builder.writeByte(1);
+			builder.writeByte(com.openrsc.server.database.ItemChargeStorage.ENABLED ? 2 : 1);
 		}
 
 		public void reset() {
@@ -58,7 +58,7 @@ public class OpenMarketTask extends MarketTask {
 			items.clear();
 			builder = new PacketBuilder();
 			builder.setID(132);
-			builder.writeByte(1);
+			builder.writeByte(com.openrsc.server.database.ItemChargeStorage.ENABLED ? 2 : 1);
 		}
 
 		public void addItem(MarketItem item) {
@@ -79,6 +79,8 @@ public class OpenMarketTask extends MarketTask {
 				builder.writeByte(item.getSeller() == owner.getDatabaseID() ? 1 : 0);
 				if (item.getSeller() != owner.getDatabaseID()) builder.writeString(item.getSellerName());
 				builder.writeByte(item.getHoursLeft());
+				if (com.openrsc.server.database.ItemChargeStorage.ENABLED)
+					builder.writeShort(item.chargeBalance == null ? 65535 : item.chargeBalance);
 			}
 			setFinished(true);
 			return builder.toPacket();

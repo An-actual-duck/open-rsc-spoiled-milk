@@ -4,6 +4,7 @@ import com.openrsc.server.net.rsc.enums.OpcodeOut;
 import com.openrsc.server.net.rsc.struct.AbstractStruct;
 
 public class InventoryUpdateStruct extends AbstractStruct<OpcodeOut> {
+	public com.openrsc.server.model.container.ItemCharges balances;
 
 	public int slot;
 	public int displaySlot = -1;

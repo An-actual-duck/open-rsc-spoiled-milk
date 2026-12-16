@@ -610,7 +610,7 @@ def run_spotbugs(reports: Path, tools: Toolchain, java: Path, update: bool) -> N
             raise LintFailure("SpotBugs requires Ant-built artifacts: " + ", ".join(missing))
         report = reports / f"spotbugs-{product}.xml"
         command = [
-            str(spotbugs), "-textui", "-xml:withMessages", "-output", str(report),
+            str(spotbugs), "-textui", "-maxHeap", "3072", "-xml:withMessages", "-output", str(report),
             "-effort:max", "-medium", "-include", str(CONFIG / "spotbugs-include.xml"),
             "-exclude", str(CONFIG / "spotbugs-exclude.xml"),
             "-onlyAnalyze", SPOTBUGS_APPLICATION_PACKAGES[product],

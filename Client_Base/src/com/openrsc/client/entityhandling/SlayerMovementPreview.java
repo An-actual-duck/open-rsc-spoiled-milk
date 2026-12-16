@@ -48,9 +48,9 @@ public enum SlayerMovementPreview {
 	}
 	public int[] columnWidths() { return columns.clone(); }
 	public int frameHeight() { return this == MYSTIC_BLUE_DRAGON ? 163 : this == FROST_SPECTER ? 130 : this == ICE_FIEND ? 101 : this == STIRGE ? 160 : this == ABYSSAL_DEMON ? 112 : this == BLOODVELD || this == DARK_BEAST ? 110 : 100; }
-	// The boss uses 3.5 world units per native pixel. Keep each actor at one scale across directions.
-	public int cameraWidth() { return this == MYSTIC_BLUE_DRAGON ? 791 : this == STIRGE ? 315 : columns[0] * 12 / 5; }
-	public int cameraHeight() { return this == MYSTIC_BLUE_DRAGON ? 570 : this == STIRGE ? 240 : frameHeight() * 12 / 5; }
+	// The boss uses 5.25 world units per native pixel. Keep each actor at one scale across directions.
+	public int cameraWidth() { return this == MYSTIC_BLUE_DRAGON ? 1187 : this == STIRGE ? 315 : columns[0] * 12 / 5; }
+	public int cameraHeight() { return this == MYSTIC_BLUE_DRAGON ? 855 : this == STIRGE ? 240 : frameHeight() * 12 / 5; }
 
 	public int movementFrame(int stepFrame, int walkModel, boolean moving) {
 		if (!moving) return 0;

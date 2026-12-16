@@ -43,30 +43,38 @@ public final class NatureAlchemyAmulet implements OpInvTrigger, UseLocTrigger {
 		if (item == null || item.getNoted() || normalizeNatureAltarId(obj.getID()) != EnchantingItemEffects.NATURE_ALTAR) {
 			return;
 		}
-		final int maxCharges = EnchantingItemEffects.getNatureAlchemyAmuletMaxCharges(item.getCatalogId());
-		if (maxCharges <= 0) {
-			return;
-		}
-		if (EnchantingItemEffects.getNatureAlchemyAmuletCharges(player, item) >= maxCharges) {
-			player.message("That Bangle is already fully charged.");
-			return;
-		}
-
-		final int requiredRunes = getRechargeRuneCost(maxCharges);
-		if (player.getCarriedItems().getInventory().countId(ItemId.NATURE_RUNE.id(), Optional.of(false)) < requiredRunes) {
-			player.message("You need " + requiredRunes + " nature runes to recharge this Bangle.");
-			return;
-		}
-		if (player.getCarriedItems().remove(new Item(ItemId.NATURE_RUNE.id(), requiredRunes)) == -1) {
-			return;
-		}
-
-		EnchantingItemEffects.setNatureAlchemyAmuletCharges(player, item, maxCharges);
+		if (!tryRecharge(player, item)) return;
 		mes("You hold the Bangle against the altar.");
 		delay();
 		mes("Nature energy flows back into it.");
 		delay();
 		player.message("It is fully recharged.");
+	}
+
+	public boolean tryRecharge(Player player, Item item) {
+		synchronized (player.getEconomicStateLock()) {
+			if (!EnchantingItemEffects.ownsRechargeTarget(player, item)) return false;
+			final int maxCharges = EnchantingItemEffects.getNatureAlchemyAmuletMaxCharges(item.getCatalogId());
+			if (maxCharges <= 0) {
+				return false;
+			}
+			if (EnchantingItemEffects.getNatureAlchemyAmuletCharges(player, item) >= maxCharges) {
+				player.message("That Bangle is already fully charged.");
+				return false;
+			}
+
+			final int requiredRunes = getRechargeRuneCost(maxCharges);
+			if (player.getCarriedItems().getInventory().countId(ItemId.NATURE_RUNE.id(), Optional.of(false)) < requiredRunes) {
+				player.message("You need " + requiredRunes + " nature runes to recharge this Bangle.");
+				return false;
+			}
+			if (player.getCarriedItems().remove(new Item(ItemId.NATURE_RUNE.id(), requiredRunes)) == -1) {
+				return false;
+			}
+
+			EnchantingItemEffects.setNatureAlchemyAmuletCharges(player, item, maxCharges);
+			return true;
+		}
 	}
 
 	private int getRechargeRuneCost(final int maxCharges) {
@@ -77,6 +85,10 @@ public final class NatureAlchemyAmulet implements OpInvTrigger, UseLocTrigger {
 	}
 
 	private void showRemainingCharges(final Player player, final Item item) {
+		if (item.hasCharges() && item.getNoted()) {
+			player.message("These notes hold " + item.getItemStatus().getCharges().total() + " charges in total.");
+			return;
+		}
 		final int charges = EnchantingItemEffects.getNatureAlchemyAmuletCharges(player, item);
 		final int maxCharges = EnchantingItemEffects.getNatureAlchemyAmuletMaxCharges(item.getCatalogId());
 		player.message("It has " + formatCharges(charges) + " remaining.");

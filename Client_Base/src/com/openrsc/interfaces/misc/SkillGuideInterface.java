@@ -1068,38 +1068,34 @@ public final class SkillGuideInterface {
 		}
 		if (mc.getSkillGuideChosen().equals("Woodcutting")) {
 			if (curTab == 0) {
-				skillMenuEntries.add(new SkillMenuItem(14, "1", "Trees"));
-				skillMenuEntries.add(new SkillMenuItem(2111, "8", "Pine trees"));
-				skillMenuEntries.add(new SkillMenuItem(632, "15", "Oak trees"));
-				skillMenuEntries.add(new SkillMenuItem(633, "22", "Willow trees"));
-				skillMenuEntries.add(new SkillMenuItem(2112, "30", "Palm trees"));
-				skillMenuEntries.add(new SkillMenuItem(634, "38", "Maple trees"));
-				skillMenuEntries.add(new SkillMenuItem(635, "46", "Yew trees"));
-				skillMenuEntries.add(new SkillMenuItem(2113, "54", "Ebony trees"));
-				skillMenuEntries.add(new SkillMenuItem(636, "62", "Magic trees"));
-				skillMenuEntries.add(new SkillMenuItem(2114, "70", "Blood trees"));
-				skillMenuEntries.add(new SkillMenuItem(3494, "90", "Ice crystal trees"));
+				skillMenuEntries.add(new SkillMenuItem(14, "1", "Normal tree - Logs"));
+				skillMenuEntries.add(new SkillMenuItem(2111, "8", "Pine tree - Pine logs"));
+				skillMenuEntries.add(new SkillMenuItem(632, "15", "Oak tree - Oak logs"));
+				skillMenuEntries.add(new SkillMenuItem(633, "22", "Willow tree - Willow logs"));
+				skillMenuEntries.add(new SkillMenuItem(2112, "30", "Palm tree - Palm logs"));
+				skillMenuEntries.add(new SkillMenuItem(634, "38", "Maple tree - Maple logs"));
+				skillMenuEntries.add(new SkillMenuItem(635, "46", "Yew tree - Yew logs"));
+				skillMenuEntries.add(new SkillMenuItem(2113, "54", "Dead tree - Ebony logs"));
+				skillMenuEntries.add(new SkillMenuItem(636, "62", "Magic tree - Magic logs"));
+				skillMenuEntries.add(new SkillMenuItem(2114, "70", "Blood tree - Blood logs"));
 			} else if (curTab == 1) {
 				skillMenuEntries.add(new SkillMenuItem(2001, "1", "Tin hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(2012, "8", "Copper hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(87, "15", "Bronze hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(12, "22", "Iron hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(88, "30", "Steel hatchet"));
+				skillMenuEntries.add(new SkillMenuItem(428, "30", "Black hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(203, "38", "Mithril hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(2023, "46", "Titan steel hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(204, "54", "Adamantite hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(2034, "62", "Orichalcum hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(405, "70", "Rune hatchet"));
+				skillMenuEntries.add(new SkillMenuItem(1480, "80", "Dragon hatchet"));
+				skillMenuEntries.add(new SkillMenuItem(3267, "90", "Exalted rune hatchet"));
 			} else if (curTab == 2) {
 				if (Config.S_WANT_WOODCUTTING_GUILD) {
 					addContextNote("Trees", "More info", new SkillMenuItem(405, "", "Woodcutting Guild can be entered at level 55 after paying 1000 coins"));
 				}
-				addContextNote("Hatchets", "More info", new SkillMenuItem(405, "", "Hatchet must be equipped to chop trees"));
-				addContextNote("Trees", "Seed rewards", new SkillMenuItem(2707, "", "Resource seeds can appear as side rewards"));
-				addContextNote("Trees", "Seed rewards", new SkillMenuItem(2707, "", "Seed focus: No seeds, A few, More, or Even more"));
-				addContextNote("Trees", "Seed rewards", new SkillMenuItem(2707, "", "Seeds can roll up to hatchet tier plus 2"));
-				addContextNote("Trees", "Seed rewards", new SkillMenuItem(2707, "", "Above-tier seeds roll at reduced weight"));
-				addContextNote("Trees", "Seed rewards", new SkillMenuItem(2708, "", "Knowledge and Money seeds scale to your level"));
 				if (Config.S_WANT_CUSTOM_SPRITES) {
 					addContextNote("Trees", "More info", new SkillMenuItem(1525, "", "Woodcutting cape unlocked at level 99"));
 				}
@@ -1186,6 +1182,9 @@ public final class SkillGuideInterface {
 				skillMenuEntries.add(new SkillMenuItem(3402, "8", "Weak Antidote - Marrentill & Giant Spider Eggs"));
 				skillMenuEntries.add(new SkillMenuItem(1474, "22", "Antidote - Marrentill & red spiders' eggs"));
 				skillMenuEntries.add(new SkillMenuItem(3405, "38", "Strong Antidote - Marrentill & Jungle Spider Eggs"));
+				skillMenuEntries.add(new SkillMenuItem(3639, "8", "Weak Thawing Potion - Marrentill & Snowcap Mushroom"));
+				skillMenuEntries.add(new SkillMenuItem(3642, "22", "Thawing Potion - Marrentill & Winter Ivy"));
+				skillMenuEntries.add(new SkillMenuItem(3645, "38", "Strong Thawing Potion - Marrentill & Crystalline Rose"));
                 skillMenuEntries.add(new SkillMenuItem(3471,"","Grind a Naga scale with a pestle and mortar before mixing anti-coagulant"));
                 skillMenuEntries.add(new SkillMenuItem(3447,"33","Anti-coagulant - Harralander, Sanguinary gland & ground naga scale; one use"));
                 skillMenuEntries.add(new SkillMenuItem(3447,"","Apply to an uncoated scimitar; hard primary hits open bleeding wounds"));

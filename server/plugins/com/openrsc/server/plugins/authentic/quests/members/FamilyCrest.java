@@ -844,7 +844,7 @@ public class FamilyCrest implements QuestInterface, TalkNpcTrigger,
 					player.getWorld().registerItem(
 						new GroundItem(player.getWorld(), ItemId.CREST_FRAGMENT_THREE.id(), npc.getX(), npc.getY(), 1, player));
 				}
-				npc.remove();
+				npc.removeAfterCreditedCombatKill(player);
 			}
 		}
 

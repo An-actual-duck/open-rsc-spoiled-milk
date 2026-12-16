@@ -210,6 +210,9 @@ into one of the category folders, not directly into `docs/myworld/`.
 
 ## Completed Work Plans
 
+- [Persistent item charges and safe transfers](completed-work-plans/persistent-item-charges.md)
+  records the accepted private implementation, test results and remaining production checks.
+
 - [altar-enchantment-and-conversion-plan.md](completed-work-plans/altar-enchantment-and-conversion-plan.md):
   implemented rune-altar enchanting, item-tier gates, and god knight conversion.
 - [aoe-scythe-weapon-plan.md](completed-work-plans/aoe-scythe-weapon-plan.md):

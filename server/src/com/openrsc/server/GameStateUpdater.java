@@ -1,6 +1,7 @@
 package com.openrsc.server;
 
 import com.openrsc.server.constants.AppearanceId;
+import com.openrsc.server.net.rsc.struct.outgoing.LowerViewStruct;
 import com.openrsc.server.external.ShurikenAppearances;
 import com.openrsc.server.external.HeldThrownAppearance;
 import com.openrsc.server.external.WhiteEquipmentAppearances;
@@ -261,6 +262,283 @@ public final class GameStateUpdater {
 		}
 	}
 
+	private static final boolean LOWER_PILOT = Boolean.parseBoolean(System.getProperty("spoiledmilk.lowerViewPilot", "true"));
+	private static final String LOWER_STATE = "tower.lower.observer";
+
+	private static final class LowerState {
+		final java.util.IdentityHashMap<Mob, Integer> keys = new java.util.IdentityHashMap<>();
+		int next = 1;
+		boolean sentDrops;
+		int context, sceneryTick, sampleTick, moveSequence;
+		int[] scenery;
+		final int[] work = new int[LowerViewStruct.MAX_SCENERY];
+		int used, left, north;
+		boolean regional;
+		final long[] ranked = new long[LowerViewStruct.MAX_SCENERY-1];
+		int rankedSize;
+
+		void begin(int x, int y) {
+			used = 0;
+			rankedSize = 0;
+			regional = !(x >= 2 && x <= 42 && y >= 432 && y <= 476);
+			if (!regional) return;
+			left = Math.max(0, (x & ~7) - 32);
+			north = Math.max(0, (y & ~7) - 32);
+			// Negative first word identifies the local origin. Positive entries
+			// follow in story, row, column order after sorting.
+			work[used++] = Integer.MIN_VALUE | left << 15 | north;
+		}
+
+		// The next writable tick publishes a fresh snapshot, never a backlog
+		// of moves. Null scenery forces a full replacement, even if empty.
+		void suspend() {
+			keys.clear();
+			scenery = null;
+		}
+
+		void addScenery(GameObject object) {
+			if (used == work.length) return;
+			int id = object.getID(), direction = object.getDirection();
+			if (id < 0 || id > 8191 || direction < 0 || direction > 7) return;
+			com.openrsc.server.model.world.coordinate.WorldCoordinate point = object.getWorldLocation().getCoordinate();
+			// One ground rectangle followed by four upper pages. The address
+			// fits in 15 bits, preserving positive sort order and the full model ID.
+			int address = regional
+				? (point.getLevel()*72 + point.getY()-north)*72 + point.getX()-left
+				: point.getLevel() == 0
+				? (point.getY() - 384) * 96 + point.getX()
+				: 96 * 144 + (point.getLevel() - 1) * 2304 + (point.getY() - 432) * 48 + point.getX();
+			int word = (address << 16) | (direction << 13) | id;
+			if (regional) offerRegional(word);
+			else work[used++] = word;
+		}
+
+		// Keep a bounded max heap. The snapped centre stays fixed between
+		// scenery updates, and equal distances have a stable wire-order tie.
+		void offerRegional(int word) {
+			int address = word >>> 16;
+			int x = 2*(address%72)-71, y = 2*(address/72%72)-71;
+			long key = ((long)(x*x+y*y)<<32) | word;
+			if (rankedSize < ranked.length) {
+				int i = rankedSize++;
+				while (i > 0 && ranked[(i-1)/2] < key) {
+					ranked[i] = ranked[(i-1)/2];
+					i = (i-1)/2;
+				}
+				ranked[i] = key;
+			} else if (key < ranked[0]) {
+				int i = 0;
+				while (2*i+1 < rankedSize) {
+					int child = 2*i+1;
+					if (child+1 < rankedSize && ranked[child+1] > ranked[child]) child++;
+					if (ranked[child] <= key) break;
+					ranked[i] = ranked[child];
+					i = child;
+				}
+				ranked[i] = key;
+			}
+		}
+
+		void prepareScenery(LowerViewStruct sample) {
+			for (int i=0; i<rankedSize; i++) work[used++] = (int)ranked[i];
+			java.util.Arrays.sort(work, 0, used);
+			if (scenery != null && context == sample.context && scenery.length == used
+					&& (used == 0 || ((sample.tick - sceneryTick) & Integer.MAX_VALUE) < 16)) {
+				int i = 0;
+				while (i < used && scenery[i] == work[i]) i++;
+				if (i == used) return;
+			}
+			sample.scenery = java.util.Arrays.copyOf(work, used);
+		}
+	}
+
+	private boolean lowerActorVisible(Player viewer, Mob mob) {
+		if (mob.isTeleporting() || mob.isUnregistering()) return false;
+		if (mob instanceof Npc) return npcAppearanceVisible(viewer, (Npc)mob);
+		Player other = (Player)mob;
+		return other.loggedIn() && other.getPossessing() == null && !other.stateIsInvisible() && !other.isInvisibleTo(viewer);
+	}
+
+	private static void lowerPosition(LowerViewStruct.Actor actor, Mob mob) {
+		com.openrsc.server.model.world.coordinate.WorldCoordinate point = mob.getWorldLocation().getCoordinate();
+		actor.x = point.getX();
+		actor.z = point.getY();
+		actor.story = point.getLevel();
+		actor.direction = mob.getSprite() & 15;
+		actor.walkMillis = Math.max(1, Math.min(2000, mob.getWalkingTick()));
+	}
+
+	private boolean sendLowerSteps(Player viewer, List<Player> players, List<Npc> npcs) {
+		LowerState state = viewer.getAttribute(LOWER_STATE, null);
+		if (state == null || state.keys.isEmpty() || !viewer.isLoggedIn() || viewer.isTeleporting()
+				|| !hasEstablishedLayeredSceneContext(viewer) || !usesWorldStreaming(viewer)
+				|| state.context != requireLayeredSceneContextSequence(viewer)
+				|| !viewer.getChannel().attr(com.openrsc.server.net.RSCConnectionHandler.attachment).get().lowerView) return false;
+		if (!viewer.getChannel().isWritable()) {
+			state.suspend();
+			return false;
+		}
+		LowerViewStruct delta = null;
+		for (int pass = 0; pass < 2; pass++) {
+			List<? extends Mob> moved = pass == 0 ? players : npcs;
+			for (Mob mob : moved) {
+				Integer key = state.keys.get(mob);
+				if (key == null) continue;
+				if (delta == null) {
+					delta = new LowerViewStruct();
+					delta.context = state.context;
+					delta.tick = state.sampleTick;
+					delta.level = viewer.getWorldLocation().getCoordinate().getLevel();
+					delta.moveSequence = ++state.moveSequence;
+				}
+				LowerViewStruct.Actor step = new LowerViewStruct.Actor();
+				step.key = key;
+				if (lowerActorVisible(viewer, mob) && viewer.getWorld().getRegionManager().lowerStepVisible(viewer, mob))
+					lowerPosition(step, mob);
+				else state.keys.remove(mob); // Zero duration withdraws the key without sending hidden coordinates.
+				delta.actors.add(step);
+			}
+		}
+		if (delta == null) return false;
+		if (tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, delta, viewer)) return true;
+		state.suspend();
+		return false;
+	}
+
+	private void updateLowerView(Player viewer) {
+		if (!usesWorldStreaming(viewer) || !viewer.getChannel().attr(
+				com.openrsc.server.net.RSCConnectionHandler.attachment).get().lowerView) return;
+		com.openrsc.server.model.world.coordinate.WorldLocation location = viewer.getWorldLocation();
+		int level = location.getCoordinate().getLevel();
+		if (level < 1 || level > 5 || !"global".equals(location.getWorldSpace().getValue())
+				|| !viewer.isLoggedIn()) {
+			viewer.removeAttribute(LOWER_STATE);
+			return;
+		}
+		LowerState prior = viewer.getAttribute(LOWER_STATE, null);
+		// Normal updates have established the destination context. Waiting for
+		// isTeleporting to clear would leave the first frame without scenery.
+		LayeredProtocolSceneScope scope = viewer.getAttribute(LAYERED_SCENE_CONTEXT_SCOPE_ATTRIBUTE, null);
+		if (scope == null || scope.level != level || !scope.worldSpace.equals(location.getWorldSpace().getValue())
+				|| !viewer.getChannel().isWritable()) {
+			if (prior != null) prior.suspend();
+			return;
+		}
+		boolean observing = viewer.getWorld().getRegionManager().canObserveLowerWorld(location);
+		if (!observing && prior == null) return;
+		final int context = requireLayeredSceneContextSequence(viewer);
+		if (!observing && prior.context != context) {
+			viewer.removeAttribute(LOWER_STATE);
+			return;
+		}
+		final LowerViewStruct sample = new LowerViewStruct();
+		sample.context = context;
+		sample.tick = (int)(getServer().getCurrentTick() & 0x7fffffff);
+		sample.tickMillis = getServer().getConfig().GAME_TICK;
+		sample.level = level;
+		if (!observing) {
+			// Leaving the footprint can be an ordinary walk within one context.
+			// Explicitly withdraw actors, items and scenery once before unsubscribing.
+			prior.suspend();
+			sample.scenery = new int[0];
+			if (tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, sample, viewer))
+				viewer.removeAttribute(LOWER_STATE);
+			return;
+		}
+		final LowerState state = prior == null ? new LowerState() : prior;
+		final java.util.IdentityHashMap<Mob, Integer> present = new java.util.IdentityHashMap<>();
+		final java.util.IdentityHashMap<Mob, LowerViewStruct.Actor> visuals = new java.util.IdentityHashMap<>();
+		state.begin(location.getCoordinate().getX(), location.getCoordinate().getY());
+		viewer.getWorld().getRegionManager().visitLowerWorld(viewer, entity -> {
+			if (entity instanceof GameObject) {
+				state.addScenery((GameObject)entity);
+				return;
+			}
+			if (entity instanceof GroundItem) {
+				GroundItem item = (GroundItem)entity;
+				// GroundItem overloads isInvisibleTo(Player), so keep the concrete type.
+				if (sample.drops.size() >= LowerViewStruct.LIMIT || item.isInvisibleTo(viewer)
+						|| item.getID() < 0 || item.getID() > viewer.getClientLimitations().maxItemId) return;
+				LowerViewStruct.Drop drop = new LowerViewStruct.Drop();
+				drop.x = item.getWorldLocation().getCoordinate().getX();
+				drop.z = item.getWorldLocation().getCoordinate().getY();
+				drop.story = item.getWorldLocation().getCoordinate().getLevel();
+				drop.appearance = item.getNoted() && getServer().getConfig().WANT_BANK_NOTES ? 65535 : item.getID();
+				sample.drops.add(drop);
+				return;
+			}
+			Mob mob = (Mob)entity;
+			if ((mob instanceof Npc ? sample.npcs : sample.actors).size() >= LowerViewStruct.LIMIT
+					|| !lowerActorVisible(viewer, mob)) return;
+			LowerViewStruct.Actor actor = new LowerViewStruct.Actor();
+			Integer key = state.keys.get(mob);
+			actor.key = key == null ? state.next++ : key;
+			present.put(mob, actor.key);
+			lowerPosition(actor, mob);
+			visuals.put(mob, actor);
+			if (mob.getUpdateFlags().hasCombatEffect()) {
+				for (CombatEffect effect : mob.getUpdateFlags().getCombatEffects()) {
+					int facing = effect.getEffectType() - CombatEffect.ATTACK_POSE_BASE;
+					if (facing < 0 || facing >= 8 || effect.getTarget() != mob || !effect.isVisibleTo(viewer)) continue;
+					actor.attack = facing + 1;
+					if (mob.isPlayer() && Projectile.supportsRangedPoses(viewer.getClientVersion()))
+						actor.heldLayer = effect.getHeldLayer();
+				}
+			}
+			if (mob instanceof Npc) {
+				actor.appearance = ((Npc)mob).getID();
+				sample.npcs.add(actor);
+				return;
+			}
+			Player other = (Player)mob;
+			PlayerAppearance appearance = other.getSettings().getAppearance();
+			actor.hair = appearance.getHairColour();
+			actor.top = appearance.getTopColour();
+			actor.bottom = appearance.getTrouserColour();
+			actor.skin = appearance.getSkinColour(viewer.getClientLimitations().maxSkinColor);
+			int[] worn = other.getWornItemsForAppearanceUpdate();
+			for (int i = 0; i < Math.min(worn.length, actor.layers.length); i++) {
+				int item = WhiteEquipmentAppearances.forClient(worn[i], viewer.getClientVersion(),
+					true, getServer().getConfig().WANT_CUSTOM_SPRITES);
+				item = ShurikenAppearances.forClient(item, viewer.getClientVersion(), true);
+				actor.layers[i] = HeldThrownAppearance.forClient(item, viewer.getClientVersion(), true);
+			}
+			sample.actors.add(actor);
+		});
+		if (state.used == 0 && prior == null && present.isEmpty() && sample.drops.isEmpty()) return;
+		// Resolve only after visibility and roster limits. Never transmit a gameplay
+		// index or an endpoint hidden on another floor. As in the normal client,
+		// the last visible incoming projectile wins for each victim.
+		visuals.forEach((victim, actor) -> {
+			if (!victim.getUpdateFlags().hasFiredProjectile()) return;
+			for (Projectile shot : victim.getUpdateFlags().getProjectiles()) {
+				LowerViewStruct.Actor source = visuals.get(shot.getCaster());
+				if (shot.getVictim() != victim || source == null || source.story != actor.story) continue;
+				int id = com.openrsc.server.content.GodCrossbows.projectileForViewer(shot.getType(), viewer);
+				if (id < 0 || id > 255) continue;
+				actor.sourceSlot = shot.getCaster().isPlayer() ? 1 + sample.actors.indexOf(source)
+					: 1 + sample.actors.size() + sample.npcs.indexOf(source);
+				actor.projectile = id;
+			}
+		});
+		state.prepareScenery(sample);
+		if (present.isEmpty() && state.keys.isEmpty() && sample.drops.isEmpty()
+				&& !state.sentDrops && sample.scenery == null) return;
+		if (tryFinalizeAndSendPacketChecked(OpcodeOut.SEND_LOWER_VIEW, sample, viewer)) {
+			state.sampleTick = sample.tick;
+			state.moveSequence = 0;
+			state.keys.clear();
+			state.keys.putAll(present);
+			state.sentDrops = !sample.drops.isEmpty();
+			if (sample.scenery != null) {
+				state.scenery = sample.scenery;
+				state.sceneryTick = sample.tick;
+				state.context = sample.context;
+			}
+			if (prior == null) viewer.setAttribute(LOWER_STATE, state);
+		} else state.suspend();
+	}
+
 	private void sendNormalUpdatePackets(final Player player, final boolean allowTickSnapshotCache) {
 		if (!ensureLayeredSceneContext(player)) {
 			return;
@@ -297,6 +575,7 @@ public final class GameStateUpdater {
 			storeStaticSceneScanKey(player, packetVisibility);
 		}
 		recordUpdateGroundItems(() -> groundItemsChanged[0] = updateGroundItems(player, visibleGroundItems));
+		if (LOWER_PILOT) updateLowerView(player);
 		sendAtomicSceneActivationFenceIfNeeded(player);
 		sendSceneBaselineIfEnabled(
 			player,
@@ -3397,6 +3676,11 @@ public final class GameStateUpdater {
 	}
 
 	public boolean sendMovementUpdatePacket(final Player player, final List<Player> movedPlayers, final List<Npc> movedNpcs) {
+		boolean ordinary = sendSameFloorMovement(player, movedPlayers, movedNpcs);
+		return (LOWER_PILOT && sendLowerSteps(player, movedPlayers, movedNpcs)) || ordinary;
+	}
+
+	private boolean sendSameFloorMovement(final Player player, final List<Player> movedPlayers, final List<Npc> movedNpcs) {
 		if (!player.isUsingCustomClient() || usesIndependentMovement(player)) {
 			return false;
 		}
@@ -3812,6 +4096,10 @@ public final class GameStateUpdater {
 	}
 
 	private static boolean canSendNpcToPlayer(final Player player, final Npc npc) {
+		return npcAppearanceVisible(player, npc) && isWithinMobPacketRange(player, npc);
+	}
+
+	private static boolean npcAppearanceVisible(final Player player, final Npc npc) {
 		if (npc.isInvisibleTo(player)) {
 			return false;
 		}
@@ -3819,8 +4107,7 @@ public final class GameStateUpdater {
 			return false;
 		}
 		return !npc.isRemoved()
-			&& !npc.isRespawning()
-			&& isWithinMobPacketRange(player, npc);
+			&& !npc.isRespawning();
 	}
 
 	private static List<Npc> prioritizeVisibleNpcs(final Player player, final Collection<Npc> visibleNpcs) {

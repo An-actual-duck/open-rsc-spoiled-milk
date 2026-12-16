@@ -47,6 +47,15 @@ public class BankPreset {
 		}
 	}
 
+	/** A loadout asks for a catalog and quantity. It never owns charges or an item ID. */
+	public static Item template(Item source) {
+		ItemStatus status = new ItemStatus();
+		status.setCatalogId(source.getCatalogId());
+		status.setNoted(source.getNoted());
+		status.setAmount(source.getAmount());
+		return new Item(Item.ITEM_ID_UNASSIGNED, status);
+	}
+
 	public void captureInventory() {
 		Inventory carried = player.getCarriedItems().getInventory();
 		synchronized (carried.getItems()) {
@@ -54,7 +63,7 @@ public class BankPreset {
 			for (int i = 0; i < inventory.length; i++) inventory[i] = new Item(ItemId.NOTHING.id(), 0);
 			for (int i = 0; i < cells.length; i++) {
 				Item item = carried.get(i);
-				inventory[cells[i]] = new Item(item.getCatalogId(), item.getAmount(), item.getNoted());
+				inventory[cells[i]] = template(item);
 			}
 		}
 	}

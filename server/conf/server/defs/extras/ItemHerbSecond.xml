@@ -140,6 +140,27 @@
 		<exp>220</exp>
 	</ItemHerbSecond>
 	<ItemHerbSecond>
+		<secondID>3499</secondID>
+		<unfinishedID>455</unfinishedID>
+		<potionID>3639</potionID>
+		<requiredLvl>8</requiredLvl>
+		<exp>160</exp>
+	</ItemHerbSecond>
+	<ItemHerbSecond>
+		<secondID>3500</secondID>
+		<unfinishedID>455</unfinishedID>
+		<potionID>3642</potionID>
+		<requiredLvl>22</requiredLvl>
+		<exp>220</exp>
+	</ItemHerbSecond>
+	<ItemHerbSecond>
+		<secondID>3501</secondID>
+		<unfinishedID>455</unfinishedID>
+		<potionID>3645</potionID>
+		<requiredLvl>38</requiredLvl>
+		<exp>300</exp>
+	</ItemHerbSecond>
+	<ItemHerbSecond>
 		<secondID>3400</secondID>
 		<unfinishedID>455</unfinishedID>
 		<potionID>3402</potionID>

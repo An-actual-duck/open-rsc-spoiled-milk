@@ -16,6 +16,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__); parser.add_argument('run', type=Path)
     parser.add_argument('--tcp-port', type=int, default=43629)
     parser.add_argument('--ws-port', type=int, default=43529)
+    parser.add_argument('--charge-preview', action='store_true', help='Two disposable jewelry traders by the Law altar')
     parser.add_argument('--covered-walking-preview', action='store_true')
     parser.add_argument('--persistent-movement', action='store_true', help='Enable the matched private travel movement stream')
     parser.add_argument('--surface-scenery-cells', action='store_true', help='Publish authoritative incoming scenery cells')
@@ -108,6 +109,8 @@ def main():
     cp = ':'.join([str(lib / name) for name in ordered] + [str(server / 'core-gameplay-overlay.jar'), str(server / 'core.jar'), str(server / 'plugins.jar'), str(lib / '*'), str(classes)])
     subprocess.run(['javac', '-source', '8', '-target', '8', '-cp', cp, '-d', str(classes), str(ROOT / 'tools/browser-gameplay/src/BrowserPrivateServer.java')], check=True)
     command = ['java', '-Xmx2g', '-XX:+UseSerialGC']
+    if args.charge_preview:
+        command.append('-Dspoiledmilk.test.itemCharges=true')
     if args.covered_walking_preview:
         command.append('-Dspoiledmilk.coveredWalkingPreview=true')
     if args.persistent_movement:

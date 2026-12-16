@@ -1,10 +1,10 @@
 {
   "active": true,
-  "manifestSha256": "a889c989a994b46096c04f5859f49b5a3f495ec850e8382e50339e5bbad79c38",
+  "manifestSha256": "4eca54c1b03ce1b8816814d9e3556f8135ffedec178a9828e2dd3c5e4712e15c",
   "manifestType": "world-builder-installed-client-profile",
-  "packageFingerprintSha256": "63a234c1c90c065902a20597e31aff81b69b97b84baf85e935729f2afa8153ba",
+  "packageFingerprintSha256": "0f21e10e117a8384c38619a0252bf2eab16a62ab36fad491eeef6b1c4e081a42",
   "packageId": "rsc-remastered.spoiled-milk-layered-world",
-  "packageRelativePath": "world-builder/packages/63a234c1c90c065902a20597e31aff81b69b97b84baf85e935729f2afa8153ba/package",
+  "packageRelativePath": "world-builder/packages/0f21e10e117a8384c38619a0252bf2eab16a62ab36fad491eeef6b1c4e081a42/package",
   "packageVersion": "0.5.0",
   "schemaVersion": 1
 }

@@ -95,6 +95,29 @@ public final class SlayerMovementPreviewFixture {
 		ClientExternalAssetLoader loader = new ClientExternalAssetLoader(Paths.get(args[0]), SlayerMovementPreviewFixture.class);
 		ORSCharacter dragon = new ORSCharacter();
 		dragon.npcId = SlayerMovementPreview.MYSTIC_BLUE_DRAGON.npcId;
+		NPCDef boss = EntityHandler.getNpcDef(dragon.npcId);
+		require(boss.getCamera1()==1187 && boss.getCamera2()==855,"150% Mystic dragon bounds");
+		NpcAtmosphere frost = NpcAtmosphere.forNpc(SlayerMovementPreview.MYSTIC_BLUE_DRAGON);
+		require(frost != null && NpcAtmosphere.forNpc(null)==null,"atmosphere assignment");
+		for (SlayerMovementPreview other : SlayerMovementPreview.values())
+			if (other.npcId != dragon.npcId) require(NpcAtmosphere.forNpc(other)==null,"unrelated NPC mist");
+		orsc.graphics.two.MudClientGraphics surface = new orsc.graphics.two.MudClientGraphics(520,320,1);
+		surface.setClip(0,520,320,0);
+		int previous = 0;
+		for (int ms=0; ms<4200; ms+=50) {
+			java.util.Arrays.fill(surface.pixelData,0);
+			frost.behind(surface,42,ms,90,30,339,244);
+			int rear = java.util.Arrays.hashCode(surface.pixelData);
+			frost.inFront(surface,42,ms,90,30,339,244);
+			int both = java.util.Arrays.hashCode(surface.pixelData);
+			for (int i=0; i<surface.pixelData.length; i++) {
+				if (surface.pixelData[i]==0) continue;
+				int x=i%520, y=i/520;
+				require(x>=90 && x<429 && y>=30 && y<274, "frost extended the projected dragon frame");
+			}
+			require(rear!=both && both!=previous,"animated mist and glints");
+			previous = both;
+		}
 		require(EntityHandler.getItemDef(3486).getSpriteID() == EntityHandler.getItemDef(1821).getSpriteID()
 			&& EntityHandler.getItemDef(3486).getPictureMask() == 0x61b9ec
 			&& !EntityHandler.getItemDef(3486).isStackable(), "Mystic hide uses the classic hide");

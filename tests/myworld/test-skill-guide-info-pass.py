@@ -24,6 +24,8 @@ def require(text: str, snippet: str, label: str) -> None:
 def main() -> None:
     guide = GUIDE.read_text(encoding="utf-8")
     client = CLIENT.read_text(encoding="utf-8")
+    topics = GUIDE.with_name("SkillGuideTopics.java").read_text(encoding="utf-8")
+    require(topics, "Seeds can be up to two tiers above your hatchet", "Woodcutting seed tiers")
     work_items = WORK_ITEMS.read_text(encoding="utf-8")
 
     for snippet in (
@@ -74,7 +76,6 @@ def main() -> None:
 
     for snippet in (
         '"Seed focus: No seeds, A few, More, or Even more"',
-        '"Seeds can roll up to hatchet tier plus 2"',
         '"Seeds can roll up to shears tier plus 2"',
         '"Above-tier seeds roll at reduced weight"',
         '"Knowledge and Money seeds scale to your level"',

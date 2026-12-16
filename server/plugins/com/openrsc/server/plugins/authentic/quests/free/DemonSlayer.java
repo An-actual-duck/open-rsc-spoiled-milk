@@ -1285,7 +1285,7 @@ public class DemonSlayer implements QuestInterface,
 			} else if (choice == 3) {
 				mes("Delrith is sucked back into the dark dimension from which he came");
 				delay(2);
-				npc.remove();
+				npc.removeAfterCreditedCombatKill(player);
 				if (player.getQuestStage(Quests.DEMON_SLAYER) != -1) {
 					//remove flags in case they are present with drop trick
 					player.getCache().remove("done_bone_task");

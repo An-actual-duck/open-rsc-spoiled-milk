@@ -8,6 +8,8 @@ import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.constants.Spells;
 import com.openrsc.server.constants.custom.MyWorldItemId;
+import com.openrsc.server.content.ClueArmour;
+import com.openrsc.server.content.ClueTrails;
 import com.openrsc.server.event.rsc.impl.projectile.RangeUtils;
 import com.openrsc.server.model.Point;
 import com.openrsc.server.model.TelePoint;
@@ -286,6 +288,10 @@ public final class EntityHandler {
 		}
 		applyRecoveredEquipmentAppearances();
 		applyWhiteEquipmentAppearances();
+		if (getServer().getConfig().WANT_MYWORLD && getServer().getConfig().WANT_CUSTOM_SPRITES) {
+			loadClueRewardItems();
+			loadThawingPotions();
+		}
 		LOGGER.info("Loaded " + items.size() + " item definitions");
 
 		doors = (DoorDef[]) getPersistenceManager().load("defs/DoorDef.xml");
@@ -621,6 +627,52 @@ public final class EntityHandler {
 		catch (Exception e) {
 			LOGGER.error(e);
 		}
+	}
+
+	private void loadThawingPotions() {
+		for (int tier = 1; tier <= 3; tier++) {
+			String name = tier == 1 ? "Weak Thawing Potion" : tier == 2 ? "Thawing Potion" : "Strong Thawing Potion";
+			for (int n = 0; n < 3; n++) {
+				int id = com.openrsc.server.content.ThawingPotion.FIRST + (tier - 1) * 3 + n;
+				int price = 48 * tier * (3 - n);
+				String description = (3 - n) + " dose(s). Reduces ordinary Slow by " + tier + " for 10 minutes.";
+				if (id < items.size() && items.get(id) != null) throw new IllegalStateException("Item collision " + id);
+				addItemDefinition(new ItemDefinition(id, name, description, new String[]{"Drink"},
+					false, false, false, false, false, 0, 0, -1, 0, -1, 0L, 0, 0, 0, 0, price, true));
+			}
+		}
+	}
+
+	private void loadClueRewardItems() {
+		for (ClueTrails.Tier tier : ClueTrails.Tier.values()) {
+			for (int step = 0; step < 4; step++) {
+				int id = tier.scrollId + step;
+				boolean casket = step == 3;
+				addClueTrailItem(id, (casket ? "Trail casket" : "Clue scroll") + " (" + tier.label + ")",
+					casket ? "A small chest recovered from a clue trail." : "A handwritten hint leading to buried treasure.",
+					casket ? "Open" : "Read");
+			}
+		}
+		addClueTrailItem(ClueTrails.TRIM_VOUCHER, "Armour trim voucher",
+			"Redeem for a trimmed Bronze or Iron reward.", "Redeem");
+		for (int id = ClueArmour.FIRST_ITEM_ID; id <= ClueArmour.LAST_ITEM_ID; id++) {
+			if (id < items.size() && items.get(id) != null) {
+				throw new IllegalStateException("Clue armour item ID already in use: " + id);
+			}
+			ItemDefinition base = items.get(ClueArmour.baseId(id));
+			ItemDefinition trimmed = new ItemDefinition(id, base);
+			trimmed.setName(base.getName() + ClueArmour.suffix(id));
+			trimmed.setAppearanceId(ClueArmour.appearanceId(id));
+			addItemDefinition(trimmed);
+		}
+	}
+
+	private void addClueTrailItem(int id, String name, String description, String command) {
+		if (id < items.size() && items.get(id) != null) {
+			throw new IllegalStateException("Clue trail item ID already in use: " + id);
+		}
+		addItemDefinition(new ItemDefinition(id, name, description, new String[]{command},
+			false, false, false, true, false, 0, 0, 0, 0, -1, 0L, 0, 0, 0, 0, 0, false));
 	}
 
 	private void addItemDefinition(ItemDefinition item) {

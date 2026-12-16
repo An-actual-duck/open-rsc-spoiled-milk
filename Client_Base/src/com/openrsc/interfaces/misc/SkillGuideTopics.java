@@ -17,6 +17,9 @@ final class SkillGuideTopics {
 	}
 
 	static String defaultTopic(String skill, String section, boolean overview) {
+		if ("Woodcutting".equals(skill)) {
+			return "Trees".equals(section) ? "Trees and logs" : "Hatchet levels";
+		}
 		if ("Hits".equals(skill)) {
 			return "Healing";
 		}
@@ -200,12 +203,34 @@ final class SkillGuideTopics {
 	}
 
 	private static void woodcutting(String section, Map<String, List<Article>> topics) {
-		if ("Trees".equals(section) && topics.containsKey("Seed rewards")) {
-			page(topics, "Seed rewards", article("Finding seeds while chopping",
-				"Use the woodcutting focus menu to choose how often seeds appear. Higher focus gives you more chances at seed rewards.",
-				"Resource seeds can be up to two tiers above your hatchet, with rarer rolls above its tier. Knowledge and Money seeds scale with your level.",
-				TOOL_FOCUS_HELP));
+		if ("Hatchets".equals(section)) {
+			page(topics, "Using hatchets", article("Choosing a hatchet",
+				"Equip a hatchet you have the Woodcutting level to use. You can cut any tree you have unlocked with it.",
+				"At level 15, even a Tin hatchet can cut oak. Higher-tier hatchets can give you more logs per chop and unlock more seed types."));
+			return;
 		}
+		List<Article> extras = topics.remove("More info");
+		page(topics, "Getting started", article("Your first logs",
+			"Equip a Tin hatchet and choose Chop on a normal tree. Leave space in your inventory. Any extra logs fall to the ground.",
+			"As your Woodcutting level rises, you can get several logs per chop from trees you unlocked earlier.",
+			"Blood trees damage you when you start chopping. Check your health before each attempt."));
+		page(topics, "Tree locations",
+			article("Near Draynor bank", "Normal tree (212,634) or (226,617)", "Pine tree (209,631) or (204,631)"),
+			article("Around Seers' Village", "Oak tree (508,444) or (491,447)", "Willow tree (509,439) or (512,441)",
+				"Maple tree (506,449) or (499,461)", "Yew tree (519,471) or (515,476)", "Magic tree (519,494) or (521,492)"),
+			article("Other locations", "Palm tree in Al Kharid (50,682) or (51,679)", "Dead tree (454,750) or (487,612)",
+				"Blood tree (208,564) or (205,563). Chopping these costs health."));
+		page(topics, "Using logs", article("Crafting and fires",
+			"Use a knife on logs to shape them. For recipes and level requirements, open the Crafting guide and select Woodcraft.",
+			"To light a fire, drop logs on a clear tile and use a tinderbox on them."));
+		page(topics, "Seed rewards",
+			article("Choosing your focus", "When you find a seed, it replaces the logs for that chop. You still earn Woodcutting experience.",
+				"No seeds for me (0% chance)", "A few seeds (2% chance)", "More seeds (3% chance)", "Even more seeds! (4% chance)",
+				TOOL_FOCUS_HELP),
+			article("What you can find",
+				"Log seeds range from oak to blood. You can also find iron, coal, silver, gold, mithril, adamantite, runite and key half seeds.",
+				"Seeds can be up to two tiers above your hatchet. Seeds above its tier are rarer. Knowledge and Money seeds scale with your level."));
+		if (extras != null) topics.put("More info", extras);
 	}
 
 	private static void fishing(String section, Map<String, List<Article>> topics) {
@@ -292,6 +317,8 @@ final class SkillGuideTopics {
 					"Higher versions give a stronger boost for longer. Version 1 gives 5% for 5 minutes and version 6 gives 20% for 20 minutes."),
 				article("Experience brews",
 					"Use a Skiller's Brew for non-combat experience or a Warrior's Brew for combat experience. Regular brews give 20% for 30 minutes. Strong brews give 40% for 60 minutes."),
+				article("Thawing potions",
+					"Thawing potions reduce Slow by one, two or three stages for 10 minutes. The Ice Fiend's chill dispels them. Drink hot cocoa for that instead."),
 				article("Antidotes and stat restore",
 					"Antidotes help poison wear off for 10 minutes. The strongest active dose applies, and another dose of the same strength refreshes it. Stat restore reverses stat reductions and protects against them."));
 			if (Config.S_WANT_CUSTOM_SPRITES) {

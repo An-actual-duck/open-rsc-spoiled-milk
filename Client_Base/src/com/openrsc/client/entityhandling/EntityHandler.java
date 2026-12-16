@@ -8484,6 +8484,7 @@ public class EntityHandler {
 				animations.add(new AnimationDef(family, "equipment", 0x61b9ec, 0, true, false, 0));
 			animations.add(new AnimationDef("longbow", "equipment", 0x72D6FA, 0, false, false, 0)); // appearance 1260
 		}
+		ClueArmourDefinitions.appendAnimations(animations);
 	}
 
 	private static void verifyAnimationDefinition(int appearanceId, String expectedName, int expectedColour) {
@@ -10713,6 +10714,19 @@ public class EntityHandler {
 			20, -1, "external-png:winter-ivy@36x26", false, false, 0, 0, false, false, true, 3500));
 		setCustomItemDefinition(3501, new ItemDef("Crystalline Rose", "Its petals glisten like shards of ice.", "",
 			32, -1, "external-png:crystalline-rose@26x27", false, false, 0, 0, false, false, true, 3501));
+		ClueArmourDefinitions.addItems(id -> items.get(id), item -> setCustomItemDefinition(item.id, item));
+		for (int tier = 1; tier <= 3; tier++) {
+			String name = tier == 1 ? "Weak Thawing Potion" : tier == 2 ? "Thawing Potion" : "Strong Thawing Potion";
+			for (int n = 0; n < 3; n++) {
+				int id = 3639 + (tier - 1) * 3 + n;
+				int price = 48 * tier * (3 - n);
+				String description = (3 - n) + " dose(s). Reduces ordinary Slow by " + tier + " for 10 minutes.";
+				int sprite = n == 0 || !Config.S_WANT_CUSTOM_SPRITES ? 48 : 435 + n;
+				int tint = tier == 1 ? 0xB8EDFF : tier == 2 ? 0x60CFFF : 0x3975E2;
+				setCustomItemDefinition(id, new ItemDef(name, description, "Drink", price, sprite, "items:" + sprite,
+					false, false, 0, tint, true, false, true, id));
+			}
+		}
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

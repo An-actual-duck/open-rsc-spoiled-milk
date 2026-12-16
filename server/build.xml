@@ -471,8 +471,8 @@
 
     <target name="compile_combat_tests" depends="compile_combat_core">
         <mkdir dir="${combat.build.test}"/>
-        <javac srcdir="${test.src}" destdir="${combat.build.test}" debug="on"
-               includes="com/openrsc/server/combat/**/*.java" excludes="com/openrsc/server/combat/ClericWellInteractionFixture.java,com/openrsc/server/combat/GraceBlightWellInfusionFixture.java,com/openrsc/server/combat/ClericMetalSigilFixture.java,com/openrsc/server/combat/CraftingGuildCaveAccessFixture.java,com/openrsc/server/combat/StirgeCombatFixture.java"
+        <javac srcdir="${test.src}:plugins" destdir="${combat.build.test}" debug="on"
+               includes="com/openrsc/server/combat/**/*.java,com/openrsc/server/plugins/**/*.java" excludes="com/openrsc/server/combat/ClericWellInteractionFixture.java,com/openrsc/server/combat/GraceBlightWellInfusionFixture.java,com/openrsc/server/combat/ClericMetalSigilFixture.java,com/openrsc/server/combat/CraftingGuildCaveAccessFixture.java,com/openrsc/server/combat/StirgeCombatFixture.java"
                includeantruntime="false" target="${javac.target}"
                source="${javac.source}" encoding="UTF-8">
             <classpath>
@@ -615,6 +615,32 @@
                 <fileset dir="${lib}" includes="*.jar"/>
             </classpath>
         </java>
+    </target>
+
+    <target name="test_clue_trails" depends="compile_core,compile_plugins,compile_combat_core"
+            description="Offline clue scroll drop and first trail regression test">
+        <mkdir dir="../output/tests/clue-trails/classes"/>
+        <javac srcdir="${test.src}" sourcepath="${test.src}" destdir="../output/tests/clue-trails/classes"
+               includes="com/openrsc/server/combat/ClueTrailsFixture.java" includeantruntime="false"
+               release="${javac.release}" encoding="UTF-8">
+            <classpath><pathelement location="${combat.build.core}"/><fileset dir="${lib}" includes="*.jar"/></classpath>
+        </javac>
+        <java classname="com.openrsc.server.combat.ClueTrailsFixture" fork="true" maxmemory="512m"
+              failonerror="false" dir="${basedir}" resultproperty="clues.exit" outputproperty="clues.output">
+            <classpath>
+                <pathelement location="${lib}/log4j-api-2.25.6.jar"/>
+                <pathelement location="${lib}/log4j-core-2.25.6.jar"/>
+                <pathelement location="${lib}/log4j-iostreams-2.25.6.jar"/>
+                <pathelement location="../output/tests/clue-trails/classes"/>
+                <pathelement location="${combat.build.core}"/>
+                <pathelement location="${basedir}/plugins.jar"/>
+                <fileset dir="${lib}" includes="*.jar"/>
+            </classpath>
+        </java>
+        <echo message="${clues.output}"/>
+        <fail message="Clue trail fixture failed"><condition><not><equals arg1="${clues.exit}" arg2="0"/></not></condition></fail>
+        <condition property="clues.completed"><contains string="${clues.output}" substring="PASS clue trails:"/></condition>
+        <fail unless="clues.completed" message="Clue trail fixture exited without its completion marker."/>
     </target>
 
     <target name="test_battleaxe_coatings" depends="compile_core,compile_plugins,compile_combat_tests">
@@ -907,10 +933,14 @@
     </target>
 
     <target name="runserver">
+        <condition property="persistentCharges" value="true" else="false">
+            <equals arg1="${confFile}" arg2="myworld-host"/>
+        </condition>
         <echo message="Starting the server with G1 GC on Java ${ant.java.version}."/>
         <java classname="com.openrsc.server.Server" fork="true" failonerror="true">
             <!-- usage: `ant runserver -DconfFile=myworld` to run server with config file myworld.conf -->
             <arg value="${confFile}.conf"/>
+            <sysproperty key="spoiledmilk.itemCharges" value="${persistentCharges}"/>
             <jvmarg line="-XX:+IgnoreUnrecognizedVMOptions -Xdiag -XX:+UseG1GC -XX:MaxGCPauseMillis=100 -XX:NewSize=64m -DcoloredLogging=${coloredLogging} ${benchmarkJvmArgs}"/>
             <classpath>
                 <pathelement location="${lib}/log4j-api-2.25.6.jar"/>

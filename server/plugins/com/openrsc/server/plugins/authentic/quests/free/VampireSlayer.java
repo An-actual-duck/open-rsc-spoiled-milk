@@ -298,7 +298,7 @@ public class VampireSlayer implements QuestInterface, TalkNpcTrigger,
 				player.message("You hammer the stake in to the vampires chest!");
 				player.getWorld().registerItem(
 					new GroundItem(player.getWorld(), ItemId.BONES.id(), npc.getX(), npc.getY(), 1, player));
-				npc.remove();
+				npc.removeAfterCreditedCombatKill(player);
 
 				// Completed Vampire Slayer Quest.
 				if (player.getQuestStage(this) == 2) {

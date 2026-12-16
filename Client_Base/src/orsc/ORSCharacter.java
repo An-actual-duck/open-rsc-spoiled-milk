@@ -13,6 +13,18 @@ public final class ORSCharacter {
 
 	boolean isShortbowShot() { return shortbowShot; }
 
+	// Lower-view scratch slots alternate. Carry timing only for the same
+	// continuous visual identity, never for a replacement at the same index.
+	void inheritLowerPose(ORSCharacter old) {
+		attackFacing = old == null ? null : old.attackFacing;
+		attackPoseStarted = old == null ? 0 : old.attackPoseStarted;
+		thrownLayer = old == null ? 0 : old.thrownLayer;
+		npcProjectileAttackStartedMillis = old == null ? 0 : old.npcProjectileAttackStartedMillis;
+		bowPoseTicks = old == null ? -1 : old.bowPoseTicks;
+		bowFacing = old == null ? 0 : old.bowFacing;
+		shortbowShot = old != null && old.shortbowShot;
+	}
+
 	void startThrowPose(int facing, long now, int heldLayer) {
 		startAttackPose(facing, now);
 		thrownLayer = heldLayer;

@@ -12,6 +12,9 @@ public class CombinePotions implements UseInvTrigger {
 	int[][] combinePotions = {
 		{3404, 3403, 3402},
 		{3407, 3406, 3405},
+		{3641, 3640, 3639},
+		{3644, 3643, 3642},
+		{3647, 3646, 3645},
 		{ItemId.ONE_ATTACK_POTION.id(), ItemId.TWO_ATTACK_POTION.id(), ItemId.FULL_ATTACK_POTION.id()},
 		{ItemId.ONE_STAT_RESTORATION_POTION.id(), ItemId.TWO_STAT_RESTORATION_POTION.id(), ItemId.FULL_STAT_RESTORATION_POTION.id()},
 		{ItemId.ONE_DEFENSE_POTION.id(), ItemId.TWO_DEFENSE_POTION.id(), ItemId.FULL_DEFENSE_POTION.id()},

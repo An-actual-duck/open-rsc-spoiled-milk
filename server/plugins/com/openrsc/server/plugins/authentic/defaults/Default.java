@@ -151,7 +151,7 @@ public class Default implements DefaultHandler,
 		// TODO: For runescript compatibility, all of the calls to getCurrentAction/setCurrentAction should be done in the drop handler.
 
 		// Get the amount to drop from our temporary item construct.
-		int amountToDrop = item.getAmount();
+		int amountToDrop = item.getAttribute("requestedDropAmount", item.getAmount());
 		DropObject.batchDrop(player, item, fromInventory, amountToDrop, amountToDrop, invIndex);
 	}
 

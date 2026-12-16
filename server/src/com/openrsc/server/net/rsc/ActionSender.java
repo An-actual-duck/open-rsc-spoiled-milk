@@ -1178,12 +1178,14 @@ public class ActionSender {
 			if (player.getAttribute(Inventory.SLOT_LAYOUT_CLIENT_ATTRIBUTE, false)) {
 				struct.displaySlots = player.getCarriedItems().getInventory().displaySlots();
 			}
+			struct.balances = new com.openrsc.server.model.container.ItemCharges[inventorySize];
 			struct.wielded = new int[inventorySize];
 			struct.catalogIDs = new int[inventorySize];
 			struct.amount = new int[inventorySize];
 			struct.noted = new int[inventorySize];
 			i = 0;
 			for (Item item : player.getCarriedItems().getInventory().getItems()) {
+				struct.balances[i] = item.getItemStatus().getCharges();
 				struct.wielded[i] = item.isWielded() ? 1 : 0;
 				struct.catalogIDs[i] = item.getSafeItemId(player);
 				struct.noted[i] = item.getNoted() ? 1 : 0;
@@ -1251,6 +1253,24 @@ public class ActionSender {
 	}
 
 	// Sends the player's equipment
+	public static void refreshChargeDisplay(Player player, Item changed) {
+		if (player == null || !player.isLoggedIn()) return;
+		Item[] equipment = player.getCarriedItems().getEquipment().getList();
+		for (int i = 0; i < equipment.length; i++) {
+			if (equipment[i] == changed) {
+				updateEquipmentSlot(player, i);
+				return;
+			}
+		}
+		List<Item> carried = player.getCarriedItems().getInventory().getItems();
+		for (int i = 0; i < carried.size(); i++) {
+			if (carried.get(i) == changed) {
+				sendInventoryUpdateItem(player, i);
+				return;
+			}
+		}
+	}
+
 	public static void sendEquipment(Player player) {
 		if (player == null)
 			return;
@@ -1269,6 +1289,7 @@ public class ActionSender {
 		struct.realCount = realSize;
 		struct.catalogIDs = new int[realSize];
 		struct.wieldPositions = new int[realSize];
+		struct.balances = new com.openrsc.server.model.container.ItemCharges[realSize];
 		struct.amount = new int[realSize];
 
 		int j = 0;
@@ -1277,6 +1298,7 @@ public class ActionSender {
 			item = player.getCarriedItems().getEquipment().get(i);
 			if (item != null) {
 				struct.wieldPositions[j] = item.getDef(player.getWorld()).getWieldPosition();
+				struct.balances[j] = item.getItemStatus().getCharges();
 				struct.catalogIDs[j] =  item.getCatalogId();
 				struct.amount[j] = item.getDef(player.getWorld()).isStackable() ? item.getAmount() : 0;
 				j++;
@@ -1297,6 +1319,7 @@ public class ActionSender {
 		struct.slotIndex = slot;
 		Item item = player.getCarriedItems().getEquipment().get(slot);
 		if (item != null) {
+			struct.balances = item.getItemStatus().getCharges();
 			struct.catalogID = item.getCatalogId();
 			struct.amount = item.getDef(player.getWorld()).isStackable() ? item.getAmount() : 0;
 		} else {
@@ -1932,6 +1955,7 @@ public class ActionSender {
 		struct.opponentTradeCount = tradedSize;
 		struct.opponentCatalogIDs = new int[tradedSize];
 		struct.opponentAmounts = new int[tradedSize];
+		struct.theirs = new com.openrsc.server.model.container.ItemCharges[tradedSize];
 		if (player.getConfig().WANT_BANK_NOTES && player.isUsingCustomClient()) {
 			struct.opponentNoted = new int[tradedSize];
 		}
@@ -1947,6 +1971,7 @@ public class ActionSender {
 				struct.opponentNoted[i] = item.getNoted() ? 1 : 0;
 			}
 			struct.opponentAmounts[i] = item.getAmount();
+			struct.theirs[i] = item.getItemStatus().getCharges();
 			i++;
 		}
 
@@ -1954,6 +1979,9 @@ public class ActionSender {
 		struct.myCount = tradedSize;
 		struct.myCatalogIDs = new int[tradedSize];
 		struct.myAmounts = new int[tradedSize];
+		struct.mine = new com.openrsc.server.model.container.ItemCharges[tradedSize];
+		struct.sourceSlots = new int[tradedSize];
+		struct.revision = player.getTrade().revision();
 		if (player.getConfig().WANT_BANK_NOTES) {
 			struct.myNoted = new int[tradedSize];
 		}
@@ -1969,6 +1997,8 @@ public class ActionSender {
 				struct.myNoted[i] = item.getNoted() ? 1 : 0;
 			}
 			struct.myAmounts[i] = item.getAmount();
+			struct.mine[i] = item.getItemStatus().getCharges();
+			if (struct.revision != 0) struct.sourceSlots[i] = player.getTrade().selections().slot(i);
 			i++;
 		}
 		if (bothPlayersSupportAllItems) {
@@ -2007,6 +2037,7 @@ public class ActionSender {
 
 	public static void sendTradeItems(Player player) {
 		Player with = player.getTrade().getTradeRecipient();
+		if (com.openrsc.server.database.ItemChargeStorage.ENABLED && player.getTrade().revision() == 0) return;
 		if (with == null) { // This shouldn't happen
 			return;
 		}
@@ -2018,6 +2049,7 @@ public class ActionSender {
 			struct.opponentTradeCount = tradedSize;
 			struct.opponentCatalogIDs = new int[tradedSize];
 			struct.opponentAmounts = new int[tradedSize];
+			struct.theirs = new com.openrsc.server.model.container.ItemCharges[tradedSize];
 			if (player.getConfig().WANT_BANK_NOTES) {
 				struct.opponentNoted = new int[tradedSize];
 			}
@@ -2033,6 +2065,7 @@ public class ActionSender {
 					struct.opponentNoted[i] = item.getNoted() ? 1 : 0;
 				}
 				struct.opponentAmounts[i] = item.getAmount();
+				struct.theirs[i] = item.getItemStatus().getCharges();
 				i++;
 			}
 		}
@@ -2043,6 +2076,9 @@ public class ActionSender {
 			struct.myCount = tradedSize;
 			struct.myCatalogIDs = new int[tradedSize];
 			struct.myAmounts = new int[tradedSize];
+			struct.mine = new com.openrsc.server.model.container.ItemCharges[tradedSize];
+			struct.sourceSlots = new int[tradedSize];
+			struct.revision = player.getTrade().revision();
 			if (player.getConfig().WANT_BANK_NOTES) {
 				struct.myNoted = new int[tradedSize];
 			}
@@ -2053,6 +2089,8 @@ public class ActionSender {
 					struct.myNoted[i] = item.getNoted() ? 1 : 0;
 				}
 				struct.myAmounts[i] = item.getAmount();
+				struct.mine[i] = item.getItemStatus().getCharges();
+				if (struct.revision != 0) struct.sourceSlots[i] = player.getTrade().selections().slot(i);
 				i++;
 			}
 		}
@@ -2091,6 +2129,7 @@ public class ActionSender {
 				if (player.getAttribute(Inventory.SLOT_LAYOUT_CLIENT_ATTRIBUTE, false)) {
 					struct.displaySlot = inventory.displaySlots()[slot];
 				}
+				struct.balances = item.getItemStatus().getCharges();
 				struct.catalogID = item.getSafeItemId(player);
 				struct.wielded = item.isWielded() ? 1 : 0;
 				struct.noted = item.getNoted() ? 1 : 0;
@@ -2182,6 +2221,13 @@ public class ActionSender {
 			struct.activeItemTab = player.getBank().activeItemTab();
 			struct.tabSorts = player.getBank().tabSorts();
 			struct.tabGaps = player.getBank().tabGaps();
+			if (com.openrsc.server.database.ItemChargeStorage.ENABLED && struct.tabGaps != null) {
+				struct.balances = new java.util.LinkedHashMap<>();
+				for (int slot = 0; slot < displaySlots.size(); slot++) {
+					Item held = displaySlots.get(slot).getItem();
+					if (held != null && held.hasCharges()) struct.balances.put(slot, held.getItemStatus().getCharges());
+				}
+			}
 		} else if (player.getAttribute(BankFilterTabs.CLIENT_ATTRIBUTE, false)) {
 			struct.filterTabs = BankFilterTabs.load(player.getCache());
 		}
@@ -2558,6 +2604,13 @@ public class ActionSender {
                 sendQuestInfo(player);
                 sendPlayerOnTutorial(player);
                 sendLoginBox(player);
+                String rechargeNotice = com.openrsc.server.database.ItemChargeMigration.NOTICE;
+                if (com.openrsc.server.database.ItemChargeStorage.ENABLED && player.getCache().hasKey(rechargeNotice)) {
+                    player.message("@yel@Item Charges Updated");
+                    player.message("Charges now stay with your equipment when you trade it.");
+                    player.message("We've fully recharged your existing rechargeable equipment as a complimentary upgrade!");
+                    player.getCache().remove(rechargeNotice);
+                }
 
 				sendPlayerOnBlackHole(player);
 				sendUnlockedAppearances(player);

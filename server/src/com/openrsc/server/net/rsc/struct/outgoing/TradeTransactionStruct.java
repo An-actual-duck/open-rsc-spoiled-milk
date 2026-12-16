@@ -6,6 +6,9 @@ import com.openrsc.server.net.rsc.struct.AbstractStruct;
 public class TradeTransactionStruct extends AbstractStruct<OpcodeOut> {
 
 	public String targetPlayer;
+	public int revision;
+	public int[] sourceSlots;
+	public com.openrsc.server.model.container.ItemCharges[] mine, theirs;
 	public int opponentTradeCount;
 	public int[] opponentCatalogIDs;
 	public int[] opponentAmounts;
