@@ -29,6 +29,11 @@ public final class RSCProtocolDecoder extends ByteToMessageDecoder implements At
 	private static final int MAX_CUSTOM_EMAIL_LENGTH = 254;
 	private static final int MAX_CUSTOM_CLIENT_VERSION = 1_000_000;
 
+	/** The frame validator and login reader must agree on the encryption header. */
+	public static boolean usesLegacyCustomLogin(int clientVersion) {
+		return clientVersion < 10010;
+	}
+
 	@Override
 	protected void decode(ChannelHandlerContext ctx, ByteBuf buffer, List<Object> out) throws Exception {
 		final Channel channel = ctx.channel();
@@ -460,7 +465,7 @@ public final class RSCProtocolDecoder extends ByteToMessageDecoder implements At
 			return false;
 		}
 
-		if (clientVersion < 10010 || clientVersion == 10069) {
+		if (RSCProtocolDecoder.usesLegacyCustomLogin(clientVersion)) {
 			cursor = findPrintableLineEnd(
 				buffer, cursor, frameEnd, MAX_CUSTOM_LOGIN_STRING_LENGTH);
 		} else {
