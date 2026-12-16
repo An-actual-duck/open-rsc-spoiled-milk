@@ -23,7 +23,7 @@
       </requiredRunes>
       <exp>88</exp>
       <name>Water Ball</name>
-      <description>Splash 25% within 1 tile</description>
+      <description>Splash 25% damage within 1 tile</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -66,7 +66,7 @@
       </requiredRunes>
       <exp>120</exp>
       <name>Thunder Ball</name>
-      <description>50% chance to chain once for 25%</description>
+      <description>50% chance to chain once for 25% damage</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -240,7 +240,7 @@
       </requiredRunes>
       <exp>216</exp>
       <name>Water Burst</name>
-      <description>Splash 50% within 1 tile</description>
+      <description>Splash 50% damage within 1 tile</description>
       <members>false</members>
       <evil>false</evil>
     </SpellDef>
@@ -283,7 +283,7 @@
       </requiredRunes>
       <exp>280</exp>
 		<name>Thunder Bird</name>
-      <description>50% chance to chain twice for 50% then 25%</description>
+      <description>50% chance to chain twice for 50% then 25% damage</description>
       <members>false</members>
       <evil>true</evil>
     </SpellDef>
@@ -398,7 +398,7 @@
       </requiredRunes>
       <exp>392</exp>
       <name>Water Eruption</name>
-      <description>Splash 75% within 1 tile</description>
+      <description>Splash 75% damage within 1 tile</description>
       <members>false</members>
       <evil>false</evil>
     </SpellDef>
@@ -441,7 +441,7 @@
       </requiredRunes>
       <exp>480</exp>
       <name>Thunder Strike</name>
-      <description>50% chance to chain three times for 75%, 50%, then 25%</description>
+      <description>50% chance to chain three times for 75%, 50%, then 25% damage</description>
       <members>true</members>
       <evil>true</evil>
     </SpellDef>
@@ -543,7 +543,7 @@
       </requiredRunes>
       <exp>576</exp>
       <name>Water Vortex</name>
-      <description>Splash 100% within 2 tiles</description>
+      <description>Splash 100% damage within 2 tiles</description>
       <members>true</members>
       <evil>false</evil>
     </SpellDef>

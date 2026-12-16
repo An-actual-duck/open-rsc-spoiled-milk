@@ -178,7 +178,7 @@ final class SkillGuideTopics {
 			article("Earth · Miasma", "Damaging hits build poison. Earth Hammer and stronger spells also delay attacks by one tick."),
 			article("Fire · Burn", "Burn hits every two ticks and drops one level after three hits. Each extra source adds a level up to Burn VI. Another application rekindles the fire.",
 				"Fireball needs damage. Higher spells work even on a zero. Explosion and Fire Pillar spread Burn without splashing direct damage."),
-			article("Thunder · Chain", "Damaging hits have a 50% chance to chain. Each jump can return to an earlier enemy. Thunder Ball and Thunder Bird reach two tiles per jump. Thunder Strike reaches three."),
+			article("Thunder · Chain", "Damaging hits have a 50% chance to chain. Each jump deals a share of the original hit's damage and can return to an earlier enemy. Thunder Ball and Thunder Bird reach two tiles per jump. Thunder Strike reaches three."),
 			article("Acid · Venom", "Every damaging hit builds poison. Each ten power adds one damage per pulse. Poison weakens over time."),
 			article("Wood · Entangle and Sap", "A damaging hit can root an enemy and drain health into you each tick. Rooted enemies can still attack. After release they resist roots for five ticks."),
 			article("Ice · Slow and Shatter", "Icicle Shot inflicts Slow I on a damaging hit. Ice Slash and Ice Crystal also slow enemies within one tile of the target.",

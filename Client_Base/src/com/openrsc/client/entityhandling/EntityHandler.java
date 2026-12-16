@@ -88,8 +88,8 @@ public class EntityHandler {
 		{"Chaos", "chaos", "Adjacent enemies increase damage by 2% per robe tier."},
 		{"Nature", "nature", "Potions are 2% stronger and last 2% longer per robe tier."},
 		{"Law", "law", "Runecrafting yields 2% more runes per robe tier."},
-		{"Death", "death", "Overkill splashes for 2% per robe tier."},
-		{"Blood", "blood", "Blood spells splash for 2% per robe tier."},
+		{"Death", "death", "Splash 2% of overkill damage per robe tier."},
+		{"Blood", "blood", "Blood spells splash 2% of their damage per robe tier."},
 		{"Soul", "soul", "Increases health regeneration by 2% per robe tier."},
 		{"Life", "life", "Summons gain 2% duration or health per robe tier."}
 	};
@@ -8517,7 +8517,7 @@ public class EntityHandler {
 		runes.clear();
 		runes.put(32, 1);
 		runes.put(35, 1);
-		spells.add(new SpellDef("Water Ball", "Splash 25% within 1 tile",
+		spells.add(new SpellDef("Water Ball", "Splash 25% damage within 1 tile",
 			1, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 1);
@@ -8533,7 +8533,7 @@ public class EntityHandler {
 		runes.put(31, 1);
 		runes.put(32, 1);
 		runes.put(35, 1);
-		spells.add(new SpellDef("Thunder Ball", "50% chance to chain once for 25%",
+		spells.add(new SpellDef("Thunder Ball", "50% chance to chain once for 25% damage",
 			10, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(33, 1);
@@ -8602,7 +8602,7 @@ public class EntityHandler {
 		runes.clear();
 		runes.put(32, 2);
 		runes.put(41, 1);
-		spells.add(new SpellDef("Water Burst", "Splash 50% within 1 tile", 20,
+		spells.add(new SpellDef("Water Burst", "Splash 50% damage within 1 tile", 20,
 			2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 2);
@@ -8618,7 +8618,7 @@ public class EntityHandler {
 		runes.put(31, 2);
 		runes.put(32, 2);
 		runes.put(41, 1);
-		spells.add(new SpellDef("Thunder Bird", "50% chance to chain twice for 50% then 25%",
+		spells.add(new SpellDef("Thunder Bird", "50% chance to chain twice for 50% then 25% damage",
 			30, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(33, 2);
@@ -8663,7 +8663,7 @@ public class EntityHandler {
 		runes.clear();
 		runes.put(32, 3);
 		runes.put(38, 1);
-		spells.add(new SpellDef("Water Eruption", "Splash 75% within 1 tile",
+		spells.add(new SpellDef("Water Eruption", "Splash 75% damage within 1 tile",
 			40, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 3);
@@ -8679,7 +8679,7 @@ public class EntityHandler {
 		runes.put(31, 3);
 		runes.put(32, 3);
 		runes.put(38, 1);
-		spells.add(new SpellDef("Thunder Strike", "50% chance to chain three times for 75%, 50%, then 25%",
+		spells.add(new SpellDef("Thunder Strike", "50% chance to chain three times for 75%, 50%, then 25% damage",
 			50, 2, 3, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(33, 3);
@@ -8718,7 +8718,7 @@ public class EntityHandler {
 		runes.clear();
 		runes.put(32, 4);
 		runes.put(619, 1);
-		spells.add(new SpellDef("Water Vortex", "Splash 100% within 2 tiles",
+		spells.add(new SpellDef("Water Vortex", "Splash 100% damage within 2 tiles",
 			60, 2, 2, (LinkedHashMap<Integer, Integer>) runes.clone()));
 		runes.clear();
 		runes.put(34, 4);

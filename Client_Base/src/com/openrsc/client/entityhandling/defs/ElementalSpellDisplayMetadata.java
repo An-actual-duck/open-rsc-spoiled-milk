@@ -235,13 +235,14 @@ public final class ElementalSpellDisplayMetadata {
 				if (tier == 3) return "Burn I within 1 tile, even on a zero";
 				return "Burn II on target, Burn I within 2 tiles";
 			case WATER:
-				return "Splash " + (25 * tier) + "% within " + (tier == 4 ? "2 tiles" : "1 tile");
+				return "Splash " + (25 * tier) + "% damage within " + (tier == 4 ? "2 tiles" : "1 tile");
 			case EARTH:
 				return "Miasma: " + (tier == 4 ? 15 : 10) + " poison power (max " + Math.max(1, tier-1)*10
 					+ ")" + (tier >= 2 ? " and Slow I" : "");
 			case AIR: return (tier*10) + "% to stagger for one attack";
 			case THUNDER:
-				return "50% to chain " + (tier == 1 ? "once (25%)" : tier == 2 ? "twice (50%, 25%)" : "3 times (75%, 50%, 25%)");
+				return "50% chance to chain " + (tier == 1 ? "once for 25%"
+					: tier == 2 ? "twice for 50% then 25%" : "three times for 75%, 50%, then 25%") + " damage";
 			case ACID: return "Venom: " + (5+tier*5) + " poison power (max " + (5+tier*15) + ")";
 			case ICE:
 				if (tier == 1) return "Slow I on damage";
