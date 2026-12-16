@@ -70,12 +70,9 @@ final class OpenGLGeometryShadows implements AutoCloseable {
 		"  float magnitude = length(geometricNormal);",
 		"  geometricNormal = magnitude > 0.00001 ? geometricNormal / magnitude : vec3(0.0, -1.0, 0.0);",
 		"  vec3 physicalSun = vec3(uLightDirectionX, -uLightDirectionY, uLightDirectionZ);",
-		// Native terrain is a heightfield: outward is physical Y-up (negative Y).
-		// Keep the bias normal outward. Sun-relative terrain diffuse handles the
-		// smooth lighting terminator; a face-wide zero here creates tile silhouettes.
-		"  if (vModelKind > 0.5 && vModelKind < 1.5) {",
-		"    if (geometricNormal.y > 0.0) geometricNormal = -geometricNormal;",
-		"  } else if (dot(geometricNormal, physicalSun) < 0.0) geometricNormal = -geometricNormal;",
+		// Offset the depth lookup toward the sun on both sides of a cliff.
+		// Only the lookup moves. The terrain's smooth diffuse normal stays intact.
+		"  if (dot(geometricNormal, physicalSun) < 0.0) geometricNormal = -geometricNormal;",
 		"  float nearVisibility = geometryShadowSample(uNearGeometryShadow, uNearGeometryLight, uNearGeometryTexel, uNearGeometryWorldTexel, geometricNormal);",
 		"  vec3 nearAt = (uNearGeometryLight * vec4(vShadowWorldPosition, 1.0)).xyz;",
 		"  float nearEdge = max(abs(nearAt.x), abs(nearAt.y));",

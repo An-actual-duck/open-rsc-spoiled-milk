@@ -204,6 +204,24 @@ public final class GeometryShadowGpuFixture {
                 for(int x=80;x<=240;x+=10)for(int z=-240;z<=240;z+=10)
                     require(brightness(farSlope,x,z)>240,"far receiver self-shadow at sun"+elevation+" slope="+sloped+" x="+x+" z="+z+" value="+brightness(farSlope,x,z));
             }
+            // The Ice Mountain cliff by (393,407) drops 1530 native height units
+            // in one tile. Sample away from the card so only the receiver can
+            // occlude itself. Test raw depths, independent of terrain diffuse.
+            slopeReceiver = true;
+            RendererRemasterLightSettings.adjustElevation(45 - RendererRemasterLightSettings.getElevationDegrees());
+            for (float cliffSlope : new float[]{-1530f * 3 / 128, 1530f * 3 / 128}) {
+                slopeGradient = cliffSlope;
+                signature++;
+                mesh();
+                for (int center : new int[]{0, -6000}) {
+                    pass.prepare(SCENE, 0, 0, center);
+                    ByteBuffer cliff = draw(pass, program, null);
+                    for (int x = -48; x <= 48; x += 2) for (int z = 140; z <= 220; z += 2)
+                        require(brightness(cliff, x, z) > 250, "Cliff self-shadow at " + x + "," + z
+                            + " cliffSlope=" + cliffSlope + " center=" + center);
+                }
+            }
+            slopeGradient = -.25f;
 			slopeReceiver=false;contactCard=true;signature++;mesh();RendererRemasterLightSettings.adjustElevation(45-RendererRemasterLightSettings.getElevationDegrees());
 			pass.prepare(SCENE,0,0,0);ByteBuffer contact=draw(pass,program,output.resolve("contact-card.png"));
 			require(brightness(contact,-12,0)<100,"shadow detached more than0.1tile from contact");
