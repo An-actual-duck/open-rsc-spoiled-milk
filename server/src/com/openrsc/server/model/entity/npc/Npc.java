@@ -6,6 +6,7 @@ import com.openrsc.server.content.npccombat.MysticBlueDragon;
 import com.openrsc.server.content.ClueTrails;
 import com.openrsc.server.content.DropTable;
 import com.openrsc.server.content.Summoning;
+import com.openrsc.server.content.IslandSlayerTask;
 import com.openrsc.server.content.minigame.monsterslayer.MonsterSlayerTaskService;
 import com.openrsc.server.content.minigame.monsterslayer.MonsterSlayerFailureDiagnostics;
 import com.openrsc.server.database.GameDatabaseException;
@@ -940,6 +941,7 @@ public class Npc extends Mob {
 	 */
 	private void creditMonsterSlayerEligibleContributors() {
 		if (getWorld().getMonsterSlayerTaskService() == null) return;
+		boolean islandTask = isSicklyTutorialRat() && IslandSlayerTask.isMine(getWorldLocation());
 		Player winner = null;
 		int winnerDamage = 0;
 		for (UUID id : getSlayerDamageDealerIds()) {
@@ -948,8 +950,10 @@ public class Npc extends Mob {
 				|| !sharesSpatialDomain(player)
 				|| !getLocation().withinRange(player.getLocation(), 16)) continue;
 			int damage = getTotalDamageBy(id);
-			if (damage <= 0 || !getWorld().getMonsterSlayerTaskService()
-				.hasActiveTaskAcceptingNpc(player, getID())) continue;
+			if (damage <= 0) continue;
+			boolean eligible = islandTask ? IslandSlayerTask.needsKills(player)
+				: getWorld().getMonsterSlayerTaskService().hasActiveTaskAcceptingNpc(player, getID());
+			if (!eligible) continue;
 			if (winner == null || damage > winnerDamage
 				|| (damage == winnerDamage && player.getUUID().compareTo(winner.getUUID()) < 0)) {
 				winner = player;
@@ -957,6 +961,10 @@ public class Npc extends Mob {
 			}
 		}
 		if (winner == null) return;
+		if (islandTask) {
+			IslandSlayerTask.creditKill(winner);
+			return;
+		}
 		MonsterSlayerTaskService.CreditResult credit = getWorld()
 			.getMonsterSlayerTaskService().tryCreditEligibleKill(winner, getID());
 		if (!credit.isSuccessful()) {

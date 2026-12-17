@@ -305,6 +305,15 @@ public final class MonsterSlayerState {
 		return DevelopmentResult.accepted(advanced);
 	}
 
+	/** A practice task pays one coin without granting membership or mainland task progress. */
+	public static boolean awardIslandCoin(Cache cache, MonsterSlayerData data) {
+		Snapshot current = read(cache, data);
+		if (current.migrationVersion != MIGRATION_VERSION
+			|| current.balances.get(MonsterSlayerChallenge.FLEDGLING) >= MonsterSlayerBalances.MAX_BALANCE) return false;
+		write(cache, data, current.withBalances(current.balances.credit(MonsterSlayerChallenge.FLEDGLING, 1L)));
+		return true;
+	}
+
 	/** Developer-only exact balance setter; every other state field is retained. */
 	public static DevelopmentResult setBalanceForDevelopment(Snapshot current,
 			MonsterSlayerData data, MonsterSlayerChallenge challenge, long amount) {

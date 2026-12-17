@@ -46,13 +46,20 @@ and the training rat's appearance is approved.
 | Summoning tutor | Uses Life runes to introduce summoning. Can supply runes when appropriate. |
 | Melee tutor | Requests a tin scythe and sends the player into the shared dungeon to try area-of-effect melee. |
 | Ranged tutor | Requests tin shuriken and uses the same dungeon to introduce the ranged weapon and combat. |
-| Mage Tutor | NPC 896, in Water robes at (115, 964, 0). Gives 20 Water and 20 Mind runes once for Water Ball practice. Offers repeatable questions on all eight elements. |
+| Mage Tutor | NPC 896, in Water robes at (115, 964, 0). Asks to see a basic staff before giving 20 Water and 20 Mind runes once for Water Ball practice. Offers repeatable questions on all eight elements. |
 | Fishing Tutor | NPC 897 at (106, 941, 0). Explains equipped rods, fishing spots and catch tiers. |
 | Harvesting Tutor | NPC 898 at (116, 971, 0). Explains equipping shears, material requirements and other harvestables. |
+| Slayer Tutor | NPC 899 at (84, 978, 0), by the mine ladder. Offers a repeatable ten-rat task. |
 | Sickly Half Dead Rat | Training enemy already placed on level `-1` in the saved map. |
 
 The server places the Mage Tutor beside the two combat tutors unless the map
-already supplies one. Ten rat tails buy 100 Air, 80 Water, 100 Earth, 100 Fire
+already supplies one. Equip the Tin hatchet, chop an ordinary tree such as
+the one at (116, 974), and use the knife on the logs to make a Staff at
+level 1 Crafting. A staff made ahead of time counts. The player can carry
+or wear it and keeps it. Once practice runes have been issued, returning
+to the tutor no longer requires the staff.
+
+Ten rat tails buy 100 Air, 80 Water, 100 Earth, 100 Fire
 and 80 Mind runes once. Including practice, the total issued is 100 of each. Casting is optional. This is a separate reward from
 the Enchanting Tutor's Body runes and counts toward the Curator's exit check.
 Insufficient inventory space leaves the supplies or trade available for retry.
@@ -363,6 +370,22 @@ ferns, including (118, 972), accept those shears. A Tin hatchet at (113, 971)
 and a knife at (114, 971) are free pickups. All four tools respawn after
 ten seconds. Coordinates are on level 0. These are runtime additions to
 the shipped island, outside the saved editor project.
+
+### Repeatable Slayer practice
+
+The Slayer Tutor stands two tiles west of the mine ladder at (82, 978, 0)
+unless the editor map already places the tutor. Accept a task before
+hunting. Each Sickly Half Dead Rat in the mine credits one eligible
+contributor under the usual Slayer rules. Progress survives logout and
+stops at ten. Return to the tutor to collect one Fledgling coin in the
+Slayer balance. The player keeps the tails and can take another task.
+
+Questions cover assignments, promotions, satchel upgrades from Slayer
+shop associates, and finding Hobart at the Rising Sun in Falador. Coins
+carry over through Hobart's introduction. Practice grants no guild rank
+or mainland task progress. It stays separate from the one-time trades.
+The Curator warns about an unclaimed coin before departure. Leaving
+clears the island assignment and preserves collected coins.
 
 ### One-time trades
 

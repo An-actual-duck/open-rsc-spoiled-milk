@@ -26,7 +26,16 @@ final class WorkshopLessons {
     static void mageTutor(Player player, Npc npc) {
         if (!SemiTutorialIsland.active(player)) return;
         if (!player.getCache().hasKey(WATER_PRACTICE)) {
-            npcsay(player, npc, "See those rats down in the mine?",
+            if (!player.getCarriedItems().hasCatalogID(ItemId.STAFF.id())) {
+                npcsay(player, npc, "First, let's make you a staff.",
+                    "Grab the tin hatchet and knife just south of the workshop.",
+                    "Equip the hatchet and chop an ordinary tree.",
+                    "Use your knife on the logs and choose Staff.",
+                    "Show me your staff and we'll try some magic.");
+                return;
+            }
+            npcsay(player, npc, "That's a fine staff! Keep it.",
+                "See those rats down in the mine?",
                 "Wait until a few bunch up, then cast Water Ball on the middle one.",
                 "The splash will catch the rats beside it, too.");
             if (!giveWaterRunes(player)) {
@@ -104,7 +113,8 @@ final class WorkshopLessons {
         Inventory inventory = player.getCarriedItems().getInventory();
         synchronized (player.getEconomicStateLock()) {
             synchronized (inventory.getItems()) {
-                if (!SemiTutorialIsland.active(player) || player.getCache().hasKey(WATER_PRACTICE)) return false;
+                if (!SemiTutorialIsland.active(player) || player.getCache().hasKey(WATER_PRACTICE)
+                    || !player.getCarriedItems().hasCatalogID(ItemId.STAFF.id())) return false;
                 Inventory staged = inventory.copyForTransaction();
                 if (!IslandRewards.stageReward(staged, ItemId.WATER_RUNE, PRACTICE_CASTS)
                     || !IslandRewards.stageReward(staged, ItemId.MIND_RUNE, PRACTICE_CASTS)) return false;

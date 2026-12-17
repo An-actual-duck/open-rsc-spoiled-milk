@@ -2,19 +2,26 @@ package com.openrsc.server.combat;
 
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
-import com.openrsc.server.content.SemiTutorialIsland;
+import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.ElementalImpact.Element;
+import com.openrsc.server.content.SemiTutorialIsland;
+import com.openrsc.server.content.production.ProductionSession;
+import com.openrsc.server.event.rsc.PluginTask;
 import com.openrsc.server.model.container.Inventory;
 import com.openrsc.server.model.container.Item;
 import com.openrsc.server.model.entity.npc.Npc;
 import com.openrsc.server.model.entity.player.Player;
-import com.openrsc.server.plugins.custom.myworld.tutorial.IslandLessons;
-import com.openrsc.server.util.rsc.CollisionFlag;
 import com.openrsc.server.model.world.coordinate.WorldCoordinate;
 import com.openrsc.server.model.world.coordinate.WorldLocation;
+import com.openrsc.server.plugins.authentic.skills.fletching.Fletching;
+import com.openrsc.server.plugins.authentic.skills.woodcutting.Woodcutting;
+import com.openrsc.server.plugins.custom.myworld.tutorial.IslandLessons;
+import com.openrsc.server.util.rsc.CollisionFlag;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Run against the installed island. Skip dialogue waits by invoking its actual transactions. */
 public final class MageTutorFixture {
@@ -24,6 +31,39 @@ public final class MageTutorFixture {
 
     private static WorldLocation mine(int x,int y) {
         return WorldLocation.global(new WorldCoordinate(x,y,-1));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void makeStaff(CurrentCombatHarness h, Player player) throws Exception {
+        WorldLocation tree = WorldLocation.global(new WorldCoordinate(116, 974, 0));
+        int id = h.world().getRegionManager().findNativeLayeredScenery(tree).getID();
+        check(h.server().getEntityHandler().getObjectWoodcuttingDef(id).getReqLevel() == 1
+            && h.server().getEntityHandler().getObjectWoodcuttingDef(id).getLogId() == ItemId.LOGS.id(),
+            "ordinary tree near the tools produces basic logs at level one");
+        player.getSkills().setTemporaryLevelAndMaxStat(Skill.WOODCUTTING.id(), 1, 1, false);
+        h.equip(player, ItemId.TIN_AXE.id(), 1);
+        check(Woodcutting.getAxe(player) == ItemId.TIN_AXE.id(), "level one can chop with the tin hatchet");
+        player.getSkills().setTemporaryLevelAndMaxStat(Skill.CRAFTING.id(), 1, 1, false);
+        Inventory bag = player.getCarriedItems().getInventory();
+        Item knife = new Item(ItemId.KNIFE.id()), logs = new Item(ItemId.LOGS.id());
+        check(bag.add(knife, false) && bag.add(logs, false), "supplies");
+        Field field = PluginTask.class.getDeclaredField("tasksMap");
+        field.setAccessible(true);
+        Map<String, PluginTask> tasks = (Map<String, PluginTask>) field.get(null);
+        String key = Thread.currentThread().getName();
+        tasks.put(key, new PluginTask(h.world(), player, "UseInv", new Object[0]) {
+            public int action() { return 0; }
+            public synchronized void pause(int ticks) { }
+        });
+        try {
+            new Fletching().onUseInv(player, 0, knife, logs);
+            ProductionSession menu = player.getAttribute("production_session", null);
+            check(menu != null && menu.getRecipeByItemId(ItemId.STAFF.id()) != null, "staff in menu");
+            check(Fletching.beginProductionFromInterface(player, menu, ItemId.STAFF.id(), 1), "make staff");
+        } finally {
+            tasks.remove(key);
+        }
+        check(bag.countId(ItemId.STAFF.id()) == 1 && bag.countId(ItemId.LOGS.id()) == 0, "staff from log");
     }
 
     public static void main(String[] args) throws Exception {
@@ -38,16 +78,28 @@ public final class MageTutorFixture {
             check(count == 1 && npc != null && !npc.getDef().isAttackable(),"one noncombat mage in workshop");
             int mask = h.world().getRegionManager().getTile(npc.getWorldLocation()).traversalMask;
             check((mask & (CollisionFlag.FULL_BLOCK | CollisionFlag.OBJECT)) == 0, "clear workshop tile");
-            Player p = h.player("magecheck",115,965, player -> {
+            Player crafter = h.player("magecheck",115,965, player -> {
+                player.getClientLimitations().maxItemId = Integer.MAX_VALUE;
+                player.setInitialLayeredLocation(WorldLocation.global(new WorldCoordinate(115,965,0)));
+            });
+            crafter.getCache().store("semi_tutorial_started",true);
+            IslandLessons lesson = new IslandLessons();
+            check(lesson.blockTalkNpc(crafter,npc),"dialogue registered " + crafter.getWorldLocation() + " " + npc.getID() + " "+ SemiTutorialIsland.active(crafter));
+            String pkg = IslandLessons.class.getPackage().getName()+".";
+            Method grant = Class.forName(pkg+"WorkshopLessons").getDeclaredMethod("giveWaterRunes",Player.class);
+            grant.setAccessible(true);
+            Inventory craftedBag = crafter.getCarriedItems().getInventory();
+            check(!(boolean)grant.invoke(null,crafter) && craftedBag.countId(32)==0, "staff required");
+            makeStaff(h, crafter);
+            check((boolean)grant.invoke(null,crafter) && craftedBag.countId(ItemId.STAFF.id())==1,"show and keep staff");
+            check(craftedBag.remove(craftedBag.get(1),false)!=-1 && craftedBag.countId(ItemId.STAFF.id())==0,"put staff away");
+            check(!(boolean)grant.invoke(null,crafter) && craftedBag.countId(35)==20,"lesson persists after staff leaves bag");
+            Player p = h.player("staffwearer",115,965, player -> {
                 player.getClientLimitations().maxItemId = Integer.MAX_VALUE;
                 player.setInitialLayeredLocation(WorldLocation.global(new WorldCoordinate(115,965,0)));
             });
             p.getCache().store("semi_tutorial_started",true);
-            IslandLessons lesson = new IslandLessons();
-            check(lesson.blockTalkNpc(p,npc),"dialogue registered " + p.getWorldLocation() + " " + npc.getID() + " "+ SemiTutorialIsland.active(p));
-            String pkg = IslandLessons.class.getPackage().getName()+".";
-            Method grant = Class.forName(pkg+"WorkshopLessons").getDeclaredMethod("giveWaterRunes",Player.class);
-            grant.setAccessible(true);
+            h.equip(p,ItemId.STAFF.id(),1);
             Inventory bag = p.getCarriedItems().getInventory();
             int bones = ItemId.BONES.id();
             for (int i=0;i<bag.getCapacity()-1;i++) check(bag.add(new Item(bones,1),false),"fill");
