@@ -1,5 +1,6 @@
 package com.openrsc.server.combat;
 
+import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.constants.custom.MyWorldItemId;
@@ -65,6 +66,19 @@ public final class IceCrystalTreeFixture {
 			GameObject restored = p.getViewArea().getGameObject(origin);
 			check(restored.getID() == tree && restored.getDirection() == 2, "tree regrowth");
 			System.out.println("PASS Ice Crystal Tree level, harvest, XP, stump and regrowth");
+
+			Point magic = Point.location(442, 441);
+			h.world().registerGameObject(new GameObject(h.world(), magic, SceneryId.TREE_MAGIC.id(), 6, 0));
+			int magicStump = SceneryId.MAGIC_TREE_STUMP.id();
+			check(h.server().getEntityHandler().getObjectWoodcuttingDef(magicStump) == null, "inert magic stump");
+			chop(h, p, magic);
+			GameObject cut = p.getViewArea().getGameObject(magic);
+			check(cut.getID() == magicStump && cut.getDirection() == 6, "aligned magic stump");
+			check(p.getCarriedItems().getInventory().countId(ItemId.MAGIC_LOGS.id()) > 0, "magic logs");
+			for (int i = 0; i < 45000 / h.server().getConfig().GAME_TICK + 2; i++) h.advanceOneCombatTick();
+			GameObject regrown = p.getViewArea().getGameObject(magic);
+			check(regrown.getID() == SceneryId.TREE_MAGIC.id() && regrown.getDirection() == 6, "magic tree regrowth");
+			System.out.println("PASS Magic Tree harvest, aligned stump and regrowth");
 		}
 	}
 }

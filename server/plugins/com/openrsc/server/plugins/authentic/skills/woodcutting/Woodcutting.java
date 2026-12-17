@@ -318,6 +318,9 @@ public class Woodcutting implements OpLocTrigger, UseLocTrigger {
 	}
 
 	private int getTreeStumpId(GameObject object, ObjectWoodcuttingDef def) {
+		if (object.getID() == SceneryId.TREE_MAGIC.id()) {
+			return SceneryId.MAGIC_TREE_STUMP.id();
+		}
 		if (object.getID() == SceneryId.ICE_CRYSTAL_TREE.id()) {
 			return SceneryId.ICE_CRYSTAL_STUMP.id();
 		}
