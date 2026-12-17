@@ -91,6 +91,8 @@ public final class SemiTutorialIsland {
             world.registerNpc(new Npc(world, NpcId.FISHING_TUTOR.id(), location(106, 941, 0), 1));
         if (world.getNpc(NpcId.HARVESTING_TUTOR.id(), 0, 195, 921, 1007) == null)
             world.registerNpc(new Npc(world, NpcId.HARVESTING_TUTOR.id(), location(116, 971, 0), 1));
+        if (world.getNpc(NpcId.SLAYER_TUTOR.id(), 0, 195, 921, 1007) == null)
+            world.registerNpc(new Npc(world, NpcId.SLAYER_TUTOR.id(), location(84, 978, 0), 1));
         tool(world, ItemId.FISHING_ROD, 108, 925);
         tool(world, ItemId.SHEARS, 116, 972);
         tool(world, ItemId.TIN_AXE, 113, 971);
@@ -160,6 +162,7 @@ public final class SemiTutorialIsland {
 
     public static void leave(Player player) {
         if (hasStarted(player)) player.getCache().store(LEFT, true);
+        IslandSlayerTask.abandon(player);
         updatePrayerPractice(player);
         player.teleport(120, 648, 0, false);
     }

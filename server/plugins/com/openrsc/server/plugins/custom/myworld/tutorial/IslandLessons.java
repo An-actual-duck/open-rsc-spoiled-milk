@@ -4,6 +4,7 @@ import com.openrsc.server.constants.BoundaryId;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.content.Devotion;
+import com.openrsc.server.content.IslandSlayerTask;
 import com.openrsc.server.content.SemiTutorialIsland;
 import com.openrsc.server.content.cleric.ClericSigilProductionCatalog;
 import com.openrsc.server.content.cleric.ClericSigilMaterial;
@@ -32,7 +33,7 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
         return SemiTutorialIsland.isOnIsland(player)
             && ((id >= NpcId.ISLAND_CURATOR.id() && id <= NpcId.ENCHANTING_TUTOR.id())
                 || id == NpcId.MAGE_TUTOR.id() || id == NpcId.FISHING_TUTOR.id()
-                || id == NpcId.HARVESTING_TUTOR.id());
+                || id == NpcId.HARVESTING_TUTOR.id() || id == NpcId.SLAYER_TUTOR.id());
     }
 
     @Override
@@ -76,6 +77,9 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
                 break;
             case HARVESTING_TUTOR:
                 GatheringLessons.HARVESTING.teach(player,npc);
+                break;
+            case SLAYER_TUTOR:
+                SlayerLesson.teach(player, npc);
                 break;
             case MAGE_TUTOR:
                 WorkshopLessons.mageTutor(player, npc);
@@ -123,6 +127,10 @@ public final class IslandLessons implements TalkNpcTrigger, OpBoundTrigger {
         }
         if (reply != 1) return;
 
+        if (IslandSlayerTask.progress(player) == IslandSlayerTask.REQUIRED) {
+            npcsay(player, npc, "The Slayer Tutor still owes you a Fledgling coin.",
+                "If you leave now, you won't be able to collect it.");
+        }
         if (IslandRewards.allClaimed(player)) {
             npcsay(player, npc, "Ready to head to Lumbridge?");
             reply = multi(player, npc, DEPART, STAY);

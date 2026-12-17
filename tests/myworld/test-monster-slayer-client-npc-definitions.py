@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CLIENT_JAR = ROOT / "Client_Base/Open_RSC_Client.jar"
 SERVER_DEFINITIONS = ROOT / "server/conf/server/defs/MonsterSlayerNpcDefs.json"
 CLIENT_HANDLER = ROOT / "Client_Base/src/com/openrsc/client/entityhandling/EntityHandler.java"
-EXPECTED_IDS = tuple(range(846, 861)) + tuple(range(871, 877))
+EXPECTED_IDS = tuple(range(846, 861)) + tuple(range(871, 877)) + (899,)
 RENAMED_WORLD_NPCS = {
     4: "Tough Goblin",
     23: "Young Giant Spider",
@@ -43,7 +43,7 @@ def client_assertion(entry: dict) -> str:
         f"new int[]{{{sprites}}}, {entry['hairColour']}, {entry['topColour']}, "
         f"{entry['bottomColour']}, {entry['skinColour']}, {entry['camera1']}, "
         f"{entry['camera2']}, {entry['walkModel']}, {entry['combatModel']}, "
-        f"{entry['combatSprite']});"
+        f"{entry['combatSprite']}, {entry['hits']});"
     )
 
 
@@ -65,7 +65,7 @@ def fixture(entries: list[dict]) -> str:
 
             public static void main(String[] args) {{
                 EntityHandler.load(true);
-                if (EntityHandler.npcCount() < 877) {{
+                if (EntityHandler.npcCount() < 900) {{
                     throw new AssertionError("Monster Slayer NPC definitions did not extend the client catalog");
                 }}
                 {assertions}
@@ -76,12 +76,12 @@ def fixture(entries: list[dict]) -> str:
 
             private static void assertNpc(int id, String name, String description, String command,
                 int[] sprites, int hairColour, int topColour, int bottomColour, int skinColour,
-                int camera1, int camera2, int walkModel, int combatModel, int combatSprite) {{
+                int camera1, int camera2, int walkModel, int combatModel, int combatSprite, int hits) {{
                 NPCDef npc = EntityHandler.getNpcDef(id);
                 if (npc.id != id || !name.equals(npc.getName())
                     || !description.equals(npc.getDescription()) || !command.equals(npc.getCommand1())
                     || npc.getCommand2() != null || npc.getAtt() != 1 || npc.getStr() != 1
-                    || npc.getHits() != 1 || npc.getDef() != 1 || npc.isAttackable()
+                    || npc.getHits() != hits || npc.getDef() != 1 || npc.isAttackable()
                     || !Arrays.equals(sprites, npc.sprites) || npc.getHairColour() != hairColour
                     || npc.getTopColour() != topColour || npc.getBottomColour() != bottomColour
                     || npc.getSkinColour() != skinColour || npc.getCamera1() != camera1
@@ -113,6 +113,8 @@ def main() -> None:
     document = json.loads(SERVER_DEFINITIONS.read_text(encoding="utf-8"))
     entries = document["npcs"]
     entries += json.loads((SERVER_DEFINITIONS.parent / "MonsterSlayerTowerNpcDefs.json")
+                          .read_text(encoding="utf-8"))["npcs"]
+    entries += json.loads((SERVER_DEFINITIONS.parent / "SlayerTutorNpcDefs.json")
                           .read_text(encoding="utf-8"))["npcs"]
     require(tuple(entry["id"] for entry in entries) == EXPECTED_IDS,
             "Monster Slayer server definition inventory drift")

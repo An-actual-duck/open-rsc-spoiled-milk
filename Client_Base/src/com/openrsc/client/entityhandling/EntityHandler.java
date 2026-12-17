@@ -7280,6 +7280,10 @@ public class EntityHandler {
 			"Harvesting Tutor", "Knows which plants to harvest and how.", "",
 			1, 1, 10, 1, false, new int[]{3, 4, 2, -1, 1041, -1, -1, -1, -1, -1, -1, -1},
 			0x8F3929, 0x497B45, 0x614637, 0xEACBA7, 145, 200, 6, 6, 5, 898));
+		setCustomNpcDefinition(899, new NPCDef(
+			"Slayer Tutor", "Has a small rat problem and a job for you.", "",
+			1, 1, 10, 1, false, new int[]{7, 28, 2, -1, 109, -1, -1, -1, -1, -1, -1, -1},
+			0x573624, 0x973D35, 0x3D3844, 0xB88561, 145, 200, 6, 6, 5, 899));
 	}
 
 	/** Applies a presentation-only My World NPC rename without changing its combat definition. */

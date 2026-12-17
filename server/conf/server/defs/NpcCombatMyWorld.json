@@ -16530,6 +16530,12 @@
       "name": "Harvesting Tutor",
       "policy": "noncombat_compatibility",
       "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 899,
+      "name": "Slayer Tutor",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat Semi-Tutorial Island guide."
     }
   ]
 }
