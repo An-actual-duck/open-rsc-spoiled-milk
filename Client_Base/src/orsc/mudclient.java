@@ -46,7 +46,9 @@ import orsc.graphics.three.Renderer3DRoofVisibility;
 import orsc.graphics.three.Renderer3DSettings;
 import orsc.graphics.three.Renderer3DWorldChunkFrame;
 import orsc.graphics.three.RSModel;
+import orsc.graphics.three.MagicTreeSparkles;
 import orsc.graphics.three.Scene;
+import orsc.graphics.three.SnowMachine;
 import orsc.graphics.three.StaticSceneryModels;
 import orsc.graphics.three.TerrainDrape;
 import orsc.graphics.three.SurfaceSceneryMeshPreparation;
@@ -4173,7 +4175,10 @@ public final class mudclient implements Runnable {
 		this.materializeLoadedTerrainScenery();
 	}
 
+	private final MagicTreeSparkles magicTreeSparkles = new MagicTreeSparkles();
+
 	private void updateSceneryAnimations() {
+		int snowBudget = SnowMachine.FRAME_BUDGET;
 		this.scene.d(25013, 17);
 		this.objectAnimationCount++;
 		if (this.objectAnimationCount > 5) {
@@ -4186,7 +4191,9 @@ public final class mudclient implements Runnable {
 			this.objectAnimationNumberClaw = (this.objectAnimationNumberClaw + 1) % 5;
 		}
 
-		int fishingSpotRippleFrame = (int) (System.currentTimeMillis() / FISHING_SPOT_RIPPLE_FRAME_MILLIS);
+		long now = System.currentTimeMillis();
+		int emitted = 0;
+		int fishingSpotRippleFrame = (int) (now / FISHING_SPOT_RIPPLE_FRAME_MILLIS);
 		for (int index = 0; index < this.getGameObjectInstanceCount(); index++) {
 			int x = this.getGameObjectInstanceX(index);
 			int z = this.getGameObjectInstanceZ(index);
@@ -4203,15 +4210,42 @@ public final class mudclient implements Runnable {
 				continue;
 			}
 			com.openrsc.client.entityhandling.defs.GameObjectDef def = EntityHandler.getObjectDef(objectId);
+			if (def != null && "sm_magictree".equals(def.getObjectModel())) {
+				if (localPlayer != null && Math.abs(x - localPlayer.currentX / tileSize) < OBJECT_ANIMATION_TILE_RADIUS
+					&& Math.abs(z - localPlayer.currentZ / tileSize) < OBJECT_ANIMATION_TILE_RADIUS) {
+					int px = x * tileSize + tileSize / 2, pz = z * tileSize + tileSize / 2;
+					int elevation = world.getPresentationTerrainElevation(px, pz);
+					if (elevation != World.PRESENTATION_ELEVATION_UNAVAILABLE) {
+						emitted = magicTreeSparkles.draw(scene, now, midRegionBaseX + x, midRegionBaseZ + z,
+							px, -elevation, pz, emitted);
+					}
+				}
+				continue;
+			}
 			if (def != null && FISHING_SPOT_MODEL_NAME.equals(def.getObjectModel())) {
 				int phaseOffset = Math.floorMod(x * 7 + z * 13, 24);
 				model.animateFishingSpotClarityOverlay(fishingSpotRippleFrame, phaseOffset);
+				continue;
+			}
+			if (def != null && "sm_snow_machine".equals(def.getObjectModel())
+				&& snowBudget > 0 && localPlayer != null
+				&& Math.abs(x - localPlayer.currentX / tileSize) < OBJECT_ANIMATION_TILE_RADIUS
+				&& Math.abs(z - localPlayer.currentZ / tileSize) < OBJECT_ANIMATION_TILE_RADIUS) {
+				int px = x * tileSize + tileSize / 2, pz = z * tileSize + tileSize / 2;
+				int elevation = world.getPresentationTerrainElevation(px, pz);
+				if (elevation != World.PRESENTATION_ELEVATION_UNAVAILABLE) {
+					int added = SnowMachine.draw(scene, now, midRegionBaseX + x,
+						midRegionBaseZ + z, getGameObjectInstanceDir(index), px, -elevation, pz, snowBudget);
+					snowBudget -= added;
+					spriteCount += added;
+				}
 				continue;
 			}
 			if (def != null && "portal".equals(def.getObjectModel())) {
 				model.addRotation(0, 1, 0);
 			}
 		}
+		this.spriteCount += emitted;
 	}
 
 	public void replaceStaticScenePresentation(

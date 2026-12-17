@@ -3292,7 +3292,7 @@ public final class Scene {
 					if (this.rot1024_zTop < var13 && var13 < this.fogEntityDistance) {
 						var14 = (this.m_ob[var3] << this.rot1024_vp_src) / var13;
 						var15 = (this.m_Eb[var3] << this.rot1024_vp_src) / var13;
-						if (this.m_A >= var26 - var14 / 2 && -this.m_A <= var26 + var14 / 2
+						if (var14 > 0 && var15 > 0 && this.m_A >= var26 - var14 / 2 && -this.m_A <= var26 + var14 / 2
 							&& var12 - var15 <= this.m_wb && var12 >= -this.m_wb) {
 							this.ensurePolygonCapacity(this.m_zb + 1);
 							Polygon var16 = this.polygons[this.m_zb];

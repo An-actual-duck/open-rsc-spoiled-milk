@@ -488,6 +488,7 @@ public class EntityHandler {
 		textures.add(new TextureDef("rocky-snow", "", 4126, true)); // 81
 		textures.add(new TextureDef("snow", "", 4127, true)); // 82
 		textures.add(new TextureDef("powdery-rocky-snow", "", 4128, true)); // 83
+		textures.add(new TextureDef("magic-tree-leaves", "", 4129)); // 84
 
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {
@@ -9565,7 +9566,7 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Willow Tree", "A weeping willow", "Chop", "Examine", 1, 2, 2, 0, "willowtree", i++));
 		objects.add(new GameObjectDef("Maple Tree", "It's got nice shaped leaves", "Chop", "Examine", 1, 2, 2, 0, "mapletree", i++));
 		objects.add(new GameObjectDef("Yew Tree", "A tough looking yew tree", "Chop", "Examine", 1, 2, 2, 0, "yewtree", i++));
-		objects.add(new GameObjectDef(Config.S_IMPROVED_ITEM_OBJECT_NAMES ? "Magic Tree" : "Tree", "A magical tree", "Chop", "Examine", 1, 1, 1, 0, "magictree", i++));
+		objects.add(new GameObjectDef(Config.S_IMPROVED_ITEM_OBJECT_NAMES ? "Magic Tree" : "Tree", "A magical tree", "Chop", "Examine", 1, 1, 1, 0, "sm_magictree", i++));
 		objects.add(new GameObjectDef("gate", "A gate guarded by a fierce barbarian", "open", "Examine", 2, 1, 2, 0, "metalgateclosed", i++));
 		objects.add(new GameObjectDef("sign", "The forester's arms", "WalkTo", "Examine", 0, 1, 1, 0, "shopsign", i++));
 		objects.add(new GameObjectDef("flax", "A flax plant", Config.S_BATCH_PROGRESSION ? "Harvest" : "WalkTo", Config.S_BATCH_PROGRESSION ? "Examine" : "Harvest", 0, 1, 1, 0, "flax", i++));
@@ -10652,6 +10653,8 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Winter Ivy", "A flowering vine that thrives in the cold.", "Harvest", "Examine", 0, 1, 1, 0, "drape_repeat_ivy", ++i));
 		objects.add(new GameObjectDef("Crystalline Rose", "Its petals glisten like shards of ice.", "Harvest", "Examine", 0, 1, 1, 0, "sm_crystalline_rose", ++i));
 		objects.add(new GameObjectDef("Depleted Winter Ivy", "The lowest vines have been cut away.", "WalkTo", "Examine", 0, 1, 1, 0, "drape_repeat_ivy", ++i));
+		objects.add(new GameObjectDef("Magic Tree Stump", "The stump of a magic tree.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_magic_stump", ++i));
+		objects.add(new GameObjectDef("Snow machine", "So that's where all the snow comes from!", "WalkTo", "Examine", 1, 1, 1, 0, "sm_snow_machine", ++i));
 	}
 
 	public static void load(boolean loadMembers) {

@@ -4,7 +4,9 @@ import com.openrsc.client.entityhandling.EntityHandler;
 import com.openrsc.client.model.Sprite;
 
 import orsc.Config;
+import orsc.graphics.three.MagicTreeSparkles;
 import orsc.graphics.three.Renderer3DFrame;
+import orsc.graphics.three.SnowMachine;
 import orsc.mudclient;
 import orsc.util.GenUtil;
 
@@ -39,7 +41,10 @@ public final class MudClientGraphics extends GraphicsController {
 	public final void drawEntity(int index, int x, int y, int width, int height, int overlayMovement, int topPixelSkew,
 								 int scenePickIndex) {
 		try {
-			if (index >= mudclient.spriteWorldGlyphBase && index < mudclient.spriteWorldGlyphBase + mudclient.ALTAR_VISUAL_COUNT) {
+			if (SnowMachine.isSnow(index)) {
+				withRenderer2DLegacySpriteId(index, () -> super.drawSprite(
+					SnowMachine.mask(index), x, y, width, height, 5924, SnowMachine.alpha(index)));
+			} else if (index >= mudclient.spriteWorldGlyphBase && index < mudclient.spriteWorldGlyphBase + mudclient.ALTAR_VISUAL_COUNT) {
 				Sprite glyph = this.mudClientRef.getWorldGlyphSprite(index - mudclient.spriteWorldGlyphBase);
 				if (glyph != null) {
 					withRenderer2DLegacySpriteId(index, () ->
@@ -51,6 +56,9 @@ public final class MudClientGraphics extends GraphicsController {
 					withRenderer2DLegacySpriteId(index, () ->
 						super.drawSprite(orb, x, y, width, height, 5924, ALTAR_ORB_ALPHA));
 				}
+			} else if (MagicTreeSparkles.isGlint(index)) {
+				withRenderer2DLegacySpriteId(index, () -> super.drawSprite(
+					MagicTreeSparkles.maskFor(index), x, y, width, height, 5924, MagicTreeSparkles.alphaFor(index)));
 			} else if (index >= mudclient.spriteCombatEffectBase
 				&& index < mudclient.spriteCombatEffectBase + (mudclient.COMBAT_EFFECT_COUNT * mudclient.COMBAT_EFFECT_FRAME_SLOTS)) {
 				Sprite effect = this.mudClientRef.getCombatEffectSpriteForSceneIndex(index);
