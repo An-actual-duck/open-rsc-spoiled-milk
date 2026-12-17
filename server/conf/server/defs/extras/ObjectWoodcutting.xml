@@ -374,9 +374,9 @@
 			<highDragon>35</highDragon>
 		</ObjectWoodcuttingDef>
 	</entry>
-	<!-- Tier 10: Blood Tree (level 70) -->
+	<!-- Tier 10: Tree yielding Blood Logs (level 70) -->
 	<entry>
-		<int>88</int> <!-- Blood Tree -->
+		<int>88</int> <!-- Tree -->
 		<ObjectWoodcuttingDef>
 			<requiredLevel>70</requiredLevel>
 			<logId>2114</logId>
