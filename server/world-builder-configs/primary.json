@@ -8,7 +8,7 @@
     }
   ],
   "clientDefinitionCatalogRelativePath": "Client_Base/world-builder-fallback/definitions.json",
-  "clientMapRelativePath": "Client_Base/world-builder/packages/0f21e10e117a8384c38619a0252bf2eab16a62ab36fad491eeef6b1c4e081a42/package",
+  "clientMapRelativePath": "Client_Base/world-builder/packages/4047dd10a42433ba1374910b6c4d76c4ae529fabb986896492cc66a7efe15d05/package",
   "clientRuntimeRelativePath": "Client_Base/world-builder-fallback/runtime.json",
   "configurationId": "primary",
   "manifestType": "world-builder-map-configuration",
@@ -16,6 +16,6 @@
   "representation": "layered",
   "schemaVersion": 1,
   "serverDefinitionCatalogRelativePath": "server/world-builder-fallback/definitions.json",
-  "serverMapRelativePath": "server/world-builder/packages/0f21e10e117a8384c38619a0252bf2eab16a62ab36fad491eeef6b1c4e081a42/package",
+  "serverMapRelativePath": "server/world-builder/packages/4047dd10a42433ba1374910b6c4d76c4ae529fabb986896492cc66a7efe15d05/package",
   "serverRuntimeRelativePath": "server/world-builder-fallback/runtime.json"
 }

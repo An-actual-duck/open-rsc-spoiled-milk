@@ -94,7 +94,7 @@ java -Djava.awt.headless=true -cp "$out:$out/private-preview.jar" orsc.graphics.
 ```
 
 The writer pins six reviewed input hashes. The preview applies only to the installed 0.5.0 package with manifest digest
-`4eca54c1b03ce1b8816814d9e3556f8135ffedec178a9828e2dd3c5e4712e15c`.
+`d476cdc56105ef05ae2a030a1029bf982a1a939fd57f50bb19c7c75ffb2dd7a1`.
 Its ground and first four upper sectors match the test inputs byte for byte. The top floor differs only in the roof bytes. Use the same private artifact for browser preparation and standalone testing. Never replace a released JAR or server package.
 
 The shared ground mesh supplies the original ground walls. The additional surfaces use roof visibility and retain their wall, floor or roof material. The browser baker skips redundant stacked walls in this sector on planes 1 and 2. The exterior alone requires no server changes. See below for the two-player test.

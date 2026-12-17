@@ -12,6 +12,7 @@ public final class RSCProtocolDecoderWireTest {
 		assertTrue(RSCProtocolDecoder.usesLegacyCustomLogin(10009), "legacy login format");
 		assertTrue(!RSCProtocolDecoder.usesLegacyCustomLogin(10010), "first versioned login format");
 		assertTrue(!RSCProtocolDecoder.usesLegacyCustomLogin(10069), "v0.3.56 uses versioned login");
+		assertTrue(!RSCProtocolDecoder.usesLegacyCustomLogin(10070), "v0.3.58 uses versioned login");
 		assertCustomLogin(277);
 		assertCustomLogin(278);
 		assertCustomLogin(283);
@@ -107,7 +108,7 @@ public final class RSCProtocolDecoderWireTest {
 		frame[4] = 0;
 		frame[5] = 0;
 		frame[6] = 39;
-		frame[7] = 85; // Custom client version 10069 (v0.3.56).
+		frame[7] = 86; // Custom client version 10070 (v0.3.58).
 
 		int cursor = 8;
 		final byte[] username = "Builder".getBytes(StandardCharsets.US_ASCII);
