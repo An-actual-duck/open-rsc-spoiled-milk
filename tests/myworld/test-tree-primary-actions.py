@@ -40,11 +40,11 @@ def main() -> None:
 	dead_tree = objects[407]
 	require(dead_tree.findtext("name") == "dead Tree", "Vanilla dead tree should remain object id 407")
 	require(dead_tree.findtext("objectModel") == "deadtree2", "Vanilla dead tree id 407 should use deadtree2 model")
-	blood_tree = objects[88]
-	require(blood_tree.findtext("name") == "Tree", "Blood tree should keep the generic Tree display name")
-	require(blood_tree.findtext("description") == "A dark tree that pulses with a faint red glow", "Blood tree should have the red-glow examine text")
-	require(blood_tree.findtext("command1") == "Chop", "Blood tree should use Chop as its primary action")
-	require(blood_tree.findtext("command2") == "Examine", "Blood tree should use Examine as its secondary action")
+	tree_88 = objects[88]
+	require(tree_88.findtext("name") == "Tree", "Tree (88) should keep the generic Tree display name")
+	require(tree_88.findtext("description") == "A dark tree that pulses with a faint red glow", "Tree (88) should have the red-glow examine text")
+	require(tree_88.findtext("command1") == "Chop", "Tree (88) should use Chop as its primary action")
+	require(tree_88.findtext("command2") == "Examine", "Tree (88) should use Examine as its secondary action")
 
 	woodcutting_root = ET.parse(WOODCUTTING_DEFS).getroot()
 	woodcutting_defs = {}
@@ -57,15 +57,15 @@ def main() -> None:
 	require(4480 not in woodcutting_defs, "Ebony logs should not be keyed to the GameObjectDef.xml line number")
 	require(woodcutting_defs[407].findtext("logId") == "2113", "Vanilla dead trees should produce ebony logs")
 	require(woodcutting_defs[407].findtext("requiredLevel") == "54", "Ebony dead trees should require level 54")
-	require(88 in woodcutting_defs, "Blood logs should come from the damaging blood tree object id 88")
-	require(woodcutting_defs[88].findtext("logId") == "2114", "Blood trees should produce blood logs")
-	require(woodcutting_defs[88].findtext("requiredLevel") == "70", "Blood trees should require level 70")
+	require(88 in woodcutting_defs, "Blood Logs should come from Tree (88)")
+	require(woodcutting_defs[88].findtext("logId") == "2114", "Tree (88) should produce blood logs")
+	require(woodcutting_defs[88].findtext("requiredLevel") == "70", "Tree (88) should require level 70")
 
 	woodcutting_plugin = WOODCUTTING_PLUGIN.read_text(encoding="utf-8")
 	require("def.getLogId() == ItemId.EBONY_LOGS.id()" in woodcutting_plugin,
 		"Ebony dead trees should despawn instead of replacing with a stump")
 	require("if (object.getID() == 88)" in woodcutting_plugin and "The tree lashes out at you as you begin to chop it." in woodcutting_plugin,
-		"Blood tree id 88 should remain the damaging woodcutting tree")
+		"Tree (88) should remain the damaging woodcutting tree")
 
 	client = CLIENT_ENTITY_HANDLER.read_text(encoding="utf-8")
 	for snippet in (

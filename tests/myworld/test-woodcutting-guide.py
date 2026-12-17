@@ -39,11 +39,14 @@ def main():
                 pos = obj["position"]
                 placements[pos["x"], pos["y"]] = trees[obj["sceneryId"]]
 
-    names = ["Normal", "Pine", "Oak", "Willow", "Palm", "Maple", "Yew", "Dead", "Magic", "Blood"]
+    objects = ET.parse(defs / "GameObjectDef.xml").getroot().findall("GameObjectDef")
+    names = ["Normal tree", "Pine tree", "Oak tree", "Willow tree", "Palm tree", "Maple tree",
+             "Yew tree", "Dead tree", "Magic tree", objects[88].findtext("name"), objects[1364].findtext("name")]
+    assert "faint red glow" in topics and "faint red glow" in items[2114]["description"]
     assert [row[:2] for row in rows[:len(names)]] == sorted(set(placements.values()), key=lambda row: row[1])
     for name, (item, level, label) in zip(names, rows):
-        assert label.lower() == f"{name} tree - {items[item]['name']}".lower(), label
-        match = re.search(rf'"{name} tree[^"(]*\((\d+),(\d+)\) or \((\d+),(\d+)\)', topics)
+        assert label.lower() == f"{name} - {items[item]['name']}".lower(), label
+        match = re.search(rf'"{re.escape(name)}[^"(]*\((\d+),(\d+)\) or \((\d+),(\d+)\)', topics)
         assert match, name
         x, y, x2, y2 = map(int, match.groups())
         assert (x, y) != (x2, y2)
@@ -55,7 +58,7 @@ def main():
         assert level == items[item]["requiredLevel"], label
         assert label.lower() == items[item]["name"].lower().replace("woodcutting ", ""), label
     assert "replaces the logs" in topics
-    print("PASS Woodcutting guide: 10 trees, 20 locations, 13 hatchets")
+    print("PASS Woodcutting guide: 11 trees, 22 locations, 13 hatchets")
 
 
 if __name__ == "__main__":

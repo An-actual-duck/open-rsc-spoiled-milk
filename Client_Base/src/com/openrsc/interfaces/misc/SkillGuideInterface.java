@@ -1077,7 +1077,8 @@ public final class SkillGuideInterface {
 				skillMenuEntries.add(new SkillMenuItem(635, "46", "Yew tree - Yew logs"));
 				skillMenuEntries.add(new SkillMenuItem(2113, "54", "Dead tree - Ebony logs"));
 				skillMenuEntries.add(new SkillMenuItem(636, "62", "Magic tree - Magic logs"));
-				skillMenuEntries.add(new SkillMenuItem(2114, "70", "Blood tree - Blood logs"));
+				skillMenuEntries.add(new SkillMenuItem(2114, "70", "Tree - Blood logs"));
+				skillMenuEntries.add(new SkillMenuItem(3494, "90", "Ice Crystal Tree - Ice Crystal Logs"));
 			} else if (curTab == 1) {
 				skillMenuEntries.add(new SkillMenuItem(2001, "1", "Tin hatchet"));
 				skillMenuEntries.add(new SkillMenuItem(2012, "8", "Copper hatchet"));

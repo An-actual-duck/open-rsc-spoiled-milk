@@ -219,13 +219,14 @@ final class SkillGuideTopics {
 		page(topics, "Getting started", article("Your first logs",
 			"Equip a Tin hatchet and choose Chop on a normal tree. Leave space in your inventory. Any extra logs fall to the ground.",
 			"As your Woodcutting level rises, you can get several logs per chop from trees you unlocked earlier.",
-			"Blood trees damage you when you start chopping. Check your health before each attempt."));
+			"For Blood Logs, examine a Tree and look for a faint red glow in its description. It damages you when you start chopping."));
 		page(topics, "Tree locations",
 			article("Near Draynor bank", "Normal tree (212,634) or (226,617)", "Pine tree (209,631) or (204,631)"),
 			article("Around Seers' Village", "Oak tree (508,444) or (491,447)", "Willow tree (509,439) or (512,441)",
 				"Maple tree (506,449) or (499,461)", "Yew tree (519,471) or (515,476)", "Magic tree (519,494) or (521,492)"),
 			article("Other locations", "Palm tree in Al Kharid (50,682) or (51,679)", "Dead tree (454,750) or (487,612)",
-				"Blood tree (208,564) or (205,563). Chopping these costs health."));
+				"Tree (208,564) or (205,563) yields Blood Logs. Chopping it costs health.",
+				"Ice Crystal Tree (379,396) or (378,393)"));
 		page(topics, "Using logs", article("Crafting and fires",
 			"Use a knife on logs to shape them. For recipes and level requirements, open the Crafting guide and select Woodcraft.",
 			"To light a fire, drop logs on a clear tile and use a tinderbox on them."));

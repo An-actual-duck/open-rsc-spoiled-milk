@@ -3288,7 +3288,7 @@ public class EntityHandler {
 		addItemDefinition(new ItemDef("Pine Logs", "Logs cut from a pine tree", "", 10, 14, "items:14", false, false, 0, 0xCCAA33, true, false, true, 2111));
 		addItemDefinition(new ItemDef("Palm Logs", "Logs cut from a dense palm tree", "", 60, 14, "items:14", false, false, 0, 0xC78C4A, true, false, true, 2112));
 		addItemDefinition(new ItemDef("Ebony Logs", "Logs cut from a dead tree", "", 400, 14, "items:14", false, false, 0, 0x333333, true, false, true, 2113));
-		addItemDefinition(new ItemDef("Blood Logs", "Logs cut from a blood tree", "", 800, 14, "items:14", false, false, 0, 0xCC2222, true, false, true, 2114));
+		addItemDefinition(new ItemDef("Blood Logs", "Logs cut from a dark tree with a faint red glow.", "", 800, 14, "items:14", false, false, 0, 0xCC2222, true, false, true, 2114));
 		addItemDefinition(new ItemDef("Headless Arrows", "I need to attach arrow heads to these", "", 1, 205, "items:205", true, false, 0, 0, true, false, false, 637));
 		addItemDefinition(new ItemDef("Iron Arrows", "Arrows with iron heads", "", 6, 11, "items:11", true, Config.S_WANT_EQUIPMENT_TAB, Config.S_WANT_EQUIPMENT_TAB ? 1000 : 0, 15654365, true, false, false, 638));
 		addItemDefinition(new ItemDef("Poison Iron Arrows", "Venomous looking arrows", "", 6, 206, "items:206", true, Config.S_WANT_EQUIPMENT_TAB, Config.S_WANT_EQUIPMENT_TAB ? 1000 : 0, 15654365, true, false, false, 639));
