@@ -18,9 +18,55 @@ public class WoodcuttingGuild implements TalkNpcTrigger {
 	private static final String ASK_OWNER = "Don't ask me, ask Mr. McGrubor.";
 	private static final int ENTRY_LEVEL = 55;
 	private static final int ENTRY_FEE = 1000;
+	private static final int PASS_PRICE = 100_000;
+	private static final String GUILD_PASS = "woodcutting_guild_pass";
+
+	private static boolean hasPass(Player player) {
+		return player.getCache().hasKey(GUILD_PASS);
+	}
+
+	private static boolean meetsLevel(Player player) {
+		return player.getSkills().getLevel(Skill.WOODCUTTING.id()) >= ENTRY_LEVEL;
+	}
+
+	private static void offerPass(Player player) {
+		if (!meetsLevel(player)) {
+			npcsay("You'll need level " + ENTRY_LEVEL + " Woodcutting before we can make a deal.");
+			return;
+		}
+		npcsay("For 100,000 coins, I'll take your name off the toll list for good.",
+			"That covers the main gate only.",
+			"My bank chest and private farm cost extra.");
+		if (multi(false, "Pay 100,000 coins for permanent toll-free entry", "Maybe another time") != 0) return;
+
+		// Commit the carried coins and receipt together, even if the menu was left open.
+		synchronized (player.getEconomicStateLock()) {
+			if (hasPass(player)) return;
+			if (meetsLevel(player) && player.getCarriedItems().remove(new Item(ItemId.COINS.id(), PASS_PRICE)) != -1) {
+				player.getCache().store(GUILD_PASS, true);
+			}
+		}
+		if (hasPass(player)) {
+			npcsay("It's settled. I'll tell the foresters to let you in for free.");
+		} else if (!meetsLevel(player)) {
+			npcsay("Come back at level " + ENTRY_LEVEL + " Woodcutting.");
+		} else {
+			npcsay("You'll need to bring me the full 100,000 coins.");
+		}
+	}
+
+	private static void enterWithPass(Player player) {
+		if (!meetsLevel(player)) {
+			mes("You need level " + ENTRY_LEVEL + " Woodcutting to enter.");
+			return;
+		}
+		walkThroughDoorway(player, 560, 472);
+	}
 
 	public static void frontGate(Player player) {
-		if (ifnearvisnpc(NpcId.FORESTER_WOODCUTTING_GUILD.id())) {
+		if (hasPass(player)) {
+			enterWithPass(player);
+		} else if (ifnearvisnpc(NpcId.FORESTER_WOODCUTTING_GUILD.id())) {
 			foresterDialogue(player);
 		} else {
 			mes("The gate is locked");
@@ -42,7 +88,7 @@ public class WoodcuttingGuild implements TalkNpcTrigger {
 		} else if (option == 2) {
 			npcsay(ASK_OWNER);
 		} else if (option == 1) {
-			if (player.getSkills().getLevel(Skill.WOODCUTTING.id()) < ENTRY_LEVEL) {
+			if (!meetsLevel(player)) {
 				npcsay("Keep your gold. Come back at level " + ENTRY_LEVEL + " Woodcutting.");
 				return;
 			}
@@ -126,25 +172,31 @@ public class WoodcuttingGuild implements TalkNpcTrigger {
 	@Override
 	public void onTalkNpc(Player player, Npc npc) {
 		if (npc.getID() == NpcId.FORESTER_WOODCUTTING_GUILD.id()) {
-			int option = multi("Can I go in?",
-				"What is this place?", ASK_ABOUT_FEE);
+			boolean paid = hasPass(player);
+			int option = paid ? multi("Can I go in?", "What is this place?")
+				: multi("Can I go in?", "What is this place?", ASK_ABOUT_FEE);
 			if (option == 0) {
-				foresterDialogue(player);
+				if (paid) enterWithPass(player);
+				else foresterDialogue(player);
 			} else if (option == 1) {
 				npcsay("This is McGrubor's wood",
-					"For a small fee you can go in and cut the trees");
+					paid ? "Mr. McGrubor says you've already paid your way."
+						: "For a small fee you can go in and cut the trees");
 			} else if (option == 2) {
 				npcsay(ASK_OWNER);
 			}
 		} else if (npc.getID() == NpcId.MCGRUBOR.id()) {
-			int option = multi("Can I use your bank chest?",
-				"Your guard dogs keep attacking me");
+			String chest = "Can I use your bank chest?";
+			String dogs = "Your guard dogs keep attacking me";
+			int option = hasPass(player) ? multi(chest, dogs) : multi(chest, dogs, ASK_ABOUT_FEE);
 			if (option == 0) {
 				mcGruborDialogue(player);
 			} else if (option == 1) {
 				npcsay("They're just doing what I trained them to do",
 					"A dog isn't gonna know if you paid to be in here or not",
 					"If you don't like it you can leave");
+			} else if (option == 2) {
+				offerPass(player);
 			}
 		}
 	}
