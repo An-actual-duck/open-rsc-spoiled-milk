@@ -14914,4 +14914,10 @@
     <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>drape_repeat_ivy</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Magic Tree Stump</name><description>The stump of a magic tree.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_magic_stump</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

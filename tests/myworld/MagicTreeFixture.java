@@ -93,6 +93,16 @@ public final class MagicTreeFixture {
         check(starPixels > 100, "No bright pixels");
         view.frame(0, 6500L, false);
         check(view.scene.getRenderer3DFrame().getWorldSpriteSnapshotCount() == 0, "Stale glint");
-        System.out.println("PASS magic tree native geometry, eight angles, non-pickable sprite layers, cleanup");
+        String stump = EntityHandler.getObjectDef(1374).getObjectModel();
+        check("sm_magic_stump".equals(stump) && "treestump".equals(EntityHandler.getObjectDef(4).getObjectModel()),
+            "Magic and ordinary stumps must remain distinct");
+        MagicTreeFixture cut = new MagicTreeFixture(stump);
+        for (int angle = 0; angle < 1024; angle += 128) {
+            cut.frame(angle, 0, false);
+            int visible = 0;
+            for (int pixel : cut.graphics.pixelData) if (pixel != 0x293933) visible++;
+            check(visible > 1000, "Missing stump geometry");
+        }
+        System.out.println("PASS magic tree and stump, eight angles, non-pickable sprite layers, cleanup");
     }
 }

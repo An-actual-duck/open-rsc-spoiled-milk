@@ -23,7 +23,7 @@ PALETTE = {
 }
 
 
-def build_model(source):
+def build_model(source, stump):
     if hashlib.sha256(source).hexdigest() != '6f07ce9a0a8c044c585fc29c12715ec5d9d5adfdf958ef66beccaab96a3b98fa':
         raise ValueError('Unexpected ordinary tree geometry')
     nv, nf = struct.unpack_from('>HH', source)
@@ -41,13 +41,16 @@ def build_model(source):
         pos += size
         if i < 8:  # Replace the straight, tapering cone above the roots.
             sides.append(face[:2])
-        else:
+        elif not stump or back[i] != 8:
             faces.append((face, front[i], LEAVES if back[i] == 8 else bark, smooth[i]))
 
     # Cross sections of the trunk in native units. Keep the root sockets
     # intact. Return to centre where the trunk disappears into the crown.
     previous = {a: a for a, _ in sides}
-    for height, dx, dz, radius in [(65, -5, 3, 21), (108, 9, 7, 18), (144, 13, 1, 16), (194, 0, -4, 12)]:
+    sections = [(65, -5, 3, 21), (108, 9, 7, 18), (144, 13, 1, 16), (194, 0, -4, 12)]
+    if stump:
+        sections = sections[:1]
+    for height, dx, dz, radius in sections:
         ring = {}
         for a, _ in sides:
             x, _, z = coords[a]
@@ -56,8 +59,26 @@ def build_model(source):
         for a, b in sides:
             faces.append(((previous[a], previous[b], ring[b], ring[a]), 32767, bark, 1))
         previous = ring
-    for a, b in sides:
-        faces.append(((previous[a], previous[b], 2), 32767, bark, 1))
+    if stump:
+        # Cap the same first section with bark, sapwood and a fine growth ring.
+        for radius, colour in [(18, bark), (12, -1-0x7710), (10, -1-0x59e9)]:
+            ring = {}
+            for a, _ in sides:
+                x, _, z = coords[a]
+                ring[a] = len(coords)
+                coords.append((dx + round(x*radius/25), -height, dz + round(z*radius/25)))
+            for a, b in sides:
+                faces.append(((previous[a], previous[b], ring[b], ring[a]), 32767, colour, 0))
+            previous = ring
+        faces.append((tuple(previous[a] for a in (0, 1, 3, 4, 5, 6, 8, 7)), 32767, -1-0x6a8c, 0))
+        # Drop the unused crown vertices so they cannot inflate the stump bounds.
+        used = sorted({v for poly, *_ in faces for v in poly})
+        remap = {v: i for i, v in enumerate(used)}
+        coords = [coords[v] for v in used]
+        faces = [(tuple(remap[v] for v in poly), *data) for poly, *data in faces]
+    else:
+        for a, b in sides:
+            faces.append(((previous[a], previous[b], 2), 32767, bark, 1))
 
     if len(coords) >= 256:
         raise ValueError('Expected byte-indexed OB3')
@@ -69,16 +90,16 @@ def build_model(source):
             + bytes(shades) + b''.join(map(bytes, polygons)))
 
 
-def append_tree(data):
+def append_model(data, model_name, stump):
     entries = models['archive_entries'](data)
     def index(name):
         key = models['name_hash'](name + '.ob3')
         i, = [i for i, (h, _) in enumerate(entries) if int.from_bytes(h[:4], 'big') == key]
         return i
-    tree = build_model(entries[index('tree')][1])
-    name = 'sm_magictree.ob3'
+    tree = build_model(entries[index('tree')][1], stump)
+    name = model_name + '.ob3'
     if any(int.from_bytes(h[:4], 'big') == models['name_hash'](name) for h, _ in entries):
-        if entries[index('sm_magictree')][1] != tree:
+        if entries[index(model_name)][1] != tree:
             raise ValueError('Refusing to overwrite a different magic tree')
         return data
     result = models['append_model'](data, name, tree)
@@ -101,7 +122,9 @@ def main():
     palette = sorted(set(pixels))
     custom = {str(LEAVES): textures['custom_record'](str(LEAVES), pixels, palette, 128)}
     classic = {'4129': textures['classic_record'](pixels, 128)}
-    new = [append_tree(old[0]), textures['merge_osar'](old[1], custom), textures['merge_classic'](old[2], classic)]
+    archive = append_model(old[0], 'sm_magictree', False)
+    archive = append_model(archive, 'sm_magic_stump', True)
+    new = [archive, textures['merge_osar'](old[1], custom), textures['merge_classic'](old[2], classic)]
     textures['verify_osar'](old[1], new[1], {('textures', k): v for k, v in custom.items()})
     textures['verify_classic'](old[2], new[2], classic)
     for path, before, after in zip(paths, old, new):
