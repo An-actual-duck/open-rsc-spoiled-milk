@@ -13,7 +13,7 @@ public final class LowerSceneryFixture {
     }
 
     public static void main(String[] args) throws Exception {
-        String hash = "4eca54c1b03ce1b8816814d9e3556f8135ffedec178a9828e2dd3c5e4712e15c";
+        String hash = "d476cdc56105ef05ae2a030a1029bf982a1a939fd57f50bb19c7c75ffb2dd7a1";
         UpperFloors atlas = UpperFloors.INSTANCE;
         if (!atlas.supports(new WorldCoordinate(685,508,2),hash)
                 || atlas.supports(new WorldCoordinate(685,508,2),"unrelated")

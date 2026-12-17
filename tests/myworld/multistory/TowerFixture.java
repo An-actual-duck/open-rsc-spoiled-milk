@@ -45,7 +45,7 @@ public final class TowerFixture {
         }
         orsc.Config.F_CACHE_DIR = Paths.get("Client_Base", "Cache").toAbsolutePath().toString();
         World world = new World(null, null, false);
-        String manifest = "4eca54c1b03ce1b8816814d9e3556f8135ffedec178a9828e2dd3c5e4712e15c";
+        String manifest = "d476cdc56105ef05ae2a030a1029bf982a1a939fd57f50bb19c7c75ffb2dd7a1";
         BuildingSkin skin = new BuildingSkin(manifest, 0, 9, 5);
         int[] groundView = BuildingSkin.visibleThrough(floors, 0);
         check(groundView[22*48 + 40] == 0, "solid interior floor exposed");
@@ -274,7 +274,7 @@ public final class TowerFixture {
 
     private static Sector neighbor(int x, int z, String hash) throws Exception {
         Path path = Paths.get("Client_Base", "world-builder", "packages",
-            "0f21e10e117a8384c38619a0252bf2eab16a62ab36fad491eeef6b1c4e081a42",
+            "4047dd10a42433ba1374910b6c4d76c4ae529fabb986896492cc66a7efe15d05",
             "package/terrain/global/lp0", "xp"+x+"-yp"+z+".raw");
         byte[] bytes = Files.readAllBytes(path);
         StringBuilder digest = new StringBuilder();
@@ -311,13 +311,13 @@ public final class TowerFixture {
 
     private static int[] approachWords() throws Exception {
         Path path = Paths.get("server/world-builder/packages",
-            "0f21e10e117a8384c38619a0252bf2eab16a62ab36fad491eeef6b1c4e081a42",
+            "4047dd10a42433ba1374910b6c4d76c4ae529fabb986896492cc66a7efe15d05",
             "package/placements/global/lp0.json");
         byte[] bytes = Files.readAllBytes(path);
         StringBuilder digest = new StringBuilder();
         for (byte b : MessageDigest.getInstance("SHA-256").digest(bytes))
             digest.append(String.format("%02x", b & 255));
-        check("cf62985a54e1ee5c0006bba863dbbeb52d457f0b9164bd19ab4467d3000981b9".equals(digest.toString()),
+        check("26d66981aaad300c5e2f64692b759c347c694eb6ac37a1a1317acb8b137ca8e7".equals(digest.toString()),
             "unreviewed entrance scenery");
         org.json.JSONArray entries = new org.json.JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8))
             .getJSONArray("scenery");
