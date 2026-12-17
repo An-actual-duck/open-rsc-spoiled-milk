@@ -14,6 +14,11 @@ import static com.openrsc.server.plugins.Functions.walkThroughDoorway;
 import static com.openrsc.server.plugins.RuneScript.*;
 
 public class WoodcuttingGuild implements TalkNpcTrigger {
+	private static final String ASK_ABOUT_FEE = "Is there any way I can stop having to pay this stupid fee?";
+	private static final String ASK_OWNER = "Don't ask me, ask Mr. McGrubor.";
+	private static final int ENTRY_LEVEL = 55;
+	private static final int ENTRY_FEE = 1000;
+
 	public static void frontGate(Player player) {
 		if (ifnearvisnpc(NpcId.FORESTER_WOODCUTTING_GUILD.id())) {
 			foresterDialogue(player);
@@ -25,35 +30,30 @@ public class WoodcuttingGuild implements TalkNpcTrigger {
 	}
 
 	private static void foresterDialogue(Player player) {
-		npcsay("You need to pay a toll of 1000 gold before you can go in there");
+		npcsay("You need level " + ENTRY_LEVEL + " Woodcutting to enter",
+			"The toll is " + ENTRY_FEE + " gold");
 		int option = multi("Who does the money go to?",
 			"Alright here you go",
+			ASK_ABOUT_FEE,
 			"No way");
 		if (option == 0) {
 			npcsay("This land is owned by Mr. McGrubor",
 				"The money goes to him for its upkeep");
+		} else if (option == 2) {
+			npcsay(ASK_OWNER);
 		} else if (option == 1) {
-			if (ifheld(ItemId.COINS.id(), 1000)) {
-				mes("You hand the gold to the forester");
-				Item itemToRemove = new Item(ItemId.COINS.id(), 1000);
-				if (player.getCarriedItems().remove(itemToRemove) == -1) return;
-				delay(3);
-				if (player.getSkills().getLevel(Skill.WOODCUTTING.id()) >= 55) {
-					mes("The gate swings open and you walk through");
-					walkThroughDoorway(player, 560, 472);
-				} else {
-					mes("The forester puts out his hand to stop you");
-					delay(3);
-					npcsay("Hold on a minute",
-						"You aren't skilled enough to go in there");
-					say("Well what about my gold?");
-					npcsay("Consider it a donation");
-					mes("You need to have a woodcutting level of 55 to enter");
-				}
-			} else {
+			if (player.getSkills().getLevel(Skill.WOODCUTTING.id()) < ENTRY_LEVEL) {
+				npcsay("Keep your gold. Come back at level " + ENTRY_LEVEL + " Woodcutting.");
+				return;
+			}
+			if (!ifheld(ItemId.COINS.id(), ENTRY_FEE)) {
 				say("Oh dear I don't seem to have enough money");
 				npcsay("Well then you aren't going in");
+				return;
 			}
+			if (player.getCarriedItems().remove(new Item(ItemId.COINS.id(), ENTRY_FEE)) == -1) return;
+			mes("You hand the gold to the forester", "The gate swings open and you walk through");
+			walkThroughDoorway(player, 560, 472);
 		}
 	}
 
@@ -127,12 +127,14 @@ public class WoodcuttingGuild implements TalkNpcTrigger {
 	public void onTalkNpc(Player player, Npc npc) {
 		if (npc.getID() == NpcId.FORESTER_WOODCUTTING_GUILD.id()) {
 			int option = multi("Can I go in?",
-				"What is this place?");
+				"What is this place?", ASK_ABOUT_FEE);
 			if (option == 0) {
 				foresterDialogue(player);
 			} else if (option == 1) {
 				npcsay("This is McGrubor's wood",
 					"For a small fee you can go in and cut the trees");
+			} else if (option == 2) {
+				npcsay(ASK_OWNER);
 			}
 		} else if (npc.getID() == NpcId.MCGRUBOR.id()) {
 			int option = multi("Can I use your bank chest?",
