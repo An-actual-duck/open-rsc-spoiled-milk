@@ -874,10 +874,6 @@ public class TreeGnomeVillage implements QuestInterface, TalkNpcTrigger,
 	@Override
 	public void onOpBound(Player player, GameObject obj, Integer click) {
 		if (!blockOpBound(player, obj, click)) return;
-		if (obj.getY() == 445 && player.getConfig().WANT_WOODCUTTING_GUILD) {
-			player.message("The fence has been repaired. Use the main gate to the south.");
-			return;
-		}
 		player.message("You push your way through the fence");
 		doDoor(obj, player, 16);
 	}
