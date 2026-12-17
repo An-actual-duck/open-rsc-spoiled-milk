@@ -4234,7 +4234,7 @@ public final class mudclient implements Runnable {
 				int px = x * tileSize + tileSize / 2, pz = z * tileSize + tileSize / 2;
 				int elevation = world.getPresentationTerrainElevation(px, pz);
 				if (elevation != World.PRESENTATION_ELEVATION_UNAVAILABLE) {
-					int added = SnowMachine.draw(scene, System.currentTimeMillis(), midRegionBaseX + x,
+					int added = SnowMachine.draw(scene, now, midRegionBaseX + x,
 						midRegionBaseZ + z, getGameObjectInstanceDir(index), px, -elevation, pz, snowBudget);
 					snowBudget -= added;
 					spriteCount += added;

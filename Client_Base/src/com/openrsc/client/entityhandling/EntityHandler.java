@@ -10650,6 +10650,7 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Crystalline Rose", "Its petals glisten like shards of ice.", "Harvest", "Examine", 0, 1, 1, 0, "sm_crystalline_rose", ++i));
 		objects.add(new GameObjectDef("Depleted Winter Ivy", "The lowest vines have been cut away.", "WalkTo", "Examine", 0, 1, 1, 0, "drape_repeat_ivy", ++i));
 		objects.add(new GameObjectDef("Magic Tree Stump", "The stump of a magic tree.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_magic_stump", ++i));
+		objects.add(new GameObjectDef("Snow machine", "So that's where all the snow comes from!", "WalkTo", "Examine", 1, 1, 1, 0, "sm_snow_machine", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
