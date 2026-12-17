@@ -11,6 +11,7 @@ import com.openrsc.server.model.entity.player.Player;
 import com.openrsc.server.plugins.authentic.defaults.Default;
 import com.openrsc.server.plugins.authentic.quests.members.TreeGnomeVillage;
 import com.openrsc.server.plugins.custom.misc.WoodcuttingGuild;
+import com.openrsc.server.plugins.triggers.OpBoundTrigger;
 import com.openrsc.server.plugins.triggers.OpLocTrigger;
 import com.openrsc.server.plugins.triggers.TalkNpcTrigger;
 
@@ -68,13 +69,20 @@ public final class WoodcuttingGuildFixture {
             visit(h,55,1000,true,2,false);
             visit(h,55,1234,false,1,true);
             Player p = h.player("fence test",539,445);
-            // Exercise old saves too, even after the map replaces the panel with ordinary fencing.
-            GameObject panel = new GameObject(h.world(),Point.location(540,445),101,1,1);
-            panel.setInitialLocation(Point.location(540,445));
-            TreeGnomeVillage plugin = new TreeGnomeVillage();
-            check(plugin.blockOpBound(p,panel,0),"old map fence handled");
-            plugin.onOpBound(p,panel,0);
-            check(p.getX()==539 && !p.isBusy(),"no loose fence bypass");
+            h.recordOutgoingPackets(p);
+            h.installPlugin(OpBoundTrigger.class, new TreeGnomeVillage());
+            p.getSkills().setLevel(Skill.WOODCUTTING.id(), 1);
+            Point opening = Point.location(540,445);
+            for (int landing : new int[]{540,539}) {
+                GameObject panel = p.getViewArea().getWallObjectWithDir(opening,1);
+                check(panel != null && panel.getID()==101,"loose panel present and closed");
+                h.server().getPluginHandler().handlePlugin(OpBoundTrigger.class,p,new Object[]{p,panel,0});
+                for (int tick=0; tick<20; tick++) {
+                    p.setHasMoved(false);
+                    h.advanceOneCombatTick();
+                }
+                check(p.getX()==landing && p.getY()==445 && !p.isBusy(),"free fence crossing to "+landing);
+            }
             System.out.println("PASS Woodcutting Guild admission, toll, fee question and fence");
         }
     }
