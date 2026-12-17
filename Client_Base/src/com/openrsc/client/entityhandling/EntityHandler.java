@@ -7284,6 +7284,10 @@ public class EntityHandler {
 			"Slayer Tutor", "Has a small rat problem and a job for you.", "",
 			1, 1, 10, 1, false, new int[]{7, 28, 2, -1, 109, -1, -1, -1, -1, -1, -1, -1},
 			0x573624, 0x973D35, 0x3D3844, 0xB88561, 145, 200, 6, 6, 5, 899));
+		setCustomNpcDefinition(900, new NPCDef(
+			"Woodcutter Elitist", "Tends Mr. McGrubor's private Ice Crystal Tree farm.", "",
+			1, 1, 10, 1, false, new int[]{6, 1, 2, -1, 109, -1, 45, -1, -1, -1, -1, -1},
+			0xD2D8DB, 0x25594D, 0x423229, 0xD89B62, 145, 200, 6, 6, 5, 900));
 	}
 
 	/** Applies a presentation-only My World NPC rename without changing its combat definition. */

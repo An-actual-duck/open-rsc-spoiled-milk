@@ -16536,6 +16536,12 @@
       "name": "Slayer Tutor",
       "policy": "noncombat_compatibility",
       "reason": "Non-combat Semi-Tutorial Island guide."
+    },
+    {
+      "id": 900,
+      "name": "Woodcutter Elitist",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat groundskeeper at McGrubor's private farm."
     }
   ]
 }
