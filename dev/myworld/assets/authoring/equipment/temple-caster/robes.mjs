@@ -19,7 +19,7 @@ const palette={
 [28,45,66,92,121,152,181,209,234,253].forEach((v,i)=>palette[i]=[v,v,v]);
 for(const rgb of Object.values(palette))if(rgb.length===3)rgb.push(255);
 // Classic's second mask tints the raised hands to the character's skin.
-[161,186,210,234,133].forEach((v,i)=>palette['ABCDE'[i]]=[255,v,v,255]);
+[159,196].forEach((v,i)=>palette['AB'[i]]=[255,v,v,255]);
 const names=['cap','robe','hakama','sleeves','shoes'];
 const ramp=(ink,x,l,r)=>ink[Math.floor(ink.length*(x-l)/(r-l+1))];
 function frame(slot){
@@ -267,7 +267,17 @@ function frame(slot){
         F([[7,79],[11,71],[14,62],[19,53]],'8');
         F([[6,83],[11,74],[15,62],[20,52]],'3');
         F([[7,83],[13,74],[17,63],[20,56]],'6');
-        wrist(X(18),y-3,['..01....','.1nk....','.nvgk...','njwBAA..','ngvDCBA.','nfgDDCCA','.nfCDCCB','..nEBBA.','...knn..'],flip?-1:1);
+        wrist(X(16),y-3,[
+          '...1nk.....',
+          '..nvg.BBB..',
+          '.njwBBBBBB.',
+          'ngvwBBBBBBA',
+          'nfvgBBBBBBA',
+          'nfgjBBBABBA',
+          '.nfgBBAAAAA',
+          '..nk.AAAAA.',
+          '......AAA..'
+        ],flip?-1:1);
       }
     }
   }
@@ -282,7 +292,16 @@ function frame(slot){
         [63,45,55],[72,47,55],[80,50,54],[82,51,53]],-1,true);
       fold([[51,49],[49,53],[50,65],[53,77]],'2');
       fold([[45,56],[47,60],[52,66]],'6');
-      wrist(40,47,['...0kk..','..0ngvn.','.kBCvgf.','kBCDCgf.','ABCDDfn.','ABBCnn..','.kEn....']);
+      wrist(41,46,[
+        '....BB.kn..',
+        '..BBBBBvgn.',
+        '.BBBBBBvwgn',
+        '.ABBBBBBvjn',
+        '.ABBBBBBvgn',
+        '.AABBBBfgfn',
+        '..AAAABnfn.',
+        '...AAA.n...'
+      ]);
       setSwing([1,-1,-1,1],[2,1,-3,-2]);
       drape([[26,20,23],[31,16,24],[38,13,25],[44,11,27],[49,9,31],
         [54,8,29],[64,7,26],[74,8,22],[82,10,16],[85,11,13]],1);
@@ -294,7 +313,16 @@ function frame(slot){
       fold([[10,66],[17,57],[26,52]],'7');
       fold([[12,81],[18,73],[23,61],[27,53]],'4');
       fold([[12,83],[19,74],[24,62],[28,54]],'8');
-      wrist(26,47,['..0n....','.ngjv...','.gjwBAA.','njwDCBAA','nfgDDCBA','nfgCDCB.','..nEBA..','...nk...']);
+      wrist(23,47,[
+        '...nk.BBB..',
+        '..ngvBBBBB.',
+        '.ngwBBBBBBB',
+        '.gjwBBBBBBA',
+        '.ngvBBBBABA',
+        '.nggBBBAAAA',
+        '..nf.AAAAA.',
+        '...nn.AAA..'
+      ]);
     }else{
       setSwing([0,0,1,-1],[-1,0,2,1]);
       drape([[28,21,22],[35,16,20],[45,14,20],[55,12,19],[66,11,16],[77,12,15],[81,13,14]],1,true);
@@ -323,7 +351,16 @@ function frame(slot){
     fold([[25,78],[26,68],[30,60],[38,53]],'7');
     fold([[36,82],[34,71],[35,61],[40,52]],'4');
     fold([[38,83],[40,67],[41,54]],'7');
-    wrist(38,45,['.0nk....','.ngjv...','nfvwDBAA','ngvwDCBA','ngvjDCCA','nfggEDB.','.nknn...']);
+    wrist(37,46,[
+      '..0nk.BBBB..',
+      '..ngvBBBBBA.',
+      '.ngwBBBBBBBA',
+      '.ngwBBBBBBBA',
+      '.ngvBBBBABBA',
+      '.nfgBBAAAAAA',
+      '..nk.AAAAAA.',
+      '......AAA...'
+    ]);
   }
   function sleeves(){
     if(attack){combat();return}
@@ -331,11 +368,31 @@ function frame(slot){
     else if(d===2)profile();
     else diagonal(d===3);
   }
+  // Guard, windup and strike use the same 8 x 8 Classic knuckle envelope.
+  // Rotate the thumb and wrist inside it without scaling the fist.
+  function fist(x,y,rows){
+    const pixels=rows.flatMap((line,j)=>[...line].flatMap((c,i)=>c==='A'||c==='B'?[[i,j]]:[]));
+    assert.equal(pixels.length,52,'Attack hand volume');
+    for(const axis of [0,1]){
+      const values=pixels.map(p=>p[axis]);
+      assert.equal(Math.max(...values)-Math.min(...values)+1,8,'Attack hand extent');
+    }
+    stamp(arms,x,y,rows);
+  }
   function combat(){
     // The hand moves first. The deep hem catches up as the arm extends.
     if(phase===0){
       drape([[32,18,20],[42,16,25],[49,17,27],[61,17,28],[76,21,26],[79,23,25]],-1,true);
-      stamp(arms,23,45,['.0nk...','njvBAA.','gjwDDCA','fgvDCCA','.ngEBB.','..nn...']);
+      stamp(arms,22,44,[
+        '..nk.BBBB..',
+        '.ngvBBBBBA.',
+        '.gjwBBBBBBA',
+        '.gjwBBBBBBA',
+        '.fgvBBBABBA',
+        '.nfgBAAAAAA',
+        '..nf.AAAAA.',
+        '......AAA..'
+      ]);
       drape([[26,12,17],[30,8,19],[37,6,21],[48,4,22],[62,4,21],
         [73,8,22],[79,13,21],[81,18,20]],1);
       badge(12,30);
@@ -344,7 +401,17 @@ function frame(slot){
       fold([[7,66],[10,54],[16,44]],'5');
       fold([[19,43],[15,58],[15,68],[18,78]],'4');
       fold([[20,45],[18,58],[19,73]],'7');
-      stamp(arms,14,32,['......BB.','.....BDCA','....BDCCA','...kCDCB.','..ngvCB..','.ngjwn...','.fgwn....','..gn.....']);
+      fist(14,32,[
+        '......BBBB.',
+        '.....BBBBBA',
+        '...BBBBBBBB',
+        '...BBBBBBBA',
+        '..nBBBBBAAA',
+        '.ngBBBBAAAA',
+        '.gjwBBAAAA.',
+        '.fgnvBAAA..',
+        '..nn.......'
+      ]);
     }else if(phase===1){
       drape([[26,16,21],[29,13,22],[37,11,23],[39,9,32],[46,7,34],
         [61,7,32],[73,11,29],[81,18,26],[84,22,24]],1);
@@ -355,7 +422,17 @@ function frame(slot){
       fold([[11,68],[16,56],[24,47],[30,43]],'6');
       fold([[24,81],[23,70],[25,55],[30,44]],'4');
       fold([[26,77],[28,60],[32,47]],'7');
-      stamp(arms,28,34,['.......BB...','.....BDDCBA.','....kDDDDCCA','...ngjDCDDCB','..ngjwDDDCE.','.ngjwvCCBE..','.fgwvgngn...','..fgn.......']);
+      fist(28,34,[
+        '.....BBBB...',
+        '....BBBBBBA.',
+        '....BBBBBBBB',
+        '...nBBBBBBBB',
+        '..ngBBBBBBBA',
+        '.ngwBBBAABAA',
+        '.fgwvvAAAAAA',
+        '..fnvvvAAA..',
+        '...n........'
+      ]);
     }else{
       drape([[26,20,25],[30,17,27],[36,15,29],[39,14,34],[40,13,40],[46,12,41],
         [60,12,38],[71,15,33],[78,21,30],[82,25,28]],1);
@@ -366,7 +443,16 @@ function frame(slot){
       fold([[15,69],[21,55],[30,49],[38,45]],'7');
       fold([[26,80],[27,68],[31,56],[39,46]],'4');
       fold([[29,77],[34,60],[40,47]],'6');
-      stamp(arms,37,39,['.nng..BBB...','.ngwBDDDCBA.','ngvwDDDDDCCA','ngvwDDCCCDCA','ngjwDCDDDCB.','nfjvBCCBBB..','nngn........']);
+      fist(37,39,[
+        '.nng..BBBB..',
+        '.ngwBBBBBBA.',
+        'ngvwwBBBBBBB',
+        'ngvwBBBBBBBB',
+        'ngvwBABBBBBA',
+        'nfjvvAABBBBA',
+        'nngnAAAAAAA.',
+        '......AAAA..'
+      ]);
     }
   }
   cap();trousers();silk();sleeves();

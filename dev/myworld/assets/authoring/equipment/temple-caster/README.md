@@ -28,6 +28,8 @@ stay anchored. The sleeve layer covers the default hands and uses the
 Classic secondary skin mask for the new hands. From the front, both hands
 show. In profile only the nearer hand shows, and both disappear behind the
 cloth in rear views. The combat sleeve follows the outstretched wrist.
+The striking fist keeps an 8 × 8 extent and 52 skin pixels in all three
+combat frames. Open `index.html#attack` to start on the attack loop.
 
 Equip the draped sleeves along with the robe to get this stance. Removing
 them restores the base arms. A weapon positioned for the stock hands would
