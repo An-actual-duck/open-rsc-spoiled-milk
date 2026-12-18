@@ -20,6 +20,10 @@ separately from one-off quest fights and bosses when reviewing coverage.
 
 ## Player experience and proposed roster
 
+Plan around five regular tiers per faction. Optional bosses sit outside
+those five. Develop the ranged ninja first and revisit the other factions'
+rank names when their outfits are ready for design.
+
 ### Samurai city · melee
 
 A fortified city grows more heavily defended toward the castle. Two-handed
@@ -44,12 +48,18 @@ high ranks once the basic attack works.
 
 | Level | Working name | Weapon or role |
 |---:|---|---|
-| 24 | Ninja Apprentice | Darts |
-| 46 | Genin | Darts |
-| 68 | Chunin | Throwing knives |
-| 82 | Ninja Warrior | Roaming shuriken patrol |
-| 93 | Jonin | Shuriken specialist |
+| 24 | Ninja Genin | Darts |
+| 46 | Ninja Genin Senior | Darts |
+| 68 | Ninja Chunin | Throwing knives |
+| 82 | Ninja Chunin Senior | Roaming shuriken patrol |
+| 93 | Ninja Jonin | Shuriken specialist |
 | 110+ | Ninja Master | Possible boss with a unique weapon |
+
+The two Senior variants acknowledge the idea of a more experienced peer
+(senpai) within a rank. Ninja Jonin is the working fifth name. The
+[front outfit study](../../../dev/myworld/assets/authoring/equipment/ninja/README.md)
+starts in neutral charcoal. Try rank colors on the headband and waist sash
+independently of the jacket and trousers before choosing any final palettes.
 
 ### Rival temple clan · magic
 
