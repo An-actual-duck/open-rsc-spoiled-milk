@@ -18,7 +18,9 @@ const palette={
 };
 [28,45,66,92,121,152,181,209,234,253].forEach((v,i)=>palette[i]=[v,v,v]);
 for(const rgb of Object.values(palette))if(rgb.length===3)rgb.push(255);
-const names=['cap','robe','hakama','cuffs','shoes'];
+// Classic's second mask tints the raised hands to the character's skin.
+[161,186,210,234,133].forEach((v,i)=>palette['ABCDE'[i]]=[255,v,v,255]);
+const names=['cap','robe','hakama','sleeves','shoes'];
 const ramp=(ink,x,l,r)=>ink[Math.floor(ink.length*(x-l)/(r-l+1))];
 function frame(slot){
   const attack=slot>=15, phase=slot%3, d=attack?2:Math.floor(slot/3);
@@ -124,7 +126,7 @@ function frame(slot){
   }
   function silk(){
     for(let y=23;y<64;y++)for(let x=0;x<w;x++){
-      if(shirts.some(a=>a[idx(x,y)]!=='.'))body[idx(x,y)]='1';
+      if(shirts.some(a=>a[idx(x,y)]!=='.'))body[idx(x,y)]='3';
     }
     const center=mid+pick(0,5,9,-5,0);
     // A round-necked overrobe flares from the sash, with a white inner hem.
@@ -192,106 +194,187 @@ function frame(slot){
       }
     }
   }
-  function sleeve(limb,far=false){
-    // Keep the outer corner of the sleeve hanging while the hand swings.
-    const [x0,x1,tip,end]=limb;
-    const outer=end+Math.sign(end-x1)*(far?1:2);
-    const span=far?5:7;
-    const side=Math.sign(outer-x1);
-    const start=tip-6;
-    const low=tip+(far?9:14);
-    for(let y=26;y<=low;y++){
-      const t=Math.min(1,(y-26)/(start-26));
-      const core=round(x0+(x1-x0)*t*t);
-      const radius=round(3+Math.min(4,t*10)+t*2);
-      const a=round(x0+(outer-x0)*Math.sqrt(Math.min(1,(y-26)/(low-26))));
-      let b=core-side*Math.min(radius,span);
-      if(y>start)b=round((x1-side*span)+(outer-side*5-(x1-side*span))*Math.pow((y-start)/(low-start),1.7));
-      const l=Math.min(a,b),r=Math.max(a,b);
-      row(body,y,l,r,(x,y,l,r)=>{
-        if(y===low||x===a||x===b)return '1';
-        const edge=Math.abs(x-a);
-        if(y>=tip-1&&edge===2)return 'b';
-        if(y>=tip-1&&edge===3)return '4';
-        if(y>start&&Math.abs(x-b)<3)return '2';
-        return ramp(far?'134443221':'135787654435532',x,l,r);
-      });
-    }
-    // Each wrist has a small white inner sleeve with a vermilion lining.
-    for(let y=start;y<=tip;y++){
-      const r=tip-y<2?4:5;
-      row(arms,y,x1-r,x1+r,['134565321','bcddcba','2334321','rsssr','gjwwvvg','jvzzwwj','gjvjjg'][y-start]);
+  // Rows describe both continuous edges of the sleeve, from the shoulder
+  // to the lowest folded corner. An opening interrupts only the forward edge.
+  // Each heading has two cloth keys beyond the standing pose. The shoulder
+  // stays put, the raised wrist rolls, and the heavy lower edge swings free.
+  let motion;
+  function setSwing(trailing,leading){
+    motion=attack||!phase?null:(phase===1?trailing:leading);
+  }
+  function moving(x,y){
+    if(!motion)return [x,y];
+    const [wrist,lift,hem,rise]=motion;
+    const upper=Math.max(0,Math.min(1,(y-36)/10));
+    const lower=Math.max(0,Math.min(1,(y-55)/29));
+    return [x+round(wrist*upper*(1-lower)+hem*lower),y+round(lift*upper*(1-lower)+rise*lower)];
+  }
+  function wrist(x,y,rows,flip=1){
+    const [a,b]=moving(x,y);
+    stamp(arms,a,b,rows,flip);
+  }
+  function drape(keys,side,far=false){
+    keys=keys.map(([y,l,r])=>{
+      const [a,v]=moving(l,y);
+      return [v,a,moving(r,y)[0]];
+    });
+    shape(arms,keys,(x,y,l,r)=>{
+      const inside=side<0?x-l:r-x;
+      const outside=side<0?r-x:x-l;
+      if(inside===0||outside===0||y===keys.at(-1)[0])return '1';
+      if(inside===1 && y>=53 && !far)return '3';
+      return ramp(far?'23455544332':'24567777665544332',x,l,r);
+    });
+  }
+  function fold(points,ink){
+    points=points.map(([x,y])=>moving(x,y));
+    for(let j=1;j<points.length;j++){
+      const [a,b]=points[j-1], [c,d]=points[j];
+      const steps=Math.max(Math.abs(a-c),Math.abs(b-d));
+      for(let k=0;k<=steps;k++){
+        const x=round(a+(c-a)*k/steps), y=round(b+(d-b)*k/steps);
+        if(x>=0&&x<w&&arms[idx(x,y)]!=='.')put(arms,x,y,ink);
+      }
     }
   }
-  function sleeveBadge(x,y){
-    stamp(body,x-2,y,['..c..','.cdc.','bducb','.bcb.','..a..']);
+  // One sleeve and the other in reflected screen coordinates.
+  function facing(rear){
+    for(const flip of [false,true]){
+      const X=x=>flip?63-x:x;
+      const near=flip!==rear;
+      setSwing(near?[-1,-1,1,-2]:[-1,1,1,1], near?[0,1,-2,1]:[1,-1,-2,-2]);
+      const y=50;
+      const path=rear?
+        [[26,19,22],[29,16,23],[36,13,22],[46,10,21],[57,6,20],[66,5,19],
+         [73,6,16],[81,7,12],[84,8,10]]:
+        [[26,19,22],[30,16,23],[37,14,22],[43,10,21],[y-2,8,23],[y+4,6,20],
+         [64,4,18],[72,5,15],[79,6,11],[84,5,8],[85,6,7]];
+      drape(path.map(([v,l,r])=>[v,flip?X(r):l,flip?X(l):r]),flip?-1:1);
+      const F=(p,c)=>fold(p.map(([a,b])=>[X(a),b]),c);
+      if(rear){
+        F([[17,35],[17,42],[19,48],[20,50]],'4');
+        F([[12,46],[14,54],[15,60],[14,69],[9,82]],'4');
+        F([[18,52],[15,55],[11,63],[8,69]],'3');
+        F([[18,56],[17,64],[14,73],[9,83]],'5');
+        F([[18,54],[16,62],[13,71],[8,80]],'7');
+        F([[8,58],[7,66],[8,73]],'6');
+      }else{
+        F([[15,37],[16,42],[19,46],[22,48]],'4');
+        F([[10,46],[14,45],[18,46],[21,48]],'8');
+        F([[10,54],[14,51],[18,49],[21,49]],'4');
+        F([[9,57],[15,52],[18,51]],'7');
+        F([[5,67],[11,60],[18,54]],'5');
+        F([[7,79],[11,71],[14,62],[19,53]],'8');
+        F([[6,83],[11,74],[15,62],[20,52]],'3');
+        F([[7,83],[13,74],[17,63],[20,56]],'6');
+        wrist(X(18),y-3,['..01....','.1nk....','.nvgk...','njwBAA..','ngvDCBA.','nfgDDCCA','.nfCDCCB','..nEBBA.','...knn..'],flip?-1:1);
+      }
+    }
+  }
+  function badge(x,y,narrow=false){
+    stamp(arms,x-(narrow?1:2),y,narrow?['.c.','bdb','cuc','bcb','.a.']:['..c..','.cdc.','bducb','.bcb.','..a..']);
+  }
+  function diagonal(rear){
+    if(!rear){
+      // Far sleeve and curled hand are seen past the edge of the tunic.
+      setSwing([-1,0,1,-1],[-1,1,-2,1]);
+      drape([[26,40,42],[32,42,46],[41,42,49],[48,42,52],[56,43,54],
+        [63,45,55],[72,47,55],[80,50,54],[82,51,53]],-1,true);
+      fold([[51,49],[49,53],[50,65],[53,77]],'2');
+      fold([[45,56],[47,60],[52,66]],'6');
+      wrist(40,47,['...0kk..','..0ngvn.','.kBCvgf.','kBCDCgf.','ABCDDfn.','ABBCnn..','.kEn....']);
+      setSwing([1,-1,-1,1],[2,1,-3,-2]);
+      drape([[26,20,23],[31,16,24],[38,13,25],[44,11,27],[49,9,31],
+        [54,8,29],[64,7,26],[74,8,22],[82,10,16],[85,11,13]],1);
+      badge(18,33,true);
+      fold([[23,40],[24,44],[28,48]],'4');
+      fold([[16,40],[18,45],[24,48],[28,48]],'5');
+      fold([[17,45],[19,47],[26,49]],'8');
+      fold([[10,60],[16,55],[23,51],[28,50]],'4');
+      fold([[10,66],[17,57],[26,52]],'7');
+      fold([[12,81],[18,73],[23,61],[27,53]],'4');
+      fold([[12,83],[19,74],[24,62],[28,54]],'8');
+      wrist(26,47,['..0n....','.ngjv...','.gjwBAA.','njwDCBAA','nfgDDCBA','nfgCDCB.','..nEBA..','...nk...']);
+    }else{
+      setSwing([0,0,1,-1],[-1,0,2,1]);
+      drape([[28,21,22],[35,16,20],[45,14,20],[55,12,19],[66,11,16],[77,12,15],[81,13,14]],1,true);
+      fold([[18,44],[16,53],[14,64],[13,74]],'3');
+      setSwing([1,-1,-1,1],[2,0,-2,-2]);
+      drape([[26,37,40],[30,36,44],[37,36,47],[44,37,51],[49,37,55],[56,36,56],
+        [65,36,56],[75,40,54],[82,44,52],[86,48,51]],-1);
+      badge(44,33,true);
+      fold([[41,37],[40,42],[41,50],[45,55]],'4');
+      fold([[52,48],[47,50],[43,51],[38,54]],'4');
+      fold([[53,49],[47,52],[44,57],[42,65],[44,76]],'7');
+      fold([[55,51],[49,56],[45,64],[45,72],[49,83]],'4');
+      fold([[50,84],[51,69],[55,56]],'6');
+    }
+  }
+  function profile(){
+    setSwing([2,-1,-1,-1],[4,1,-4,-3]);
+    drape([[26,26,31],[30,23,33],[39,21,34],[43,20,36],[46,19,42],[51,18,43],
+      [61,18,43],[71,19,44],[75,21,44],[78,22,42],[83,29,39],[85,35,38]],1);
+    badge(28,33);
+    fold([[25,39],[26,44],[30,47],[37,48]],'4');
+    fold([[23,45],[29,49],[36,49]],'8');
+    fold([[20,62],[24,56],[29,52],[38,50]],'4');
+    fold([[19,67],[25,58],[33,53],[39,51]],'7');
+    fold([[23,76],[23,67],[28,58],[37,52]],'5');
+    fold([[25,78],[26,68],[30,60],[38,53]],'7');
+    fold([[36,82],[34,71],[35,61],[40,52]],'4');
+    fold([[38,83],[40,67],[41,54]],'7');
+    wrist(38,45,['.0nk....','.ngjv...','nfvwDBAA','ngvwDCBA','ngvjDCCA','nfggEDB.','.nknn...']);
   }
   function sleeves(){
-    if(attack){
-      const x=mid;
-      shape(body,[[26,x-4,x],[30,x-8,x+3],[41,x-8,x+4],[55,x-10,x+3],[62,x-9,x-5]],'13578765432431');
-      if(!phase){
-        shape(body,[[33,17,18],[38,12,21],[44,8,21],[48,8,19],[59,5,10],[63,5,6]],'246765431');
-        stamp(arms,12,36,['...bg....','..bggj...','.bgjzwj..','bgjzwjg..','.gjvjjgg.','..gjvzzjg','....gjvwj','......gjj']);
-        row(arms,46,22,27,'gjwwvj');
-        row(arms,45,22,27,'rsssr');
-      }else{
-        const end=phase===1?32:40,upper=phase===1?36:39;
-        shape(body,[[upper,x+4,end],[42,x-4,end+1],[47,x-5,end],[55,x-7,end-4],[63,x-7,x-5]],'24677654344321');
-        for(let y=upper;y<upper+9;y++){
-          const p=end-(phase===1?round((y-upper)*.45):0);
-          row(arms,y,p-3,p+1,'csjwv');
-        }
-      }
-      for(let y=32;y<=53;y++)for(let x=0;x<w;x++){
-        if(shirts.every(s=>s[idx(x,y)]==='s')&&x>=(phase?[0,32,41][phase]:y<40?17:23)){
-          arms[idx(x,y)]='.';body[idx(x,y)]='.';
-        }
-      }
-      sleeveBadge(x-2,30+phase);
-      return;
-    }
-    const left=[
-      [[21,17,56,7],[21,16,56,6],[21,16,54,7]],
-      [[22,19,56,10],[22,22,57,11],[22,25,56,12]],
-      [[29,29,55,17],[29,34,56,18],[29,37,54,19]],
-      [[23,18,50,12],[23,18,50,12],[23,17,52,10]],
-      [[21,16,54,7],[21,16,56,6],[21,17,56,7]]
-    ][d][phase];
-    const right=[
-      [[42,47,54,56],[42,47,56,57],[42,46,56,56]],
-      [[40,49,54,54],[40,46,54,52],[40,44,54,51]],
-      [[35,40,51,44],[35,38,50,43],[35,36,50,41]],
-      [[41,45,55,55],[41,47,55,56],[41,49,54,57]],
-      [[42,46,56,56],[42,47,56,57],[42,47,54,56]]
-    ][d][phase];
-    if(d===2||d===1||d===3){
-      const original=body.slice();
-      sleeve(d===3?left:right,true);
-      for(let i=0;i<w*H;i++)if(original[i]!=='.'&&(d===2|| (d===1?i%w<42:i%w>=20))){
-        body[i]=original[i];arms[i]='.';
-      }
-      sleeve(d===3?right:left);
-      // The outer sleeve turns into view, foreshortened on the diagonals.
-      if(d===2)sleeveBadge(28+phase,34);
-      else stamp(body,d===1?17:44,34,['.c.','bdb','cuc','bcb','.a.']);
+    if(attack){combat();return}
+    if(d===0||d===4)facing(d===4);
+    else if(d===2)profile();
+    else diagonal(d===3);
+  }
+  function combat(){
+    // The hand moves first. The deep hem catches up as the arm extends.
+    if(phase===0){
+      drape([[32,18,20],[42,16,25],[49,17,27],[61,17,28],[76,21,26],[79,23,25]],-1,true);
+      stamp(arms,23,45,['.0nk...','njvBAA.','gjwDDCA','fgvDCCA','.ngEBB.','..nn...']);
+      drape([[26,12,17],[30,8,19],[37,6,21],[48,4,22],[62,4,21],
+        [73,8,22],[79,13,21],[81,18,20]],1);
+      badge(12,30);
+      fold([[7,50],[10,45],[16,40]],'4');
+      fold([[6,57],[11,46],[17,41]],'8');
+      fold([[7,66],[10,54],[16,44]],'5');
+      fold([[19,43],[15,58],[15,68],[18,78]],'4');
+      fold([[20,45],[18,58],[19,73]],'7');
+      stamp(arms,14,32,['......BB.','.....BDCA','....BDCCA','...kCDCB.','..ngvCB..','.ngjwn...','.fgwn....','..gn.....']);
+    }else if(phase===1){
+      drape([[26,16,21],[29,13,22],[37,11,23],[39,9,32],[46,7,34],
+        [61,7,32],[73,11,29],[81,18,26],[84,22,24]],1);
+      badge(17,32);
+      fold([[14,39],[22,41],[29,39]],'4');
+      fold([[9,54],[17,47],[29,41]],'8');
+      fold([[8,61],[17,50],[29,42]],'4');
+      fold([[11,68],[16,56],[24,47],[30,43]],'6');
+      fold([[24,81],[23,70],[25,55],[30,44]],'4');
+      fold([[26,77],[28,60],[32,47]],'7');
+      stamp(arms,28,34,['.......BB...','.....BDDCBA.','....kDDDDCCA','...ngjDCDDCB','..ngjwDDDCE.','.ngjwvCCBE..','.fgwvgngn...','..fgn.......']);
     }else{
-      sleeve(left);
-      sleeve(right);
-    }
-    for(let y=50;y<=63;y++)for(let x=0;x<w;x++){
-      const i=idx(x,y);
-      if(!shirts.every(s=>s[i]==='s'))continue;
-      for(const [shoulder,hand,tip] of [left,right]){
-        if(y<=tip||Math.abs(x-hand)>6)continue;
-        if(d===2&&(hand===right[1]||x<hand-4))continue;
-        if(d===3&&hand===left[1])continue;
-        if(d===1&&x>29&&x<42)continue;
-        body[i]='.';arms[i]='.';
-      }
+      drape([[26,20,25],[30,17,27],[36,15,29],[39,14,34],[40,13,40],[46,12,41],
+        [60,12,38],[71,15,33],[78,21,30],[82,25,28]],1);
+      badge(22,32);
+      fold([[17,37],[24,41],[37,42]],'4');
+      fold([[14,51],[23,45],[38,43]],'8');
+      fold([[14,56],[23,49],[38,44]],'4');
+      fold([[15,69],[21,55],[30,49],[38,45]],'7');
+      fold([[26,80],[27,68],[31,56],[39,46]],'4');
+      fold([[29,77],[34,60],[40,47]],'6');
+      stamp(arms,37,39,['.nng..BBB...','.ngwBDDDCBA.','ngvwDDDDDCCA','ngvwDDCCCDCA','ngjwDCDDDCB.','nfjvBCCBBB..','nngn........']);
     }
   }
   cap();trousers();silk();sleeves();
+  // Restore the stock bare arms under the drape when it is unequipped.
+  for(let y=32;y<=63;y++)for(let x=0;x<w;x++){
+    const i=idx(x,y);
+    if(arms[i]!=='.' && shirts.every(s=>s[i]==='s'))body[i]='.';
+  }
   return [helm,body,skirt,arms,boots];
 }
 const poses=Array.from({length:18},(_,n)=>frame(n));

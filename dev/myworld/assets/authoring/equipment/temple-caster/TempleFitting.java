@@ -16,7 +16,7 @@ import orsc.multiclient.ClientPort;
 
 /** Offline outfit fitting. Uses real appearance slots with temporary, process-local animation IDs. */
 public final class TempleFitting {
-    static final String[] PARTS = {"cap", "robe", "hakama", "cuffs", "shoes"};
+    static final String[] PARTS = {"cap", "robe", "hakama", "sleeves", "shoes"};
     static final Frame.LAYER[] LAYERS = {Frame.LAYER.HEAD_WITH_SKIN, Frame.LAYER.BODY_WITH_SKIN,
         Frame.LAYER.LEGS_WITH_SKIN, Frame.LAYER.GLOVES, Frame.LAYER.BOOTS};
     static final int BG = 0x010203;
@@ -183,8 +183,9 @@ public final class TempleFitting {
         register(out,0x8865ce);
         for(int side=0;side<2;side++) for(int phase=0;phase<3;phase++){
             combatPose(phase,side==1);
-            for(int v=0;v<3;v++){
-                dress(v==1?1:0,1,v==2?0:31);
+            // NPC, player, base hands, and isolated sleeves.
+            for(int v=0;v<4;v++){
+                dress(v==1?1:0,1,v==3?8:v==2?0:31);
                 ImageIO.write(capture(STAGE_W,v==0),"png",out.resolve("combat-"+side+"-"+phase+"-"+v+".png").toFile());
             }
         }
@@ -193,14 +194,15 @@ public final class TempleFitting {
         if(Boolean.getBoolean("bases")){ bases(out.resolve("ref")); return; }
         combatReview(out);
         if(Boolean.getBoolean("combat"))return;
-        for(int variant=0;variant<5;variant++) {
+        int[] masks={31,31,31,0,0,23,8}; // Full outfits, bases, then without and with sleeves alone.
+        for(int variant=0;variant<masks.length;variant++) {
           for(int phase=0;phase<3;phase++) {
             actor.stepFrame=phase*6;
             register(out,variant==2?0x279f95:0x8865ce);
             BufferedImage lineup=new BufferedImage(8*64,H,BufferedImage.TYPE_INT_ARGB);
             for(int d=0;d<8;d++) {
                 actor.direction=ORSCharacterDirection.values()[d];
-                dress(variant==1||variant==4?1:0,1,variant>=3?0:31);
+                dress(variant==1||variant==4?1:0,1,masks[variant]);
                 BufferedImage image=capture(W,variant==0);
                 lineup.getRaster().setRect(d*64,0,image.getRaster());
             }
@@ -295,13 +297,17 @@ public final class TempleFitting {
                     actor.colourHair=3;
                     actor.colourSkin=(skin+1)%5;
                     BufferedImage skinCheck=capture(width,npc);
+                    boolean handsVisible=false;
                     for(int y=0;y<H;y++) for(int x=0;x<width;x++) {
                         int rgb=pose.getRGB(x,y);
                         boolean face = y<=26;
-                        boolean fingers = combat ? y>=32&&y<=53 : y>=50 && y<=63;
+                        boolean fingers = combat ? y>=32&&y<=51 : (d<=2||d>=6)&&y>=45&&y<=56;
+                        if(fingers && rgb!=skinCheck.getRGB(x,y)) handsVisible=true;
                         if(rgb!=baseCheck.getRGB(x,y) || (!face&&!fingers&&rgb!=skinCheck.getRGB(x,y)))
                             throw new AssertionError("Base leaking in "+d+" phase "+phase+" body "+body+" at "+x+","+y);
                     }
+                    if(handsVisible!=(d<=2||d>=6))
+                        throw new AssertionError("Unexpected hand visibility in "+d+" phase "+phase+" body "+body);
                 }
                 if(skin==0) atlas.getRaster().setRect(left,top,pose.getRaster());
                 else checkTone(atlas,left,top,pose,skin);

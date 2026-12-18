@@ -16,10 +16,22 @@ It adds no live definitions, rank names, spell effects or equipment stats.
 | Output | Classic slot | Contents |
 |---|---|---|
 | cap | 5 head | Black court cap, pin and trailing ribbon |
-| robe | 6 body | Outer robe, sleeves, belt, pendant and short train |
+| robe | 6 body | Outer robe, belt, pendant and short train |
 | hakama | 7 legs | Pleated trousers |
-| cuffs | 8 gloves | Inner sleeves at the original hand positions |
+| sleeves | 8 gloves | Full drape, wrist openings and raised hands |
 | shoes | 9 boots | Dark court shoes |
+
+The sleeve construction follows Justin's marked December 18 reference.
+Both arms bend forward, with the openings beside the belt and a continuous
+fold to each low corner. The hem swings with the stride while the shoulders
+stay anchored. The sleeve layer covers the default hands and uses the
+Classic secondary skin mask for the new hands. From the front, both hands
+show. In profile only the nearer hand shows, and both disappear behind the
+cloth in rear views. The combat sleeve follows the outstretched wrist.
+
+Equip the draped sleeves along with the robe to get this stance. Removing
+them restores the base arms. A weapon positioned for the stock hands would
+need a separate fitting for the raised grip.
 
 Each layer has 18 full-canvas PNGs with zero offsets. Slots 00–14 use
 64 × 102 pixels in five groups of three from front through right profile
