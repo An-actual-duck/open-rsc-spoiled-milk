@@ -182,15 +182,34 @@ public final class SamuraiFitting {
         return "\""+Base64.getEncoder().encodeToString(stream.toByteArray())+"\"";
     }
 
+    // Unarmed frames isolate the armor from sword occlusion. A stitch may
+    // swing horizontally, but its highlight and shadow must survive the
+    // bracer layer on every step, with no stray flashes at the armpits.
+    static int[] shoulderLacing(BufferedImage image) {
+        int[] rows=new int[11];
+        for(int y=31;y<=41;y++) for(int x=0;x<image.getWidth();x++) {
+            int rgb=image.getRGB(x,y);
+            int r=(rgb>>16)&255, g=(rgb>>8)&255;
+            if(r>g*3) rows[y-31]++;
+        }
+        return rows;
+    }
+
     void combatReview(Path out) throws Exception {
         register(out,0x94acbe);
         // Stock swords receive opposite-step offsets only on mirrored
         // players. Compare the clothing alone in all eight headings.
+        int[] idleLacing=null;
         for(int d=0;d<8;d++) for(int phase=0;phase<3;phase++) {
             actor.direction=ORSCharacterDirection.values()[d];
             actor.stepFrame=phase*6;
             dress(0,1,0,31);
-            if(!identical(capture(W,true),render())) throw new AssertionError("Walking NPC differs at "+d+" step "+phase);
+            BufferedImage unarmed=capture(W,true);
+            if(!identical(unarmed,render())) throw new AssertionError("Walking NPC differs at "+d+" step "+phase);
+            int[] lacing=shoulderLacing(unarmed);
+            if(phase==0)idleLacing=lacing;
+            else if(!Arrays.equals(idleLacing,lacing))
+                throw new AssertionError("Shoulder lacing changed at "+d+" step "+phase);
         }
         for(int side=0;side<2;side++) for(int phase=0;phase<3;phase++) {
             combatPose(phase,side==1);

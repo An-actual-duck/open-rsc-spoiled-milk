@@ -139,6 +139,7 @@ function frame(slot){
   const half=attack?8:pick(12,11,9,11,12);
   const waist=attack?[15,19,23][phase]:pick(32,32,31,31,32);
   // Register the upper plates to the chest and to the two independent shoulders.
+  const shoulderEdge=attack?36:41;
   function cuirass(){
     for(let y=23;y<=60;y++)for(let x=0;x<w;x++){
       const i=idx(x,y);
@@ -152,7 +153,9 @@ function frame(slot){
         if(y<41)return ramp('134567655443221',x,l,r);
         if(band===0)return ramp('34566544332',x,l,r);
         if(band===3)return '1';
-        if(band===2&&(x-l===3||r-x===3))return 's';
+        // The upper torso seam sits under the shoulder plates. Don't let a
+        // single stitch peek through the armpit on the widest step.
+        if(y>shoulderEdge&&band===2&&(x-l===3||r-x===3))return 's';
         return ramp('12344433321',x,l,r);
       });
     const f=mid+pick(0,4,7,-4,0);
@@ -173,8 +176,7 @@ function frame(slot){
     for(const [cx,top,size] of shoulders){
       const sign=cx<mid?-1:1;
       const swing=attack?[0,1,2][phase]:[0,1,-1][phase]*sign;
-      const end=attack?36:41;
-      for(let y=top;y<=end;y++){
+      for(let y=top;y<=shoulderEdge;y++){
         const j=y-top;
         const center=cx+Math.round((swing+sign)*j/14);
         const ext=size+(j>=8?1:0)-Math.max(0,3-j);
@@ -220,7 +222,9 @@ function frame(slot){
     // the nearer sleeve in profile. Ignore the skin-colored shirt buckle.
     const tips=pick([[60,57],[60,60],[57,61]],[[59,57],[62,59],[61,59]],
       [[58,52],[61,52],[59,54]],[[53,58],[53,59],[55,57]],[[57,60],[60,60],[61,57]])[phase];
-    for(let y=39;y<=64;y++){
+    // Gloves draw over the cuirass. Start below the last shoulder laces
+    // so that swinging the wrist cannot erase a corner of either plate.
+    for(let y=shoulderEdge+1;y<=64;y++){
       const rows=[[],[]];
       for(let x=8;x<56;x++){
         const i=idx(x,y);
@@ -234,7 +238,7 @@ function frame(slot){
           const l=pick(22,y<51?23:phase===2?29:26,0,21,22);
           if(x>l&&x<pick(42,42,0,41,42))continue;
         }
-        if(y>=42&&shirts.every(s=>s[i]==='s')&&(d!==2||y<tips[side]||x>=(side?38:[27,33,37][phase])))body[i]='.';
+        if(shirts.every(s=>s[i]==='s')&&(d!==2||y<tips[side]||x>=(side?38:[27,33,37][phase])))body[i]='.';
         if(y<tips[side])rows[side].push(x);
       }
       rows.forEach((xs,s)=>{
@@ -296,9 +300,12 @@ function frame(slot){
         row(skirt,y,l,r,(x,y,l,r)=>{
           if(x===l||x===r||y===hem)return 'k';
           if(y===hem-1)return ramp('abccba',x,l,r);
+          // Compress the final plate when the hem lifts. Keep both pixels
+          // of each stitch above the gold border, including its dark tip.
           if(j%4===0)return '0';
+          const laceRow=j%4+(hem===69&&j>=9?1:0);
+          if(laceRow>=2&&(x===l+2||x===r-2))return laceRow===2?'s':'r';
           if(j%4===1)return ramp('4566543',x,l,r);
-          if(x===l+2||x===r-2)return j%4===2?'s':'r';
           return ramp('2354332',x,l,r);
         });
       }
@@ -315,7 +322,6 @@ function frame(slot){
     if(body[i]==='.'&&shirts.some(s=>s[i]!=='.'))body[i]='n';
   }
   if(slot===5)for(let y=57;y<=60;y++)row(body,y,21,23,'n');
-  if(slot===7||slot===8)arms[idx(38,41)]='.';
   if(!attack&&d===2){
     // Sleeve crosses the lower edge of the side plate on each pass.
     for(let y=42;y<52;y++)for(let x=23;x<38;x++){
