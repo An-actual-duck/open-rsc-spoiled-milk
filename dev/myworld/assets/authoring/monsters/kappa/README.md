@@ -19,7 +19,7 @@ The feet shift slightly in depth as the stance turns.
 | `front-right.aseprite` | Shell opens out behind the near shoulder. Both eyes and the hooked bill remain visible. |
 | `right.aseprite` | Raised far claw clears the bill. Near claw overlaps the far knee. |
 | `rear-right.aseprite` | Shell hides the far arm. Far heel and webbed toes stay planted. |
-| `back.aseprite` | Carapace covers the shoulders. The low right claw shows below the rim. |
+| `back.aseprite` | Carapace covers the shoulders. The right thigh hides the low claw, leaving the forearm visible at the rim. |
 
 The client mirrors rear-right, right and front-right for the three left
 views. Preserve the visible water inside the crown, dark fringe, bent
