@@ -72,11 +72,16 @@ groups with enough accessible spawns to support them.
 
 ## Artwork and affected systems
 
-**Humanoids** use the existing Classic body, movement and equipment layers.
-Draw new modular outfits for the three factions, including headgear, clothing
-and armor. Establish each faction's silhouette first, then use details such as
-a crest, sash or shoulder plates to distinguish rank at native size. Keep the
-pieces reusable if wearable player versions are approved later.
+**Approved outfit artwork, December 18, 2026.** Justin approved the ninja,
+samurai and temple caster base outfits. All three use the Classic humanoid
+body and modular equipment layers. Keep the approved silhouettes when
+adding rank details or recolors.
+
+**Temple caster follow-up.** This NPC fights with magic. The listed elements
+are suggestions. Once the spells are chosen, review which casts need their
+own animations. The current attack loop demonstrates how the sleeves and
+hands fit the standard combat poses. Preserve the deep drape and consistent
+hand size when animating the cast.
 
 Existing [shuriken](../../../dev/myworld/assets/authoring/equipment/held-shuriken/README.md),
 [darts and knives](../../../dev/myworld/assets/authoring/equipment/thrown-weapons/README.md)
@@ -96,22 +101,23 @@ Yamata no Orochi are possible future bosses. These are options for expansion.
 
 ## Suggested implementation order
 
-- [ ] Start with the level 93 shuriken ninja. Fit one original outfit to the
-      existing humanoid and preview it holding, walking and throwing.
+- [x] Complete the base outfit artwork for the shuriken ninja, two-handed
+      samurai and temple caster, including directional movement and combat fits.
 - [ ] Test one single-target NPC throw from wind-up through impact. Reuse the
       outfit with a simpler rank marker and darts to check how much work a
       second rank needs.
-- [ ] Make one two-handed city guard and one temple caster. Compare all three
-      silhouettes together before producing further ranks.
+- [ ] Choose the temple caster's spells, then add any needed casting animations
+      and check the release timing against the spell effects.
+- [ ] Compare all three silhouettes together before producing further ranks.
 - [ ] Plan routes, group sizes, attacks, drops and Slayer eligibility around
       actual training spots. Expand the approved ranks and place them.
 - [ ] Choose original monsters and boss encounters as the region grows.
 
 ## Open decisions and review
 
-Justin will settle names, map location and access, final ranks, outfit designs,
-combat effects, rewards and which monsters belong in each phase. The first
-three prototypes can be reviewed without committing to a full map or roster.
+Justin will settle names, map location and access, final ranks, rank variations,
+combat effects, rewards and which monsters belong in each phase. The approved
+outfits leave the map and roster open.
 
 Before shipping an agreed phase, check directional sprites, grip and clipping,
 projectile timing and spell effects in game. Verify paths, patrol boundaries,

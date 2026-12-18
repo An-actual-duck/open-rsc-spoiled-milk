@@ -10,8 +10,12 @@ The editable master is [robes.mjs](robes.mjs). The drawing helpers, Classic
 layer measurements and offline fitting page build on the samurai fitting
 tools at `1b8182e44`. No other branch is needed to generate the outfit.
 The five transparent layers fit over the unmodified Classic head, torso
-and legs. The weapon slots are free. This is an art candidate only.
-It adds no live definitions, rank names, spell effects or equipment stats.
+and legs. The weapon slots are free. Justin approved the outfit on December 18, 2026.
+The fitting adds no live definitions, rank names, spell effects or equipment stats.
+
+This NPC is a magic user. The attack preview shows the standard combat fit.
+Once the spells are chosen, revisit the hand gestures and sleeve movement
+for any dedicated casting animations. See the [region plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md).
 
 | Output | Classic slot | Contents |
 |---|---|---|
