@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { idle } from "./idle.mjs";
+import { walk } from "./walk.mjs";
 
 const width = 64, height = 102;
 const parts = {};
@@ -385,6 +386,10 @@ const frames={0:parts};
 for(let d=1;d<=4;d++) {
   frames[d*3]=idle(dest,d,false,draw);
   if(d<4) frames[d*3+15]=idle(dest,d,true,draw);
+}
+for(const key of Object.keys(frames)){
+  const n=Number(key), reverse=n>=18, d=(reverse?n-15:n)/3;
+  for(const phase of [1,2])frames[n+phase]=walk(dest,d,phase,reverse,frames[n],draw);
 }
 for(const name of Object.keys(parts)) {
   const folder=join(dest,name);

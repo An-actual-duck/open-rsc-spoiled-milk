@@ -13,7 +13,7 @@ import orsc.graphics.two.SpriteArchive.Entry;
 import orsc.graphics.two.SpriteArchive.Frame;
 import orsc.multiclient.ClientPort;
 
-/** Offline standing-pose fitting. Uses real appearance slots with temporary, process-local animation IDs. */
+/** Offline idle and walk fitting. Uses real appearance slots with temporary, process-local animation IDs. */
 public final class NinjaFitting {
     static final String[] PARTS = {"hood", "tunic", "trousers", "wraps", "boots"};
     static final Frame.LAYER[] LAYERS = {Frame.LAYER.HEAD_WITH_SKIN, Frame.LAYER.BODY_WITH_SKIN,
@@ -76,8 +76,8 @@ public final class NinjaFitting {
             String key="ninja"+PARTS[i];
             boolean sided = PARTS[i].equals("tunic");
             Entry entry=new Entry(key,Entry.TYPE.PLAYER_EQUIPPABLE_HASCOMBAT,LAYERS[i],sided?27:18);
-            for(int n : new int[]{0,3,6,9,12,18,21,24}) {
-                if(n>=18&&!sided) continue;
+            for(int n=0;n<entry.getFrames().length;n++) {
+                if(n>=15&&n<18) continue;
                 Frame frame=loader.loadExternalEquipmentFrame(dir.resolve(PARTS[i]+"/"+String.format(Locale.ROOT,"%02d.png",n)).toFile(),0,0);
                 if(frame==null||frame.getWidth()!=W||frame.getHeight()!=H) throw new IllegalStateException(key);
                 entry.getFrames()[n]=frame;
@@ -113,6 +113,12 @@ public final class NinjaFitting {
     }
 
     void bases(Path dest) throws Exception {
+        for(int phase=0;phase<3;phase++){
+            actor.stepFrame=6*phase;
+            references(phase==0 ? dest : dest.resolve("step"+phase));
+        }
+    }
+    void references(Path dest) throws Exception {
         Files.createDirectories(dest);
         for (int d=0;d<8;d++) {
             actor.direction=ORSCharacterDirection.values()[d];
@@ -123,13 +129,15 @@ public final class NinjaFitting {
                     dress(body,1,0,0);
                     for(int other=0;other<3;other++) if(other!=part) actor.layerAnimation[other]=0;
                     BufferedImage frame=render();
+                    ImageIO.write(frame,"png",dest.resolve(d+"-"+body+"-"+part+".png").toFile());
                     StringBuilder coverage=new StringBuilder();
                     for(int y=0;y<H;y++) {
                         for(int x=0;x<W;x++){
                             int rgb=frame.getRGB(x,y);
                             int r=rgb>>16&255, g=rgb>>8&255, b=rgb&255;
                             char c=rgb==0 ? '.' : part==0 ? r>85 ? 's':'h' :
-                              part==1 ? r>92 ? 's' : g>r ? 'b':'w' : 'l';
+                              part==1 ? r>92 ? 's' : g>r ? 'b':'w' :
+                              g<30 ? 'z':g<50 ? (b==0?'a':'y') : g<60?'b':g<70?'c':'d';
                             coverage.append(c);
                         }
                         coverage.append('\n');
@@ -148,6 +156,8 @@ public final class NinjaFitting {
     void run(Path out) throws Exception {
         if(Boolean.getBoolean("bases")){ bases(out.resolve("ref")); return; }
         for(int variant=0;variant<5;variant++) {
+          for(int phase=0;phase<3;phase++) {
+            actor.stepFrame=phase*6;
             register(out,variant==2?0x628edd:0xfefefe,variant==2?0xf8472d:0xfefefe);
             BufferedImage lineup=new BufferedImage(8*64,H,BufferedImage.TYPE_INT_ARGB);
             for(int d=0;d<8;d++) {
@@ -156,7 +166,8 @@ public final class NinjaFitting {
                 BufferedImage image=render();
                 lineup.getRaster().setRect(d*64,0,image.getRaster());
             }
-            ImageIO.write(lineup,"png",out.resolve("line"+variant+".png").toFile());
+            ImageIO.write(lineup,"png",out.resolve("line"+variant+"-"+phase+".png").toFile());
+          }
         }
         if(Boolean.getBoolean("review")) return;
         // A second render tags tunic and sash pixels that survive the native layer ordering.
@@ -168,25 +179,52 @@ public final class NinjaFitting {
         StringJoiner images=new StringJoiner(",","[","]");
         for(int d=0;d<8;d++) {
             actor.direction=ORSCharacterDirection.values()[d];
-            images.add(sheet(out,d,neutral,tagged));
+            for(int phase=0;phase<3;phase++) {
+                actor.stepFrame=phase*6;
+                images.add(sheet(out,d,phase,neutral,tagged));
+            }
         }
         String html=new String(Files.readAllBytes(Paths.get("dev/myworld/assets/authoring/equipment/ninja/preview.html")),
                                java.nio.charset.StandardCharsets.UTF_8);
-        Files.write(out.resolve("index.html"),html.replace("@SHEETS@",images.toString()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        System.out.println("Verified 7680 standing player fits, unequip restores and dye masks.");
+        StringJoiner tones=new StringJoiner(",","{","}");
+        palette.forEach((rgb,values)->{
+            if(Arrays.stream(values).anyMatch(v->v!=rgb)) tones.add("\""+rgb+"\":"+Arrays.toString(values));
+        });
+        Files.write(out.resolve("index.html"),html.replace("@TONES@",tones.toString()).replace("@SHEETS@",images.toString()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        System.out.println("Verified 23040 idle and walking player fits, unequip restores and dye masks.");
     }
-    String sheet(Path out,int d,int[] neutral,int[] tagged) throws Exception {
-        BufferedImage atlas = new BufferedImage(32*W,2*5*3*H,BufferedImage.TYPE_INT_ARGB);
+    // Check all five actual skin renders, but store only one set of pixels.
+    // This keeps the decoded preview small without approximating skin shades.
+    final Map<Integer,int[]> palette=new TreeMap<>();
+    void checkTone(BufferedImage atlas,int left,int top,BufferedImage pose,int skin) {
+        int last=-1;
+        int[] colors=null;
+        for(int y=0;y<H;y++) for(int x=0;x<W;x++) {
+            int from=atlas.getRGB(left+x,top+y);
+            if((from==0)!=(pose.getRGB(x,y)==0)) throw new AssertionError("Skin changed coverage");
+            if(from==0) continue;
+            from&=0xffffff;
+            if(last!=from) {
+                last=from;
+                colors=palette.computeIfAbsent(from,k->new int[]{k,-1,-1,-1,-1});
+            }
+            int to=pose.getRGB(x,y)&0xffffff;
+            if(colors[skin]!=-1 && colors[skin]!=to) throw new AssertionError("Ambiguous tone "+from);
+            colors[skin]=to;
+        }
+    }
+    String sheet(Path out,int d,int phase,int[] neutral,int[] tagged) throws Exception {
+        BufferedImage atlas = new BufferedImage(32*W,2*3*H,BufferedImage.TYPE_INT_ARGB);
         BufferedImage tags = new BufferedImage(atlas.getWidth(),3*H,BufferedImage.TYPE_INT_ARGB);
         for(int body=0;body<2;body++) for(int skin=0;skin<5;skin++) for(int hand=0;hand<3;hand++) {
-            int row=(body*5+skin)*3+hand;
+            int row=body*3+hand;
             BufferedImage[] poses=new BufferedImage[32];
             for(int mask=0;mask<32;mask++) {
                 System.arraycopy(neutral,0,gear,0,5);
                 dress(body,skin,hand,mask);
                 BufferedImage pose=poses[mask]=render();
                 if(mask==31 && skin==1 && hand==0)
-                    ImageIO.write(pose,"png",out.resolve("idle-"+d+"-"+body+".png").toFile());
+                    ImageIO.write(pose,"png",out.resolve("fit-"+d+"-"+phase+"-"+body+".png").toFile());
                 for(int bit=1;bit<=16;bit*=2) {
                     if((mask&bit)!=0 && identical(pose,poses[mask^bit]))
                         throw new AssertionError("Invisible slot "+bit+" in "+mask);
@@ -199,12 +237,13 @@ public final class NinjaFitting {
                     for(int y=0;y<H;y++) for(int x=0;x<W;x++) {
                         int rgb=pose.getRGB(x,y);
                         boolean face = eye[d]>=0 && y>=16 && y<=19;
-                        boolean fingers = y>=((d==2||d==6)?52:57) && y<=63;
+                        boolean fingers = y>=((d>=2&&d<=6&&d!=4)?51:57) && y<=63;
                         if(!face&&!fingers&&Math.abs(((rgb>>16)&255)-((rgb>>8)&255))>3)
-                            throw new AssertionError("Base leaking in "+d+" body "+body+" at "+x+","+y);
+                            throw new AssertionError("Base leaking in "+d+" phase "+phase+" body "+body+" at "+x+","+y);
                     }
                 }
-                atlas.getRaster().setRect(mask*W,row*H,pose.getRaster());
+                if(skin==0) atlas.getRaster().setRect(mask*W,row*H,pose.getRaster());
+                else checkTone(atlas,mask*W,row*H,pose,skin);
                 // The tint stencil is independent of skin and underlying clothes.
                 if(body!=0 || skin!=0) continue;
                 System.arraycopy(tagged,0,gear,0,5);
