@@ -1,64 +1,94 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ninja · Classic outfit study</title>
+<title>Ninja · Player fitting room</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;color:#eeeae1;background:#171b1b;font:16px system-ui;min-height:100vh;display:grid;place-items:center}
-main{width:min(1040px,96vw);padding:18px;display:grid;grid-template-columns: 1fr 300px;gap:32px}
-figure{margin:0;display:grid;place-items:center;position:relative;min-height:525px;background:#788275;border:1px solid #919c8e;border-radius:5px;overflow:hidden}
-canvas{image-rendering:pixelated;display:block}
-figcaption{position:absolute;top:15px;left:18px;font:bold 12px monospace;letter-spacing:1px;color:#18241d}
-aside{padding:20px 0;align-self:center}
-small{font:bold 12px monospace;color:#b6c9b4;letter-spacing:2px}
-h1{font:normal 45px Georgia;margin:7px 0 2px}
-p{margin:6px 0 24px;color:#b0b8b4;font-size:14px;line-height:1.55}
-section{display:flex;align-items:center;gap:17px;margin:18px 0 25px;padding:12px;background:#252b2a;border-radius:4px}
-section canvas{background:#788275;border-radius:2px}
-section p{margin:0}
-label{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #353c39}
-input,button,select{cursor:pointer;border:1px solid #535e55;color:#f5f2e8;background:#29322d;border-radius:4px;padding:7px;font:inherit}
-input{width:54px;height:33px;padding:1px}
-button{margin-top:16px;padding:10px;width:100%}button:hover{background:#394940}
-@media(max-width:740px){main{grid-template-columns:1fr;gap:2px}figure{min-height:420px}aside{padding:6px}}
+*{box-sizing:border-box}body{margin:0;color:#f5f1e8;background:#151918;font:15px system-ui;min-height:100vh;display:grid;place-items:center}
+main{width:min(1060px,97vw);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:30px}
+figure{margin:0;display:grid;place-items:center;position:relative;min-height:460px;background:#788275;border:1px solid #919c8e;border-radius:5px;overflow:auto}
+canvas{image-rendering:pixelated;display:block}figcaption{position:absolute;top:14px;left:17px;font:bold 12px monospace;letter-spacing:1px;color:#141c17;background:#c6d0bd;padding:5px 9px;border-radius:3px}
+aside{align-self:center}small,h2{font:bold 12px monospace;color:#b6c9b4;letter-spacing:1.5px;text-transform:uppercase}
+h1{font:normal 36px Georgia;margin:7px 0 3px}h2{margin:19px 0 6px}
+p{margin:3px 0;color:#bbc1bd;font-size:14px;line-height:1.55}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header canvas{background:#788275;border-radius:3px}
+label{display:flex;justify-content:space-between;align-items:center;padding:5px 0;min-height:35px;border-bottom:1px solid #343b35;cursor:pointer}
+input,button,select{cursor:pointer;border:1px solid #535e55;color:#f5f2e8;background:#29322d;border-radius:4px;padding:5px 8px;font:inherit}
+input[type=color]{width:54px;height:30px;padding:1px}
+input[type=checkbox]{accent-color:#c6d9a9;width:18px;height:18px;margin:0 3px}
+label span{font:12px monospace;color:#9ba89e;width:67px}label b{font-weight:400;flex:1}
+nav{display:flex;gap:9px}button{margin-top:10px;padding:7px;flex:1}button:hover{background:#394940}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:20px}figure{min-height:360px}}
 </style>
 <main>
 <figure><figcaption id="caption"></figcaption><canvas id="large" width="64" height="102"></canvas></figure>
-<aside><small>CLASSIC &nbsp; / &nbsp; OUTFIT 01</small>
-<h1>Ninja</h1><p>Front stance · Neutral cloth</p>
-<section><canvas id="native" width="64" height="102"></canvas><div>Native size<p>64 × 102 pixels</p></div></section>
-<p>Try a rank color on the headband and sash, or recolor the clothing separately.</p>
+<aside>
+<header><div><small>Classic &nbsp; / &nbsp; Player</small><h1>Ninja outfit</h1><p>Front stance · 64 × 102</p></div><canvas id="native" width="64" height="102"></canvas></header>
+<h2>Equipment</h2>
+<div id="slots">
+<label><span>Head</span><b>Hood &amp; face mask</b><input type="checkbox" checked></label>
+<label><span>Body</span><b>Wrap tunic &amp; sash</b><input type="checkbox" checked></label>
+<label><span>Legs</span><b>Trousers</b><input type="checkbox" checked></label>
+<label><span>Gloves</span><b>Forearm wraps</b><input type="checkbox" checked></label>
+<label><span>Boots</span><b>Tabi boots</b><input type="checkbox" checked></label>
+</div>
+<nav><button id="all">Equip all</button><button id="none">Remove all</button></nav>
+<h2>Player</h2>
+<label>Body<select id="body"><option>Male</option><option>Female</option></select></label>
+<label>Skin tone<select id="skin"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Main hand<select id="hand"><option>Empty</option><option>Shuriken</option><option>Dart</option></select></label>
+<h2>Preview</h2>
 <label>Headband &amp; sash<input type="color" id="trim" value="#959595"></label>
 <label>Jacket &amp; trousers<input type="color" id="cloth" value="#616161"></label>
 <label>Background<input type="color" id="ground" value="#788275"></label>
 <label>Zoom<select id="zoom"><option value="0">Fit</option><option value="2">2×</option><option value="4">4×</option><option value="6">6×</option><option value="8">8×</option><option value="10">10×</option></select></label>
-<button id="reset">Restore neutral colors</button>
+<nav><button id="reset">Restore neutral colors</button></nav>
 </aside></main>
 <script>
-const data = /*SPRITE*/null;
-const el = id => document.getElementById(id);
-function tint(pixel, key, mid) {
-  const base = Number.parseInt(el(key).value.slice(1),16);
-  return [16,8,0].map(shift=>Math.round(((base>>shift)&255)*pixel[0]/mid));
-}
+const el=id=>document.getElementById(id);
+const slots=Array.from(document.querySelectorAll('#slots input'));
+const player=new Image(), tags=new Image();
+player.src='data:image/png;base64,@PLAYER@';
+tags.src='data:image/png;base64,@MASK@';
+const pad=el('native').getContext('2d',{willReadFrequently:true});
 function render() {
-  const palette = {...data.palette};
-  for (const c of 'abcdef') palette[c] = tint(palette[c], 'cloth',97);
-  for (const c of 'ABCDEF') palette[c] = tint(palette[c], 'trim',149);
-  const image = new ImageData(data.width,data.height);
-  for(let i=0;i<data.pixels.length;i++){
-    const rgb = palette[data.pixels[i]];
-    if(rgb) image.data.set([...rgb,255],i*4);
+  const mask=slots.reduce((v,input,i)=>v|(Number(input.checked)<<i),0);
+  const row=(el('body').selectedIndex*5+el('skin').selectedIndex)*3+el('hand').selectedIndex;
+  function read(sheet) {
+    pad.clearRect(0,0,64,102);
+    pad.drawImage(sheet,mask*64,row*102,64,102,0,0,64,102);
+    return pad.getImageData(0,0,64,102);
   }
-  const large = el('large');
-  const zoom = Number(el('zoom').value) || Math.min(9, Math.max(4,Math.floor((innerHeight-92)/102)),Math.max(3,Math.floor((innerWidth*.96-40)/64)));
-  large.style.width = zoom*64+'px';
-  large.style.margin = '30px auto 16px';
-  el('caption').textContent = 'FRONT  /  '+zoom+'×';
-  large.parentElement.style.backgroundColor = el('ground').value;
+  const marks=read(tags).data, frame=read(player);
+  for(const [key,channel,mid] of [['cloth',0,97],['trim',2,149]]) {
+    const field=el(key);
+    if(field.value===field.defaultValue) continue;
+    const rgb=parseInt(field.value.slice(1),16);
+    for(let i=0;i<marks.length;i+=4) {
+      if(!marks[i+channel]) continue;
+      const factor=frame.data[i]/mid;
+      for(let c=0;c<3;c++) frame.data[i+c]=Math.round((rgb>>(16-c*8)&255)*factor);
+    }
+  }
+  const large=el('large');
+  const zoom=Number(el('zoom').value)||Math.min(9,Math.max(4,Math.floor((innerHeight-90)/102)),Math.max(3,Math.floor(large.parentElement.clientWidth/64)));
+  large.style.width=zoom*64+'px';
+  large.style.margin='30px auto 16px';
+  el('caption').textContent='FRONT  /  '+zoom+'×';
+  large.parentElement.style.backgroundColor=el('ground').value;
   el('native').style.backgroundColor=el('ground').value;
-  for(const canvas of [large,el('native')]) canvas.getContext('2d').putImageData(image,0,0);
+  pad.putImageData(frame,0,0);
+  large.getContext('2d').putImageData(frame,0,0);
 }
-el('reset').onclick = () => { for(const i of document.querySelectorAll('input')) i.value=i.defaultValue; render(); };
-window.oninput=window.onresize=render;
-render();
+window.addEventListener("load",()=>{
+  for(const id of ['all','none']) el(id).onclick=()=>{
+    for(const i of slots)i.checked=id==='all';
+    render();
+  };
+  el('reset').onclick=()=>{
+    for(const i of document.querySelectorAll('input[type=color]'))i.value=i.defaultValue;
+    render();
+  };
+  window.oninput=window.onresize=render;
+  render();
+});
 </script></html>

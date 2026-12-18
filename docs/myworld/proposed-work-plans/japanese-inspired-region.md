@@ -58,7 +58,10 @@ high ranks once the basic attack works.
 The two Senior variants acknowledge the idea of a more experienced peer
 (senpai) within a rank. Ninja Jonin is the working fifth name. The
 [front outfit study](../../../dev/myworld/assets/authoring/equipment/ninja/README.md)
-starts in neutral charcoal. Try rank colors on the headband and waist sash
+establishes five player equipment layers for NPCs to reuse. Keep the hood,
+tunic with sash, trousers, forearm wraps and boots independently wearable.
+The first fitting starts in neutral charcoal.
+Try rank colors on the headband and waist sash
 independently of the jacket and trousers before choosing any final palettes.
 
 ### Rival temple clan · magic

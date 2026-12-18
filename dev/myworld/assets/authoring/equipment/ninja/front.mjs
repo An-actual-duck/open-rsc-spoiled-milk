@@ -1,21 +1,31 @@
 // Classic front stand. The top-left of each block is in full canvas coordinates.
-// 0–5 = fixed dark cloth, a–f = tunic, A–F = rank cloth, s/t/u = skin.
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+// 0–5 = fixed cloth, a–f = grayscale mask, A–F = secondary blue mask.
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const width = 64, height = 102;
-const pixels = Array(width * height).fill('.');
+const parts = {};
+function slot(name) {
+  return parts[name] = Array(width * height).fill('.');
+}
+const boots = slot('boots'), trousers = slot('trousers'), tunic = slot('tunic');
+const wraps = slot('wraps'), hood = slot('hood');
 const shades = [19, 31, 46, 64, 87, 115];
-const palette = { s: [149, 68, 48], t: [211, 113, 78], u: [231, 147, 97] };
+const palette = {};
 for (const [keys, values] of [
   ['012345', shades], ['abcdef', [25,39,56,74,97,127]],
   ['ABCDEF', [34,55,81,112,149,187]]
 ]) {
-  [...keys].forEach((k,i) => { palette[k] = Array(3).fill(values[i]); });
+  [...keys].forEach((k,i) => {
+    const v = values[i];
+    if (/\d/.test(k)) palette[k] = [v, v+1, v+1]; // Neutral, bypass both masks.
+    else if (k === k.toUpperCase()) palette[k] = [v+1,v+1,255];
+    else palette[k] = [v+1,v+1,v+1];
+  });
 }
-function draw(x,y,block) {
+function draw(pixels,x,y,block) {
   block.trimEnd().split('\n').forEach((row,j) => {
     [...row].forEach((key,i) => {
       if (key === '.') return;
@@ -26,35 +36,35 @@ function draw(x,y,block) {
 }
 
 // Split-toed boots and overlapping shin wraps. The screen-left leg is nearer.
-draw(17,74,
-`....222222111
-....333332211
+draw(boots,17,74,
+`...2222222111
+...2333332211
 ...2444443321
 ...2333333221
 ...2222222111
 ...2344433221
 ...2333344321
-...2222222221
+..22222222221
 ..2344443321
 ..2233333321
 ..2222222111
 ..2334443321
 ..2333333321
 ..2222221111
-...233332211
+..2233332211
 ...222333211
-....2222221
+...22222221
 ....1111111
 ....1222221
 ....1333221
-...23332211
-..233322211
-.2332222111
+..223332211
+.2233322211
+22332222111
 2322132211
 2211122111
 111011111
 .0000000`);
-draw(33,72,
+draw(boots,33,72,
 `1222222211
 1222333221
 1233444321
@@ -63,12 +73,12 @@ draw(33,72,
 1223333321
 1234333221
 1222222211
-.123333321
-.123344321
-.122222221
-.122233221
-.123333221
-.12222221
+1123333321
+1123344321
+1122222221
+1122233221
+1123333221
+1122222211
 .12223321
 .11222221
 .01111111
@@ -82,7 +92,7 @@ draw(33,72,
 ...00000`);
 
 // Loose trousers gather over the greaves.
-draw(18,54,
+draw(trousers,18,54,
 `....bbbbbbbbbbbbbbbbbbbb
 ...ccccccccccbbbbbbbbbbbb
 ...dddddcccccbbbbccccccbb
@@ -95,38 +105,46 @@ draw(18,54,
 ..ddccdddccbaaaabccdddcccb
 ..dccdddddcbaaaabcccddcccb
 ..ccddddcccbaaaabcccddcccb
-..cddddccccbba.abcccddcccb
-..cdddcccccbb..abcccddcccb
-.cdddccccccbb..abcccddcccb
-.cddccddccbb...abcccddcccb
-.ddccdddccbb...abbccddcccb
-.dccddddccbb...abbcccccdbb
-.ccddddcccbb...abbbccccbbb
-.cdddccccbbb....abcddccbbb
+..cddddccccbbaaabcccddcccb
+..cdddcccccbbaaabcccddcccb
+.cdddccccccbb.aabcccddcccb
+.cddccddccbbb..abcccddcccb
+.ddccdddccbbb..abbccddcccb
+.dccddddccbbb..abbcccccdbb
+.ccddddcccbbb..abbbccccbbb
+.cdddccccbbb...aabcddccbbb
 .bcccccddcbb....abcccccbb
 ..bccdddccbb.....abbbbbb
 ..bcccccbbb
 ...bbbbbbb`);
 
+// Classic draws trousers over boots. The shin bindings belong to the trousers.
+for (let y=74; y<=91; y++) for (let x=17; x<=43; x++) {
+  const p = y*width+x;
+  if ((x<32 || y<=87) && trousers[p]==='.') trousers[p]=boots[p];
+}
+
+
 // Sleeves, wraps and fingerless gloves. Leave the grip at (17,61).
-draw(12,26,
-`..........deeed
-.........deeedc
-........deeddcb
-.......deeeedcb
-......deeedddcb
-.....deeedddcb
-.....eeedddcb
-....deedddccb
-....eedddccb
-...deeddccbb
-...eddcccbba
-..dddccbbba
+draw(tunic,12,26,
+`.........ddeeed
+.......dddeeedc
+......dddeeddcb
+.....dddeeeedcb
+....dddeeedddcb
+...dddeeedddcb
+..dddeeedddcb
+..dddeedddccb
+.dddeedddccb
+.dddeeddccbb
+.ddeddcccbba
+.ddddccbbba
 ..dddddccb
 ..ddeedccb
-..ccccccbb
-..bbbbbbb
-.24443321
+.cccccccbb
+.cbbbbbbb`);
+draw(wraps,12,42,
+`.24443321
 .23334421
 .22222221
 .23443321
@@ -141,51 +159,47 @@ draw(12,26,
 ..12332211
 ..123322221
 ..123322111
-..122221ts
-..1122211s
-...t11211t
-...ut11tts
-...tuttts
-...sttts
-....sts`);
-draw(37,26,
-`bcccc
-bccccd
-bbcccdd
-bbccdddd
-.bcccdddc
-.bbccdddcc
-..bccdddcc
-..bbccdddcc
-...bccdddcc
-...bbccdddcc
-....bbccdddc
-....abcccddcc
+..122221..
+..1122211.
+....11211.
+.....11...`);
+draw(tunic,37,26,
+`bccccc
+bccccdcc
+bbcccddcc
+bbccddddcc
+.bcccdddccc
+.bbccdddcccc
+..bccdddccccc
+..bbccdddcccc
+...bccdddccccc
+...bbccdddcccc
+....bbccdddccc
+....abcccddccc
 .....abbccccb
 .....abbbcccb
-......bcccccb
-......abbbbba
-.......1233321
-.......1233221
-.......1222221
-.......1233321
-.......1233221
-.......1222221
-.......1233321
-.......1233321
-.......1222221
-.......1233321
-.......1222221
-.......1122221
-......11232221
+......bcccccbb
+......abbbbbab`);
+draw(wraps,37,42,
+`.......1233321
+.......12332211
+.......12222211
+.......12333211
+.......12332211
+.......12222211
+.......12333211
+.......12333211
+.......12222211
+.......12333211
+.......12222211
+.......11222211
+......112322211
 ......11222211
-......t1122211
-.......t11111s
-........sttts
-.........sts`);
+.......1122211
+........11111.`);
 
 // Wrap jacket with the wearer's left lapel crossing over the right.
-draw(21,24,
+draw(tunic,21,24,
 `......bbbbbbbbbb
 ....cddddccccccbbb
 ...deeedddcccccbbbb
@@ -225,7 +239,7 @@ ccddddddddccccccbbabb
 cdddddddcccccccbbbbbb
 ccccccccccccbbbbb..bb
 bbbbbbbbbbbbbb`);
-draw(24,26,
+draw(tunic,24,26,
 `1cdecccccbbbba
 13cdecccccbba1
 .13cdecccbbba1
@@ -237,7 +251,7 @@ draw(24,26,
 .....1334cbb
 ......1334cb
 .......1334`);
-draw(22,26,
+draw(tunic,22,26,
 `..............cded2
 ..............dedc1
 .............cdddc1
@@ -261,8 +275,29 @@ ddc1
 dc1
 c1`);
 
+// Shoulder and side seams cover both Classic shirt cuts.
+draw(tunic,23,25,'cd..............cb');
+draw(tunic,21,41,`b
+b`);
+draw(tunic,41,40,`bb
+bb
+bb
+b
+b
+b
+b
+b
+b
+b
+b`);
+draw(tunic,22,48,`c
+b
+b`);
+draw(tunic,21,53,`b
+.b`);
+
 // Wide sash and its two hanging ends on the wearer's left hip.
-draw(22,50,
+draw(tunic,22,50,
 `.ABBBBBBBBBBBBBBBBA
 BEEEEEEDDDDDDDDDDCBA
 DDDEEEEEEEDDDCCCCCCB
@@ -271,7 +306,7 @@ CCCCCDDDDDDDCCCCBCBA
 .BCCCCCDDDDDDDCCCCBA
 ..BBBBBCCCCCCCCBBBA
 .....AAAAAAAAAA`);
-draw(35,52,
+draw(tunic,35,52,
 `..ABCDC
 .ADEEDCB
 .ACCDCCA
@@ -291,7 +326,7 @@ CCC
 CB`);
 
 // Ties behind the hood, with an asymmetric forked silhouette.
-draw(8,14,
+draw(hood,8,14,
 `..............BCCB
 .............BCDDC
 ............BCDDCB
@@ -305,7 +340,7 @@ draw(8,14,
 ......BCCBA
 ......BBA`);
 // Hood, brow band, eye slit and face veil.
-draw(22,7,
+draw(hood,22,7,
 `.......333333
 .....3444443332
 ....344433333322
@@ -315,12 +350,12 @@ draw(22,7,
 .BDEEEEEEDDDDDCCCCB
 .CDDDDDDDDDDCCCBBBA
 .CCCCCCCCCCCCBBBBAA
-.210000000000000012
-.21tsssttutssssts11
-.21tus0tuutt0stts11
-.21tuutt3432uutts11
-.21st344333332tss11
+.21.............112
+.21.............111
+.21.....3432....111
+.21..344333332..111
 .221344433333322111
+.221344333333222111
 .221333333322222111
 .121222222222211111
 .112233333222211112
@@ -330,7 +365,9 @@ draw(22,7,
 ....222222222111
 .....1111111111`);
 // Cowl sits above the overlapping jacket.
-draw(23,24,
+draw(hood,22,24,`11................11
+11................11`);
+draw(hood,23,24,
 `..21..........122
 .2321........11221
 .33322111111122221
@@ -340,13 +377,13 @@ draw(23,24,
 ...1122222221111
 .....111111111`);
 
-export const sprite = { width, height, pixels: pixels.join(''), palette };
 const dest = process.argv[2];
 assert(dest, 'Pass the resolved art output directory');
-mkdirSync(dest, {recursive:true});
-const raw = Buffer.from(pixels.flatMap(k => k === '.' ? [0,0,0,0] : [...palette[k],255]));
-const result = spawnSync('ffmpeg',['-v','error','-f','rawvideo','-pix_fmt','rgba','-s','64x102',
-  '-i','-','-frames:v','1','-threads','1','-y',join(dest,'ninja-front.png')],{input:raw});
-if(result.status !== 0) throw result.error || Error(result.stderr.toString());
-const html = readFileSync(new URL('preview.html',import.meta.url),'utf8');
-writeFileSync(join(dest,'index.html'),html.replace('/*SPRITE*/null',JSON.stringify(sprite)));
+for (const [name, pixels] of Object.entries(parts)) {
+  const folder = join(dest,name);
+  mkdirSync(folder, {recursive:true});
+  const raw = Buffer.from(pixels.flatMap(k => k === '.' ? [0,0,0,0] : [...palette[k],255]));
+  const result = spawnSync('ffmpeg',['-v','error','-f','rawvideo','-pix_fmt','rgba','-s','64x102',
+    '-i','-','-frames:v','1','-threads','1','-y',join(folder,'00.png')],{input:raw});
+  if(result.status !== 0) throw result.error || Error(result.stderr.toString());
+}
