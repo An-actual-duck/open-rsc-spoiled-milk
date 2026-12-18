@@ -1494,7 +1494,7 @@ public final class SkillGuideInterface {
 			addSummonGuide(184, "70", "Inner Demon - Hits 18 +1/7; dmg 9 +1/12");
 		} else if (curTab == 2) {
 			addSummonGuide(23, "1", "Broodling Spider - None - introductory combat summon");
-			addSummonGuide(114, "7", "Mischief Imp - Mischievous - prevents enemy aggro until you attack");
+			addSummonGuide(114, "7", "Mischief Imp - Mischievous - prevents aggro until you attack. Flees from bosses.");
 			addSummonGuide(838, "12", "Loot Goblin - Scavenger - collects dropped stackable items");
 			addSummonGuide(8, "14", "Ironhide Bear - Tank - absorbs 60% of incoming damage");
 			addSummonGuide(0, "20", "Sacred Unicorn - Divine - grants +10 prayer points");
@@ -1503,7 +1503,7 @@ public final class SkillGuideInterface {
 			addSummonGuide(295, "39", "Bound Battleaxe - Relentless - 15% chance for bonus damage");
 			addSummonGuide(296, "45", "Mourning Unicorn - Reverent - double XP, +50% Devotion, and full-set healing from auto-offerings");
 			addSummonGuide(53, "51", "Restless Shade - Fear - 20% chance to stop enemy attacks");
-			addSummonGuide(748, "55", "Guard Dog - Watchful - one enemy; suppresses area attacks");
+			addSummonGuide(748, "55", "Guard Dog - Watchful - one enemy, no area attacks. Flees from bosses.");
 			addSummonGuide(13, "58", "Delivery Camel - Beast of Burden - 1 base use; banks one stack");
 			addSummonGuide(845, "61", "Foundry Dragon - Foundry - each coal costs 5 fire and 1 nature rune");
 			addSummonGuide(298, "64", "Astral Wraith - Spell Echo - 15% chance for magic bonus damage");

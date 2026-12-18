@@ -40,6 +40,12 @@ public final class ResolvedDamageTransaction {
       return blocked;
     }
 
+    // Boss area attacks can hit players who were never the primary chase target.
+    if (!checkedRequest.isAttackSuppressed()
+        && (checkedRequest.getSourceCategory() == DamageRequest.SourceCategory.ACTOR
+            || checkedRequest.getSourceCategory() == DamageRequest.SourceCategory.OWNED_EFFECT)) {
+      com.openrsc.server.content.Summoning.scareAwayForBoss(checkedRequest.getSource(), target);
+    }
     checkedRequest = com.openrsc.server.content.ElderGreenDragonArmorEffect.weaken(checkedRequest);
     checkedRequest = com.openrsc.server.content.monsterslayer.SlayerLeatherEffects.frostbite(checkedRequest);
     checkedRequest =

@@ -380,9 +380,8 @@ public class NpcBehavior {
 			return;
 		}
 
-		if (target.isPlayer()
-			&& Summoning.hasImpProtection((Player) target)
-			&& !Summoning.scareAwayImpForElderGreenDragon((Player) target, npc)) {
+		Summoning.scareAwayForBoss(npc, target);
+		if (target.isPlayer() && Summoning.hasImpProtection((Player) target)) {
 			npc.setLastOpponent(null);
 			npc.clearHostility();
 			setRoaming();
@@ -848,10 +847,7 @@ public class NpcBehavior {
 
 		boolean impervious = isPlayer
 			&& (((Player) target).isInvulnerableTo(npc) || ((Player) target).isInvisibleTo(npc));
-		boolean protectedByImp = isPlayer && Summoning.hasImpProtection((Player) target);
-		if (protectedByImp && Summoning.scareAwayImpForElderGreenDragon((Player) target, npc)) {
-			protectedByImp = false;
-		}
+		boolean protectedByImp = isPlayer && Summoning.hasImpProtection((Player) target) && !npc.isBoss();
 
 		return isAggressive
 			&& !impervious
@@ -887,6 +883,7 @@ public class NpcBehavior {
 			disengageFrom(player);
 			return;
 		}
+		Summoning.scareAwayForBoss(npc, player);
 		state = State.AGGRO;
 		target = player;
 	}

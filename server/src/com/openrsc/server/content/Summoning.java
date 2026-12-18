@@ -319,7 +319,9 @@ public final class Summoning {
 			owner.message("You do not have the required items to summon a " + profile.name + ".");
 			return;
 		}
-		startSummonCharge(owner, profile);
+		if (!bossPreventsSummon(owner, profile)) {
+			startSummonCharge(owner, profile);
+		}
 	}
 
 	private static void startSummonCharge(final Player owner, final SummonProfile profile) {
@@ -343,6 +345,13 @@ public final class Summoning {
 				}
 				if (!hasSummonCosts(owner, profile)) {
 					owner.message("You do not have the required items to summon a " + profile.name + ".");
+					clearSummonChargeEffect(owner);
+					stop();
+					return;
+				}
+				// Check again at completion so a boss that closed in during the charge
+				// cannot be disengaged by the new dog. Preserve costs and the old pet.
+				if (bossPreventsSummon(owner, profile)) {
 					clearSummonChargeEffect(owner);
 					stop();
 					return;
@@ -676,7 +685,7 @@ public final class Summoning {
 
 	private static boolean guardDogAllowsEnemy(final Player player, final Npc attacker) {
 		final Npc guardDog = getActiveGuardDog(player);
-		if (guardDog == null) {
+		if (guardDog == null || attacker.isBoss()) {
 			return true;
 		}
 		synchronized (guardDog) {
@@ -816,19 +825,57 @@ public final class Summoning {
 			&& KIND_IMP.equals(summon.getAttribute(SUMMON_KIND_KEY, ""));
 	}
 
-	public static boolean scareAwayImpForElderGreenDragon(final Player player, final Npc attacker) {
-		if (player == null || attacker == null || attacker.getID() != NpcId.ELDER_GREEN_DRAGON.id()) {
-			return false;
+	/** Only committed encounters can dismiss a pet. Target eligibility scans must be harmless. */
+	public static void scareAwayForBoss(final Mob source, final Mob target) {
+		if (source instanceof Npc && target instanceof Player) {
+			dismissFrightenedSummon((Player) target, (Npc) source);
+		} else if (source instanceof Player && target instanceof Npc) {
+			dismissFrightenedSummon((Player) source, (Npc) target);
 		}
+	}
+
+	private static boolean isLiveBoss(final Player player, final Npc npc) {
+		return isGuardDogEnemyEligible(npc) && npc.sharesSpatialDomain(player) && npc.isBoss();
+	}
+
+	private static void dismissFrightenedSummon(final Player player, final Npc npc) {
 		final Npc summon = player.getAttribute(MANUAL_SUMMON_KEY, null);
-		if (summon == null
-			|| summon.isRemoved()
-			|| !isOwnedSummon(player, summon)
-			|| !KIND_IMP.equals(summon.getAttribute(SUMMON_KIND_KEY, ""))) {
+		if (summon == null || !isOwnedSummon(player, summon)) {
+			return;
+		}
+		final String kind = summon.getAttribute(SUMMON_KIND_KEY, "");
+		if ((!KIND_IMP.equals(kind) && !KIND_GUARD_DOG.equals(kind)) || !isLiveBoss(player, npc)) {
+			return;
+		}
+		final String name = KIND_IMP.equals(kind) ? IMP_PROFILE.name : GUARD_DOG_PROFILE.name;
+		player.message("@red@Your " + name + " flees from the " + npc.getDef().getName() + ".");
+		finishManualSummon(player, summon, true);
+	}
+
+	private static boolean bossPreventsSummon(final Player owner, final SummonProfile profile) {
+		if (profile != GUARD_DOG_PROFILE && profile != IMP_PROFILE) {
 			return false;
 		}
-		player.message("@red@Your imp flees from the Elder Green Dragon.");
-		finishManualSummon(player, summon, true);
+		final Mob outgoing = owner.getOutgoingCombatTarget();
+		if (outgoing instanceof Npc && isLiveBoss(owner, (Npc) outgoing)) {
+			return tooScared(owner, profile);
+		}
+		for (Mob attacker : owner.getIncomingCombatAttackers()) {
+			if (attacker instanceof Npc && isLiveBoss(owner, (Npc) attacker)) {
+				return tooScared(owner, profile);
+			}
+		}
+		// A chase can begin before an attack event is registered.
+		for (Npc npc : owner.getViewArea().getNpcsInView()) {
+			if (isNpcActivelyEngagingPlayer(npc, owner) && isLiveBoss(owner, npc)) {
+				return tooScared(owner, profile);
+			}
+		}
+		return false;
+	}
+
+	private static boolean tooScared(final Player player, final SummonProfile profile) {
+		player.message("@red@Your " + profile.name + " is too scared to face a boss.");
 		return true;
 	}
 

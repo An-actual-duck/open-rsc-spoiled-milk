@@ -135,32 +135,12 @@ def main() -> None:
         "owner.recordSummonAssistEngagement(attacker);",
         "Summon damage absorption should keep defensive assist engaged after blocked damage",
     )
-    require(
-        summoning,
-        "public static boolean scareAwayImpForElderGreenDragon",
-        "Elder Green Dragon should have a scoped Mischief Imp scare-away helper",
-    )
-    require(
-        summoning,
-        "attacker.getID() != NpcId.ELDER_GREEN_DRAGON.id()",
-        "Mischief Imp scare-away should only apply to Elder Green Dragon",
-    )
-    require(
-        summoning,
-        "@red@Your imp flees from the Elder Green Dragon.",
-        "Elder Green Dragon imp scare-away should message the player",
-    )
+    require(summoning, "npc.isBoss()", "Summon fear must follow the combat catalog")
+    require(summoning, "finishManualSummon(player, summon, true);", "Fear must clean up the support summon")
     npc_behavior = (ROOT / "server/src/com/openrsc/server/model/entity/npc/NpcBehavior.java").read_text(encoding="utf-8")
-    require(
-        npc_behavior,
-        "&& !Summoning.scareAwayImpForElderGreenDragon((Player) target, npc)",
-        "Active Elder Green Dragon aggro should dismiss Mischief Imp instead of dropping target",
-    )
-    require(
-        npc_behavior,
-        "protectedByImp && Summoning.scareAwayImpForElderGreenDragon((Player) target, npc)",
-        "Elder Green Dragon aggro scans should dismiss Mischief Imp and continue targeting",
-    )
+    require(npc_behavior, "Summoning.scareAwayForBoss(npc, player);", "A boss chase must scare both pets")
+    require(npc_behavior, "Summoning.hasImpProtection((Player) target) && !npc.isBoss()",
+            "The imp must not block a boss during target selection")
     require(
         summoning,
         "public static void recordOwnerCombatSummonDamage",

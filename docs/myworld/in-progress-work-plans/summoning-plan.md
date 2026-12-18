@@ -156,6 +156,15 @@ by Atelier Pixerelia. Foundry Dragon uses its purpose-made
 - damage absorption: `30%`
 - trait: none; introductory summon
 
+### Boss encounters
+
+Bosses scare away both the Mischief Imp and Guard Dog. This uses the combat
+catalog's boss flag. A boss can target the owner through either protection.
+A chase, combat engagement in either direction, or a direct area hit makes
+the summon flee. Simply being in view or scanning for targets does not.
+An attempted cast during the encounter costs no materials and grants no XP.
+Other manual summons and armor companions remain available.
+
 ### Mischief Imp
 
 - level: `7`

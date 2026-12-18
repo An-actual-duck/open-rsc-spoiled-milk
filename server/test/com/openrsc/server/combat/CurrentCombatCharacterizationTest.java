@@ -456,6 +456,8 @@ public final class CurrentCombatCharacterizationTest {
 				CurrentCombatCharacterizationTest::damageObserverFailureIsolation);
 			run(harness, "armor_and_manual_summons_assist_after_zero_damage_attacks",
 				CurrentSummonAssistCharacterization::zeroDamageAssist);
+			run(harness, "bosses_scare_away_imp_and_guard_dog",
+				BossSummonFearFixture::verify);
 		}
 		writeSummary();
 		System.out.println("Combat characterization scenarios passed: " + passed);
