@@ -1,9 +1,10 @@
 // Classic front stand. The top-left of each block is in full canvas coordinates.
 // 0–5 = fixed cloth, a–f = grayscale mask, A–F = secondary blue mask.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { idle } from "./idle.mjs";
 
 const width = 64, height = 102;
 const parts = {};
@@ -377,13 +378,27 @@ draw(hood,23,24,
 ...1122222221111
 .....111111111`);
 
+
 const dest = process.argv[2];
 assert(dest, 'Pass the resolved art output directory');
-for (const [name, pixels] of Object.entries(parts)) {
-  const folder = join(dest,name);
-  mkdirSync(folder, {recursive:true});
-  const raw = Buffer.from(pixels.flatMap(k => k === '.' ? [0,0,0,0] : [...palette[k],255]));
-  const result = spawnSync('ffmpeg',['-v','error','-f','rawvideo','-pix_fmt','rgba','-s','64x102',
-    '-i','-','-frames:v','1','-threads','1','-y',join(folder,'00.png')],{input:raw});
-  if(result.status !== 0) throw result.error || Error(result.stderr.toString());
+const frames={0:parts};
+for(let d=1;d<=4;d++) {
+  frames[d*3]=idle(dest,d,false,draw);
+  if(d<4) frames[d*3+15]=idle(dest,d,true,draw);
+}
+for(const name of Object.keys(parts)) {
+  const folder=join(dest,name);
+  mkdirSync(folder,{recursive:true});
+  const slots=Object.keys(frames).filter(k=>k<15 || name==='tunic');
+  const raw=Buffer.from(slots.flatMap(k=>frames[k][name].flatMap(c=>{
+    assert(c==='.' || c in palette, name+' frame '+k+' bad ink '+c);
+    return c==='.'?[0,0,0,0]:[...palette[c],255];
+  })));
+  const result=spawnSync('ffmpeg',['-v','error','-f','rawvideo','-pix_fmt','rgba','-s','64x102',
+    '-i','-','-start_number','0','-threads','1','-y',join(folder,'idle-%02d.png')],{input:raw});
+  if(result.status!==0) throw result.error||Error(result.stderr.toString());
+  for(const [i,slot] of slots.entries()){
+    const file=n=>join(folder,String(n).padStart(2,'0')+'.png');
+    renameSync(join(folder,'idle-'+String(i).padStart(2,'0')+'.png'),file(slot));
+  }
 }

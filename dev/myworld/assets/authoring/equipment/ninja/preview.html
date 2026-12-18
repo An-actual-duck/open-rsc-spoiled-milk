@@ -1,9 +1,15 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ninja · Player fitting room</title>
+<title>Ninja · Eight standing views</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f5f1e8;background:#151918;font:15px system-ui;min-height:100vh;display:grid;place-items:center}
 main{width:min(1060px,97vw);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:30px}
+article{min-width:0;align-self:center}#views{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
+#views button{padding:0;margin:0;background:#697468;display:grid;place-items:center;border:2px solid transparent;overflow:hidden}
+#views button[aria-pressed=true]{background:#94a28b;border-color:#dcf5c9}
+#views button:hover{border-color:#cfddca}
+#views canvas{width:min(64px,100%)}#navrow{display:flex;gap:10px;align-items:center;margin-top:8px}
+#navrow button{margin:0;flex:0 0 auto;padding:4px 12px}#navrow span{flex:1;text-align:center}
 figure{margin:0;display:grid;place-items:center;position:relative;min-height:460px;background:#788275;border:1px solid #919c8e;border-radius:5px;overflow:auto}
 canvas{image-rendering:pixelated;display:block}figcaption{position:absolute;top:14px;left:17px;font:bold 12px monospace;letter-spacing:1px;color:#141c17;background:#c6d0bd;padding:5px 9px;border-radius:3px}
 aside{align-self:center}small,h2{font:bold 12px monospace;color:#b6c9b4;letter-spacing:1.5px;text-transform:uppercase}
@@ -20,9 +26,11 @@ nav{display:flex;gap:9px}button{margin-top:10px;padding:7px;flex:1}button:hover{
 @media(max-width:760px){main{grid-template-columns:1fr;gap:20px}figure{min-height:360px}}
 </style>
 <main>
-<figure><figcaption id="caption"></figcaption><canvas id="large" width="64" height="102"></canvas></figure>
+<article><figure><figcaption id="caption"></figcaption><canvas id="large" width="64" height="102"></canvas></figure>
+<div id="views" aria-label="Standing directions"></div>
+<div id="navrow"><button id="prev" aria-label="Previous view">←</button><span id="viewname" aria-live="polite"></span><button id="next" aria-label="Next view">→</button></div></article>
 <aside>
-<header><div><small>Classic &nbsp; / &nbsp; Player</small><h1>Ninja outfit</h1><p>Front stance · 64 × 102</p></div><canvas id="native" width="64" height="102"></canvas></header>
+<header><div><small>Classic &nbsp; / &nbsp; Player</small><h1>Ninja outfit</h1><p>Idle poses · 64 × 102</p></div><canvas id="native" width="64" height="102"></canvas></header>
 <h2>Equipment</h2>
 <div id="slots">
 <label><span>Head</span><b>Hood &amp; face mask</b><input type="checkbox" checked></label>
@@ -46,19 +54,31 @@ nav{display:flex;gap:9px}button{margin-top:10px;padding:7px;flex:1}button:hover{
 <script>
 const el=id=>document.getElementById(id);
 const slots=Array.from(document.querySelectorAll('#slots input'));
-const player=new Image(), tags=new Image();
-player.src='data:image/png;base64,@PLAYER@';
-tags.src='data:image/png;base64,@MASK@';
+const labels=['Front','Front right','Right','Back right','Back','Back left','Left','Front left'];
+let selected=1;
+const images=(@SHEETS@).map(pair=>pair.map(png=>{
+  const img=new Image();img.src="data:image/png;base64,"+png;return img;
+}));
+function turn(i){selected=(i+8)%8;render()}
+const buttons=labels.map((label,i)=>{
+  const btn=document.createElement('button');
+  btn.innerHTML='<canvas width="64" height="102"></canvas>';
+  btn.title=label;
+  btn.setAttribute('aria-label',label);
+  btn.onclick=()=>turn(i);
+  el('views').append(btn);
+  return btn;
+});
 const pad=el('native').getContext('2d',{willReadFrequently:true});
-function render() {
+function pose([player,tags]) {
   const mask=slots.reduce((v,input,i)=>v|(Number(input.checked)<<i),0);
   const row=(el('body').selectedIndex*5+el('skin').selectedIndex)*3+el('hand').selectedIndex;
-  function read(sheet) {
+  function read(sheet,y) {
     pad.clearRect(0,0,64,102);
-    pad.drawImage(sheet,mask*64,row*102,64,102,0,0,64,102);
+    pad.drawImage(sheet,mask*64,y*102,64,102,0,0,64,102);
     return pad.getImageData(0,0,64,102);
   }
-  const marks=read(tags).data, frame=read(player);
+  const marks=read(tags,el("hand").selectedIndex).data, frame=read(player,row);
   for(const [key,channel,mid] of [['cloth',0,97],['trim',2,149]]) {
     const field=el(key);
     if(field.value===field.defaultValue) continue;
@@ -69,17 +89,36 @@ function render() {
       for(let c=0;c<3;c++) frame.data[i+c]=Math.round((rgb>>(16-c*8)&255)*factor);
     }
   }
+  return frame;
+}
+function render() {
+  let frame;
+  buttons.forEach((btn,i)=>{
+    const fit=pose(images[i]);
+    btn.setAttribute('aria-pressed',String(i===selected));
+    btn.firstChild.getContext('2d').putImageData(fit,0,0);
+    if(i===selected)frame=fit;
+  });
   const large=el('large');
-  const zoom=Number(el('zoom').value)||Math.min(9,Math.max(4,Math.floor((innerHeight-90)/102)),Math.max(3,Math.floor(large.parentElement.clientWidth/64)));
+  const zoom=Number(el('zoom').value)||Math.min(9,Math.max(4,Math.floor((innerHeight-230)/102)),Math.max(3,Math.floor(large.parentElement.clientWidth/64)));
   large.style.width=zoom*64+'px';
   large.style.margin='30px auto 16px';
-  el('caption').textContent='FRONT  /  '+zoom+'×';
+  el('caption').textContent=labels[selected].toUpperCase()+'  /  '+zoom+'×';
+  el('viewname').textContent=labels[selected]+'  ·  '+(selected+1)+' / 8';
   large.parentElement.style.backgroundColor=el('ground').value;
   el('native').style.backgroundColor=el('ground').value;
   pad.putImageData(frame,0,0);
   large.getContext('2d').putImageData(frame,0,0);
 }
 window.addEventListener("load",()=>{
+  el('prev').onclick=()=>turn(selected-1);
+  el('next').onclick=()=>turn(selected+1);
+  window.addEventListener('keydown',e=>{
+    if(e.target instanceof Element && e.target.matches('input,select'))return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
+      e.preventDefault();turn(selected+(e.key==='ArrowLeft'?-1:1));
+    }
+  });
   for(const id of ['all','none']) el(id).onclick=()=>{
     for(const i of slots)i.checked=id==='all';
     render();
