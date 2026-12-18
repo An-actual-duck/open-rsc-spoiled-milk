@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Samurai · Armor fitting</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5f1e8;background:#151918;font:15px system-ui;min-height:100vh;display:grid;place-items:center}
+main{width:min(1060px,97vw);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:30px}
+article{min-width:0;align-self:center}#views{display:grid;grid-template-columns:repeat(8,1fr) repeat(2,1.5fr);gap:4px;margin-top:10px}
+#views button{padding:0;margin:0;background:#697468;display:grid;place-items:center;border:2px solid transparent;overflow:hidden}
+#views button[aria-pressed=true]{background:#94a28b;border-color:#dcf5c9}
+#views button:hover{border-color:#cfddca}
+#views canvas{max-width:100%}#views button:nth-child(9){border-left-color:#eff3cf}#navrow{display:flex;gap:10px;align-items:center;margin-top:8px}
+#navrow button{margin:0;flex:0 0 auto;padding:4px 12px}#navrow span{flex:1;text-align:center}
+#transport{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+#transport button{margin:0;padding:5px 9px;flex:0 0 auto}#play{min-width:72px}
+#transport output{flex:1;text-align:center;font:14px monospace;color:#d3deb9}
+figure{margin:0;display:grid;place-items:center;position:relative;min-height:460px;background:#788275;border:1px solid #919c8e;border-radius:5px;overflow:auto}
+canvas{image-rendering:pixelated;display:block}figcaption{position:absolute;top:14px;left:17px;font:bold 12px monospace;letter-spacing:1px;color:#141c17;background:#c6d0bd;padding:5px 9px;border-radius:3px}
+aside{align-self:center}small,h2{font:bold 12px monospace;color:#b6c9b4;letter-spacing:1.5px;text-transform:uppercase}
+h1{font:normal 36px Georgia;margin:7px 0 3px}h2{margin:19px 0 6px}
+p{margin:3px 0;color:#bbc1bd;font-size:14px;line-height:1.55}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header canvas{flex-shrink:0;background:#788275;border-radius:3px}
+label{display:flex;justify-content:space-between;align-items:center;padding:5px 0;min-height:35px;border-bottom:1px solid #343b35;cursor:pointer}
+input,button,select{cursor:pointer;border:1px solid #535e55;color:#f5f2e8;background:#29322d;border-radius:4px;padding:5px 8px;font:inherit}
+input[type=color]{width:54px;height:30px;padding:1px}
+input[type=checkbox]{accent-color:#c6d9a9;width:18px;height:18px;margin:0 3px}
+label span{font:12px monospace;color:#9ba89e;width:67px}label b{font-weight:400;flex:1}
+nav{display:flex;gap:9px}button{margin-top:10px;padding:7px;flex:1}button:hover{background:#394940}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:20px}figure{min-height:360px}}
+</style>
+<main>
+<article><figure><figcaption id="caption"></figcaption><canvas id="large" width="64" height="102"></canvas></figure>
+<div id="transport">
+<button id="play">Pause</button><button id="back" aria-label="Previous frame">◀</button>
+<output id="frame" aria-live="off"></output>
+<button id="forward" aria-label="Next frame">▶</button><button id="idle">Idle</button>
+<select id="speed" aria-label="Playback speed"><option value="400">½ speed</option><option value="200" selected>1× speed</option><option value="100">2× speed</option></select>
+</div>
+<div id="views"  aria-label="Walk and attack views"></div>
+<div id="navrow"><button id="prev" aria-label="Previous view">←</button><span id="viewname" aria-live="polite"></span><button id="next" aria-label="Next view">→</button></div></article>
+<aside>
+<header><div><small>Classic &nbsp; / &nbsp; Armor</small><h1>Samurai</h1><p>Classic combat · 84 × 102</p></div><canvas id="native" width="64" height="102"></canvas></header>
+<nav><button id="swing">Attack</button><button id="walk">Walk</button></nav>
+<h2>Equipment</h2>
+<div id="slots">
+<label><span>Head</span><b>Kabuto &amp; mask</b><input type="checkbox" checked></label>
+<label><span>Body</span><b>Cuirass &amp; shoulders</b><input type="checkbox" checked></label>
+<label><span>Legs</span><b>Armored skirt &amp; trousers</b><input type="checkbox" checked></label>
+<label><span>Gloves</span><b>Bracers</b><input type="checkbox" checked></label>
+<label><span>Boots</span><b>Greaves &amp; boots</b><input type="checkbox" checked></label>
+</div>
+<nav><button id="all">Equip all</button><button id="none">Remove all</button></nav>
+<h2>Model</h2>
+<label>Body<select id="body"><option>Male player</option><option>Female player</option><option selected>NPC guard</option></select></label>
+<label>Skin tone<select id="skin"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Main hand<select id="hand"><option>Empty</option><option selected>Steel two-hander</option><option>Bronze two-hander</option></select></label>
+<h2>Preview</h2>
+
+<label>Lacquer<input type="color" id="cloth" value="#94acbe"></label>
+<label>Background<input type="color" id="ground" value="#788275"></label>
+<label>Zoom<select id="zoom"><option value="0">Fit</option><option value="2">2×</option><option value="4">4×</option><option value="6">6×</option><option value="8">8×</option><option value="10">10×</option></select></label>
+<nav><button id="reset">Restore neutral colors</button></nav>
+</aside></main>
+<script>
+const el=id=>document.getElementById(id);
+const slots=Array.from(document.querySelectorAll('#slots input'));
+const labels=['Front','Front right','Right','Back right','Back','Back left','Left','Front left','Attack right','Attack left'];
+let selected=0, beat=0, timer;
+const combat=()=>selected>=8;
+const attackTimes=[640,60,160,140];
+const cycle=[0,1,2,1], tones=@TONES@;
+let cache=[];
+function advance(n) {
+  beat=(beat+n+4)%4;
+  render();
+}
+function play(on) {
+  clearTimeout(timer);
+  const delay=(combat()?attackTimes[beat]:200)*Number(el('speed').value)/200;
+  timer=on?setTimeout(()=>{advance(1);play(true)},delay):null;
+  el('play').textContent=on?'Pause':'Play';
+}
+const images=(@SHEETS@).map(pair=>pair.map(png=>{
+  const img=new Image();img.src="data:image/png;base64,"+png;return img;
+}));
+function turn(i){
+  const wasAttack=combat();
+  selected=(i+labels.length)%labels.length;
+  if(wasAttack!==combat()){
+    beat=0;
+    play(!!timer);
+  }
+  render();
+}
+const buttons=labels.map((label,i)=>{
+  const btn=document.createElement('button');
+  btn.innerHTML='<canvas width="64" height="102"></canvas>';
+  btn.firstChild.width=i>=8?144:96;
+  btn.title=label;
+  btn.setAttribute('aria-label',label);
+  btn.onclick=()=>turn(i);
+  el('views').append(btn);
+  return btn;
+});
+const scratch=document.createElement('canvas');
+scratch.width=144;scratch.height=102;
+const pad=scratch.getContext('2d',{willReadFrequently:true});
+function pose([player,tags]) {
+  const mask=slots.reduce((v,input,i)=>v|(Number(input.checked)<<i),0);
+  const row=el('body').selectedIndex*3+el('hand').selectedIndex;
+  const skin=el('skin').selectedIndex;
+  const w=player.width/16;
+  function read(sheet,y) {
+    pad.clearRect(0,0,w,102);
+    pad.drawImage(sheet,mask%16*w,(y*2+(mask>>4))*102,w,102,0,0,w,102);
+    return pad.getImageData(0,0,w,102);
+  }
+  const marks=read(tags,row).data, frame=read(player,row);
+  const px=frame.data;
+  if(skin) for(let i=0;i<px.length;i+=4) {
+    const palette=tones[(px[i]<<16)|(px[i+1]<<8)|px[i+2]];
+    if(!palette)continue;
+    const color=palette[skin];
+    px[i]=color>>16;
+    px[i+1]=(color>>8)&255;
+    px[i+2]=color&255;
+  }
+  const lacquer=el('cloth');
+  if(lacquer.value!==lacquer.defaultValue){
+    const rgb=parseInt(lacquer.value.slice(1),16);
+    for(let i=0;i<marks.length;i+=4) {
+      if(!marks[i+3])continue;
+      for(let c=0;c<3;c++)px[i+c]=Math.floor((rgb>>(16-c*8)&255)*marks[i]/255);
+    }
+  }
+  return frame;
+}
+function render() {
+  let frame;
+  buttons.forEach((btn,i)=>{
+    const idx=i*3+((i>=8)===combat()?cycle[beat]:0);
+    const fit=cache[idx]??=pose(images[idx]);
+    btn.setAttribute('aria-pressed',String(i===selected));
+    btn.firstChild.getContext('2d').putImageData(fit,0,0);
+    if(i===selected)frame=fit;
+  });
+  const large=el('large');
+  const zoom=Number(el('zoom').value)||Math.min(9,Math.max(4,Math.floor((innerHeight-285)/102)),Math.max(3,Math.floor(large.parentElement.clientWidth/frame.width)));
+  if(large.width!==frame.width)large.width=el('native').width=frame.width;
+  large.style.width=zoom*frame.width+'px';
+  large.style.margin='30px auto 16px';
+  const poseName=combat()?['Guard','Windup','Strike','Return'][beat]:'Frame '+cycle[beat];
+  el('frame').textContent=poseName+' · '+(beat+1)+'/4';
+  el('idle').textContent=combat()?'Guard':'Idle';
+  document.querySelector('header p').textContent=(combat()?'Classic combat':'Walk cycle')+' · '+(combat()?84:64)+' × 102';
+  el('caption').textContent=labels[selected].toUpperCase()+'  /  '+zoom+'×';
+  el('viewname').textContent=labels[selected]+'  ·  '+(selected+1)+' / '+labels.length;
+  large.parentElement.style.backgroundColor=el('ground').value;
+  el('native').style.backgroundColor=el('ground').value;
+  el('native').getContext('2d').putImageData(frame,0,0);
+  large.getContext('2d').putImageData(frame,0,0);
+}
+function refresh(){cache=[];render()}
+window.addEventListener("load",()=>{
+  el('play').onclick=()=>play(!timer);
+  el('speed').onchange=()=>play(!!timer);
+  el('forward').onclick=()=>{play(false);advance(1)};
+  el('back').onclick=()=>{play(false);advance(-1)};
+  el('idle').onclick=()=>{play(false);beat=0;render()};
+  el('swing').onclick=()=>{turn(selected>=5&&selected!==8?9:8);play(true)};
+  el('walk').onclick=()=>{turn(combat()?(selected===9?6:2):selected);play(true)};
+  el('prev').onclick=()=>turn(selected-1);
+  el('next').onclick=()=>turn(selected+1);
+  window.addEventListener('keydown',e=>{
+    if(e.target instanceof Element && e.target.matches('input,select'))return;
+    if(e.code==='Space'){e.preventDefault();play(!timer);return}
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
+      e.preventDefault();turn(selected+(e.key==='ArrowLeft'?-1:1));
+    }
+  });
+  for(const id of ['all','none']) el(id).onclick=()=>{
+    for(const i of slots)i.checked=id==='all';
+    refresh();
+  };
+  el('reset').onclick=()=>{
+    for(const i of document.querySelectorAll('input[type=color]'))i.value=i.defaultValue;
+    refresh();
+  };
+  window.oninput=refresh;
+  window.onresize=render;
+  play(true);
+  render();
+});
+</script></html>
