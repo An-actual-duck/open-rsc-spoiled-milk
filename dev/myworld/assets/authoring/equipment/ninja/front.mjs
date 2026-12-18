@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { idle } from "./idle.mjs";
+import { combat } from "./combat.mjs";
 import { walk } from "./walk.mjs";
 
 const width = 64, height = 102;
@@ -391,19 +392,34 @@ for(const key of Object.keys(frames)){
   const n=Number(key), reverse=n>=18, d=(reverse?n-15:n)/3;
   for(const phase of [1,2])frames[n+phase]=walk(dest,d,phase,reverse,frames[n],draw);
 }
-for(const name of Object.keys(parts)) {
-  const folder=join(dest,name);
-  mkdirSync(folder,{recursive:true});
-  const slots=Object.keys(frames).filter(k=>k<15 || name==='tunic');
-  const raw=Buffer.from(slots.flatMap(k=>frames[k][name].flatMap(c=>{
-    assert(c==='.' || c in palette, name+' frame '+k+' bad ink '+c);
-    return c==='.'?[0,0,0,0]:[...palette[c],255];
-  })));
-  const result=spawnSync('ffmpeg',['-v','error','-f','rawvideo','-pix_fmt','rgba','-s','64x102',
-    '-i','-','-start_number','0','-threads','1','-y',join(folder,'idle-%02d.png')],{input:raw});
-  if(result.status!==0) throw result.error||Error(result.stderr.toString());
-  for(const [i,slot] of slots.entries()){
-    const file=n=>join(folder,String(n).padStart(2,'0')+'.png');
-    renameSync(join(folder,'idle-'+String(i).padStart(2,'0')+'.png'),file(slot));
+for(let phase=0;phase<3;phase++)frames[15+phase]=combat(dest,phase,frames[6]);
+// NPCs apply a single tint. Export the same two dye-bearing layers with
+// neutral trim, so the blue player dye key never appears as blue cloth.
+for(const name of Object.keys(parts)){
+  exportLayers(name,false);
+  if(name==='hood'||name==='tunic')exportLayers(name,true);
+}
+function exportLayers(name,npc){
+  for(const fighting of [false,true]) {
+    const folder=join(dest,npc?'npc':'',name);
+    mkdirSync(folder,{recursive:true});
+    const slots=Object.keys(frames).filter(k=>fighting ? k>=15&&k<=17 : k<15 || k>=18&&name==='tunic');
+    const size=fighting?84:64;
+    for(const k of slots)assert.equal(frames[k][name].length,size*height);
+    const raw=Buffer.from(slots.flatMap(k=>frames[k][name].flatMap(c=>{
+      assert(c==='.' || c in palette, name+' frame '+k+' bad ink '+c);
+      if(npc&&/[A-F]/.test(c)){
+        const v=palette[c][0]-Number(c==='D'); // Match the player dye pass rounding.
+        return [v,v,v,255];
+      }
+      return c==='.'?[0,0,0,0]:[...palette[c],255];
+    })));
+    const result=spawnSync('ffmpeg',['-v','error','-f','rawvideo','-pix_fmt','rgba','-s',size+'x102',
+      '-i','-','-start_number','0','-threads','1','-y',join(folder,'layer-%02d.png')],{input:raw});
+    if(result.status!==0) throw result.error||Error(result.stderr.toString());
+    for(const [i,slot] of slots.entries()){
+      const file=n=>join(folder,String(n).padStart(2,'0')+'.png');
+      renameSync(join(folder,'layer-'+String(i).padStart(2,'0')+'.png'),file(slot));
+    }
   }
 }

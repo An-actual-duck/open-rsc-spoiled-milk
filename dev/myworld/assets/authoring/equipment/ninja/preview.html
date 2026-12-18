@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ninja · Walking frames</title>
+<title>Ninja · Shuriken attack</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f5f1e8;background:#151918;font:15px system-ui;min-height:100vh;display:grid;place-items:center}
 main{width:min(1060px,97vw);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:30px}
-article{min-width:0;align-self:center}#views{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
+article{min-width:0;align-self:center}#views{display:grid;grid-template-columns:repeat(8,1fr) repeat(2,1.31fr);gap:4px;margin-top:10px}
 #views button{padding:0;margin:0;background:#697468;display:grid;place-items:center;border:2px solid transparent;overflow:hidden}
 #views button[aria-pressed=true]{background:#94a28b;border-color:#dcf5c9}
 #views button:hover{border-color:#cfddca}
-#views canvas{width:min(64px,100%)}#navrow{display:flex;gap:10px;align-items:center;margin-top:8px}
+#views canvas{max-width:100%}#views button:nth-child(9){border-left-color:#eff3cf}#navrow{display:flex;gap:10px;align-items:center;margin-top:8px}
 #navrow button{margin:0;flex:0 0 auto;padding:4px 12px}#navrow span{flex:1;text-align:center}
 #transport{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
 #transport button{margin:0;padding:5px 9px;flex:0 0 auto}#play{min-width:72px}
@@ -36,10 +36,11 @@ nav{display:flex;gap:9px}button{margin-top:10px;padding:7px;flex:1}button:hover{
 <button id="forward" aria-label="Next frame">▶</button><button id="idle">Idle</button>
 <select id="speed" aria-label="Playback speed"><option value="400">½ speed</option><option value="200" selected>1× speed</option><option value="100">2× speed</option></select>
 </div>
-<div id="views"  aria-label="Walking directions"></div>
+<div id="views"  aria-label="Walk and attack views"></div>
 <div id="navrow"><button id="prev" aria-label="Previous view">←</button><span id="viewname" aria-live="polite"></span><button id="next" aria-label="Next view">→</button></div></article>
 <aside>
-<header><div><small>Classic &nbsp; / &nbsp; Player</small><h1>Ninja outfit</h1><p>Walk cycle · 64 × 102</p></div><canvas id="native" width="64" height="102"></canvas></header>
+<header><div><small>Classic &nbsp; / &nbsp; Player</small><h1>Ninja outfit</h1><p>Classic combat · 84 × 102</p></div><canvas id="native" width="64" height="102"></canvas></header>
+<nav><button id="swing">Attack</button><button id="walk">Walk</button></nav>
 <h2>Equipment</h2>
 <div id="slots">
 <label><span>Head</span><b>Hood &amp; face mask</b><input type="checkbox" checked></label>
@@ -52,7 +53,7 @@ nav{display:flex;gap:9px}button{margin-top:10px;padding:7px;flex:1}button:hover{
 <h2>Player</h2>
 <label>Body<select id="body"><option>Male</option><option>Female</option></select></label>
 <label>Skin tone<select id="skin"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
-<label>Main hand<select id="hand"><option>Empty</option><option>Shuriken</option><option>Dart</option></select></label>
+<label>Main hand<select id="hand"><option>Empty</option><option selected>Shuriken</option><option>Dart</option></select></label>
 <h2>Preview</h2>
 <label>Headband &amp; sash<input type="color" id="trim" value="#959595"></label>
 <label>Jacket &amp; trousers<input type="color" id="cloth" value="#616161"></label>
@@ -63,8 +64,10 @@ nav{display:flex;gap:9px}button{margin-top:10px;padding:7px;flex:1}button:hover{
 <script>
 const el=id=>document.getElementById(id);
 const slots=Array.from(document.querySelectorAll('#slots input'));
-const labels=['Front','Front right','Right','Back right','Back','Back left','Left','Front left'];
-let selected=1, beat=0, timer;
+const labels=['Front','Front right','Right','Back right','Back','Back left','Left','Front left','Attack right','Attack left'];
+let selected=8, beat=0, timer;
+const combat=()=>selected>=8;
+const attackTimes=[640,60,160,140];
 const cycle=[0,1,2,1], tones=@TONES@;
 let cache=[];
 function advance(n) {
@@ -72,32 +75,45 @@ function advance(n) {
   render();
 }
 function play(on) {
-  clearInterval(timer);
-  timer=on?setInterval(()=>advance(1),Number(el('speed').value)):null;
+  clearTimeout(timer);
+  const delay=(combat()?attackTimes[beat]:200)*Number(el('speed').value)/200;
+  timer=on?setTimeout(()=>{advance(1);play(true)},delay):null;
   el('play').textContent=on?'Pause':'Play';
 }
 const images=(@SHEETS@).map(pair=>pair.map(png=>{
   const img=new Image();img.src="data:image/png;base64,"+png;return img;
 }));
-function turn(i){selected=(i+8)%8;render()}
+function turn(i){
+  const wasAttack=combat();
+  selected=(i+labels.length)%labels.length;
+  if(wasAttack!==combat()){
+    beat=0;
+    play(!!timer);
+  }
+  render();
+}
 const buttons=labels.map((label,i)=>{
   const btn=document.createElement('button');
   btn.innerHTML='<canvas width="64" height="102"></canvas>';
+  if(i>=8)btn.firstChild.width=84;
   btn.title=label;
   btn.setAttribute('aria-label',label);
   btn.onclick=()=>turn(i);
   el('views').append(btn);
   return btn;
 });
-const pad=el('native').getContext('2d',{willReadFrequently:true});
+const scratch=document.createElement('canvas');
+scratch.width=84;scratch.height=102;
+const pad=scratch.getContext('2d',{willReadFrequently:true});
 function pose([player,tags]) {
   const mask=slots.reduce((v,input,i)=>v|(Number(input.checked)<<i),0);
   const row=el('body').selectedIndex*3+el('hand').selectedIndex;
   const skin=el('skin').selectedIndex;
+  const w=player.width/32;
   function read(sheet,y) {
-    pad.clearRect(0,0,64,102);
-    pad.drawImage(sheet,mask*64,y*102,64,102,0,0,64,102);
-    return pad.getImageData(0,0,64,102);
+    pad.clearRect(0,0,w,102);
+    pad.drawImage(sheet,mask*w,y*102,w,102,0,0,w,102);
+    return pad.getImageData(0,0,w,102);
   }
   const marks=read(tags,el("hand").selectedIndex).data, frame=read(player,row);
   const px=frame.data;
@@ -124,22 +140,26 @@ function pose([player,tags]) {
 function render() {
   let frame;
   buttons.forEach((btn,i)=>{
-    const idx=i*3+cycle[beat];
+    const idx=i*3+((i>=8)===combat()?cycle[beat]:0);
     const fit=cache[idx]??=pose(images[idx]);
     btn.setAttribute('aria-pressed',String(i===selected));
     btn.firstChild.getContext('2d').putImageData(fit,0,0);
     if(i===selected)frame=fit;
   });
   const large=el('large');
-  const zoom=Number(el('zoom').value)||Math.min(9,Math.max(4,Math.floor((innerHeight-285)/102)),Math.max(3,Math.floor(large.parentElement.clientWidth/64)));
-  large.style.width=zoom*64+'px';
+  const zoom=Number(el('zoom').value)||Math.min(9,Math.max(4,Math.floor((innerHeight-285)/102)),Math.max(3,Math.floor(large.parentElement.clientWidth/frame.width)));
+  if(large.width!==frame.width)large.width=el('native').width=frame.width;
+  large.style.width=zoom*frame.width+'px';
   large.style.margin='30px auto 16px';
-  el('frame').textContent='Frame '+cycle[beat]+' · '+(beat+1)+'/4';
+  const poseName=combat()?['Guard','Windup','Strike','Return'][beat]:'Frame '+cycle[beat];
+  el('frame').textContent=poseName+' · '+(beat+1)+'/4';
+  el('idle').textContent=combat()?'Guard':'Idle';
+  document.querySelector('header p').textContent=(combat()?'Classic combat':'Walk cycle')+' · '+frame.width+' × 102';
   el('caption').textContent=labels[selected].toUpperCase()+'  /  '+zoom+'×';
-  el('viewname').textContent=labels[selected]+'  ·  '+(selected+1)+' / 8';
+  el('viewname').textContent=labels[selected]+'  ·  '+(selected+1)+' / '+labels.length;
   large.parentElement.style.backgroundColor=el('ground').value;
   el('native').style.backgroundColor=el('ground').value;
-  pad.putImageData(frame,0,0);
+  el('native').getContext('2d').putImageData(frame,0,0);
   large.getContext('2d').putImageData(frame,0,0);
 }
 function refresh(){cache=[];render()}
@@ -149,6 +169,8 @@ window.addEventListener("load",()=>{
   el('forward').onclick=()=>{play(false);advance(1)};
   el('back').onclick=()=>{play(false);advance(-1)};
   el('idle').onclick=()=>{play(false);beat=0;render()};
+  el('swing').onclick=()=>{turn(selected>=5&&selected!==8?9:8);play(true)};
+  el('walk').onclick=()=>{turn(combat()?(selected===9?6:2):selected);play(true)};
   el('prev').onclick=()=>turn(selected-1);
   el('next').onclick=()=>turn(selected+1);
   window.addEventListener('keydown',e=>{
