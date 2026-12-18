@@ -1,5 +1,6 @@
 package com.openrsc.server.model.combat;
 
+import com.openrsc.server.content.Summoning;
 import com.openrsc.server.event.rsc.GameTickEvent;
 import com.openrsc.server.model.entity.Mob;
 import org.apache.logging.log4j.LogManager;
@@ -42,6 +43,8 @@ public final class CombatEngagementAuthority {
 			throw new IllegalArgumentException(
 				"outgoing combat requires a distinct target");
 		}
+		// Handle both attack directions before taking the paired engagement locks.
+		Summoning.scareAwayForBoss(owner, target);
 		final CombatEngagement existing = getOutgoing();
 		if (existing != null && existing.peerOf(owner) != target) {
 			closeOutgoing(CombatEngagementTerminalReason.RETARGETED);

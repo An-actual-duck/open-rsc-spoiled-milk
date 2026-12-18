@@ -275,8 +275,10 @@ final class CurrentCombatOwnedDamageCharacterization {
 				"Balrog splash excludes distant players");
 			assertEquals(40, otherLevel.getLevel(Skill.HITS.id()),
 				"Balrog splash excludes matching cross-level coordinates");
-			assertEquals(40, guarded.getLevel(Skill.HITS.id()),
-				"Balrog splash respects Guard Dog target exclusion");
+			assertEquals(35, guarded.getLevel(Skill.HITS.id()),
+				"Balrog splash bypasses the Guard Dog's existing enemy claim");
+			assertTrue(guarded.getAttribute(MANUAL_SUMMON_KEY, null) == null,
+				"Balrog splash scares away the Guard Dog");
 
 			final Npc blockedBalrog = harness.npc(
 				NpcId.BALROG.id(), 720, 820);
@@ -307,8 +309,13 @@ final class CurrentCombatOwnedDamageCharacterization {
 				"Balrog fully blocked splash is not damage tracked");
 			final List<DamageResult> results =
 				CurrentCombatCharacterizationTest.observedDamageResults(harness);
-			assertEquals(2, results.size(),
-				"Balrog publishes only the two eligible positive child hits");
+			assertEquals(3, results.size(),
+				"Balrog publishes all three eligible positive child hits");
+			assertDamageResult(resultFor(results, guarded,
+				"projectile-balrog-magic-splash"), balrog, guarded,
+				"projectile-balrog-magic-splash", CombatStyle.MAGIC,
+				5, 5, 0, false, HitSplat.TYPE_STANDARD, event.getUUID(),
+				"Balrog hits the Guard Dog owner exactly once");
 			assertDamageResult(resultFor(results, valid,
 				"projectile-balrog-magic-splash"), balrog, valid,
 				"projectile-balrog-magic-splash", CombatStyle.MAGIC,
