@@ -1,7 +1,8 @@
-# Kappa · Classic poses and walks
+# Kappa · Classic poses, walks and combat
 
 December 18, 2026. All five standing and walking directions are drawn.
-Each pose has a separate garment layer. Attacks and runtime registration
+Each pose has a separate garment layer. The base Kappa has a wind slash.
+Approval of the attack and runtime registration
 are still open.
 
 ## Registration
@@ -141,4 +142,28 @@ The Classic goblin references were frames 12–14 with archive offsets
 
 ```sh
 aseprite -b back-walk.aseprite --save-as "$DEST/frame-{frame12}.png"
+```
+
+## Wind slash
+
+The base Kappa's right-facing melee attack uses the Classic goblin combat
+canvas of 166 × 129. Reference group `npc/goblin` frames 15, 16 and 17
+have offsets (34, 34), (27, 36) and (19, 33). Export the Kappa at full
+canvas size. Keep the walk origin at x 68, with the extra space on the
+right for the blade. The body uses the original 13 colors. The wind adds
+four flat shades. Hide `Wind sword` and `Wind trail` to inspect the grip.
+
+1. Gather the blade over the right shoulder and lift the left foot.
+2. Plant the left foot and sweep the blade overhead into the target.
+3. Lean through the cut as the edge separates into wisps.
+
+Play 15 → 16 → 17 once at 120 ms each, then return to locomotion.
+The review page holds the approved right stance between strikes for
+720 ms. This is a preview pause only. At integration, use the one-way
+attack selection and active window used for Frost Specter's swing in
+`ORSCharacter` and `mudclient`. The generic melee sequence would skip
+the gathering pose and repeat the slash during recovery.
+
+```sh
+aseprite -b wind-slash.aseprite --save-as "$DEST/frame-{frame15}.png"
 ```
