@@ -1,7 +1,7 @@
 # Kappa · standing directions
 
 Classic art candidate, December 18, 2026. Each layered Aseprite file
-contains one standing pose. The approved front is unchanged. Walking,
+contains one standing pose. Each pose has a separate garment layer. Walking,
 attacks, timing and runtime registration are still open.
 
 ## Registration
@@ -20,6 +20,11 @@ The feet shift slightly in depth as the stance turns.
 | `right.aseprite` | Raised far claw curls inward toward the belly below the bill. Near claw overlaps the far knee. |
 | `rear-right.aseprite` | Shell hides the far arm. Far heel and webbed toes stay planted. |
 | `back.aseprite` | Carapace covers the shoulders. The right thigh hides the low claw, leaving the forearm visible at the rim. |
+
+The `Loincloth and waist tie` layer wraps across the hips below the belly.
+Keep the narrow gold band, vertical folds and squared hems visible on the
+front and rear panels. In profile the near thigh separates the panels. The
+arm crosses the belt and the shell overlaps its back edge.
 
 The client mirrors rear-right, right and front-right for the three left
 views. Preserve the visible water inside the crown, dark fringe, bent
