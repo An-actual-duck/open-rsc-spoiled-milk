@@ -22,10 +22,25 @@ plays 0 → 1 → 2 → 1 relative to its first frame. The 160 ms beat is
 for review. The client normally advances the walk from the step count.
 
 In the ZIP, editable files are in `masters/` and numbered PNGs are in
-`frames/`. The 685 × 387 packed sheet has five columns in the order
-above. Each column contains idle, first contact and opposite contact
+`frames/`. The 1017 × 387 packed sheet begins with five movement columns in the order
+above. Each movement column contains idle, first contact and opposite contact
 from top to bottom. Play rows 1 → 0 → 2 → 0 to match the loose frames.
 
-The standard Kappa has no combat artwork yet. Reserve sumo for later
-design. The shell slam and claw belong to the Spiked Kappa package.
-Neither variant is registered in the game by this art pass.
+## Melee attacks
+
+The last two columns are 166 × 129 per frame, using the Classic goblin
+combat canvas and the same body pivot as the walks. Play each column once
+from top to bottom at 120 ms per frame, then return to locomotion. The
+preview holds the side stance for 720 ms between swings for comparison.
+
+- **Claw** starts at x 685 (frames 15–17). It uses the Spiked Kappa's
+  approved rake, with only the shell layer changed to the smooth dome.
+- **Sumo Strike** starts at x 851 (frames 18–20). This is a single-target
+  melee special. The Kappa crouches, drives the heel of its right palm
+  into the target and recoils. Align contact with the middle frame.
+  The Impact and Drive layers add the flash, fading sparks and foot dust.
+  The sparks suggest a stunning blow. They do not indicate a confirmed
+  status effect. Stun rules remain open for gameplay integration.
+
+Open `attacks.html` in the package to compare both attacks.
+No runtime or game logic changes are included.
