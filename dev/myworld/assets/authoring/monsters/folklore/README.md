@@ -1,0 +1,44 @@
+# Japanese region front poses
+
+These are front-facing idle proposals for the [regional outline](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md).
+The 23 layered Aseprite files cover 22 creatures, including two color options for the Oni.
+Each subdirectory contains one front.aseprite. Keep the native canvas, hard
+pixel edges, binary alpha and horizontal center when building later views.
+The table records the visible bounds as inclusive pixel coordinates from the
+top left. The last three gallery entries are approved Kappa references from
+the separate art/kappa-front branch at f0f4e9de2. Their masters remain there.
+
+These concepts were drawn in Aseprite using original pixel shapes and
+color ramps. The Classic Custom_Sprites.osar NPC front and front-right
+frames 0–5 supplied scale and pose references. Frame 1 reference canvases
+and top-left offsets include bear 105×99 (28,29), wolf 130×99 (36,25),
+goblin 137×129 (41,32) and dragon 226×163 (56,42). The demon, spider,
+unicorn, ghost and skeleton boss also informed the silhouettes. The
+front views use the larger canvases where horns, wings, tails or hands
+need more room. No game registration, movement or combat is included.
+
+| Creature | Directory | Canvas | Visible bounds | Design landmarks |
+|---|---|---|---|---|
+| Red Oni | `oni-red` | 137×129 | (9,3)–(114,119) | Studded iron club and tiger pelt |
+| Blue Oni | `oni-blue` | 137×129 | (9,3)–(114,119) | Blue skin variant |
+| Karasu Tengu | `karasu-tengu` | 226×163 | (14,10)–(212,140) | Crow beak and drawn blade |
+| Kirin | `kirin` | 137×129 | (40,5)–(119,122) | Golden horn and jade scales |
+| Kitsune | `kitsune` | 130×99 | (43,20)–(117,94) | Single white-tipped brush |
+| Kamaitachi | `kamaitachi` | 137×129 | (19,38)–(131,118) | Paired sickle claws |
+| Jorōgumo | `jorogumo` | 226×163 | (7,8)–(219,147) | Silk threads and eight striped legs |
+| Nekomata | `nekomata` | 130×99 | (22,32)–(108,94) | Two curled tails |
+| Yuki-onna | `yuki-onna` | 137×129 | (22,10)–(114,120) | Snowdrift hem and ice crystal |
+| Raijū | `raiju` | 137×129 | (30,36)–(126,120) | Storm coat and lightning tail |
+| Nue | `nue` | 137×129 | (30,34)–(125,120) | Tiger stripes and a serpent tail |
+| Daitengu | `daitengu` | 226×163 | (14,17)–(212,140) | Red face and feather fan |
+| Tanuki | `tanuki` | 105×99 | (3,28)–(79,91) | Leaf cap and ringed tail |
+| Kodama | `kodama` | 105×99 | (35,35)–(74,90) | Sprout and root feet |
+| Baku | `baku` | 137×129 | (12,39)–(107,119) | Curled trunk and ivory tusks |
+| Kasa-obake | `kasa-obake` | 137×129 | (28,24)–(108,118) | One eye and a single sandal |
+| Maneki-neko | `maneki-neko` | 130×99 | (42,50)–(91,94) | Beckoning paw and gold coin |
+| Yamata no Orochi | `yamata-no-orochi` | 226×163 | (8,9)–(218,152) | Eight heads above a bed of coils |
+| Gashadokuro | `gashadokuro` | 226×163 | (26,7)–(176,156) | Cracked skull and grasping hand |
+| Kyūbi no Kitsune | `kyubi-no-kitsune` | 226×163 | (13,13)–(213,144) | Nine flame-tipped tails |
+| Shuten-dōji | `shuten-doji` | 226×163 | (54,8)–(169,137) | Crowned lord with a sake gourd |
+| Ōmukade | `omukade` | 226×163 | (25,7)–(222,160) | Coiled plates and hooked mandibles |
+| Umibōzu | `umibozu` | 226×163 | (5,15)–(221,152) | Eyes above breaking waves |
