@@ -16,7 +16,7 @@ The feet shift slightly in depth as the stance turns.
 | Master | Landmark |
 | --- | --- |
 | `front.aseprite` | Right claw hangs by the thigh on screen left. Left claw crosses the pale belly. |
-| `front-right.aseprite` | Shell rim sweeps past the hip behind the near shoulder. Both eyes and the hooked bill remain visible. |
+| `front-right.aseprite` | Shell rim follows the back from shoulder to hip, tilting about 11 pixels over 31 rows. Both eyes and the hooked bill remain visible. |
 | `right.aseprite` | Raised far claw curls inward toward the belly below the bill. Near claw overlaps the far knee. |
 | `rear-right.aseprite` | Shell hides the far arm. Far heel and webbed toes stay planted. |
 | `back.aseprite` | Carapace covers the shoulders. The right thigh hides the low claw, leaving the forearm visible at the rim. |
