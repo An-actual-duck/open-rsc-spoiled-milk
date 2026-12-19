@@ -34,10 +34,12 @@ from top to bottom at 120 ms per frame, then return to locomotion. The
 preview holds the side stance for 720 ms between swings for comparison.
 
 - **Claw** starts at x 685 (frames 15–17). It uses the Spiked Kappa's
-  approved rake, with only the shell layer changed to the smooth dome.
+  rake with a smooth shell, a smaller extended hand and continuous
+  shading across the joints.
 - **Sumo Strike** starts at x 851 (frames 18–20). This is a single-target
   melee special. The Kappa crouches, drives the heel of its right palm
-  into the target and recoils. Align contact with the middle frame.
+  into the target and recoils. Keep the same palm silhouette throughout
+  the motion. Align contact with the middle frame.
   The Impact and Drive layers add the flash, fading sparks and foot dust.
   The sparks suggest a stunning blow. They do not indicate a confirmed
   status effect. Stun rules remain open for gameplay integration.
