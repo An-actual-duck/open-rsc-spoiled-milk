@@ -53,3 +53,12 @@ at (22, 2). Both Oni stand 95 pixels tall, including the horns. Their
 nine colors include three skin tones. The arm and leg shapes are drawn
 row by row to keep shading continuous through the joints. The club sits
 in the character's right hand, on the viewer's left.
+
+## Kirin style comparison
+
+The second front idle in `kirin/front-classic.aseprite` uses the 84 × 96
+canvas of the Classic unicorn. Its reference is Custom_Sprites.osar
+npc/unicorn frame 1, 29 × 91 at (29, 4). The Kirin is centered on x 42
+and spans (20, 4)–(78, 94), including its swept tail. Nine colors separate
+the golden mane, light whiskers, jade shoulders and darker hind legs.
+The original `front.aseprite` remains available for comparison.
