@@ -62,3 +62,19 @@ npc/unicorn frame 1, 29 × 91 at (29, 4). The Kirin is centered on x 42
 and spans (20, 4)–(78, 94), including its swept tail. Nine colors separate
 the golden mane, light whiskers, jade shoulders and darker hind legs.
 The original `front.aseprite` remains available for comparison.
+
+## Tengu style comparison
+
+The Karasu Tengu and Daitengu each have a separate `front-classic.aseprite`
+study. Both use a 150 × 130 canvas with pivot x 75, cap on row 23 and
+talons on row 114. The wings span 145 pixels. The canvas follows the
+Classic bat (Custom_Sprites.osar npc/bat frame 1, 149 × 42 at 0,13).
+The Classic demon and revised Oni provide the standing height references.
+
+| Front idle | Pixel bounds inclusive | Colors | Right hand on viewer's left |
+| --- | --- | --- | --- |
+| Karasu Tengu | (3,13)–(147,114) | 12 | Sword |
+| Daitengu | (3,18)–(147,114) | 10 | Feather fan |
+
+Each master has ten editable layers. The original `front.aseprite` files
+remain available for comparison.
