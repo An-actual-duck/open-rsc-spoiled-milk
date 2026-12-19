@@ -1,5 +1,10 @@
 # River Kappa
 
+Approved on December 19, 2026. The complete River Kappa animation set
+includes five standing and walking directions, the claw attack and the
+water palm cast through impact. The traveling grab is a separate spell
+effect reserved for later work.
+
 The smooth-shell Kappa supplies the stance, walks, claw and palm motion.
 The River Kappa replaces the four skin tones with #13355B, #175690,
 #2885C9 and #62C6F0. Preserve the turquoise water dish, red eye, pale
