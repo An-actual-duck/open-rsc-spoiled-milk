@@ -1,9 +1,9 @@
 # Kappa · Classic poses, walks and combat
 
 December 18, 2026. All five standing and walking directions are drawn.
-Each pose has a separate garment layer. The base Kappa has a wind slash.
-Approval of the attack and runtime registration
-are still open.
+Each pose has a separate garment layer. The spiked Kappa uses a claw
+strike and a shell slam. These attacks await art approval and gameplay
+integration. Reserve the sumo concept for a possible smooth-backed variant.
 
 ## Registration
 
@@ -144,26 +144,33 @@ The Classic goblin references were frames 12–14 with archive offsets
 aseprite -b back-walk.aseprite --save-as "$DEST/frame-{frame12}.png"
 ```
 
-## Wind slash
+## Spiked Kappa attacks
 
-The base Kappa's right-facing melee attack uses the Classic goblin combat
-canvas of 166 × 129. Reference group `npc/goblin` frames 15, 16 and 17
-have offsets (34, 34), (27, 36) and (19, 33). Export the Kappa at full
-canvas size. Keep the walk origin at x 68, with the extra space on the
-right for the blade. The body uses the original 13 colors. The wind adds
-four flat shades. Hide `Wind sword` and `Wind trail` to inspect the grip.
+Use the Classic goblin combat canvas of 166 × 129. Reference group
+`npc/goblin` frames 15, 16 and 17 have offsets (34, 34), (27, 36)
+and (19, 33). The Kappa retains its walk origin at x 68, with the extra
+space on the target side. Export the full canvas. Both attacks use the
+original 13-color palette. The intended first tier is around level 40.
 
-1. Gather the blade over the right shoulder and lift the left foot.
-2. Plant the left foot and sweep the blade overhead into the target.
-3. Lean through the cut as the edge separates into wisps.
+- **Shell slam** is the special. Crouch and tuck the arms, rotate through
+  a full back view, then drive the spikes toward the target. Apply melee
+  damage in a one-tile radius around the Kappa with a chance to inflict
+  bleed. The bleed chance, strength and duration are undecided. The two
+  sweep layers carry the spin trails and impact flash.
+- **Claw** is the standard melee strike. The raised left claw opens,
+  reaches out, then rakes down as the other arm swings back. The
+  `Rake` layer contains the claw trails.
 
-Play 15 → 16 → 17 once at 120 ms each, then return to locomotion.
-The review page holds the approved right stance between strikes for
-720 ms. This is a preview pause only. At integration, use the one-way
-attack selection and active window used for Frost Specter's swing in
-`ORSCharacter` and `mudclient`. The generic melee sequence would skip
-the gathering pose and repeat the slash during recovery.
+Each attack plays three drawings once at 120 ms each. Follow the Frost
+Specter swing timing in `ORSCharacter` and `mudclient` when integrating,
+with a distinct selection for the special. The generic melee path skips
+the first drawing and repeats the second. The preview holds the right
+stance for 720 ms between swings solely for review.
 
 ```sh
-aseprite -b wind-slash.aseprite --save-as "$DEST/frame-{frame15}.png"
+aseprite -b claw.aseprite --save-as "$DEST/claw-{frame1}.png"
+aseprite -b shell-slam.aseprite --save-as "$DEST/shell-slam-{frame1}.png"
 ```
+
+The previous `wind-slash.aseprite` is a shelved concept. Exclude it
+from the Kappa's game assets.
