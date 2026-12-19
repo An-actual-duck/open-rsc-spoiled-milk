@@ -1,6 +1,6 @@
 # Kappa · Classic poses and walks
 
-December 18, 2026. Five layered standing masters with front and front-right walks.
+December 18, 2026. Five layered standing masters with front, front-right and right profile walks.
 Each pose has a separate garment layer. Other walks, attacks and runtime
 registration are still open.
 
@@ -89,4 +89,20 @@ Keep the 137 × 129 canvas and the original pivot on export.
 
 ```sh
 aseprite -b front-right-walk.aseprite --save-as "$DEST/frame-{frame3}.png"
+```
+
+## Right profile walk
+
+`right-walk.aseprite` plays 6 → 7 → 8 → 7 using the same 160 ms preview
+beat. The near leg is the Kappa’s right. Frame 6 plants that foot with the
+far claw raised. Frame 7 reuses the approved `right.aseprite` pose. In
+frame 8 the far foot plants as the near arm swings ahead of the knee.
+The torso hides the far arm. Keep the trailing heel lifted and the bend
+between thigh and shin visible beneath the shell.
+
+The Classic goblin profile frames 6–8 use archive offsets (30, 35),
+(44, 34) and (38, 31). Keep all Kappa frames on the full 137 × 129 canvas.
+
+```sh
+aseprite -b right-walk.aseprite --save-as "$DEST/frame-{frame6}.png"
 ```
