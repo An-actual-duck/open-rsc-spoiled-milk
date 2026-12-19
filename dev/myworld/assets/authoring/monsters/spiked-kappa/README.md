@@ -200,4 +200,17 @@ The River Kappa shares the smooth Kappa's drawing with three blue skin
 tones. Only the shell layers differ between the two green variants.
 
 The earlier standing, walking and combat masters remain available.
-This comparison covers movement only and has no runtime registration.
+The Classic set is an authoring candidate with no runtime registration.
+
+## Classic combat
+
+`claw-classic.aseprite` and `shell-slam-classic.aseprite` use the
+Classic movement palette for the body. Their effect layers retain the
+original colors and artwork. Each 166 × 129 attack uses the x 68 pivot
+and three 120 ms frames played once in order. Return to the middle
+frame of `right-walk-classic.aseprite` for the preview guard.
+
+The combined Classic bundle places the claw at x 685 and the special
+at x 851 on each 1017 × 387 sheet. The numbered exports use frames
+15–17 and 18–20 respectively. Open `index.html` for the combat comparison
+or `walks.html` for the five movement directions.
