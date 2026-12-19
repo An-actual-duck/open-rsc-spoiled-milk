@@ -38,11 +38,19 @@ same 166 × 129 canvas. The follow-up animation and gameplay are pending.
 Open attacks.html for the cast and claw or index.html for all five walks.
 The ZIP includes Aseprite masters, the packed sheet and 21 loose PNGs.
 
-## Classic front study
+## Classic movement study
 
-`front-classic.aseprite` is a separate front idle candidate for visual review.
-It uses the original pose on a 137 × 129 canvas with the same 89-pixel
-height and ten colors. The three studies share a common body. Only the
-Spiked Kappa changes the shell, and only the River Kappa changes the three
-skin tones. Keep `front.aseprite` and the approved animation set together
-until the new style is approved and carried through the other frames.
+The five `*-walk-classic.aseprite` files use the ten-color palette of
+`front-classic.aseprite`. The front walk reuses that exact image on the
+middle beat. Each other view also uses its middle beat for standing.
+Keep the 137 × 129 canvas, x 68 pivot and original 0 → 1 → 2 → 1 walk.
+The preview uses 160 ms per beat. The client advances by movement.
+
+The separate movement bundle contains numbered frames 00–14 and a
+685 × 387 sheet. Its columns run from front to back via the right side.
+Rows contain standing, first contact and opposite contact in that order.
+The River Kappa shares the smooth Kappa's drawing with three blue skin
+tones. Only the shell layers differ between the two green variants.
+
+The earlier standing, walking and combat masters remain available.
+This comparison covers movement only and has no runtime registration.
