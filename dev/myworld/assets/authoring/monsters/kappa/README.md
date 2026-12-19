@@ -1,8 +1,8 @@
-# Kappa · standing directions
+# Kappa · Classic poses and front walk
 
-Classic art candidate, December 18, 2026. Each layered Aseprite file
-contains one standing pose. Each pose has a separate garment layer. Walking,
-attacks, timing and runtime registration are still open.
+December 18, 2026. Five layered standing masters and one front walk.
+Each pose has a separate garment layer. Other walks, attacks and runtime
+registration are still open.
 
 ## Registration
 
@@ -44,4 +44,29 @@ in `DEST`. Keep the native dimensions and transparent margins.
 for name in front front-right right rear-right back; do
     aseprite -b "$name.aseprite" --save-as "$DEST/$name.png"
 done
+```
+
+## Front walk
+
+`front-walk.aseprite` has three drawings on the same 137 × 129 canvas.
+The ping-pong tag matches the client’s 0 → 1 → 2 → 1 order. Frame 1 is
+pixel-identical to the approved `front.aseprite`. The 160 ms preview beat
+is adjustable. The client advances from step count and walk model.
+
+| Frame | Foot contact and counter-swing |
+| --- | --- |
+| 0 | Right foot lands on screen left. The left claw swings high across the chest. |
+| 1 | Both feet spread in the passing pose. |
+| 2 | Left foot lands on screen right. The right claw crosses the waist. |
+
+The lead toes reach y 126 while the opposite knee flexes and the heel lifts.
+The torso and shell turn with the shoulders. Keep the water level, the gold
+hem on the hip wrap and the distinct heights of the two swinging hands.
+
+The Classic goblin front frames at archive offsets (41, 29), (41, 32) and
+(43, 30) and neighboring diagonal frames 3–5 supplied the gait reference.
+Export only the three source frames. The client repeats the middle one.
+
+```sh
+aseprite -b front-walk.aseprite --save-as "$DEST/frame-{frame}.png"
 ```
