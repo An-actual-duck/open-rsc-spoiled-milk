@@ -95,3 +95,19 @@ files remain available for comparison.
 The lifted white-tipped brush sits behind the Kitsune's right flank as
 seen by the viewer. Kyūbi's nine tails each have their own layer behind
 the body. The forehead mark and pendant share a separate layer.
+
+## Raijū and Nue style comparison
+
+Each creature has a separate `front-classic.aseprite` front idle. The
+original `front.aseprite` files remain available for comparison.
+
+| Front idle | Canvas | Pivot x | Ground row | Inclusive pixel bounds | Colors |
+| --- | --- | --- | --- | --- | --- |
+| Raijū | 130 × 99 | 65 | 94 | (43,21)–(114,94) | 8 |
+| Nue | 105 × 99 | 52 | 91 | (26,29)–(98,91) | 11 |
+
+Raijū stands 70 pixels tall at the ears. The bolt tail reaches four
+pixels higher. The reference is Custom_Sprites.osar npc/wolf frame 1,
+33 × 70 at (36,25). Nue uses the stance of npc/bear frame 1, 47 × 63
+at (28,29). Its serpent head and tail occupy separate layers behind the
+body. Both tails rise on the viewer's right.
