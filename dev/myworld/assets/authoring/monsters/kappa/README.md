@@ -1,6 +1,6 @@
-# Kappa · Classic poses and front walk
+# Kappa · Classic poses and walks
 
-December 18, 2026. Five layered standing masters and one front walk.
+December 18, 2026. Five layered standing masters with front and front-right walks.
 Each pose has a separate garment layer. Other walks, attacks and runtime
 registration are still open.
 
@@ -69,4 +69,24 @@ Export only the three source frames. The client repeats the middle one.
 
 ```sh
 aseprite -b front-walk.aseprite --save-as "$DEST/frame-{frame}.png"
+```
+
+## Front-right walk
+
+`front-right-walk.aseprite` faces the viewer and screen right. The same
+ping-pong tag plays 3 → 4 → 5 → 4 using the Classic source indices.
+Frame 4 is the unmodified `front-right.aseprite` pose.
+
+| Frame | Foot contact and counter-swing |
+| --- | --- |
+| 3 | Right foot plants toward the viewer. The far knee folds and the left claw swings up, curling inward. |
+| 4 | The low right hand passes the near thigh. |
+| 5 | Left foot lands toward screen right. The near toes trail left and the right hand swings across the waist. |
+
+The pose timing follows the approved front walk. The Classic goblin
+diagonal references were frames 3–5 at (24, 32), (39, 36) and (38, 34).
+Keep the 137 × 129 canvas and the original pivot on export.
+
+```sh
+aseprite -b front-right-walk.aseprite --save-as "$DEST/frame-{frame3}.png"
 ```
