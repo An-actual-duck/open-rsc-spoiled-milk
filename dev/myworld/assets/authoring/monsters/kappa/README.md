@@ -1,9 +1,8 @@
 # Kappa · Classic poses and walks
 
-December 18, 2026. Five layered standing masters and four walks cover
-the front, front-right, right profile and rear-right directions. Each pose
-has a separate garment layer. The back walk, attacks and runtime
-registration are still open.
+December 18, 2026. All five standing and walking directions are drawn.
+Each pose has a separate garment layer. Attacks and runtime registration
+are still open.
 
 ## Registration
 
@@ -124,4 +123,22 @@ The Classic goblin references were frames 9–11 with archive offsets
 
 ```sh
 aseprite -b rear-right-walk.aseprite --save-as "$DEST/frame-{frame9}.png"
+```
+
+## Back walk
+
+`back-walk.aseprite` faces straight away. Play 12 → 13 → 14 → 13 at
+160 ms per beat for review. In game the step counter drives the cycle.
+Frame 13 matches `back.aseprite` exactly.
+
+Frame 12 plants the right foot as the left heel rises toward the viewer.
+Frame 14 reverses the stride. The trailing foot shows its webbed sole.
+The shell rocks with the shoulders, the water stays level and the bent
+left claw swings higher than the right.
+
+The Classic goblin references were frames 12–14 with archive offsets
+(37, 28), (37, 30) and (31, 30).
+
+```sh
+aseprite -b back-walk.aseprite --save-as "$DEST/frame-{frame12}.png"
 ```
