@@ -20,13 +20,15 @@ frame. Claw occupies x 685 (15–17) and water cast x 851 (18–20).
 The review page holds the side stance for 720 ms between attacks.
 
 1. The caster crouches and draws its palm back. A water rune forms.
-2. The palm drives through the rune, throwing water over the hand.
-3. Water trails from the withdrawing palm and separates into drops.
+2. The caster steps in, bringing its open hand just short of the intact rune.
+3. The palm strikes through the rune at full extension. The water outlines
+   each raised claw and curls around the heel of the hand.
 
-The water effect is on its own layer. Begin the separate spell animation
-after frame 20. The intended spell pulls the target and deals magic damage.
-This art package covers the caster only. Gameplay and the follow-up effect
-are pending.
+Frame 20 is the impact pose. The cast ends there. The separate spell should
+continue from that silhouette as a traveling water hand that grabs the
+target, deals magic damage and pulls them back. The ZIP includes
+`water-palm-reference.png`, the isolated water layer at frame 20 on the
+same 166 × 129 canvas. The follow-up animation and gameplay are pending.
 
 Open attacks.html for the cast and claw or index.html for all five walks.
 The ZIP includes Aseprite masters, the packed sheet and 21 loose PNGs.
