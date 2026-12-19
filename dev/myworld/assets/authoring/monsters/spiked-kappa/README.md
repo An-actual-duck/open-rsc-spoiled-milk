@@ -184,3 +184,12 @@ aseprite -b shell-slam.aseprite --save-as "$DEST/shell-slam-{frame1}.png"
 
 The previous `studies/wind-slash.aseprite` is a shelved concept. Exclude it
 from the Kappa's game assets.
+
+## Classic front study
+
+`front-classic.aseprite` is a separate front idle candidate for visual review.
+It uses the original pose on a 137 × 129 canvas with the same 89-pixel
+height and ten colors. The three studies share a common body. Only the
+Spiked Kappa changes the shell, and only the River Kappa changes the three
+skin tones. Keep `front.aseprite` and the approved animation set together
+until the new style is approved and carried through the other frames.

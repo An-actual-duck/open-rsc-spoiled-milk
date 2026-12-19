@@ -37,3 +37,12 @@ same 166 × 129 canvas. The follow-up animation and gameplay are pending.
 
 Open attacks.html for the cast and claw or index.html for all five walks.
 The ZIP includes Aseprite masters, the packed sheet and 21 loose PNGs.
+
+## Classic front study
+
+`front-classic.aseprite` is a separate front idle candidate for visual review.
+It uses the original pose on a 137 × 129 canvas with the same 89-pixel
+height and ten colors. The three studies share a common body. Only the
+Spiked Kappa changes the shell, and only the River Kappa changes the three
+skin tones. Keep `front.aseprite` and the approved animation set together
+until the new style is approved and carried through the other frames.
