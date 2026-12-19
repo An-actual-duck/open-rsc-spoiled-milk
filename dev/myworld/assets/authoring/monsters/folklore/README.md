@@ -111,3 +111,21 @@ pixels higher. The reference is Custom_Sprites.osar npc/wolf frame 1,
 33 × 70 at (36,25). Nue uses the stance of npc/bear frame 1, 47 × 63
 at (28,29). Its serpent head and tail occupy separate layers behind the
 body. Both tails rise on the viewer's right.
+
+## Five small animals at Classic scale
+
+Each folder keeps the earlier `front.aseprite` alongside a layered
+`front-classic.aseprite`. These studies cover only the front idle.
+
+| Front idle | Canvas | Pivot x | Ground row | Inclusive pixel bounds | Colors |
+| --- | --- | --- | --- | --- | --- |
+| Nekomata | 85 × 62 | 42 | 59 | (8,14)–(76,59) | 10 |
+| Maneki-neko | 85 × 62 | 42 | 59 | (24,16)–(64,59) | 9 |
+| Tanuki | 105 × 99 | 52 | 91 | (14,36)–(73,91) | 9 |
+| Kamaitachi | 105 × 99 | 52 | 91 | (13,32)–(98,91) | 10 |
+| Baku | 105 × 99 | 52 | 91 | (9,29)–(80,91) | 11 |
+
+Frame 1 of the Classic bunny, wolf and bear in Custom_Sprites.osar
+provided scale and shading references. Anchor each body at its pivot
+when comparing poses. The tails shift the center of the visible bounds.
+Maneki-neko raises its right paw on the viewer's left, opposite the coin.
