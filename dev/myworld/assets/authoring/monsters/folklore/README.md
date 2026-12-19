@@ -78,3 +78,20 @@ The Classic demon and revised Oni provide the standing height references.
 
 Each master has ten editable layers. The original `front.aseprite` files
 remain available for comparison.
+
+## Kitsune style comparison
+
+Both foxes have a separate `front-classic.aseprite` study. They share
+a 130 × 99 canvas, x 65 pivot and 70-pixel standing pose from ear tips
+on row 25 to front paws on row 94. The reference is Custom_Sprites.osar
+npc/wolf frame 1, 33 × 70 at (36, 25). Both original `front.aseprite`
+files remain available for comparison.
+
+| Front idle | Inclusive pixel bounds | Colors | Layers |
+| --- | --- | --- | --- |
+| Kitsune | (47,25)–(115,94) | 9 | 6 |
+| Kyūbi no Kitsune | (3,3)–(127,94) | 8 | 15 |
+
+The lifted white-tipped brush sits behind the Kitsune's right flank as
+seen by the viewer. Kyūbi's nine tails each have their own layer behind
+the body. The forehead mark and pendant share a separate layer.
