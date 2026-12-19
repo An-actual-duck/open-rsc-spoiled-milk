@@ -42,3 +42,14 @@ need more room. No game registration, movement or combat is included.
 | Shuten-dōji | `shuten-doji` | 226×163 | (54,8)–(169,137) | Crowned lord with a sake gourd |
 | Ōmukade | `omukade` | 226×163 | (25,7)–(222,160) | Coiled plates and hooked mandibles |
 | Umibōzu | `umibozu` | 226×163 | (5,15)–(221,152) | Eyes above breaking waves |
+
+## Oni style comparison
+
+The red and blue Oni each have a second candidate in `front-classic.aseprite`.
+The original `front.aseprite` files and table above describe the first pass.
+The new poses use the Classic demon's 106 × 101 canvas with the feet on
+row 96. The reference is Custom_Sprites.osar npc/demon frame 1, 55 × 95
+at (22, 2). Both Oni stand 95 pixels tall, including the horns. Their
+nine colors include three skin tones. The arm and leg shapes are drawn
+row by row to keep shading continuous through the joints. The club sits
+in the character's right hand, on the viewer's left.
