@@ -113,7 +113,16 @@ swings forward. Frame 1 matches the approved rear-right standing pose.
 Frame 2 plants the near right foot as the elbow draws back and the far
 arm disappears behind the torso. The profile and rear-right walks share
 the same four-beat cycle. The comparison uses Classic demon frames 9–11.
-The back walk, attacks and game registration are pending.
+
+### Oni back walk
+
+Each color has a layered back-classic-walk.aseprite master. Frame 0
+plants the left foot, lifts the right heel and swings the club forward.
+Frame 1 reproduces the approved standing pose. Frame 2 reverses the
+stride, drawing the club back with its handle behind the forearm.
+The comparison uses Classic demon frames 12–14. All five directions
+use the same 106 × 101 canvas and 0 → 1 → 2 → 1 sequence. Attacks and
+game registration are pending.
 
 ## Kirin style comparison
 
