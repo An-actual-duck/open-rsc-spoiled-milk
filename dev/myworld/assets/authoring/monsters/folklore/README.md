@@ -54,6 +54,27 @@ nine colors include three skin tones. The arm and leg shapes are drawn
 row by row to keep shading continuous through the joints. The club sits
 in the character's right hand, on the viewer's left.
 
+### Oni standing directions
+
+Both Oni now use the approved Classic front with four additional layered
+masters named front-right, right, rear-right and back, each with the
+`-classic.aseprite` suffix. Keep the full 106 × 101 canvas, body pivot at
+x = 53 and ground line at y = 96. Only the three skin tones change between
+red and blue. The rear angles hide the ivory tusks.
+
+| View | Inclusive horizontal bounds | Visible colors |
+| --- | --- | --- |
+| Front | 4–87 | 9 |
+| Front right | 27–83 | 9 |
+| Right | 32–98 | 9 |
+| Rear right | 29–101 | 8 |
+| Back | 18–101 | 8 |
+
+The club stays in the right hand throughout the turn. This is the near
+arm in each right-facing view. Mirroring these frames for left-facing
+directions will reverse the apparent grip. These masters cover standing
+poses only. Walks, attacks and game registration are pending.
+
 ## Kirin style comparison
 
 The second front idle in `kirin/front-classic.aseprite` uses the 84 × 96
