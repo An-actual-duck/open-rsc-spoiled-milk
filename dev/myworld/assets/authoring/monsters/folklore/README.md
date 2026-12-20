@@ -100,8 +100,17 @@ three poses and four-beat sequence. In frame 0 the near heel rises as
 the far left foot lands. The near arm carries the club forward. Frame 1
 matches the right standing master. In frame 2 the near right foot lands,
 the elbow pulls back and the club passes in front of the shoulder.
-The comparison uses Classic demon frames 6–8. The rear-right and back
-walks, attacks and game registration are pending.
+The comparison uses Classic demon frames 6–8.
+
+### Oni rear-right walk
+
+Each color has a layered rear-right-classic-walk.aseprite master. Frame 0
+plants the far left foot ahead of the trailing right heel while the club
+swings forward. Frame 1 matches the approved rear-right standing pose.
+Frame 2 plants the near right foot as the elbow draws back and the far
+arm disappears behind the torso. The profile and rear-right walks share
+the same four-beat cycle. The comparison uses Classic demon frames 9–11.
+The back walk, attacks and game registration are pending.
 
 ## Kirin style comparison
 
