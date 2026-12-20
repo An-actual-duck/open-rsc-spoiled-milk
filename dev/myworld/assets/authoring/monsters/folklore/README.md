@@ -91,8 +91,17 @@ registration, stride order and timing as the front. Frame 0 plants the far
 left foot while the near right heel lifts and the club comes forward.
 Frame 1 matches the standing front-right master. Frame 2 plants the near
 right foot and swings the empty hand forward. The comparison uses Classic
-demon frames 3–5. The side, rear-right and back walks, attacks and game
-registration are pending.
+demon frames 3–5.
+
+### Oni right profile walk
+
+The layered `right-classic-walk.aseprite` in each color uses the same
+three poses and four-beat sequence. In frame 0 the near heel rises as
+the far left foot lands. The near arm carries the club forward. Frame 1
+matches the right standing master. In frame 2 the near right foot lands,
+the elbow pulls back and the club passes in front of the shoulder.
+The comparison uses Classic demon frames 6–8. The rear-right and back
+walks, attacks and game registration are pending.
 
 ## Kirin style comparison
 
