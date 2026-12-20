@@ -83,7 +83,16 @@ foot and moves the right-hand club forward. Frame 1 reproduces the approved
 front pose. Frame 2 plants the right foot and brings the empty hand forward.
 Play 0 → 1 → 2 → 1 in a loop. The 170 ms preview beat is for comparison
 with Classic demon frames 0–2. The client advances its walk by steps.
-The other four walks, attacks and game registration are pending.
+
+### Oni front-right walk
+
+The layered `front-right-classic-walk.aseprite` in each color uses the same
+registration, stride order and timing as the front. Frame 0 plants the far
+left foot while the near right heel lifts and the club comes forward.
+Frame 1 matches the standing front-right master. Frame 2 plants the near
+right foot and swings the empty hand forward. The comparison uses Classic
+demon frames 3–5. The side, rear-right and back walks, attacks and game
+registration are pending.
 
 ## Kirin style comparison
 
