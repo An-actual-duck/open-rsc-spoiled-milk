@@ -72,8 +72,18 @@ red and blue. The rear angles hide the ivory tusks.
 
 The club stays in the right hand throughout the turn. This is the near
 arm in each right-facing view. Mirroring these frames for left-facing
-directions will reverse the apparent grip. These masters cover standing
-poses only. Walks, attacks and game registration are pending.
+directions will reverse the apparent grip. The five standing
+masters remain separate from the walk cycles.
+
+### Oni front walk
+
+Each color has a layered `front-classic-walk.aseprite` master with three
+source frames on the same 106 × 101 canvas. Frame 0 plants the Oni's left
+foot and moves the right-hand club forward. Frame 1 reproduces the approved
+front pose. Frame 2 plants the right foot and brings the empty hand forward.
+Play 0 → 1 → 2 → 1 in a loop. The 170 ms preview beat is for comparison
+with Classic demon frames 0–2. The client advances its walk by steps.
+The other four walks, attacks and game registration are pending.
 
 ## Kirin style comparison
 
