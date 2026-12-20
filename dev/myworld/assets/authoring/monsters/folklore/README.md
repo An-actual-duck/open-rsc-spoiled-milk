@@ -104,6 +104,9 @@ The comparison uses Classic demon frames 6–8.
 
 ### Oni rear-right walk
 
+The near horn sits above the visible ear. The mane hides the base of the
+far horn throughout the turn. Keep both horns registered to the mane.
+
 Each color has a layered rear-right-classic-walk.aseprite master. Frame 0
 plants the far left foot ahead of the trailing right heel while the club
 swings forward. Frame 1 matches the approved rear-right standing pose.
