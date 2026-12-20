@@ -116,6 +116,9 @@ the same four-beat cycle. The comparison uses Classic demon frames 9–11.
 
 ### Oni back walk
 
+Keep the mane above the horns in every back pose. The hair hides the
+bases of both forehead horns while leaving the gold tips visible.
+
 Each color has a layered back-classic-walk.aseprite master. Frame 0
 plants the left foot, lifts the right heel and swings the club forward.
 Frame 1 reproduces the approved standing pose. Frame 2 reverses the
