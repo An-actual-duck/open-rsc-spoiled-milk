@@ -189,6 +189,23 @@ The Classic demon and revised Oni provide the standing height references.
 Each master has ten editable layers. The original `front.aseprite` files
 remain available for comparison.
 
+### Tengu standing directions
+
+Both Classic sets now include `front-right-classic.aseprite`,
+`right-classic.aseprite`, `rear-right-classic.aseprite` and
+`back-classic.aseprite` alongside the unchanged approved front.
+These are original layered Aseprite drawings on the same 150 × 130
+canvas and x 75 pivot. Allow a row of variation at the near talons
+as the feet turn. The Karasu uses the original 12 colors and the
+Daitengu uses its original ten.
+
+The right hand carries the weapon through the turn. It stays clear
+of the bill or nose in profile. In rear three-quarter the near wing
+covers part of the forearm. From behind it conceals the grip,
+leaving the sword or feather tips visible. Toggle the wing layers
+to inspect the wrist. Use these poses as standing references for
+future walks. Movement, attacks and runtime registration are pending.
+
 ## Kitsune style comparison
 
 Both foxes have a separate `front-classic.aseprite` study. They share
