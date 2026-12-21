@@ -142,6 +142,28 @@ profile stance for 720 ms between swings. That pause is for review only.
 When registering the Oni, use a one-way sequence in ORSCharacter.attackFrame
 to avoid returning through the strike pose. Game registration is pending.
 
+### Oni ground slam
+
+Each color has a layered `ground-slam-classic.aseprite` master. Both
+use the basic attack's 164 × 140 canvas, pivot, and body scale. Play
+the raise, drive and ground impact once in order. Preview durations
+are 150, 90 and 180 ms with a separate 720 ms guard between demos.
+The impact starts at 240 ms. Keep the FX layers separate. Blue's
+electrical discharge follows the iron head and spreads at impact.
+
+Combat design for later integration
+
+- Center the slam on the primary target. Deal the primary hit once.
+  Each other valid target within one tile of the primary takes 25%
+  of the damage dealt to the primary.
+- Roll the status once per affected target, including the primary.
+  Each target gets an independent roll.
+- Red Oni has a 10% chance to stagger each target.
+- Blue Oni is higher level and uses a 20% stun chance in place of
+  stagger. It shares the same radius and damage rules.
+
+Exact levels, status durations and damage rounding remain open.
+
 ## Kirin style comparison
 
 The second front idle in `kirin/front-classic.aseprite` uses the 84 × 96
