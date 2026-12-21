@@ -126,8 +126,21 @@ plants the left foot, lifts the right heel and swings the club forward.
 Frame 1 reproduces the approved standing pose. Frame 2 reverses the
 stride, drawing the club back with its handle behind the forearm.
 The comparison uses Classic demon frames 12–14. All five directions
-use the same 106 × 101 canvas and 0 → 1 → 2 → 1 sequence. Attacks and
-game registration are pending.
+use the same 106 × 101 canvas and 0 → 1 → 2 → 1 sequence.
+
+### Oni basic club swing
+
+Each color has a layered `club-swing-classic.aseprite` master. The three
+right-facing poses use the standing sprite's pixel scale. Place the
+106 × 101 movement canvas at (20,36) on the padded 164 × 140 attack
+canvas to keep the same pivot and leave room for the overhand swing.
+The Classic demon reference is Custom_Sprites.osar npc/demon 15–17.
+
+Play the wind-up, strike and low follow-through once in order at 120 ms
+each. The swing trail is on separate layers. The preview holds the
+profile stance for 720 ms between swings. That pause is for review only.
+When registering the Oni, use a one-way sequence in ORSCharacter.attackFrame
+to avoid returning through the strike pose. Game registration is pending.
 
 ## Kirin style comparison
 
