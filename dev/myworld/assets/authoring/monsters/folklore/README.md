@@ -181,29 +181,33 @@ talons on row 114. The wings span 145 pixels. The canvas follows the
 Classic bat (Custom_Sprites.osar npc/bat frame 1, 149 × 42 at 0,13).
 The Classic demon and revised Oni provide the standing height references.
 
-| Front idle | Pixel bounds inclusive | Colors | Right hand on viewer's left |
+| Front idle | Pixel bounds inclusive | Colors | Equipment |
 | --- | --- | --- | --- |
-| Karasu Tengu | (3,13)–(147,114) | 12 | Sword |
+| Karasu Tengu | (3,18)–(147,114) | 10 | Sheathed katana, left hip |
 | Daitengu | (3,18)–(147,114) | 10 | Feather fan |
 
-Each master has ten editable layers. The original `front.aseprite` files
+The Karasu front has 13 layers and the Daitengu front has ten. Both original `front.aseprite` files
 remain available for comparison.
 
 ### Tengu standing directions
 
 Both Classic sets now include `front-right-classic.aseprite`,
 `right-classic.aseprite`, `rear-right-classic.aseprite` and
-`back-classic.aseprite` alongside the unchanged approved front.
+`back-classic.aseprite` alongside the corresponding front pose.
 These are original layered Aseprite drawings on the same 150 × 130
 canvas and x 75 pivot. Allow a row of variation at the near talons
-as the feet turn. The Karasu uses the original 12 colors and the
-Daitengu uses its original ten.
+as the feet turn. Karasu uses ten of the original twelve colors.
+The two blade highlights are absent while the sword is sheathed.
 
-The right hand carries the weapon through the turn. It stays clear
-of the bill or nose in profile. In rear three-quarter the near wing
-covers part of the forearm. From behind it conceals the grip,
-leaving the sword or feather tips visible. Toggle the wing layers
-to inspect the wrist. Use these poses as standing references for
+Karasu wears a sheathed katana at the left hip. The left glove rests
+below the guard and the right hand hangs free for the draw. The sheath
+angles outward and back, disappearing behind the body in front-right
+and emerging on screen left in the rear views. The earlier drawn-sword
+poses are preserved at 19f1a4d9d.
+
+Daitengu carries the fan in the right hand. From behind, the near wing
+conceals the grip and the feather tips remain visible. Toggle the wing
+layers to inspect the wrists. Use these poses as standing references for
 future walks. Movement, attacks and runtime registration are pending.
 
 ## Kitsune style comparison
