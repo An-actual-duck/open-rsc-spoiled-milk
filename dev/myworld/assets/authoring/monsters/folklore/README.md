@@ -208,7 +208,8 @@ poses are preserved at 19f1a4d9d.
 Daitengu carries the fan in the right hand. From behind, the near wing
 conceals the grip and the feather tips remain visible. Toggle the wing
 layers to inspect the wrists. Karasu has walking studies for all five
-source directions. Daitengu motion, attacks and runtime registration remain pending.
+source directions. Karasu also has a primary draw cut. Daitengu motion
+and combat, and runtime registration for both, remain pending.
 
 ### Karasu front walk
 
@@ -258,6 +259,23 @@ Key 2 reverses the legs. The left glove
 holds the scabbard at the hip as the tip swings out and back in.
 Review 0 → 1 → 2 → 1 at 170 ms per beat with the revised rear-right
 walk, front walk and Classic demon 12–14.
+
+### Karasu primary draw cut
+
+`draw-cut-classic.aseprite` has three right-facing poses on 19 layers.
+Place the 150 × 130 profile at (3, 6) within the padded 206 × 138
+attack canvas to keep the x 78 pivot and toe baseline at y 120.
+The blade uses the two steel highlights from the original palette.
+
+The right hand crosses to the grip as the body drops low. The left
+hand pulls the sheath back as the right foot plants and the cut lands.
+The blade follows through high. Hide Silver sweep and Draw flash to
+inspect the grip and blade. Compare with Classic demon frames 15–17.
+
+For integration, play once in order at 150, 70 and 140 ms. The second
+pose is the hit. The 720 ms idle pause between preview swings is
+separate from the attack. Return to the profile without rewinding
+through the cut. No game registration or damage timing is included.
 
 ## Kitsune style comparison
 
