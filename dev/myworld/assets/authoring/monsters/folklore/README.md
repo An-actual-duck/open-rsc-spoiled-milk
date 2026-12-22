@@ -207,8 +207,8 @@ poses are preserved at 19f1a4d9d.
 
 Daitengu carries the fan in the right hand. From behind, the near wing
 conceals the grip and the feather tips remain visible. Toggle the wing
-layers to inspect the wrists. Karasu has front, front-right and right-profile walking studies.
-Other headings, Daitengu motion, attacks and runtime registration remain pending.
+layers to inspect the wrists. Karasu has front, front-right, right-profile
+and rear-right walking studies. The back walk, Daitengu motion, attacks and runtime registration remain pending.
 
 ### Karasu front walk
 
@@ -238,6 +238,15 @@ pose from the right idle. The near right arm swings below the hilt on
 key 0 and above the scabbard on key 2. The far glove and edge-on guard
 follow the belt through both contacts. Review at 170 ms per beat with
 the front-right walk and Classic demon 6–8.
+
+### Karasu rear-right walk
+
+`rear-right-classic-walk.aseprite` keeps the fifteen layers from the
+approved rear-right idle, which remains key 1. On key 0 the near
+right leg crosses in front of the planted left leg. On key 2 the right
+foot leads and the free arm swings back across the robe. The left
+glove stays at the far hip under the wing. Review 0 → 1 → 2 → 1 at
+170 ms per beat alongside the right profile and Classic demon 9–11.
 
 ## Kitsune style comparison
 
