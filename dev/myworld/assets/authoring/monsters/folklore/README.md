@@ -207,7 +207,7 @@ poses are preserved at 19f1a4d9d.
 
 Daitengu carries the fan in the right hand. From behind, the near wing
 conceals the grip and the feather tips remain visible. Toggle the wing
-layers to inspect the wrists. The Karasu front walk is the first motion study.
+layers to inspect the wrists. Karasu has front and front-right walking studies.
 Other headings, Daitengu motion, attacks and runtime registration remain pending.
 
 ### Karasu front walk
@@ -221,6 +221,15 @@ On key 0 the left foot on screen right plants, the free right arm swings
 forward and the scabbard swings out. On key 2 the right foot plants
 and the sheath tucks in. Keep the gripping glove and its gold guard
 at the left hip as the projection of the sheathed blade changes.
+
+### Karasu front-right walk
+
+`front-right-classic-walk.aseprite` uses the sixteen layers from the
+approved diagonal idle, which remains key 1. The right leg and free
+arm are nearest the viewer. The left foot leads on key 0 and the right
+foot leads on key 2. The left glove, guard and hilt stay fixed against
+the far hip. Keep the sheath behind the robe and the legs as it pivots.
+Review at 170 ms per beat with the front walk and Classic demon 3–5.
 
 ## Kitsune style comparison
 
