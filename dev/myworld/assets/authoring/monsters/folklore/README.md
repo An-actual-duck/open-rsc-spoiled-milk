@@ -251,9 +251,9 @@ glove stays at the far hip under the wing. Review 0 → 1 → 2 → 1 at
 ### Karasu back walk
 
 `back-classic-walk.aseprite` keeps the fifteen layers of the back
-idle and uses its exact pixels for key 1. The left foot plants on
-screen left on key 0. The right foot plants on screen right on key 2.
-The raised heel and curled toes show the trailing foot. The left glove
+idle and uses its exact pixels for key 1. The supporting leg extends back onto its
+toes on screen left in key 0 and screen right in key 2. Its talons
+reach row 121 as the opposite foot lifts. The left glove
 holds the scabbard at the hip as the tip swings out and back in.
 Review 0 → 1 → 2 → 1 at 170 ms per beat with the revised rear-right
 walk, front walk and Classic demon 12–14.
