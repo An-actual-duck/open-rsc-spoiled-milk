@@ -209,6 +209,13 @@ Daitengu carries the fan in the right hand. From behind, the near wing
 conceals the grip and the feather tips remain visible. Toggle the wing
 layers to inspect the wrists.
 
+### Daitengu approved animation set
+
+The Daitengu’s character animation set is complete. Use the five Classic
+standing and walking directions, `kunai-classic.aseprite` for the primary
+ranged attack and `mountain-gale-classic.aseprite` for the magic special.
+The flying kunai and traveling gust are separate effects for later work.
+
 ### Daitengu walk
 
 The five Daitengu `*-classic-walk.aseprite` masters use the layer order
@@ -238,21 +245,23 @@ third key shows the release. Keep the swipe, glint and kunai launch
 separate. When connecting the flying projectile, omit the third key's
 launch cel if the projectile already appears at that moment.
 
-### Daitengu magic attack study — Mountain Gale
+### Daitengu approved magic attack — Mountain Gale
 
 `daitengu/mountain-gale-classic.aseprite` uses the same right-facing
 canvas, pivot and guard registration as the kunai throw. The open stance
 uses the diagonal wings and beads with the profile head. The lower body
 uses the Karasu combat stance. Keep the fan in the near right hand
 through the backswing, overhead sweep and low follow-through.
+Preserve the release frame’s layer order when exporting. The near wing
+overlaps the hair and back of the cap. The far wing tucks behind it,
+leaving a gap above the extended arm.
 
 The air rune echoes the four marks in
 `runtime/sprites/world/rune-altars/glyphs/air-glyph.png`. The glyph and
 wind occupy three separate layers and add three colors to the ten used
-for the character. The study plays once at 240, 120 and 200 ms. Return
+for the character. Play the cast once at 240, 120 and 200 ms. Return
 to the standing pose after release. The preview's 720 ms idle hold is
-outside the master. The traveling gust starts separately on release.
-Neither attack includes game logic or a traveling projectile yet.
+outside the master. Start the separate gust on release.
 
 ### Karasu Tengu approved animation set
 
