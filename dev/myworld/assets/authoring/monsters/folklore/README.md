@@ -291,6 +291,14 @@ and 130 ms. The 720 ms idle separates demonstrations. The three hits
 can be distributed among up to three nearby players or land on one
 player. Target selection, range and damage remain gameplay work.
 
+### Karasu cross slash variant
+
+`cross-slash-classic.aseprite` keeps the triple slash grip, pivot,
+layers and timing. The Tengu springs up into the first diagonal, lunges
+down through its fading trail to form an X, then turns toward the viewer
+and sweeps the blade across the foreground to screen left. The X marks
+the second hit. The original triple slash remains available for comparison.
+
 ## Kitsune style comparison
 
 Both foxes have a separate `front-classic.aseprite` study. They share
