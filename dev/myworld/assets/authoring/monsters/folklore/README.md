@@ -173,6 +173,19 @@ and spans (20, 4)–(78, 94), including its swept tail. Nine colors separate
 the golden mane, light whiskers, jade shoulders and darker hind legs.
 The original `front.aseprite` remains available for comparison.
 
+### Kirin standing directions
+
+The approved front and four new idle poses share the 84 × 96 Classic
+unicorn canvas, x 42 pivot and original nine-color palette. The rear
+view uses eight of those colors. Use `kirin/*-classic.aseprite` in order
+from front through front-right, right, rear-right and back. The Classic
+unicorn frames 1, 4, 7, 10 and 13 provided stance and scale references.
+
+Keep the native offsets. The closest hooves end on row 94 except in
+profile, where they end on row 93. The tail sweeps to the animal's left,
+appearing on screen right from the front and screen left from behind.
+The nearer legs in each turned view are the Kirin's right pair.
+
 ## Tengu style comparison
 
 The Karasu Tengu and Daitengu each have a separate `front-classic.aseprite`
