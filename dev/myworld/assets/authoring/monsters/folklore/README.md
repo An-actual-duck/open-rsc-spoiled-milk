@@ -207,9 +207,15 @@ poses are preserved at 19f1a4d9d.
 
 Daitengu carries the fan in the right hand. From behind, the near wing
 conceals the grip and the feather tips remain visible. Toggle the wing
-layers to inspect the wrists. Karasu has walking studies for all five
-source directions. Karasu has a draw cut and a triple slash. Daitengu motion
-and combat, and runtime registration for both, remain pending.
+layers to inspect the wrists. Daitengu movement and combat animations
+remain pending.
+
+### Karasu Tengu approved animation set
+
+Karasu's artwork is complete. Use the five Classic standing and walking
+directions, `draw-cut-classic.aseprite` for the basic attack and
+`cross-slash-classic.aseprite` for the three-hit special. Runtime
+registration remains pending for both Tengu.
 
 ### Karasu front walk
 
@@ -277,27 +283,23 @@ pose is the hit. The 720 ms idle pause between preview swings is
 separate from the attack. Return to the profile without rewinding
 through the cut. No game registration or damage timing is included.
 
-### Karasu triple slash
+### Karasu special attack — cross slash
 
-`triple-slash-classic.aseprite` uses the draw cut's 206 × 138 canvas,
-pivot and nineteen layers. The grip is identical. Each subsequent pose
-ends a separate strike. The edge leads up through the draw, down through
-the return and up through the waist-high sweep. Hide Silver sweep and
-Draw flash to inspect the edge.
+`cross-slash-classic.aseprite` uses the draw cut's 206 × 138 canvas,
+pivot, nineteen layers and opening grip. The Tengu springs into the
+first diagonal, lunges down through its fading trail to form an X,
+then turns toward the viewer and sweeps the blade to screen left.
+The X marks the second hit.
 
-For later integration, use a one-way four-frame sequence outside the
-standard three-frame combat column. Preview timings are 140, 90, 90
-and 130 ms. The 720 ms idle separates demonstrations. The three hits
+For integration, play the four frames once in order outside the standard
+three-frame combat column. Frame 1 is the grip. Frames 2, 3 and 4 each
+end a separate strike. Preview durations are 140, 90, 90 and 130 ms.
+The 720 ms idle pause only separates preview cycles. The three hits
 can be distributed among up to three nearby players or land on one
 player. Target selection, range and damage remain gameplay work.
 
-### Karasu cross slash variant
-
-`cross-slash-classic.aseprite` keeps the triple slash grip, pivot,
-layers and timing. The Tengu springs up into the first diagonal, lunges
-down through its fading trail to form an X, then turns toward the viewer
-and sweeps the blade across the foreground to screen left. The X marks
-the second hit. The original triple slash remains available for comparison.
+Keep the earlier `triple-slash-classic.aseprite` for comparison only.
+Exclude it from the runtime set.
 
 ## Kitsune style comparison
 
