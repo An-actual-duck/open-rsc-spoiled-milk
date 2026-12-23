@@ -207,8 +207,21 @@ poses are preserved at 19f1a4d9d.
 
 Daitengu carries the fan in the right hand. From behind, the near wing
 conceals the grip and the feather tips remain visible. Toggle the wing
-layers to inspect the wrists. Daitengu movement and combat animations
-remain pending.
+layers to inspect the wrists. Daitengu combat animations remain pending.
+
+### Daitengu walk
+
+The five Daitengu `*-classic-walk.aseprite` masters use the layer order
+and palette of their respective standing poses. Key 1 preserves each
+standing pose exactly. Play 0 → 1 → 2 → 1, with 170 ms per beat for
+comparison against Karasu and Classic demon frames 0–14.
+
+The wing beats, robe movement, leg positions and rear toe push-off follow
+Karasu's approved walks. The Daitengu carries the feather fan upright
+in the right hand. On key 0 the left foot plants and the fan advances.
+On key 2 the free left hand swings forward. In profile it passes below
+the fan grip. From behind the near wing covers the gripping hand while
+the feathers remain visible above it.
 
 ### Karasu Tengu approved animation set
 
