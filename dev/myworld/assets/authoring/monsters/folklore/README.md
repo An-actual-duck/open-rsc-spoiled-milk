@@ -207,7 +207,7 @@ poses are preserved at 19f1a4d9d.
 
 Daitengu carries the fan in the right hand. From behind, the near wing
 conceals the grip and the feather tips remain visible. Toggle the wing
-layers to inspect the wrists. The wind attack remains pending.
+layers to inspect the wrists.
 
 ### Daitengu walk
 
@@ -223,7 +223,7 @@ On key 2 the free left hand swings forward. In profile it passes below
 the fan grip. From behind the near wing covers the gripping hand while
 the feathers remain visible above it.
 
-### Daitengu ranged attack study
+### Daitengu approved ranged attack
 
 `daitengu/kunai-classic.aseprite` faces right. Register the approved
 right profile at (3, 6) in the 206 × 138 canvas, pivot x 78 and toe row
@@ -237,6 +237,22 @@ keeps the fan. The glint reveals the blade on the second key. The
 third key shows the release. Keep the swipe, glint and kunai launch
 separate. When connecting the flying projectile, omit the third key's
 launch cel if the projectile already appears at that moment.
+
+### Daitengu magic attack study — Mountain Gale
+
+`daitengu/mountain-gale-classic.aseprite` uses the same right-facing
+canvas, pivot and guard registration as the kunai throw. The open stance
+uses the diagonal wings and beads with the profile head. The lower body
+uses the Karasu combat stance. Keep the fan in the near right hand
+through the backswing, overhead sweep and low follow-through.
+
+The air rune echoes the four marks in
+`runtime/sprites/world/rune-altars/glyphs/air-glyph.png`. The glyph and
+wind occupy three separate layers and add three colors to the ten used
+for the character. The study plays once at 240, 120 and 200 ms. Return
+to the standing pose after release. The preview's 720 ms idle hold is
+outside the master. The traveling gust starts separately on release.
+Neither attack includes game logic or a traveling projectile yet.
 
 ### Karasu Tengu approved animation set
 
