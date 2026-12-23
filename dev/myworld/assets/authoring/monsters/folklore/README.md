@@ -207,7 +207,7 @@ poses are preserved at 19f1a4d9d.
 
 Daitengu carries the fan in the right hand. From behind, the near wing
 conceals the grip and the feather tips remain visible. Toggle the wing
-layers to inspect the wrists. Daitengu combat animations remain pending.
+layers to inspect the wrists. The wind attack remains pending.
 
 ### Daitengu walk
 
@@ -222,6 +222,21 @@ in the right hand. On key 0 the left foot plants and the fan advances.
 On key 2 the free left hand swings forward. In profile it passes below
 the fan grip. From behind the near wing covers the gripping hand while
 the feathers remain visible above it.
+
+### Daitengu ranged attack study
+
+`daitengu/kunai-classic.aseprite` faces right. Register the approved
+right profile at (3, 6) in the 206 × 138 canvas, pivot x 78 and toe row
+120. It uses the Daitengu profile, palette and cap from 26c8a8d60 and
+the Karasu draw cut's stance, wings and robe with a new throwing arm,
+counterbalancing arm and feather fan poses.
+
+Play conceal, flick and follow-through once (150, 70 and 140 ms in
+the study). Return to standing between attacks. The near right hand
+keeps the fan. The glint reveals the blade on the second key. The
+third key shows the release. Keep the swipe, glint and kunai launch
+separate. When connecting the flying projectile, omit the third key's
+launch cel if the projectile already appears at that moment.
 
 ### Karasu Tengu approved animation set
 
