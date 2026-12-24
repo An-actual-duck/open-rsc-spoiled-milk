@@ -198,6 +198,9 @@ walking cycle follows movement. Keep the original offsets when exporting.
 The Classic unicorn frames 0–14 provided scale and stride references.
 These are editable Kirin artwork for review, with no runtime registration.
 
+The [Kirin support summon plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#kirin-support-summon)
+covers resource preservation and Purifying Flame for future implementation.
+
 ## Tengu style comparison
 
 The Karasu Tengu and Daitengu each have a separate `front-classic.aseprite`

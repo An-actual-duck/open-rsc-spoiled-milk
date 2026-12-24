@@ -94,6 +94,24 @@ rivers, Tengu on mountain paths, Oni in strongholds, Kitsune using illusions,
 Yuki-onna in snowy areas and Jorogumo in spider territory. Gashadokuro and
 Yamata no Orochi are possible future bosses. These are options for expansion.
 
+### Kirin support summon
+
+The Kirin should help its summoner both while gathering and in combat.
+A quest is a possible way to earn its trust and unlock the summon.
+
+- **Gathering.** When the player gathers a resource successfully, the Kirin
+  can preserve the node. The player keeps the normal yield and the node
+  remains available. This reflects the Kirin's gentle tread through nature.
+- **Purifying Flame.** Help the summoner recover from ongoing harmful effects.
+  Poison clears sooner, bleeding wounds seal faster and burns go out sooner.
+
+When designing the mechanics, decide which resources qualify, whether node
+preservation is guaranteed or chance-based, and how much faster each effect
+clears. Keep the quest and balance values open until then.
+
+The [Kirin artwork](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#kirin-standing-directions)
+includes five standing poses and walk cycles. Gameplay implementation is pending.
+
 ## Suggested implementation order
 
 - [ ] Start with the level 93 shuriken ninja. Fit one original outfit to the
