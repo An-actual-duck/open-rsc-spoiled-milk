@@ -399,6 +399,20 @@ The lifted white-tipped brush sits behind the Kitsune's right flank as
 seen by the viewer. Kyūbi's nine tails each have their own layer behind
 the body. The forehead mark and pendant share a separate layer.
 
+### Kitsune standing directions
+
+Use the single-tailed fox's layered `kitsune/*-classic.aseprite` files
+in front, front-right, right, rear-right and back order. The approved
+front is unchanged. All five use the original 130 × 99 canvas, x 65
+pivot and nine-color palette. The back uses seven colors because the
+eyes and brows are hidden. The closest paws end on row 94 throughout.
+Classic wolf frames 1, 4, 7, 10 and 13 provided the stance references.
+
+The fox's right legs are nearer in the three turned views. Its tail
+curls toward its left flank, behind the far hip in front-right and
+across the rump in the rear views. Keep the brush on its own layer
+and preserve the canvas offsets when drawing the walking frames.
+
 ## Raijū and Nue style comparison
 
 Each creature has a separate `front-classic.aseprite` front idle. The
