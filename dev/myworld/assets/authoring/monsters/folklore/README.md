@@ -413,6 +413,21 @@ curls toward its left flank, behind the far hip in front-right and
 across the rump in the rear views. Keep the brush on its own layer
 and preserve the canvas offsets when drawing the walking frames.
 
+### White nine-tailed Kitsune standing directions
+
+The current Kitsune design uses the five layered
+`kyubi-no-kitsune/*-white-classic.aseprite` files in front, front-right,
+right, rear-right and back order. Keep the 130 × 99 canvas, x 65 pivot
+and closest paws on row 94. The earlier single-tailed studies and the
+first Kyūbi front remain for comparison.
+
+The poses follow the single-tailed fox's stance. The owner's color
+reference informed the white coat, rose shadows, crimson ears, facial
+markings, socks and tail tips. Each of the nine tails has its own
+layer. The brushes overlap in profile and turn across the rump in
+the rear views. Hide the nine tail layers and any `Root tufts` layer
+to inspect the body alone. These are static authoring assets only.
+
 ## Raijū and Nue style comparison
 
 Each creature has a separate `front-classic.aseprite` front idle. The
