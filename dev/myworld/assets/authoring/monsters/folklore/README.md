@@ -186,6 +186,18 @@ profile, where they end on row 93. The tail sweeps to the animal's left,
 appearing on screen right from the front and screen left from behind.
 The nearer legs in each turned view are the Kirin's right pair.
 
+### Kirin walking directions
+
+The five layered `kirin/*-classic-walk.aseprite` files keep the standing
+directions' 84 × 96 canvas, x 42 pivot and palette. The approved idle is
+the middle frame in each file. In zero-based order, frame 0 leads with
+the right foreleg and left hind leg. Frame 2 reverses that pair. The
+Walk tag plays 0, 1, 2, 1 at 170 ms per beat for preview. In game the
+walking cycle follows movement. Keep the original offsets when exporting.
+
+The Classic unicorn frames 0–14 provided scale and stride references.
+These are editable Kirin artwork for review, with no runtime registration.
+
 ## Tengu style comparison
 
 The Karasu Tengu and Daitengu each have a separate `front-classic.aseprite`
