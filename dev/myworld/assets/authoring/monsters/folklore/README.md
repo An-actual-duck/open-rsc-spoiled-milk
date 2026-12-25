@@ -453,6 +453,18 @@ folds under the chest on key 1. The left forepaw reaches on key 2.
 Use the original 130 × 99 canvas and x 65 pivot. Classic wolf frames
 3–5 provided the diagonal reference.
 
+### Kitsune foxfire cast
+
+The right-facing `kyubi-no-kitsune/foxfire-white-classic.aseprite` study
+uses the 130 × 99 Classic profile with its pivot at x 65. Play Lean,
+Ignite and Release once at 210, 280 and 150 ms. The review loop adds a
+720 ms hold on the separate profile idle.
+
+Each of the nine brushes has a matching Foxfire layer. The layers are
+empty during Lean, show a flame above each tip during Ignite, then draw
+the outgoing streaks above the lowered head. The [planned attack](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#nine-tailed-kitsune-foxfire)
+uses separate projectiles for travel to individual targets.
+
 ### Kitsune illusion cast
 
 The editable right-facing study is in

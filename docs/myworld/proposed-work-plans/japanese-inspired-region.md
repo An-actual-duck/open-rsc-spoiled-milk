@@ -94,6 +94,23 @@ rivers, Tengu on mountain paths, Oni in strongholds, Kitsune using illusions,
 Yuki-onna in snowy areas and Jorogumo in spider territory. Gashadokuro and
 Yamata no Orochi are possible future bosses. These are options for expansion.
 
+### Nine-tailed Kitsune foxfire
+
+The Kitsune leans forward, raises its tails and forms a fireball over
+each tip. The nine flames streak forward together on release.
+
+For the planned magic attack, select up to nine distinct eligible targets
+within a three-tile radius. The working assumption centers the radius on
+the Kitsune. Each target receives one fireball per cast. Leave unused
+shots unassigned. With one player in range there is only one hit, even
+though all nine flames appear during the cast.
+
+At release, use the selected targets to launch individual projectiles.
+The [three-frame cast](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#kitsune-foxfire-cast)
+shows the initial streaks. It deals no separate damage. Test zero, one,
+nine and more than nine eligible targets, including the radius boundary.
+Selection priority above nine, damage and projectile travel remain open.
+
 ### Nine-tailed Kitsune illusions
 
 The Kitsune draws the Life Rune in a circle beneath its paws. On release,
