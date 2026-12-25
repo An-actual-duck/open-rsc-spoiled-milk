@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanese region · NPC artwork</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131c22;color:#f1eee6;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:22px 28px}header,nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{border-bottom:1px solid #35444d;padding-bottom:16px;justify-content:space-between}
+small{font:600 12px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#e6bc7b}
+h1{font:bold 32px Georgia,serif;margin:0 0 6px}article{min-width:0;padding:4px 0}
+p{margin:6px 0 16px;color:#bacad1}section{display:grid;grid-template-columns:235px 1fr;gap:30px;margin-top:20px}
+button,select{font:inherit;font-size:14px;color:inherit;border:1px solid #45555f;padding:7px 12px;border-radius:6px;background:#202d35;cursor:pointer}
+button:hover,select:hover{border-color:#c5b084}button.active{background:#e8bf80;color:#15212a;border-color:#e8bf80}
+button:disabled{opacity:.45;cursor:default}aside button{display:flex;align-items:center;gap:10px;width:100%;font-weight:500;text-align:left;margin-bottom:4px;padding:2px 7px;border-color:transparent}
+img{image-rendering:pixelated}aside img{width:50px;height:46px;object-fit:contain}
+#stage{display:grid;place-items:center;overflow:hidden;border-radius:8px;background:#586868;height:clamp(300px,49vh,540px);margin:14px 0}
+#stage img{grid-area:1/1}footer{margin-top:20px;display:flex;gap:20px;flex-wrap:wrap}
+a{color:#f0cc93;text-underline-offset:4px}#counter{margin-left:auto;color:#bfccd1;font-size:14px}
+@media(max-width:800px){main{padding:14px}section{display:flex;flex-direction:column;gap:10px}aside{display:flex;overflow-x:auto}aside button{min-width:max-content}#stage{height:36vh}}
+</style>
+<main>
+<header><small>Japanese region &nbsp; / &nbsp; Character art</small><div class="row"><label>Ground <input type="color" value="#586868" id="ground"></label>
+<select id="scale" aria-label="Magnification"><option value="0">Fit</option><option value="1">Native size</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></div></header>
+<section><aside></aside><article>
+<h1></h1><p></p>
+<nav></nav><div id="stage"></div>
+<div class="row"><select id="direction" aria-label="Direction"></select><button id="play">Pause</button>
+<button id="prev" aria-label="Previous pose">◀</button><button id="next" aria-label="Next pose">▶</button>
+<select id="speed" aria-label="Playback speed"><option value="1">1× speed</option><option value="2">½ speed</option><option value="4">¼ speed</option></select>
+<span id="counter"></span></div>
+<footer></footer></article></section></main>
+<script>
+const roster=@ROSTER@, q=s=>document.querySelector(s), single=roster.length===1;
+const base=r=>single?'':r.id+'/';
+const directions=['front','front-right','right','rear-right','back','rear-left','left','front-left'];
+const names=['Front','Front right','Right','Rear right','Back','Rear left','Left','Front left'];
+let r,mode,frames,ms,beat,clock,canvas,playing=true,mirror,rest;
+const dir=q('#direction'),stage=q('#stage');
+function button(parent,label,fn){
+ const el=document.createElement('button');el.textContent=label;el.onclick=fn;q(parent).append(el);return el
+}
+function anchor(label,file){
+ const a=document.createElement('a');a.textContent=label;a.href=base(r)+file;a.target='_blank';q('footer').append(a)
+}
+function select(n){
+ r=roster[n];q('h1').textContent=r.name;q('p').textContent=r.notes;
+ document.querySelectorAll('aside button').forEach((b,i)=>b.classList.toggle('active',i===n));
+ q('footer').replaceChildren();anchor('Design notes','design.txt');anchor('Animation list','animations.json');
+ if(r.fitting)anchor('Fitting room',r.fitting);
+ q('nav').replaceChildren();
+ const attacks=r.actions.filter(a=>a.direction==='right');
+ ['Idle','Walk',...attacks.map(a=>a.name)].forEach((name,i)=>button('nav',name,()=>setMode(i)));
+ setMode(1)
+}
+function setMode(i){
+ mode=i;dir.replaceChildren();directions.forEach((name,k)=>{
+ if(i<2||name==='right'||(name==='left'&&r.fitting))dir.add(new Option(names[k],name))});
+ dir.disabled=dir.options.length<2;
+ document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===j));
+ load()
+}
+function load(){
+ const facing=dir.value;mirror=r.mirror?.[facing];
+ const view=r.views[mirror||facing];
+ if(mode<2){
+   canvas=view.canvas;frames=mode?view.order.map(i=>view.walk[i]):[view.idle];ms=view.ms
+ }else{
+   const a=r.actions.filter(a=>a.direction===facing)[mode-2];
+   canvas=a.canvas;frames=a.order.map(i=>a.frames[i]);ms=a.ms
+ }
+ stage.replaceChildren();
+ frames.forEach(path=>{const img=new Image();img.src=base(r)+path;img.alt=r.name;img.style.transform=mirror?'scaleX(-1)':'';stage.append(img)});
+ rest=null;
+ if(mode>=2&&!r.fitting){
+   rest=new Image();rest.src=base(r)+r.views.right.idle;rest.alt=r.name;
+   rest.style.visibility='hidden';stage.append(rest)
+ }
+ beat=0;resize();render()
+}
+function resize(){
+ if(!canvas)return;
+ const z=+q('#scale').value||Math.max(1,Math.floor(Math.min((stage.clientWidth-16)/canvas[0],(stage.clientHeight-16)/canvas[1])));
+ for(const img of stage.children){
+   const size=img===rest?r.views.right.canvas:canvas;
+   img.width=z*size[0];img.height=z*size[1];
+   if(img===rest){
+     const [x,y]=r.combatIdleOffset;
+     img.style.transform='translate('+(x+(size[0]-canvas[0])/2)*z+'px,'+(y+(size[1]-canvas[1])/2)*z+'px)'
+   }
+ }
+}
+function render(){
+ clearTimeout(clock);[...stage.children].forEach((im,i)=>im.style.visibility=i===beat?'visible':'hidden');
+ q('#counter').textContent=canvas.join(' × ')+' px  ·  '+(beat+1)+' / '+frames.length;
+ q('#play').textContent=playing&&mode?'Pause':'Play';
+ for(const id of ['#play','#prev','#next'])q(id).disabled=!mode;
+ if(!playing||!mode)return;
+ clock=setTimeout(()=>{
+   if(rest&&beat===frames.length-1){
+     stage.children[beat].style.visibility='hidden';rest.style.visibility='visible';
+     q('#counter').textContent='Idle';clock=setTimeout(()=>{beat=0;render()},720);
+   }else{beat=(beat+1)%frames.length;render()}
+ },ms[beat]*Number(q('#speed').value))
+}
+function step(n){playing=false;beat=(beat+n+frames.length)%frames.length;render()}
+q('#prev').onclick=()=>step(-1);q('#next').onclick=()=>step(1);q('#play').onclick=()=>{playing=!playing;render()};
+dir.onchange=load;q('#speed').onchange=render;q('#scale').onchange=resize;window.onresize=resize;
+q('#ground').oninput=e=>stage.style.background=e.target.value;
+if(single){q('aside').remove();q('section').style.display='block'}
+else roster.forEach((entry,i)=>{
+ const b=button('aside',entry.name,()=>select(i));const img=new Image();img.src=base(entry)+entry.views.front.idle;img.alt='';b.prepend(img)
+});
+select(0);
+</script></html>

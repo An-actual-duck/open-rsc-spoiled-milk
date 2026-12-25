@@ -1,0 +1,35 @@
+JAPANESE REGION  /  CHARACTER ART
+
+Open index.html after extraction. Each character folder also works alone.
+Use design.txt for intent, open questions and pending effects. Gameplay
+registration, balance, projectile travel and spawn logic are separate work.
+
+catalog.json points to one animations.json per character. All paths in
+that file are relative to its own folder. Frames and order are zero-based.
+The ms arrays give preview durations for each entry in order. Walking in
+the client follows movement. Actions play once before returning to stance.
+
+MONSTERS
+
+masters/ holds the approved layered Aseprite sources. frames/ holds the
+uncropped transparent PNGs. Each view has its own idle and walk mapping.
+Left views mirror the matching right views. Use combatIdleOffset to place
+the right-facing idle on the attack canvas. The combat keys are ordered
+from wind-up to release. The Kitsune has a separate idle in every view.
+The Karasu special has four poses. Kirin has a support role and no attack.
+
+HUMANOIDS
+
+layers/ contains the five equipment slots and any NPC dye variants. Use
+the existing Classic base body and weapon separately. preview/ contains
+rendered NPCs for review only. fitting.html opens the interactive fitting
+tool. masters/ contains the original sources and registration notes.
+Numbered layers use two-digit PNG names. Add the walk offset to the view's
+first frame, then mirror as indicated. A slot's firstFrames overrides the
+default layerFirstFrames. For attacks use layerCombat indexed by the
+playback order. The first 640 ms is a preview hold in guard.
+The temple caster demonstrates the combat fit while spells are undecided.
+
+The archive is a portable art reference. Rebuilding the humanoid fits
+requires the Core source tree. The SHA256SUMS list covers the contents of
+the combined collection except the checksum list itself.

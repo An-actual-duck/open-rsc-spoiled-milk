@@ -5,6 +5,35 @@ for gameplay decisions, proposed encounters and outstanding work. This file
 covers the editable artwork. Use each creature's latest approved Classic set
 for integration. NPC registration and combat behavior remain separate work.
 
+## Approved character packages
+
+[package.py](package.py) builds the 12 finished character sets, with links
+between each character, its approved poses and the [NPC design notes](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#npc-index).
+The collection includes all three modular humanoid fittings. The creature
+list deliberately excludes early studies, superseded attacks and incomplete
+front-only concepts.
+
+Run from the repository root with JDK 21, Python 3.10+, Node, FFmpeg,
+Aseprite, the desktop client dependencies and the four art revisions listed
+in the plan available locally. Choose a fresh run name for each export.
+
+~~~sh
+python3 dev/myworld/assets/authoring/monsters/folklore/package.py --run approved-01
+~~~
+
+Under `output/art/japanese-region/approved-01/`, open
+`Japanese Region NPCs/index.html` to inspect all sets. The combined ZIP
+is alongside it. Each ZIP in `individual/` opens independently after
+extraction. Keep the generated build folder separate from the downloads.
+The [package notes](package-notes.txt) describe frame order and slot mapping.
+The optional `--fits` flag reuses a verified build directory for another
+export of the same outfits. Rebuild after changing the pinned revisions.
+
+To add an approved character, update the explicit list in the packager,
+its design section and its movement and attack mappings. The exporter
+checks frame counts and compares walk centers against separate idle masters
+where applicable. All runtime IDs, effects and registration remain separate.
+
 ## Japanese region front poses
 
 This table records the original front-facing proposals. Later sections
