@@ -453,6 +453,21 @@ folds under the chest on key 1. The left forepaw reaches on key 2.
 Use the original 130 × 99 canvas and x 65 pivot. Classic wolf frames
 3–5 provided the diagonal reference.
 
+### Kitsune illusion cast
+
+The editable right-facing study is in
+`kyubi-no-kitsune/illusion-white-classic.aseprite`. It shares the 130 × 99
+profile canvas and x 65 pivot. Play Trace, Rise and Release once at
+240, 190 and 270 ms. The 720 ms pause in the comparison uses the
+separate right-facing idle. Keep that pause out of the attack.
+
+The Kitsune bows as two gold arcs trace the ground. It lifts clear and
+howls as the central disc and ten rays of the Life Rune appear. The
+symbol follows `runtime/sprites/world/rune-altars/glyphs/life-glyph.png`.
+The circle and glyph sit behind the fox on their own layers. Sparks sit
+in front. When implementing the [illusion mechanic](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#nine-tailed-kitsune-illusions),
+spawn separate copies at Release. The study contains only the caster.
+
 ## Raijū and Nue style comparison
 
 Each creature has a separate `front-classic.aseprite` front idle. The

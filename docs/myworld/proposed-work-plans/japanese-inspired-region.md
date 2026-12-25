@@ -94,6 +94,35 @@ rivers, Tengu on mountain paths, Oni in strongholds, Kitsune using illusions,
 Yuki-onna in snowy areas and Jorogumo in spider territory. Gashadokuro and
 Yamata no Orochi are possible future bosses. These are options for expansion.
 
+### Nine-tailed Kitsune illusions
+
+The Kitsune draws the Life Rune in a circle beneath its paws. On release,
+each eligible player within one or two tiles of the caster can cause one
+illusion to appear. Choose the radius during playtesting. Each copy has
+very low health and defense, with enough offense to merit attention but
+less than the original. Test whether one damaging hit should always
+destroy it. Only real Kitsune can cast this ability.
+
+**One active copy per player.** The player who caused a copy to appear
+does not count again until that copy dies or despawns. Share this limit
+across Kitsune. Walking out of range and back in must not reset it.
+
+For implementation, reserve each player's slot at release before placing
+the illusion, so simultaneous casts cannot claim the same player. Store
+the matching illusion's identity and release only that reservation on
+removal. Roll back failed placements. Despawn associated copies on player
+logout, death or world change, and when their caster is removed. Give
+copies a finite lifetime. Keep these associations temporary.
+
+Test two overlapping casters, repeated activations, partially full groups,
+a blocked spawn tile and removal followed by a fresh cast. A delayed
+cleanup from an old illusion must leave a newer association intact.
+Consider a separate encounter cap if crowded fights still produce too
+many copies. Lifetime, cap, targeting and damage values remain open.
+
+The [illusion cast](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#kitsune-illusion-cast)
+is an animation study. The spawning and combat rules are planned work.
+
 ### Kirin support summon
 
 The Kirin should help its summoner both while gathering and in combat.
