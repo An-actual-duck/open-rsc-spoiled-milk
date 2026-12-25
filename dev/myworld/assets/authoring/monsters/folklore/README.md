@@ -1,12 +1,21 @@
-# Japanese region front poses
+# Japanese region folklore sprites
 
-These are front-facing idle proposals for the [regional outline](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md).
+See the [NPC index](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#npc-index)
+for gameplay decisions, proposed encounters and outstanding work. This file
+covers the editable artwork. Use each creature's latest approved Classic set
+for integration. NPC registration and combat behavior remain separate work.
+
+## Japanese region front poses
+
+This table records the original front-facing proposals. Later sections
+supersede these measurements and designs where a Classic set exists.
 The 23 layered Aseprite files cover 22 creatures, including two color options for the Oni.
 Each subdirectory contains one front.aseprite. Keep the native canvas, hard
 pixel edges, binary alpha and horizontal center when building later views.
 The table records the visible bounds as inclusive pixel coordinates from the
 top left. The last three gallery entries are approved Kappa references from
-the separate art/kappa-front branch at f0f4e9de2. Their masters remain there.
+the separate art/kappa-front branch at f0f4e9de2. For the [three Kappa](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#kappa-family)
+use the later Classic movement and combat sets at 258ff3320.
 
 These concepts were drawn in Aseprite using original pixel shapes and
 color ramps. The Classic Custom_Sprites.osar NPC front and front-right
@@ -15,7 +24,7 @@ and top-left offsets include bear 105×99 (28,29), wolf 130×99 (36,25),
 goblin 137×129 (41,32) and dragon 226×163 (56,42). The demon, spider,
 unicorn, ghost and skeleton boss also informed the silhouettes. The
 front views use the larger canvases where horns, wings, tails or hands
-need more room. No game registration, movement or combat is included.
+need more room.
 
 | Creature | Directory | Canvas | Visible bounds | Design landmarks |
 |---|---|---|---|---|
@@ -151,18 +160,8 @@ are 150, 90 and 180 ms with a separate 720 ms guard between demos.
 The impact starts at 240 ms. Keep the FX layers separate. Blue's
 electrical discharge follows the iron head and spreads at impact.
 
-Combat design for later integration
-
-- Center the slam on the primary target. Deal the primary hit once.
-  Each other valid target within one tile of the primary takes 25%
-  of the damage dealt to the primary.
-- Roll the status once per affected target, including the primary.
-  Each target gets an independent roll.
-- Red Oni has a 10% chance to stagger each target.
-- Blue Oni is higher level and uses a 20% stun chance in place of
-  stagger. It shares the same radius and damage rules.
-
-Exact levels, status durations and damage rounding remain open.
+Use the ground impact for the [Oni slam](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#red-and-blue-oni).
+The region plan covers splash damage and independent status rolls for each color.
 
 ## Kirin style comparison
 
@@ -243,6 +242,8 @@ The Daitengu’s character animation set is complete. Use the five Classic
 standing and walking directions, `kunai-classic.aseprite` for the primary
 ranged attack and `mountain-gale-classic.aseprite` for the magic special.
 The flying kunai and traveling gust are separate effects for later work.
+See the [Daitengu plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#daitengu)
+for the wind cone and knockback trial.
 
 ### Daitengu walk
 
@@ -297,6 +298,8 @@ Karasu's artwork is complete. Use the five Classic standing and walking
 directions, `draw-cut-classic.aseprite` for the basic attack and
 `cross-slash-classic.aseprite` for the three-hit special. Runtime
 registration remains pending for both Tengu.
+See the [Karasu plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#karasu-tengu)
+for the three strikes and target selection.
 
 ### Karasu front walk
 
@@ -426,7 +429,18 @@ reference informed the white coat, rose shadows, crimson ears, facial
 markings, socks and tail tips. Each of the nine tails has its own
 layer. The brushes overlap in profile and turn across the rump in
 the rear views. Hide the nine tail layers and any `Root tufts` layer
-to inspect the body alone. These are static authoring assets only.
+to inspect the body alone.
+
+### Kitsune movement
+
+Use the same playback rule in all five directions. Each
+`*-white-classic-walk.aseprite` has three moving keys. Loop 0 → 1 → 2 → 1
+while traveling. Keep the staggered motion of the nine tails. Switching
+to the separate `*-white-classic.aseprite` idle between steps would make
+the fan snap rigid. Use that pose only when stationary.
+
+Both casts below are approved. The caster's animation ends at release.
+The traveling fireballs and spawned copies need separate implementation.
 
 ### White nine-tailed Kitsune profile walk
 
@@ -455,7 +469,7 @@ Use the original 130 × 99 canvas and x 65 pivot. Classic wolf frames
 
 ### Kitsune foxfire cast
 
-The right-facing `kyubi-no-kitsune/foxfire-white-classic.aseprite` study
+The right-facing `kyubi-no-kitsune/foxfire-white-classic.aseprite` master
 uses the 130 × 99 Classic profile with its pivot at x 65. Play Lean,
 Ignite and Release once at 210, 280 and 150 ms. The review loop adds a
 720 ms hold on the separate profile idle.
@@ -467,7 +481,7 @@ uses separate projectiles for travel to individual targets.
 
 ### Kitsune illusion cast
 
-The editable right-facing study is in
+The editable right-facing cast is in
 `kyubi-no-kitsune/illusion-white-classic.aseprite`. It shares the 130 × 99
 profile canvas and x 65 pivot. Play Trace, Rise and Release once at
 240, 190 and 270 ms. The 720 ms pause in the comparison uses the
@@ -478,7 +492,7 @@ howls as the central disc and ten rays of the Life Rune appear. The
 symbol follows `runtime/sprites/world/rune-altars/glyphs/life-glyph.png`.
 The circle and glyph sit behind the fox on their own layers. Sparks sit
 in front. When implementing the [illusion mechanic](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#nine-tailed-kitsune-illusions),
-spawn separate copies at Release. The study contains only the caster.
+spawn separate copies at Release. The master contains only the caster.
 
 ## Raijū and Nue style comparison
 

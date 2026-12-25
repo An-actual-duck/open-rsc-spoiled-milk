@@ -2,8 +2,31 @@
 
 **Status** — Proposed, December 18, 2026. Justin approved the direction as a
 flexible outline. He can rename any place, faction, rank or creature and expand
-or trim the roster as the region takes shape. Levels, abilities and encounter
-ideas below are working targets. No final region name has been chosen.
+or trim the roster as the region takes shape. Levels and locations are working
+targets. No final region name has been chosen.
+
+**NPC design review · December 24, 2026.** The [NPC index](#npc-index)
+links to the intended gameplay for each approved design. Artwork approval
+covers the character poses. NPC definitions, combat logic, traveling spell
+effects, rewards and placement still need implementation and testing.
+Items marked **Open** remain design or balance decisions.
+
+## NPC index
+
+| Design | Intended role | What remains to decide |
+|---|---|---|
+| [Ninja](#mountain-village--ranged) | Ranged patrols, darts through shuriken | Rank colors, projectile timing and any special throws |
+| [Samurai](#samurai-city--melee) | City defenders, including two-handed guards | Final ranks, weapons and attack speed |
+| [Temple caster](#rival-temple-clan--magic) | Rival magical faction | Spells and casting gestures |
+| [Kappa](#kappa-family) | Claw and single-target Sumo Strike | Stun behavior |
+| [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
+| [River Kappa](#kappa-family) | Claw and magic pull | Water hand travel and pull limits |
+| [Red and Blue Oni](#red-and-blue-oni) | Club swing and target-centered ground slam | Stagger and stun durations, damage rounding |
+| [Karasu Tengu](#karasu-tengu) | Rising draw cut and three-hit cross slash | Range and strike allocation |
+| [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
+| [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Foxfire volleys and [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
+| [Kirin](#kirin-support-summon) | Gathering support and faster recovery | Eligible nodes, rates and unlock |
+| [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only | Individual roles and abilities |
 
 ## Goal
 
@@ -19,6 +42,10 @@ especially around level 93. Count roaming enemies and accessible groups
 separately from one-off quest fights and bosses when reviewing coverage.
 
 ## Player experience and proposed roster
+
+Plan around five regular tiers per faction. Optional bosses sit outside
+those five. The ranged ninja ranks are the most developed. Names for
+the other two groups can change as their roles take shape.
 
 ### Samurai city · melee
 
@@ -44,12 +71,17 @@ high ranks once the basic attack works.
 
 | Level | Working name | Weapon or role |
 |---:|---|---|
-| 24 | Ninja Apprentice | Darts |
-| 46 | Genin | Darts |
-| 68 | Chunin | Throwing knives |
-| 82 | Ninja Warrior | Roaming shuriken patrol |
-| 93 | Jonin | Shuriken specialist |
+| 24 | Ninja Genin | Darts |
+| 46 | Ninja Genin Senior | Darts |
+| 68 | Ninja Chunin | Throwing knives |
+| 82 | Ninja Chunin Senior | Roaming shuriken patrol |
+| 93 | Ninja Jonin | Shuriken specialist |
 | 110+ | Ninja Master | Possible boss with a unique weapon |
+
+The two Senior variants acknowledge the idea of a more experienced peer
+(senpai) within a rank. Ninja Jonin is the working fifth name. Keep the hood,
+tunic with sash, trousers, forearm wraps and boots independently wearable.
+Use the neutral charcoal outfit to test rank colors on the headband and sash.
 
 ### Rival temple clan · magic
 
@@ -72,11 +104,16 @@ groups with enough accessible spawns to support them.
 
 ## Artwork and affected systems
 
-**Humanoids** use the existing Classic body, movement and equipment layers.
-Draw new modular outfits for the three factions, including headgear, clothing
-and armor. Establish each faction's silhouette first, then use details such as
-a crest, sash or shoulder plates to distinguish rank at native size. Keep the
-pieces reusable if wearable player versions are approved later.
+**Approved outfit artwork, December 18, 2026.** Justin approved the ninja,
+samurai and temple caster base outfits. All three use the Classic humanoid
+body and modular equipment layers. Keep the approved silhouettes when
+adding rank details or recolors.
+
+**Temple caster follow-up.** This NPC fights with magic. The listed elements
+are suggestions. Once the spells are chosen, review which casts need their
+own animations. The current attack loop demonstrates how the sleeves and
+hands fit the standard combat poses. Preserve the deep drape and consistent
+hand size when animating the cast.
 
 Existing [shuriken](../../../dev/myworld/assets/authoring/equipment/held-shuriken/README.md),
 [darts and knives](../../../dev/myworld/assets/authoring/equipment/thrown-weapons/README.md)
@@ -86,20 +123,122 @@ Ranged Tutor demonstrates a held shuriken. At the planning baseline the generic
 NPC projectile choices include darts and throwing knives but lack shuriken.
 Verify the thrown projectile, damage and timing separately from the held art.
 
-**Folklore monsters** each need original spritework from the ground up in
-Classic style and resolution. Design the creature's silhouette, approve standing
-poses across directions, then animate movement and attacks. Select creatures
-as habitats and combat roles emerge. Possible encounters include Kappa along
-rivers, Tengu on mountain paths, Oni in strongholds, Kitsune using illusions,
-Yuki-onna in snowy areas and Jorogumo in spider territory. Gashadokuro and
-Yamata no Orochi are possible future bosses. These are options for expansion.
+### Humanoid fittings
+
+The outfit parts can also fit a player. Player availability and equipment
+stats remain open. Each fitting has its own README under
+`dev/myworld/assets/authoring/equipment/`. These are the art revisions
+reviewed here, including work still on separate branches.
+
+| Directory | Revision | Integration notes |
+|---|---|---|
+| `ninja/` | `dcf914499` | Use the standard humanoid melee poses for the throw. Keep the held shuriken in slot 4 and sync its projectile separately. |
+| `samurai/` | `1b8182e44` | Fit the two-handed sword in slot 4. Keep the armor in slots 5–9. Preserve the red lacing through both step poses. |
+| `temple-caster/` | `d5520677e` | Keep the weapon slots free for the base Sokutai outfit. The wide sleeves hang from the raised arms. |
+
+## Folklore encounters
+
+The [art notes](../../../dev/myworld/assets/authoring/monsters/folklore/README.md)
+record the Classic masters, pivots and preview timing. Use the attack poses
+below to synchronize gameplay. The pauses between preview loops are for
+comparison only. Each special still needs a frequency and a combat test.
+Use one-based pose numbers below. Numbered export files keep their original
+zero-based indices.
+
+### Kappa family
+
+Start the family in the 40s, with the Spiked Kappa as the original level 40
+reference. Riverbanks are a possible habitat. Exact levels remain open.
+All three use a raised claw for their ordinary melee attack. Each has five
+Classic walk directions, a claw sequence and one distinct special. The
+special occupies loose frames 18–20, after the claw at 15–17.
+
+| Variant | Special | Open |
+|---|---|---|
+| Kappa · green, smooth shell | **Sumo Strike.** Crouch, drive the palm into one target on the middle frame, then recoil. Aim for a stunning blow. | Whether stun is guaranteed, chance-based or only suggested by the impact, and its duration if applied. |
+| Spiked Kappa | **Shell slam.** Crouch and spin to expose the spikes. Deal melee damage to targets within one tile of the Kappa, with a chance to cause bleed. | Bleed chance, strength, duration and whether rolls are independent. |
+| River Kappa · blue, smooth shell | **Water palm.** Strike a Water Rune and send a palm-shaped spell to grab one player, deal magic damage and pull them toward the caster. | Cast range, pull distance, collision rules and timing of damage. |
+
+The River Kappa's final pose shows the palm breaking through the glyph.
+Start the separate traveling water hand there. The glyph breaking is the
+launch cue. Test that the player takes only one hit and that the pull
+cannot carry them through walls or onto occupied or blocked tiles.
+
+The three READMEs under `dev/myworld/assets/authoring/monsters/` at
+`art/kappa-front` revision `258ff3320` cover `kappa/`, `spiked-kappa/` and
+`river-kappa/`. Use their Classic combat sections. The special masters are
+`sumo-strike-classic.aseprite`, `shell-slam-classic.aseprite` and
+`water-cast-classic.aseprite`, respectively.
+
+### Red and Blue Oni
+
+Strongholds are a possible home for the pair. Both use a [basic club swing](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#oni-basic-club-swing)
+against one target. The special is a [ground slam](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#oni-ground-slam).
+Resolve it when the club hits the ground.
+
+- Deal the primary hit once. Each other eligible target within **one tile
+  of the primary** takes **25% of the damage dealt to the primary**.
+- Roll separately for every affected target, including the primary.
+  Red Oni has a **10% chance to stagger** each. The higher-level Blue Oni
+  uses the electrically charged slam with a **20% chance to stun** instead.
+
+Check a 20-damage primary hit with two neighbors. Each neighbor takes 5,
+and there are three independent status rolls. Include a player adjacent
+only to the Oni to catch an incorrectly centered slam.
+
+**Open** — Exact levels, rounding, status durations and behavior on zero damage.
+
+### Karasu Tengu
+
+Mountain paths are a possible home for both Tengu.
+Keep the katana sheathed at the left hip until the attack. The
+[approved set](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#karasu-tengu-approved-animation-set)
+uses a quick rising draw cut for the ordinary single-target melee attack.
+The second pose is contact.
+
+**Cross slash** uses four poses played once. Grip without damage, strike
+diagonally, cut back across the first trail to form an X, then sweep through.
+Poses 2, 3 and 4 each resolve one strike. Distribute **three strikes total**
+among up to three nearby players around the Tengu. One player can take all
+three. Use `cross-slash-classic.aseprite`. The earlier vertical sequence is
+retained for comparison.
+
+**Open** — Radius, damage per strike, allocation with two players, selection
+above three and handling a target that leaves or dies mid-combination.
+
+### Daitengu
+
+The [fan wielder](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#daitengu-approved-animation-set)
+keeps the fan in hand for both attacks.
+
+- **Primary ranged attack.** A fan swipe hides the launch of one kunai
+  at one player. The blade glints in pose 2 and launches in pose 3.
+  Hand off to the flying kunai at launch, drawing it only once. Resolve
+  one projectile hit.
+- **Mountain Gale.** A stronger, less frequent magic attack sweeps the
+  fan through an Air Rune. Launch a separate wind effect on release.
+  Aim a widening cone from the Daitengu through its primary target,
+  extending **four tiles** from the caster. Include diagonal facings.
+
+**Trial** — Test knockback as a way to regain throwing distance. Compare
+fights with and without it, especially near walls and in repeated casts.
+Keep it only if players can still approach and fight comfortably.
+
+**Open** — Exact tile masks, damage, cast frequency, knockback chance and
+distance. Preview the footprint in all eight directions. Check the fourth
+tile along the axis, the fifth tile outside it, both edges, and tiles
+behind the caster. Check blocked destinations before moving players.
 
 ### Nine-tailed Kitsune foxfire
+
+Use the white, red-tipped Kyūbi no Kitsune for both abilities. Keep
+its [standing pose separate from the walk](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#kitsune-movement).
+The nine tails flutter independently while moving.
 
 The Kitsune leans forward, raises its tails and forms a fireball over
 each tip. The nine flames streak forward together on release.
 
-For the planned magic attack, select up to nine distinct eligible targets
+For the planned fire magic attack, select up to nine distinct eligible targets
 within a three-tile radius. The working assumption centers the radius on
 the Kitsune. Each target receives one fireball per cast. Leave unused
 shots unassigned. With one player in range there is only one hit, even
@@ -138,7 +277,7 @@ Consider a separate encounter cap if crowded fights still produce too
 many copies. Lifetime, cap, targeting and damage values remain open.
 
 The [illusion cast](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#kitsune-illusion-cast)
-is an animation study. The spawning and combat rules are planned work.
+is approved. The spawning and combat rules are planned work.
 
 ### Kirin support summon
 
@@ -156,26 +295,62 @@ preservation is guaranteed or chance-based, and how much faster each effect
 clears. Keep the quest and balance values open until then.
 
 The [Kirin artwork](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#kirin-standing-directions)
-includes five standing poses and walk cycles. Gameplay implementation is pending.
+includes five standing poses and walk cycles. No offensive attack is planned.
+
+Check that a preserved node awards the usual yield and experience only once.
+A failed gather should grant nothing. Test each condition independently and
+together. Faster recovery should reduce time afflicted without accelerating
+damage ticks or increasing total damage.
+
+## Front poses awaiting gameplay design
+
+These 16 concepts have artwork but no agreed ability sets. Keep their
+roles open, including whether each is hostile, passive or a summon.
+
+| Current artwork | Creatures | Possible direction |
+|---|---|---|
+| [Classic front studies](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-and-nue-style-comparison) | Raijū, Nue | Open |
+| [Small Classic front studies](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#five-small-animals-at-classic-scale) | Baku, Kamaitachi, Maneki-neko, Nekomata, Tanuki | Open |
+| Original fronts | Yuki-onna, Jorōgumo | Snowy ground and spider territory, respectively |
+| Original fronts | Gashadokuro, Yamata no Orochi | Possible bosses |
+| Original fronts | Kasa-obake, Kodama, Ōmukade, Shuten-dōji, Umibōzu | Open |
+
+The single-tailed Kitsune is an earlier exploration of the nine-tailed
+character. It does not add another planned encounter.
+
+### Recording the next NPC
+
+As each concept develops, move it into the index and record its role, approved
+art, movement loop and any special equipment. For each ability, note what
+triggers it, where its area starts, who can be hit and how often, which
+pose starts travel or makes contact, and what effect follows. For a summon,
+include who benefits and when its effects stop. Keep tentative ideas and
+balance values under **Open**. Include a test that distinguishes the intended
+behavior from an easy mistake.
 
 ## Suggested implementation order
 
-- [ ] Start with the level 93 shuriken ninja. Fit one original outfit to the
-      existing humanoid and preview it holding, walking and throwing.
+- [x] Complete the base outfit artwork for the shuriken ninja, two-handed
+      samurai and temple caster, including directional movement and combat fits.
 - [ ] Test one single-target NPC throw from wind-up through impact. Reuse the
       outfit with a simpler rank marker and darts to check how much work a
       second rank needs.
-- [ ] Make one two-handed city guard and one temple caster. Compare all three
-      silhouettes together before producing further ranks.
+- [ ] Choose the temple caster's spells, then add any needed casting animations
+      and check the release timing against the spell effects.
+- [ ] Compare all three silhouettes together before producing further ranks.
 - [ ] Plan routes, group sizes, attacks, drops and Slayer eligibility around
       actual training spots. Expand the approved ranks and place them.
-- [ ] Choose original monsters and boss encounters as the region grows.
+- [ ] Select the encounters for the first playable area. Wire the River Kappa
+      water hand, Daitengu kunai and gust, and Kitsune fireballs separately
+      from the character sprites as those enemies enter development.
+- [ ] Test the Kirin's gathering and recovery effects independently of combat
+      encounters when the summon is added.
 
 ## Open decisions and review
 
-Justin will settle names, map location and access, final ranks, outfit designs,
-combat effects, rewards and which monsters belong in each phase. The first
-three prototypes can be reviewed without committing to a full map or roster.
+Justin will settle names, map location and access, final ranks, rank variations,
+combat effects, rewards and which monsters belong in each phase. The approved
+outfits leave the map and roster open.
 
 Before shipping an agreed phase, check directional sprites, grip and clipping,
 projectile timing and spell effects in game. Verify paths, patrol boundaries,

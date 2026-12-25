@@ -197,7 +197,8 @@ into one of the category folders, not directly into `docs/myworld/`.
 ## Proposed Work Plans
 
 - [Japanese-inspired region](proposed-work-plans/japanese-inspired-region.md)
-  explores three humanoid factions, combat levels 81–100 and original folklore monsters.
+  covers three factions and combat levels 81–100. The [NPC index](proposed-work-plans/japanese-inspired-region.md#npc-index)
+  tracks intended attacks, the Kirin support summon and concepts awaiting design.
 
 - [NPC offensive Power assignments](proposed-work-plans/npc-offensive-powers/README.md):
   complete explicit powers, current/proposed damage ceilings, selection weights and preserved exceptions.
