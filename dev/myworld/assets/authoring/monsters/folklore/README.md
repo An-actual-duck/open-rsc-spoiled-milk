@@ -428,6 +428,20 @@ layer. The brushes overlap in profile and turn across the rump in
 the rear views. Hide the nine tail layers and any `Root tufts` layer
 to inspect the body alone. These are static authoring assets only.
 
+### White nine-tailed Kitsune profile walk
+
+Keep `kyubi-no-kitsune/right-white-classic.aseprite` for standing still.
+The three keys in `right-white-classic-walk.aseprite` are all movement
+poses. Play them in zero-based order 0 → 1 → 2 → 1, returning to the
+separate idle only when stationary. The 160 ms preview timing is for
+review. Gameplay will need to select the idle independently.
+
+The right foreleg reaches on key 0, folds at the wrist on the passing
+key and trails on key 2. Keep the 130 × 99 canvas and pivot at x 65.
+Each tail has its own layer. The upper and lower brushes bend at
+different points through the stride, with their roots following the hips.
+Classic wolf frames 6–8 provided the profile gait reference.
+
 ## Raijū and Nue style comparison
 
 Each creature has a separate `front-classic.aseprite` front idle. The
