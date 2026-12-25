@@ -45,7 +45,7 @@ NOTES = {
     'karasu-tengu': 'Grip, then three strikes. The second cut completes the X.',
     'daitengu': 'Fan stays in hand. Flying kunai and traveling gust are separate effects.',
     'kirin': 'Support summon for gathering and recovery. No offensive attack planned.',
-    'kyubi-no-kitsune': 'Independent walking cycle. Fireball travel and summoned copies are separate.',
+    'kyubi-no-kitsune': 'Foxfire is the primary attack. Copies use weaker, single-target Foxfire and cannot summon.',
 }
 
 
@@ -110,6 +110,18 @@ def creature(dest, record, jobs):
     kappa = 'kappa' in key
     fox = key == 'kyubi-no-kitsune'
     suffix = '-white-classic' if fox else '-classic'
+    if fox:
+        record['animationStatus'] = 'complete'
+        record['combatProfiles'] = {
+            'original': {
+                'primary': 'Foxfire', 'special': 'Illusion',
+                'maxTargets': 9, 'maxHitsPerTarget': 1, 'radiusTiles': 3,
+            },
+            'copy': {
+                'primary': 'Foxfire', 'special': None,
+                'maxTargets': 1, 'maxHitsPerTarget': 1, 'damage': 'reduced',
+            },
+        }
     folder = HERE.parent/key if kappa else HERE/key
     rev = KAPPA if kappa else git('log', '-1', '--format=%H', '--', str(folder)).decode().strip()
     record.update(revision=rev, views={}, mirror=dict(zip(VIEWS[5:], VIEWS[3:0:-1])),

@@ -468,8 +468,12 @@ while traveling. Keep the staggered motion of the nine tails. Switching
 to the separate `*-white-classic.aseprite` idle between steps would make
 the fan snap rigid. Use that pose only when stationary.
 
-Both casts below are approved. The caster's animation ends at release.
-The traveling fireballs and spawned copies need separate implementation.
+The Kitsune's animation set is complete. The original uses Foxfire as its
+primary attack and Illusion as its special. Copies reuse the Foxfire cast
+for a weaker attack against a single target. Only the original can use the
+Life Rune cast. The Kitsune's `animations.json` lists the allowed actions
+for each under `combatProfiles`. The traveling fireballs and copy spawning
+still need gameplay implementation.
 
 ### White nine-tailed Kitsune profile walk
 

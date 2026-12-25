@@ -24,7 +24,7 @@ Items marked **Open** remain design or balance decisions.
 | [Red and Blue Oni](#red-and-blue-oni) | Club swing and target-centered ground slam | Stagger and stun durations, damage rounding |
 | [Karasu Tengu](#karasu-tengu) | Rising draw cut and three-hit cross slash | Range and strike allocation |
 | [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
-| [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Foxfire volleys and [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
+| [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
 | [Kirin](#kirin-support-summon) | Gathering support and faster recovery | Eligible nodes, rates and unlock |
 | [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only | Individual roles and abilities |
 
@@ -231,24 +231,35 @@ behind the caster. Check blocked destinations before moving players.
 
 ### Nine-tailed Kitsune foxfire
 
-Use the white, red-tipped Kyūbi no Kitsune for both abilities. Keep
+**Character animation set complete.** The white, red-tipped Kyūbi no
+Kitsune uses Foxfire as its primary attack in both solo and group combat.
+Illusion is its special ability. Keep
 its [standing pose separate from the walk](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#kitsune-movement).
 The nine tails flutter independently while moving.
 
 The Kitsune leans forward, raises its tails and forms a fireball over
 each tip. The nine flames streak forward together on release.
 
-For the planned fire magic attack, select up to nine distinct eligible targets
+**Original.** Select up to nine distinct eligible targets
 within a three-tile radius. The working assumption centers the radius on
 the Kitsune. Each target receives one fireball per cast. Leave unused
 shots unassigned. With one player in range there is only one hit, even
 though all nine flames appear during the cast.
 
+**Illusion copies.** A copy's only attack is a weaker, single-target
+version of the same fire magic. Reuse the Foxfire cast and launch at most
+one damaging projectile, regardless of how many players are nearby.
+Copies cannot cast Illusion or create further copies. The exact damage
+reduction remains open.
+
 At release, use the selected targets to launch individual projectiles.
 The [three-frame cast](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#kitsune-foxfire-cast)
 shows the initial streaks. It deals no separate damage. Test zero, one,
 nine and more than nine eligible targets, including the radius boundary.
-Selection priority above nine, damage and projectile travel remain open.
+With three players in range, verify that the original fires once at each
+and a copy fires at just one. Check that a copy never enters the summoning
+animation. Selection priority above nine, damage and projectile travel
+remain open.
 
 ### Nine-tailed Kitsune illusions
 
