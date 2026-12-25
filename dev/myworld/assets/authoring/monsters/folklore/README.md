@@ -442,6 +442,17 @@ Each tail has its own layer. The upper and lower brushes bend at
 different points through the stride, with their roots following the hips.
 Classic wolf frames 6–8 provided the profile gait reference.
 
+### White nine-tailed Kitsune front-right walk
+
+The three keys in `kyubi-no-kitsune/front-right-white-classic-walk.aseprite`
+match the profile's 0 → 1 → 2 → 1 loop. Only use the separate
+`front-right-white-classic.aseprite` when stationary. All nine tails
+bend behind the hips, with the low brush dipping as the upper tips
+spread. The right forepaw reaches toward the viewer on key 0 and
+folds under the chest on key 1. The left forepaw reaches on key 2.
+Use the original 130 × 99 canvas and x 65 pivot. Classic wolf frames
+3–5 provided the diagonal reference.
+
 ## Raijū and Nue style comparison
 
 Each creature has a separate `front-classic.aseprite` front idle. The
