@@ -573,6 +573,17 @@ corresponding rightward views. These are stills for review.
 | Rear right | 10 | (9,8)–(115,94) | The near ear overlaps the cheek. The brush crosses the rump. |
 | Back | 13 | (12,8)–(86,94) | The paired shoulder markings frame the spine. Only the forepaw tips show. |
 
+### Raijū front and right walks
+
+The layered [front](raiju/front-wolf-classic-walk.aseprite),
+[front-right](raiju/front-right-wolf-classic-walk.aseprite) and
+[right](raiju/right-wolf-classic-walk.aseprite) walks use the Classic
+wolf keys 0–8 as stride references. Each 130 × 99 master preserves
+the approved standing pose at key 1. Key 0 reaches with the wolf's
+right forepaw and left hind paw. Key 2 reverses the lead. The shoulders
+dip and the brush swings through the center on each change of lead.
+Preview 0 → 1 → 2 → 1 at 160 ms per beat. Timing is for art review.
+
 Keep this study outside the completed NPC collection until the remaining
 animations are ready.
 
