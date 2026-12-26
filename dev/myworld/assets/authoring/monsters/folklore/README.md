@@ -559,6 +559,12 @@ forehead and the lightning streak through the bushy tail identify the
 thunder theme. In the front view the tail rises behind the viewer's right
 haunch.
 
+The lightning-streaked fur is a swept mane rooted at the back of the
+skull, just behind the ears. The near ear overlaps the root. Carry the
+root with the head through each stride, letting only the tips flick
+slightly. Keep the tips swept back and up, clear of the foreleg.
+Use the front-right walk and its matching still as the attachment guide.
+
 The five layered `raiju/*-wolf-classic.aseprite` standing masters use the
 same palette and registration. The four new poses use the other Classic
 wolf headings from `Custom_Sprites.osar` group `npc/wolf` as proportions
