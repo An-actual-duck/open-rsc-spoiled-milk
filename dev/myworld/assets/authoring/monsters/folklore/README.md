@@ -545,12 +545,13 @@ body. Both tails rise on the viewer's right.
 
 ### Raijū wolf study
 
-The approved front is [front-wolf-classic.aseprite](raiju/front-wolf-classic.aseprite).
-Keep the earlier two studies for comparison. This original nine-layer pose
-uses the Classic wolf's front and front-right frames 0–5 for proportions.
-The 130 × 99 canvas has pivot x 65 and opaque bounds (44,25)–(106,94).
-The ear tips and planted forepaws span the same 70 pixels as the wolf's
-standing frame. Both rear paws sit higher and partly behind the forelegs.
+The [rebuilt front](raiju/front-wolf-classic.aseprite) uses the front-right
+and profile poses as guides for the coat, muzzle and leg shape. Its eleven
+layers retain the eight-color palette and 130 × 99 canvas with pivot x 65.
+The ears reach row 24 and the planted forepaws reach row 94. Both rear
+paws sit higher and partly behind the forelegs. Use broad blue shapes
+for the muzzle bridge and legs. Reserve the brightest cyan for the
+lightning markings. The previous front and walk are preserved in 6c6e58a12.
 
 Keep the long closed muzzle, slight head turn, pale tapering ruff and
 eight-color coat. Center the white bib between the forelegs even when
@@ -576,7 +577,7 @@ corresponding rightward views. These are stills for review.
 
 | Direction | Reference key | Visible bounds, inclusive | Landmark |
 |---|---|---|---|
-| Front | 1 | (44,25)–(106,94) | The head turns slightly above the centered bib. |
+| Front | 1 | (44,24)–(108,94) | The head turns slightly above the centered bib. |
 | Front right | 4 | (9,19)–(105,94) | Both eyes show. The near shoulder overlaps the bib. |
 | Right | 7 | (3,16)–(123,94) | The muzzle projects past the chest. The far legs are in shadow. |
 | Rear right | 10 | (9,8)–(115,94) | The near ear overlaps the cheek. The brush crosses the rump. |
