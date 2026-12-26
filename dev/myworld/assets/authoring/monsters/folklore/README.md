@@ -601,6 +601,8 @@ back. Key 2 brings the near hind paw under the flank. Keep the darker
 far paws behind the near pair and the tail rooted across the rump.
 Continue the blue fur from behind the ear into the shoulder. Keep the
 shadow under the lower tips short so it never circles the neck.
+The tips and cyan streak lift back on key 0 and settle toward the
+shoulder on key 2. Keep the root registered to the near ear.
 
 Keep this study outside the completed NPC collection until the remaining
 animations are ready.
