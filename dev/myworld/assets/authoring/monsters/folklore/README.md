@@ -599,6 +599,8 @@ the same sequence and the Classic wolf keys 9–11 for reference. The
 near forepaw reaches up and right on key 0 as the near hind leg pushes
 back. Key 2 brings the near hind paw under the flank. Keep the darker
 far paws behind the near pair and the tail rooted across the rump.
+Continue the blue fur from behind the ear into the shoulder. Keep the
+shadow under the lower tips short so it never circles the neck.
 
 Keep this study outside the completed NPC collection until the remaining
 animations are ready.
