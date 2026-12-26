@@ -26,6 +26,7 @@ Items marked **Open** remain design or balance decisions.
 | [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
 | [Kirin](#kirin-support-summon) | Gathering support and faster recovery | Eligible nodes, rates and unlock |
+| [Raijū](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-wolf-study) | Thunder wolf with five standing views | Movement, role and abilities |
 | [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only | Individual roles and abilities |
 
 ## Goal
@@ -315,12 +316,12 @@ damage ticks or increasing total damage.
 
 ## Front poses awaiting gameplay design
 
-These 16 concepts have artwork but no agreed ability sets. Keep their
+These 15 concepts have artwork but no agreed ability sets. Keep their
 roles open, including whether each is hostile, passive or a summon.
 
 | Current artwork | Creatures | Possible direction |
 |---|---|---|
-| [Classic front studies](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-and-nue-style-comparison) | Raijū, Nue | Open |
+| [Classic front studies](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-and-nue-style-comparison) | Nue | Open |
 | [Small Classic front studies](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#five-small-animals-at-classic-scale) | Baku, Kamaitachi, Maneki-neko, Nekomata, Tanuki | Open |
 | Original fronts | Yuki-onna, Jorōgumo | Snowy ground and spider territory, respectively |
 | Original fronts | Gashadokuro, Yamata no Orochi | Possible bosses |

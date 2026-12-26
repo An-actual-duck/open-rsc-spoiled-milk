@@ -545,7 +545,7 @@ body. Both tails rise on the viewer's right.
 
 ### Raijū wolf study
 
-The new front candidate is [front-wolf-classic.aseprite](raiju/front-wolf-classic.aseprite).
+The approved front is [front-wolf-classic.aseprite](raiju/front-wolf-classic.aseprite).
 Keep the earlier two studies for comparison. This original nine-layer pose
 uses the Classic wolf's front and front-right frames 0–5 for proportions.
 The 130 × 99 canvas has pivot x 65 and opaque bounds (44,25)–(106,94).
@@ -555,11 +555,26 @@ standing frame. Both rear paws sit higher and partly behind the forelegs.
 Keep the long closed muzzle, slight head turn, pale tapering ruff and
 eight-color coat. Center the white bib between the forelegs even when
 the head turns. Keep the outer shoulders blue. The cyan bolt on the
-forehead and the lightning streak
-through a bushy tail identify the thunder theme. The tail comes up behind
-the haunch on the viewer's right. Only the front idle is drawn so far.
-Keep this study outside the completed NPC collection pending the rest of
-the set.
+forehead and the lightning streak through the bushy tail identify the
+thunder theme. In the front view the tail rises behind the viewer's right
+haunch.
+
+The five layered `raiju/*-wolf-classic.aseprite` standing masters use the
+same palette and registration. The four new poses use the other Classic
+wolf headings from `Custom_Sprites.osar` group `npc/wolf` as proportions
+and stance references. The client's three leftward headings mirror the
+corresponding rightward views. These are stills for review.
+
+| Direction | Reference key | Visible bounds, inclusive | Landmark |
+|---|---|---|---|
+| Front | 1 | (44,25)–(106,94) | The head turns slightly above the centered bib. |
+| Front right | 4 | (9,19)–(105,94) | Both eyes show. The near shoulder overlaps the bib. |
+| Right | 7 | (3,16)–(123,94) | The muzzle projects past the chest. The far legs are in shadow. |
+| Rear right | 10 | (9,8)–(115,94) | The near ear overlaps the cheek. The brush crosses the rump. |
+| Back | 13 | (12,8)–(86,94) | The paired shoulder markings frame the spine. Only the forepaw tips show. |
+
+Keep this study outside the completed NPC collection until the remaining
+animations are ready.
 
 ## Five small animals at Classic scale
 
