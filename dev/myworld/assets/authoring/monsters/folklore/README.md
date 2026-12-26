@@ -604,6 +604,12 @@ shadow under the lower tips short so it never circles the neck.
 The tips and cyan streak lift back on key 0 and settle toward the
 shoulder on key 2. Keep the root registered to the near ear.
 
+The [back walk](raiju/back-wolf-classic-walk.aseprite) uses Classic wolf
+keys 12–14 as references. The right hind paw pushes off on key 0 and
+the left on key 2. Show pads on the trailing hind paw, with the darker
+forepaws mostly hidden by the flanks. The brush swings over the left hip
+and the tips of the mane follow the shoulder sway.
+
 Keep this study outside the completed NPC collection until the remaining
 animations are ready.
 

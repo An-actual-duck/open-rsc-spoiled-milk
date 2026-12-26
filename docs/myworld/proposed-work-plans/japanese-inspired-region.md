@@ -26,7 +26,7 @@ Items marked **Open** remain design or balance decisions.
 | [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
 | [Kirin](#kirin-support-summon) | Gathering support and faster recovery | Eligible nodes, rates and unlock |
-| [Raijū](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-wolf-study) | Thunder wolf with five standing views and front, front-right, right and rear-right walks | Back walk, role and abilities |
+| [Raijū](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-wolf-study) | Thunder wolf with five standing views and five walk cycles | Role and abilities |
 | [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only | Individual roles and abilities |
 
 ## Goal
