@@ -565,6 +565,8 @@ root with the head through each stride, letting only the tips flick
 slightly. Follow the neck into the shoulder. Foreshorten the tips in
 the front-right view so they lie against the coat without flaring sideways.
 Use the front-right walk and its matching still as the attachment guide.
+In front, keep both locks inside the shoulder silhouette. Each has a short
+white-cyan highlight edged in blue. The head turn partly hides one lock.
 
 The five layered `raiju/*-wolf-classic.aseprite` standing masters use the
 same palette and registration. The four new poses use the other Classic
