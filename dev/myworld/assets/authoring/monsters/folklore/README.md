@@ -562,7 +562,8 @@ haunch.
 The lightning-streaked fur is a swept mane rooted at the back of the
 skull, just behind the ears. The near ear overlaps the root. Carry the
 root with the head through each stride, letting only the tips flick
-slightly. Keep the tips swept back and up, clear of the foreleg.
+slightly. Follow the neck into the shoulder. Foreshorten the tips in
+the front-right view so they lie against the coat without flaring sideways.
 Use the front-right walk and its matching still as the attachment guide.
 
 The five layered `raiju/*-wolf-classic.aseprite` standing masters use the
