@@ -543,6 +543,22 @@ pixels higher. The reference is Custom_Sprites.osar npc/wolf frame 1,
 at (28,29). Its serpent head and tail occupy separate layers behind the
 body. Both tails rise on the viewer's right.
 
+### Raijū wolf study
+
+The new front candidate is [front-wolf-classic.aseprite](raiju/front-wolf-classic.aseprite).
+Keep the earlier two studies for comparison. This original nine-layer pose
+uses the Classic wolf's front and front-right frames 0–5 for proportions.
+The 130 × 99 canvas has pivot x 65 and opaque bounds (44,25)–(106,94).
+The ear tips and planted forepaws span the same 70 pixels as the wolf's
+standing frame. Both rear paws sit higher and partly behind the forelegs.
+
+Keep the long closed muzzle, slight head turn, pale tapering ruff and
+eight-color coat. The cyan bolt on the forehead and the lightning streak
+through a bushy tail identify the thunder theme. The tail comes up behind
+the haunch on the viewer's right. Only the front idle is drawn so far.
+Keep this study outside the completed NPC collection pending the rest of
+the set.
+
 ## Five small animals at Classic scale
 
 Each folder keeps the earlier `front.aseprite` alongside a layered
