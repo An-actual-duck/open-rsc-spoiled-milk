@@ -594,6 +594,12 @@ right forepaw and left hind paw. Key 2 reverses the lead. The shoulders
 dip and the brush swings through the center on each change of lead.
 Preview 0 → 1 → 2 → 1 at 160 ms per beat. Timing is for art review.
 
+The [rear-right walk](raiju/rear-right-wolf-classic-walk.aseprite) uses
+the same sequence and the Classic wolf keys 9–11 for reference. The
+near forepaw reaches up and right on key 0 as the near hind leg pushes
+back. Key 2 brings the near hind paw under the flank. Keep the darker
+far paws behind the near pair and the tail rooted across the rump.
+
 Keep this study outside the completed NPC collection until the remaining
 animations are ready.
 
