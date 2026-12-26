@@ -553,7 +553,9 @@ The ear tips and planted forepaws span the same 70 pixels as the wolf's
 standing frame. Both rear paws sit higher and partly behind the forelegs.
 
 Keep the long closed muzzle, slight head turn, pale tapering ruff and
-eight-color coat. The cyan bolt on the forehead and the lightning streak
+eight-color coat. Center the white bib between the forelegs even when
+the head turns. Keep the outer shoulders blue. The cyan bolt on the
+forehead and the lightning streak
 through a bushy tail identify the thunder theme. The tail comes up behind
 the haunch on the viewer's right. Only the front idle is drawn so far.
 Keep this study outside the completed NPC collection pending the rest of
