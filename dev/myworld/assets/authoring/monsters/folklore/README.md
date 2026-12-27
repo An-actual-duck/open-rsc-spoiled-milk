@@ -660,3 +660,14 @@ its belly. The bear provided scale only. The ringed tail curls to the
 Tanuki's right, partly hiding the far foot in the rear-right pose.
 Keep the leaf centered between the ears. In the right and rear-right
 views, draw the near ear over the leaf wherever they overlap.
+
+### Tanuki walks
+
+The [front](tanuki/front-classic-walk.aseprite),
+[front-right](tanuki/front-right-classic-walk.aseprite) and
+[right](tanuki/right-classic-walk.aseprite) walks keep the standing
+pose at key 1. On key 0 the Tanuki leads with its right foot, raises
+its left paw and lifts the tail. Key 2 reverses the lead and lets the
+tail settle. Keep the strides short and the near ear over the leaf.
+The Classic goblin keys 0–8 provided a reference for opposing arm swing.
+Preview 0 → 1 → 2 → 1 at 160 ms per beat.
