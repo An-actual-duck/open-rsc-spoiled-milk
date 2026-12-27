@@ -658,3 +658,5 @@ All five use the same 105 × 99 canvas, pivot x52, ground row 91 and leaf
 height at row 36. The Tanuki stands on two feet with the forepaws against
 its belly. The bear provided scale only. The ringed tail curls to the
 Tanuki's right, partly hiding the far foot in the rear-right pose.
+Keep the leaf centered between the ears. In the right and rear-right
+views, draw the near ear over the leaf wherever they overlap.
