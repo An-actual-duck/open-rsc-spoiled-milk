@@ -27,7 +27,8 @@ Items marked **Open** remain design or balance decisions.
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
 | [Kirin](#kirin-support-summon) | Gathering support and faster recovery | Eligible nodes, rates and unlock |
 | [Raijū](#raijū) | Melee bite and Thunder Claw with up to four lightning jumps | Trigger chance, jump range and damage |
-| [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only | Individual roles and abilities |
+| [Tanuki](#tanuki) | Friendly biped with a leaf cap and a ringed tail | Quest character or summon |
+| [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only, shelved for now | Individual roles and abilities |
 
 ## Goal
 
@@ -339,15 +340,22 @@ Decide the activation chance, handling of zero-damage rolls, jump range
 and per-jump damage during balancing. Test solo, two players, a larger
 group and a player moving out of range mid-chain. Gameplay is pending.
 
+### Tanuki
+
+Keep the Tanuki non-hostile. Its round belly, small smile and tucked paws
+give it a friendly, slightly goofy expression. The [standing poses](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#tanuki-standing-poses)
+use an upright, two-footed stance. Its role as a quest character or summon
+remains open.
+
 ## Front poses awaiting gameplay design
 
-These 15 concepts have artwork but no agreed ability sets. Keep their
+These 14 concepts are shelved for now. Keep their
 roles open, including whether each is hostile, passive or a summon.
 
 | Current artwork | Creatures | Possible direction |
 |---|---|---|
 | [Classic front studies](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-and-nue-style-comparison) | Nue | Open |
-| [Small Classic front studies](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#five-small-animals-at-classic-scale) | Baku, Kamaitachi, Maneki-neko, Nekomata, Tanuki | Open |
+| [Small Classic front studies](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#five-small-animals-at-classic-scale) | Baku, Kamaitachi, Maneki-neko, Nekomata | Open |
 | Original fronts | Yuki-onna, Jorōgumo | Snowy ground and spider territory, respectively |
 | Original fronts | Gashadokuro, Yamata no Orochi | Possible bosses |
 | Original fronts | Kasa-obake, Kodama, Ōmukade, Shuten-dōji, Umibōzu | Open |

@@ -634,7 +634,7 @@ is 1 for Bite and 2 for Thunder Claw. The old front studies are excluded.
 ## Five small animals at Classic scale
 
 Each folder keeps the earlier `front.aseprite` alongside a layered
-`front-classic.aseprite`. These studies cover only the front idle.
+`front-classic.aseprite`. The table measures the front idle.
 
 | Front idle | Canvas | Pivot x | Ground row | Inclusive pixel bounds | Colors |
 | --- | --- | --- | --- | --- | --- |
@@ -648,3 +648,13 @@ Frame 1 of the Classic bunny, wolf and bear in Custom_Sprites.osar
 provided scale and shading references. Anchor each body at its pivot
 when comparing poses. The tails shift the center of the visible bounds.
 Maneki-neko raises its right paw on the viewer's left, opposite the coin.
+
+### Tanuki standing poses
+
+Use the [approved front](tanuki/front-classic.aseprite) as the model for
+[front right](tanuki/front-right-classic.aseprite), [right](tanuki/right-classic.aseprite),
+[rear right](tanuki/rear-right-classic.aseprite) and [back](tanuki/back-classic.aseprite).
+All five use the same 105 × 99 canvas, pivot x52, ground row 91 and leaf
+height at row 36. The Tanuki stands on two feet with the forepaws against
+its belly. The bear provided scale only. The ringed tail curls to the
+Tanuki's right, partly hiding the far foot in the rear-right pose.
