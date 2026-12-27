@@ -11,6 +11,9 @@ covers the character poses. NPC definitions, combat logic, traveling spell
 effects, rewards and placement still need implementation and testing.
 Items marked **Open** remain design or balance decisions.
 
+See the [scenery list](#scenery-and-the-capital) for the capital, village,
+shrine and temple grounds.
+
 ## NPC index
 
 | Design | Intended role | What remains to decide |
@@ -103,6 +106,78 @@ The draft adds two regular opponents per style in the target band. Ranged
 gets 82 and 93, melee gets 89 and 95, and magic gets 91 and 99. Preserve
 that variety as the roster changes. Consider repeatable Slayer tasks for
 groups with enough accessible spawns to support them.
+
+## Scenery and the capital
+
+**Planning only · December 27, 2026.** Give the region a central castle town
+on the scale of Varrock or Falador. The existing samurai city is the natural
+candidate. Keep the name, layout and district sizes open. Aim for Classic's
+medieval fantasy feel with timber framing, woven fibers, plaster, clay,
+stone and hand-forged fittings. The setting can borrow from different
+periods of Japanese architecture.
+
+### Requested scenery
+
+| Piece | First version | Variants and decisions |
+|---|---|---|
+| Bamboo mat floor | Warm straw-colored weave with thin dark edging | Keep the repeating seams quiet. Try a second orientation for alternating runs. |
+| Red clay roof | Rows of rounded overlapping tiles with a dark lip | Check the ridge and corners on both a small house and a broad shrine roof. |
+| Paper screen wall | Warm ivory paper behind a dark wooden lattice, with a solid timber sill | Match adjoining posts and door heights. Keep the grid large enough to read at normal zoom. |
+| Single sliding door | One framed paper panel, recessed pull and visible track | Show the open panel tucked against the wall. Allow left and right opening where space permits. |
+| Double sliding doors | Paired paper panels with matching pulls at the center | Both panels slide apart. Keep the full opening usable. |
+| Bamboo | Short, medium and tall clumps with jointed stalks, leafy tops and varied lean | Start as scenery. If players can chop bamboo later, distinguish mature stalks and add a cut cluster for depletion. |
+| Flowering cherry tree | Spreading branches, dark forked trunk, broken clusters of pale pink blossom | Try a low garden tree and a broad avenue tree. Sparse fallen petals can mark the canopy edge. |
+| Wall masks | Horned oni and a Japanese goblin mask | Try red and blue oni, then a long-nosed tengu or a beaked crow tengu. Use existing regional creatures as visual references. |
+
+### Suggested additions by location
+
+The following are candidates. Test the street-level silhouettes with roofs
+and upper floors hidden. A player should be able to recognize a district
+even when the castle skyline is out of view.
+
+| Area | Distinctive pieces | How players could recognize it |
+|---|---|---|
+| Castle approach | Sloping fitted-stone foundations, white plaster walls with dark beams, massive studded timber gates, moat bridge, vertical clan banners | Carry one bold crest from the bridge banners to the gate and inner keep. Repeat a stepped roofline on guard towers. |
+| Canal market | Split cloth shop curtains (noren), hanging paper lanterns, dark lattice shopfronts, white storehouses, mooring posts and low cargo boats | A curtain's emblem shows the trade. Put matching rice bales on a moored boat and at the storehouse door. |
+| Samurai quarter | Tile-capped earthen walls, roofed courtyard gates, sword stands, straw practice posts and a war drum | Narrow lanes open into training yards. Use a simpler version of the castle crest. |
+| Shrine grove | Vermilion torii, paired stone lanterns, water basin with ladles, braided straw rope with folded paper streamers, offering box, wooden wish plaques | Frame a stepped path with the gate and lanterns. A fox shrine could have a pair of stone foxes recalling the Kitsune. |
+| Mountain village | Split bamboo fences, bundled stalks, straw thatch, drying racks, rope bridge and a waterwheel | Rough bamboo lashings and small structures distinguish this settlement from the capital. |
+| Rival temple | Roofed timber gate, broad stairs, incense burner, large suspended bronze bell with a horizontal wooden striker | Give the temple its own entrance silhouette. Save the open torii for shrine approaches. |
+| Gardens and homes | Raised wooden verandas, stepping stones, low tables, floor cushions, hanging scrolls, sunken hearth with hanging pot, bamboo water spout | Use a single furnished corner to suggest an occupied home while leaving the middle clear for movement. |
+
+**Reuse candidates.** Inspect existing willow, sack, rowboat, anvil and
+training dummy models before commissioning alternatives. The
+[scenery list in Core](../../../server/src/com/openrsc/server/constants/SceneryId.java)
+includes examples. Check behavior before reusing any interactive object.
+
+### Suggested first build
+
+1. Make a small sake or tea shop with one adjoining room. Test the mat,
+   clay roof, paper wall, single door and paired entrance together. Hang
+   one split curtain and a lantern to check if the doorway stays legible.
+2. Reuse the parts for a shrine approach with vermilion posts, a torii,
+   stone lanterns and a cherry tree. Place a bamboo cluster beside it to
+   judge foliage scale against a player.
+3. Build one section of the castle gate and a stretch of canal frontage.
+   Compare the three locations before producing a full set of variants.
+
+Check tile repeats and corners, closed and open door art, pathing from
+both sides, wall decorations under camera rotation, and sightlines to
+players and shopkeepers. Compare the editor and game at normal zoom.
+Bamboo harvesting, shrine interactions and any animated effects remain open.
+
+### Visual references
+
+- [Web Japan on sliding paper screens and wood lattice](https://web-japan.org/kidsweb/virtual/house/house03.html)
+  and [rush-mat rooms](https://web-japan.org/kidsweb/explore/housing/q7.html).
+  Keep the requested bamboo floor distinct from a possible rush tatami variant.
+- [Nagamachi samurai district](https://www.japan.travel/en/spot/668/)
+  for earthen walls enclosing homes and gardens.
+- [Kurashiki's historic canal quarter](https://www.japan.travel/en/us/blog/preserving-the-past-in-kurashiki/)
+  for storehouse fronts and willow-lined water, and [Katsuyama shop curtains](https://www.japan.travel/en/uk/inspiration/postcards-saki-kimono/)
+  for merchant doorways.
+- [Shrine and temple traditions](https://www.japan.travel/en/guide/shrine-and-temple-traditions/)
+  for the difference between a shrine approach and a roofed temple gate.
 
 ## Artwork and affected systems
 
