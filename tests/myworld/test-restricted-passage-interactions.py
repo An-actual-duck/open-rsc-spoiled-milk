@@ -92,7 +92,7 @@ class RestrictedPassageInteractionTest(unittest.TestCase):
                 "final GameObject object, int replaceID, Point destination)"
             ),
         )
-        do_door = method_body(
+        door_wrapper = method_body(
             functions,
             (
                 "public static void doDoor(final GameObject object, "
@@ -100,6 +100,12 @@ class RestrictedPassageInteractionTest(unittest.TestCase):
             ),
         )
 
+        self.assertIn("doDoor(object, player, replaceID, null);", door_wrapper)
+        do_door = method_body(
+            functions,
+            "public static void doDoor(final GameObject object, "
+            "final Player player, int replaceID, Point destination)",
+        )
         self.assertIn("GameObject openGate = new GameObject(", do_gate)
         self.assertIn("changeloc(object, openGate);", do_gate)
         self.assertNotIn("delloc(object);", do_gate)
@@ -107,7 +113,8 @@ class RestrictedPassageInteractionTest(unittest.TestCase):
             "addloc(new GameObject(object.getWorld(), object.getLoc()));",
             do_gate,
         )
-        self.assertIn("changeloc(object, newObject);", do_door)
+        self.assertIn("changeloc(object, openDoor);", do_door)
+        self.assertIn("if(replaceID==-1){delloc(object);}", compact(do_door))
         self.assertIn(
             "addloc(object.getWorld(), object.getLoc(), 3000);", do_door
         )
@@ -115,7 +122,21 @@ class RestrictedPassageInteractionTest(unittest.TestCase):
         door_action = DOOR_ACTION.read_text(encoding="utf-8")
         self.assertIn("replaceGameObject(object,", door_action)
         rangers = RANGERS_GUILD_DOOR.read_text(encoding="utf-8")
-        self.assertIn("doDoor(obj, player, OPEN_DOUBLE_DOORS);", rangers)
+        self.assertIn("doDoor(obj, player, OPEN_DOUBLE_DOORS, Point.location(", rangers)
+
+    def test_paper_doors_use_the_timed_opening_without_replacing_the_screen_wall(self):
+        walls = ET.parse(SERVER / "conf/server/defs/DoorDef.xml").getroot().findall("DoorDef")
+        self.assertEqual("WalkTo", walls[229].findtext("command1"))
+        handler = compact(method_body(DOOR_ACTION.read_text(encoding="utf-8"),
+                                      "public void onWallObjectAction("))
+        condition = []
+        for index, key in enumerate(("PAPER_DOOR", "PAPER_DOOR_LEFT", "PAPER_DOOR_RIGHT"), 230):
+            wall = walls[index]
+            self.assertEqual("Open", wall.findtext("command1"))
+            self.assertEqual("Examine", wall.findtext("command2"))
+            self.assertEqual("1", wall.findtext("doorType"))
+            condition.append("obj.getID()==BoundaryId." + key + ".id()")
+        self.assertIn("if(" + "||".join(condition) + "){doDoor(obj,player,-1);return;}", handler)
 
     def test_cardinal_gate_traversal_accepts_both_sides(self):
         source = FUNCTIONS.read_text(encoding="utf-8")
