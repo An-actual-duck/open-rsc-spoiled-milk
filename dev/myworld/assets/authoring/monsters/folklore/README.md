@@ -673,5 +673,6 @@ The Classic goblin keys 0–8 provided a reference for opposing arm swing.
 Preview 0 → 1 → 2 → 1 at 160 ms per beat.
 
 The [rear-right walk](tanuki/rear-right-classic-walk.aseprite) keeps the same
-timing. The brush lifts to reveal the far foot on key 0, then settles over
-it as the near heel rises on key 2. The near ear stays in front of the leaf.
+timing. The far side of the curled tail follows the rump. The near side rises
+three pixels on key 0 and drops two on key 2 relative to the rump. The near
+ear stays in front of the leaf.
