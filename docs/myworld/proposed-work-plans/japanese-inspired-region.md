@@ -129,53 +129,58 @@ periods of Japanese architecture.
 | Flowering cherry tree | Spreading branches, dark forked trunk, broken clusters of pale pink blossom | Try a low garden tree and a broad avenue tree. Sparse fallen petals can mark the canopy edge. |
 | Wall masks | Horned oni and a Japanese goblin mask | Try red and blue oni, then a long-nosed tengu or a beaked crow tengu. Use existing regional creatures as visual references. |
 
-### Suggested additions by location
+### Selected additions
 
-The following are candidates. Test the street-level silhouettes with roofs
-and upper floors hidden. A player should be able to recognize a district
-even when the castle skyline is out of view.
+These 14 additions round out the original list above. Favor pieces that
+work in several locations. Use existing scenery and textures for the
+remaining details. The designs and placements below are suggestions.
 
-| Area | Distinctive pieces | How players could recognize it |
+| Piece | Suggested design | Places to reuse it |
 |---|---|---|
-| Castle approach | Sloping fitted-stone foundations, white plaster walls with dark beams, massive studded timber gates, moat bridge, vertical clan banners | Carry one bold crest from the bridge banners to the gate and inner keep. Repeat a stepped roofline on guard towers. |
-| Canal market | Split cloth shop curtains (noren), hanging paper lanterns, dark lattice shopfronts, white storehouses, mooring posts and low cargo boats | A curtain's emblem shows the trade. Put matching rice bales on a moored boat and at the storehouse door. |
-| Samurai quarter | Tile-capped earthen walls, roofed courtyard gates, sword stands, straw practice posts and a war drum | Narrow lanes open into training yards. Use a simpler version of the castle crest. |
-| Shrine grove | Vermilion torii, paired stone lanterns, water basin with ladles, braided straw rope with folded paper streamers, offering box, wooden wish plaques | Frame a stepped path with the gate and lanterns. A fox shrine could have a pair of stone foxes recalling the Kitsune. |
-| Mountain village | Split bamboo fences, bundled stalks, straw thatch, drying racks, rope bridge and a waterwheel | Rough bamboo lashings and small structures distinguish this settlement from the capital. |
-| Rival temple | Roofed timber gate, broad stairs, incense burner, large suspended bronze bell with a horizontal wooden striker | Give the temple its own entrance silhouette. Save the open torii for shrine approaches. |
-| Gardens and homes | Raised wooden verandas, stepping stones, low tables, floor cushions, hanging scrolls, sunken hearth with hanging pot, bamboo water spout | Use a single furnished corner to suggest an occupied home while leaving the middle clear for movement. |
+| Bamboo fencing | Short runs of split stalks tied to thicker posts | Gardens, village lanes and training grounds |
+| Curved bridge | A shallow wooden arch with low rails and clear approaches | Canal crossings, gardens and the castle approach |
+| Clan banners | Vertical cloth with a large, simple crest and a distinct color per clan | Patrol routes, settlements and courtyards |
+| Courtyard walls | Pale earthen panels with a dark tiled cap | Residences, compounds and castle grounds |
+| Torii gates | Vermilion uprights and a broad projecting lintel | Shrine entrances and hillside shrine paths |
+| Stone lanterns | A squat pedestal, open light chamber and broad stone cap | Shrine paths, bridges and gardens |
+| Paper lanterns | A ribbed paper shade with dark end caps | Shopfronts, inns and covered entries |
+| Low tables | A broad wooden top on short legs | Homes, inns and meeting rooms |
+| Floor cushions | A separate square cushion with a contrasting edge | Table seating and quiet rooms |
+| Hanging scrolls | A narrow wall hanging with bold brushwork | Homes, halls and temples |
+| Sunken hearth with cooking pot | One floor piece with a recessed fire and suspended pot | Farmhouses, inns and village kitchens |
+| Sake barrels | Straw wrapping, rope bands and a bold painted mark | Storerooms, market stalls and inns |
+| Waterwheels | Exposed wooden paddles aligned with the waterline | Canal workshops and mountain streams |
+| New flowers | Small, readable clusters that mix with existing ground cover | Garden borders, roadsides and woodland clearings |
 
-**Reuse candidates.** Inspect existing willow, sack, rowboat, anvil and
-training dummy models before commissioning alternatives. The
-[scenery list in Core](../../../server/src/com/openrsc/server/constants/SceneryId.java)
-includes examples. Check behavior before reusing any interactive object.
+Keep the flower species open. Try the same clan crest on banners at the
+city entrance and inside the grounds. Check that players can still tell
+districts apart with roofs and upper floors hidden.
 
 ### Suggested first build
 
-1. Make a small sake or tea shop with one adjoining room. Test the mat,
-   clay roof, paper wall, single door and paired entrance together. Hang
-   one split curtain and a lantern to check if the doorway stays legible.
-2. Reuse the parts for a shrine approach with vermilion posts, a torii,
-   stone lanterns and a cherry tree. Place a bamboo cluster beside it to
-   judge foliage scale against a player.
-3. Build one section of the castle gate and a stretch of canal frontage.
-   Compare the three locations before producing a full set of variants.
+1. Furnish one small inn. Use the bamboo mat floor, clay roof, paper walls,
+   paired entrance and single interior door. Hang a paper lantern outside
+   and put a low table and cushions inside to check the scale against a player.
+2. Enclose a garden with bamboo fencing and a courtyard wall. Use a torii
+   and stone lanterns to lead from the garden to a shrine. Check visibility
+   through the bamboo, cherry blossoms and flowers.
+3. Try the curved bridge at a canal crossing. Place a waterwheel on the
+   bank and use clan banners to mark the route to the castle.
 
-Check tile repeats and corners, closed and open door art, pathing from
-both sides, wall decorations under camera rotation, and sightlines to
-players and shopkeepers. Compare the editor and game at normal zoom.
-Bamboo harvesting, shrine interactions and any animated effects remain open.
+Check tile repeats and corners, door openings from both sides, player
+footing across the bridge, and wall decorations under camera rotation.
+Compare the editor and game at normal zoom. Bamboo harvesting, cooking
+at the hearth and moving scenery remain open.
 
 ### Visual references
 
 - [Web Japan on sliding paper screens and wood lattice](https://web-japan.org/kidsweb/virtual/house/house03.html)
   and [rush-mat rooms](https://web-japan.org/kidsweb/explore/housing/q7.html).
-  Keep the requested bamboo floor distinct from a possible rush tatami variant.
+  Use the rectangular mat layout as inspiration for the bamboo floor.
 - [Nagamachi samurai district](https://www.japan.travel/en/spot/668/)
   for earthen walls enclosing homes and gardens.
 - [Kurashiki's historic canal quarter](https://www.japan.travel/en/us/blog/preserving-the-past-in-kurashiki/)
-  for storehouse fronts and willow-lined water, and [Katsuyama shop curtains](https://www.japan.travel/en/uk/inspiration/postcards-saki-kimono/)
-  for merchant doorways.
+  for the relationship between buildings, water and paths.
 - [Shrine and temple traditions](https://www.japan.travel/en/guide/shrine-and-temple-traditions/)
   for the difference between a shrine approach and a roofed temple gate.
 
