@@ -26,7 +26,7 @@ Items marked **Open** remain design or balance decisions.
 | [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
 | [Kirin](#kirin-support-summon) | Gathering support and faster recovery | Eligible nodes, rates and unlock |
-| [Raijū](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-wolf-study) | Thunder wolf with five standing views and five walk cycles | Role and abilities |
+| [Raijū](#raijū) | Melee bite and Thunder Claw with up to four lightning jumps | Trigger chance, jump range and damage |
 | [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only | Individual roles and abilities |
 
 ## Goal
@@ -313,6 +313,30 @@ Check that a preserved node awards the usual yield and experience only once.
 A failed gather should grant nothing. Test each condition independently and
 together. Faster recovery should reduce time afflicted without accelerating
 damage ticks or increasing total damage.
+
+### Raijū
+
+Make this thunder wolf safer to challenge alone. Both attacks start in
+melee range. Use the [combat poses](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-attacks)
+to time the hits.
+
+- **Bite** is the standard single-target melee attack. Resolve the hit
+  when the jaws snap shut on pose 2.
+- **Thunder Claw** is a melee swipe. Resolve the hit on the downward rake
+  in pose 3. The electrical streaks belong to the claw itself. The hit has
+  a chance to start a chain with up to four additional lightning jumps.
+
+Use the Thunder spell's targeting rule between eligible players. Each jump
+starts from the last player struck and must go to a different player.
+Earlier targets become eligible again after an intervening jump.
+With only one player, the swipe still deals melee damage and no chain
+can start. With two in range, the full sequence can be A → B → A → B → A.
+Stop as soon as no valid next player exists. Display the traveling lightning
+only for jumps that occur.
+
+Decide the activation chance, handling of zero-damage rolls, jump range
+and per-jump damage during balancing. Test solo, two players, a larger
+group and a player moving out of range mid-chain. Gameplay is pending.
 
 ## Front poses awaiting gameplay design
 

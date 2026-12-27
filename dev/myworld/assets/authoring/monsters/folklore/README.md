@@ -612,8 +612,23 @@ the left on key 2. Show pads on the trailing hind paw, with the darker
 forepaws mostly hidden by the flanks. The brush swings over the left hip
 and the tips of the mane follow the shoulder sway.
 
-Keep this study outside the completed NPC collection until the remaining
-animations are ready.
+### Raijū attacks
+
+The [Bite](raiju/bite-wolf-classic.aseprite) and
+[Thunder Claw](raiju/thunder-claw-wolf-classic.aseprite) studies face right.
+Use the Classic wolf combat canvas of 138 × 99 with pivot x69. Offset the
+standing profile by (+4, 0) for comparison. Classic npc/wolf frames 15–17
+in Custom_Sprites.osar provided the bite motion reference.
+
+| Attack | Pose 1 | Pose 2 | Pose 3 |
+| --- | --- | --- | --- |
+| Bite | Open jaws, 200 ms | Snap forward, 110 ms | Brace low, 190 ms |
+| Thunder Claw | Load paw, 240 ms | Reach high, 110 ms | Rake down, 180 ms |
+
+The preview holds the standing pose for 720 ms between attacks. Keep the
+electrical strokes on their own layer. The [encounter plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#raijū)
+covers the separate chain effect. Keep the studies outside the approved
+collection pending visual review.
 
 ## Five small animals at Classic scale
 
