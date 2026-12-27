@@ -241,6 +241,13 @@ public final class World {
 	});
 	private final boolean showInvisibleWalls = false;
 	public int baseMediaSprite = 750;
+	public final CastleTownSurfaces crossings = new CastleTownSurfaces();
+
+	boolean isBridgeWater(int x, int z) {
+		int raw = getTileDecorationID(x, z, 0);
+		return raw == 2 || raw == 250;
+	}
+
 	public int[][] collisionFlags = new int[LOCAL_TILE_COUNT][LOCAL_TILE_COUNT];
 	public int[] faceTileX = new int[MODEL_BUFFER_CAPACITY];
 	public int[] faceTileZ = new int[MODEL_BUFFER_CAPACITY];
@@ -3694,6 +3701,7 @@ public final class World {
 		// xLow + "-" + xHigh + "," + zLow + "-"
 		// + zHigh + "] Border good: " + reachBorder);
 		try {
+			int[][] routeFlags = crossings.route(collisionFlags, this);
 			for (int x = 0; x < LOCAL_TILE_COUNT; ++x)
 				for (int y = 0; y < LOCAL_TILE_COUNT; ++y)
 					this.pathFindSource[x][y] = 0;
@@ -3722,32 +3730,32 @@ public final class World {
 
 				if (reachBorder) {
 					if (x > 0 && xLow <= x - 1 && xHigh >= x - 1 && zLow <= z && zHigh >= z
-						&& (this.collisionFlags[x - 1][z] & CollisionFlag.WALL_WEST) == 0) {
+						&& (routeFlags[x - 1][z] & CollisionFlag.WALL_WEST) == 0) {
 						complete = true;
 						break;
 					}
 
 					if (x < LOCAL_FACE_TILE_COUNT && 1 + x >= xLow && x + 1 <= xHigh && z >= zLow && zHigh >= z
-						&& (CollisionFlag.WALL_EAST & this.collisionFlags[x + 1][z]) == 0) {
+						&& (CollisionFlag.WALL_EAST & routeFlags[x + 1][z]) == 0) {
 						complete = true;
 						break;
 					}
 
 					if (z > 0 && xLow <= x && xHigh >= x && z - 1 >= zLow && zHigh >= z - 1
-						&& (CollisionFlag.WALL_SOUTH & this.collisionFlags[x][z - 1]) == 0) {
+						&& (CollisionFlag.WALL_SOUTH & routeFlags[x][z - 1]) == 0) {
 						complete = true;
 						break;
 					}
 
 					if (z < LOCAL_FACE_TILE_COUNT && xLow <= x && x <= xHigh && zLow <= z + 1 && zHigh >= z + 1
-						&& (CollisionFlag.WALL_NORTH & this.collisionFlags[x][z + 1]) == 0) {
+						&& (CollisionFlag.WALL_NORTH & routeFlags[x][z + 1]) == 0) {
 						complete = true;
 						break;
 					}
 				}
 
 				if (x > 0 && this.pathFindSource[x - 1][z] == 0
-					&& (this.collisionFlags[x - 1][z] & CollisionFlag.WEST_BLOCKED) == 0) {
+					&& (routeFlags[x - 1][z] & CollisionFlag.WEST_BLOCKED) == 0) {
 					pathX[openListWrite] = x - 1;
 					pathZ[openListWrite] = z;
 					this.pathFindSource[x - 1][z] = CollisionFlag.SOURCE_WEST;
@@ -3755,7 +3763,7 @@ public final class World {
 				}
 
 				if (x < LOCAL_FACE_TILE_COUNT && this.pathFindSource[1 + x][z] == 0
-					&& (this.collisionFlags[1 + x][z] & CollisionFlag.EAST_BLOCKED) == 0) {
+					&& (routeFlags[1 + x][z] & CollisionFlag.EAST_BLOCKED) == 0) {
 					pathX[openListWrite] = 1 + x;
 					pathZ[openListWrite] = z;
 					this.pathFindSource[x + 1][z] = CollisionFlag.SOURCE_EAST;
@@ -3763,7 +3771,7 @@ public final class World {
 				}
 
 				if (z > 0 && this.pathFindSource[x][z - 1] == 0
-					&& (CollisionFlag.SOUTH_BLOCKED & this.collisionFlags[x][z - 1]) == 0) {
+					&& (CollisionFlag.SOUTH_BLOCKED & routeFlags[x][z - 1]) == 0) {
 					pathX[openListWrite] = x;
 					pathZ[openListWrite] = z - 1;
 					this.pathFindSource[x][z - 1] = CollisionFlag.SOURCE_SOUTH;
@@ -3771,16 +3779,16 @@ public final class World {
 				}
 
 				if (z < LOCAL_FACE_TILE_COUNT && this.pathFindSource[x][1 + z] == 0
-					&& (CollisionFlag.NORTH_BLOCKED & this.collisionFlags[x][1 + z]) == 0) {
+					&& (CollisionFlag.NORTH_BLOCKED & routeFlags[x][1 + z]) == 0) {
 					pathX[openListWrite] = x;
 					pathZ[openListWrite] = z + 1;
 					this.pathFindSource[x][z + 1] = CollisionFlag.SOURCE_NORTH;
 					openListWrite = (openListWrite + 1) % openListSize;
 				}
 
-				if (x > 0 && z > 0 && (CollisionFlag.SOUTH_BLOCKED & this.collisionFlags[x][z - 1]) == 0
-					&& (CollisionFlag.WEST_BLOCKED & this.collisionFlags[x - 1][z]) == 0
-					&& (CollisionFlag.SOUTH_WEST_BLOCKED & this.collisionFlags[x - 1][z - 1]) == 0
+				if (x > 0 && z > 0 && (CollisionFlag.SOUTH_BLOCKED & routeFlags[x][z - 1]) == 0
+					&& (CollisionFlag.WEST_BLOCKED & routeFlags[x - 1][z]) == 0
+					&& (CollisionFlag.SOUTH_WEST_BLOCKED & routeFlags[x - 1][z - 1]) == 0
 					&& this.pathFindSource[x - 1][z - 1] == 0) {
 					pathX[openListWrite] = x - 1;
 					pathZ[openListWrite] = z - 1;
@@ -3788,9 +3796,9 @@ public final class World {
 					openListWrite = (1 + openListWrite) % openListSize;
 				}
 
-				if (x < LOCAL_FACE_TILE_COUNT && z > 0 && (this.collisionFlags[x][z - 1] & CollisionFlag.SOUTH_BLOCKED) == 0
-					&& (this.collisionFlags[1 + x][z] & CollisionFlag.EAST_BLOCKED) == 0
-					&& (this.collisionFlags[x + 1][z - 1] & CollisionFlag.SOUTH_EAST_BLOCKED) == 0
+				if (x < LOCAL_FACE_TILE_COUNT && z > 0 && (routeFlags[x][z - 1] & CollisionFlag.SOUTH_BLOCKED) == 0
+					&& (routeFlags[1 + x][z] & CollisionFlag.EAST_BLOCKED) == 0
+					&& (routeFlags[x + 1][z - 1] & CollisionFlag.SOUTH_EAST_BLOCKED) == 0
 					&& this.pathFindSource[1 + x][z - 1] == 0) {
 					pathX[openListWrite] = 1 + x;
 					pathZ[openListWrite] = z - 1;
@@ -3798,9 +3806,9 @@ public final class World {
 					openListWrite = (1 + openListWrite) % openListSize;
 				}
 
-				if (x > 0 && z < LOCAL_FACE_TILE_COUNT && (this.collisionFlags[x][1 + z] & CollisionFlag.NORTH_BLOCKED) == 0
-					&& (this.collisionFlags[x - 1][z] & CollisionFlag.WEST_BLOCKED) == 0
-					&& (this.collisionFlags[x - 1][1 + z] & CollisionFlag.NORTH_WEST_BLOCKED) == 0
+				if (x > 0 && z < LOCAL_FACE_TILE_COUNT && (routeFlags[x][1 + z] & CollisionFlag.NORTH_BLOCKED) == 0
+					&& (routeFlags[x - 1][z] & CollisionFlag.WEST_BLOCKED) == 0
+					&& (routeFlags[x - 1][1 + z] & CollisionFlag.NORTH_WEST_BLOCKED) == 0
 					&& this.pathFindSource[x - 1][1 + z] == 0) {
 					pathX[openListWrite] = x - 1;
 					pathZ[openListWrite] = 1 + z;
@@ -3808,9 +3816,9 @@ public final class World {
 					this.pathFindSource[x - 1][z + 1] = CollisionFlag.SOURCE_NORTH_WEST;
 				}
 
-				if (x < LOCAL_FACE_TILE_COUNT && z < LOCAL_FACE_TILE_COUNT && (CollisionFlag.NORTH_BLOCKED & this.collisionFlags[x][1 + z]) == 0
-					&& (this.collisionFlags[x + 1][z] & CollisionFlag.EAST_BLOCKED) == 0
-					&& (CollisionFlag.NORTH_EAST_BLOCKED & this.collisionFlags[x + 1][1 + z]) == 0
+				if (x < LOCAL_FACE_TILE_COUNT && z < LOCAL_FACE_TILE_COUNT && (CollisionFlag.NORTH_BLOCKED & routeFlags[x][1 + z]) == 0
+					&& (routeFlags[x + 1][z] & CollisionFlag.EAST_BLOCKED) == 0
+					&& (CollisionFlag.NORTH_EAST_BLOCKED & routeFlags[x + 1][1 + z]) == 0
 					&& this.pathFindSource[x + 1][1 + z] == 0) {
 					pathX[openListWrite] = 1 + x;
 					pathZ[openListWrite] = 1 + z;
@@ -6625,6 +6633,10 @@ public final class World {
 			return;
 		}
 		tileDirection[x][y] = (byte) dir;
+	}
+
+	public final int getWalkingElevation(int x, int z) {
+		return crossings.elevation(x, z, getElevation(x, z));
 	}
 
 	public final int getElevation(int x, int z) {

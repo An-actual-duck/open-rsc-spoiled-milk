@@ -14926,4 +14926,172 @@
     <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_snow_machine</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Curved bridge</name><description>An arched wooden bridge.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>2</width><height>5</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_bridge</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Torii gate</name><description>A vermilion gate marks the way to a shrine.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>4</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_torii</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Bamboo fence</name><description>Bamboo poles lashed together with rope.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>2</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_fence</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Courtyard wall</name><description>A plaster wall capped with dark tiles.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>2</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_courtyard</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Short bamboo</name><description>A few young bamboo shoots.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_bamboo_1</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Bamboo</name><description>A cluster of green bamboo canes.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_bamboo_2</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Tall bamboo</name><description>These canes tower over me.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_bamboo_3</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Flowering cherry</name><description>A little tree laden with pink blossoms.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_cherry_small</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Cherry blossom tree</name><description>A wide canopy of pink blossoms.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_cherry_large</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Iris</name><description>Deep purple petals on slender stems.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_iris</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Camellia</name><description>Bright red flowers among glossy leaves.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_camellia</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>White bell flowers</name><description>Little white bells. I wonder if they ring?</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_white_bell</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Red oni mask</name><description>A fearsome red face with two horns.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_oni</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Blue oni mask</name><description>I wouldn't want to meet the owner of those teeth.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_blue_oni</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Tengu mask</name><description>That's quite a nose!</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_tengu</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Indigo clan banner</name><description>An indigo banner bearing a white crest.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_banner_indigo</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Crimson clan banner</name><description>A deep red banner trimmed with gold.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_banner_burgundy</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Jade clan banner</name><description>Three white diamonds mark this clan's banner.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_banner_petrol</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Stone lantern</name><description>A little light beneath a heavy stone roof.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_stone_lamp</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Paper lantern</name><description>A red paper lantern hangs from a wooden bracket.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_paper_lamp</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Hanging scroll</name><description>A mountain painted in a few bold strokes.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_scroll</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Low table</name><description>Just the right height if I sit on the floor.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>2</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_table</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Indigo floor cushion</name><description>A soft cushion with gold tassels.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_cushion_indigo</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Crimson floor cushion</name><description>A plump red cushion.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_cushion_burgundy</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Jade floor cushion</name><description>A fine place to rest my feet.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_cushion_petrol</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Sunken hearth</name><description>A cooking pot hangs over glowing embers.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>2</width><height>2</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_hearth</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Sake barrel</name><description>A straw-wrapped barrel of rice wine.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_sake</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Waterwheel</name><description>A wooden wheel with broad paddles.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>3</width><height>2</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_wheel</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

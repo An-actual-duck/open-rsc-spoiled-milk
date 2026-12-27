@@ -1,0 +1,116 @@
+package orsc.graphics.three;
+
+import com.openrsc.client.entityhandling.EntityHandler;
+import com.openrsc.client.entityhandling.defs.GameObjectDef;
+import com.openrsc.client.model.Sector;
+import com.openrsc.server.constants.SceneryId;
+import com.openrsc.server.event.rsc.GameTickEventRestorationCollisionFootprintPlanner;
+import com.openrsc.server.event.rsc.GameTickEventRestorationCollisionFootprintPlanner.*;
+import com.openrsc.server.model.world.NativeLayeredGameObjectRegistry;
+import com.openrsc.server.model.world.coordinate.WorldCoordinate;
+import com.openrsc.server.model.world.coordinate.WorldLocation;
+import com.openrsc.server.model.world.region.TileValue;
+import java.lang.reflect.Field;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Collections;
+
+public final class CastleTownNativeTest {
+    static void require(boolean ok, String what) {
+        if (!ok) throw new AssertionError(what);
+    }
+    static WorldLocation at(int x, int z) {
+        return WorldLocation.global(new WorldCoordinate(x,z,0));
+    }
+    static TileValue blocked(int overlay) {
+        TileValue tile = new TileValue();
+        tile.overlay = (byte) overlay;
+        tile.initializeTerrainCollision();
+        tile.setTerrainBlocked(true);
+        return tile;
+    }
+    static void crossing(int dir) throws Exception {
+        boolean straight = dir == 0 || dir == 4;
+        int id = SceneryId.JP_BRIDGE.id();
+        Result footprint = GameTickEventRestorationCollisionFootprintPlanner.plan(
+            Operation.REGISTER, ConstructorState.of(id,47,47,dir,0),
+            Definition.scenery(0,2,5,"Curved bridge",new String[0]), false, WorldBounds.of(200,200));
+        require(footprint.getContributionTileCount()==20, "two lanes and reciprocal rails");
+        NativeLayeredGameObjectRegistry<String> registry = new NativeLayeredGameObjectRegistry<>();
+        long generation = registry.getGeneration();
+        registry.register(generation,"test",at(47,47),0,dir,"test",footprint, Collections.emptyList());
+        World w = new World(null,null,false);
+        Field sectors = World.class.getDeclaredField("sectors");
+        sectors.setAccessible(true);
+        Sector[] cells = (Sector[]) sectors.get(w);
+        for(int i=0;i<cells.length;i++) cells[i]=Sector.blankLoaded();
+        for(int x=0;x<w.collisionFlags.length;x++) for(int z=0;z<w.collisionFlags.length;z++){
+            int row = (straight ? z : x)-47;
+            if(row>=0 && row<5) {
+                w.collisionFlags[x][z]=64;
+                cells[(z/48)*World.ACTIVE_SECTION_GRID+x/48].getTile(x%48,z%48).groundOverlay=2;
+            }
+        }
+        int[] px = new int[30000], pz = new int[30000];
+        int sx = straight?47:46, sz=straight?46:47, tx=straight?48:52, tz=straight?52:48;
+        require(w.findPath(px,pz,sx,sz,tx,tx,tz,tz,false)<0,"water blocked");
+        w.crossings.add(id,47,47,dir,24);
+        require(w.findPath(px,pz,sx,sz,tx,tx,tz,tz,false)>0,"walk from bank to bank");
+        require(w.findPath(px,pz,tx,tz,sx,sx,sz,sz,false)>0,"walk back");
+        int[][] flags=w.crossings.route(w.collisionFlags,w);
+        for(int row=0;row<5;row++)for(int lane=-1;lane<=2;lane++) {
+            int x=47+(straight?lane:row), z=47+(straight?row:lane);
+            TileValue tile = registry.applyCollision(at(x,z),blocked(2));
+            require(tile.traversalMask==flags[x][z],"client/server tile mismatch "+dir+" "+lane+" "+row);
+            require((flags[x][z]&64)==(lane<0||lane>1?64:0),"water outside only");
+            require((flags[x][z]&15)!=0,"railing");
+            if(lane<0||lane>1)continue;
+            int[] hit=w.crossings.pick(x*128+64,-600,z*128+64,0,1,0);
+            require(hit!=null && hit[0]==x && hit[1]==z,"walking destination");
+            require(w.findPath(px,pz,sx,sz,x,x,z,z,false)>0,"clickable lane");
+            require((registry.applyCollision(at(x,z),blocked(255)).traversalMask&64)!=0,"blocked land retained");
+            require((registry.applyCollision(at(x,z),blocked(11)).traversalMask&64)!=0,"lava retained");
+            require((registry.applyCollision(at(x,z),blocked(250)).traversalMask&64)==0,"packed water");
+            tile.addBlockingScenery();
+            require((tile.traversalMask&64)!=0,"separate obstacle retained");
+        }
+        int x=47*128+(straight?128:320),z=47*128+(straight?320:128);
+        require(w.getWalkingElevation(x,z)==68,"arched middle");
+        require(w.getWalkingElevation(47*128,47*128)==24,"landing");
+        w.crossings.protectObstacle(47,47,1,1);
+        flags=w.crossings.route(w.collisionFlags,w);
+        require((flags[47][47]&64)!=0,"client retains separate obstacle");
+        require(w.findPath(px,pz,sx,sz,tx,tx,tz,tz,false)>0,"other lane stays open");
+        w.crossings.protectObstacle(47,47,2,2);
+        require(w.findPath(px,pz,sx,sz,tx,tx,tz,tz,false)<0,"obstacles on both lanes");
+        w.crossings.clear();
+        registry.unregister(generation,"test","test");
+        require(registry.getCollisionTileCount()==0 && (registry.applyCollision(at(47,47),blocked(2)).traversalMask&64)!=0,"removed bridge");
+        require(w.findPath(px,pz,sx,sz,tx,tx,tz,tz,false)<0,"client water restored");
+        w.crossings.add(SceneryId.JP_TORII.id(),10,10,dir,0);
+        flags=w.crossings.route(w.collisionFlags,w);
+        for(int j=0;j<4;j++)require(flags[10+(straight?j:0)][10+(straight?0:j)]==((j==0||j==3)?64:0),"gate posts");
+    }
+    public static void main(String[] args) throws Exception {
+        java.io.PrintStream out=System.out;
+        Path root=Paths.get(args[0]);
+        com.openrsc.server.external.GameObjectDef[] server=DockSupportNativeTest.loadServerDefinitions(root);
+        RSModel[] models=DockSupportNativeTest.loadClientModels(root);
+        require(CastleTownSurfaces.BRIDGE==SceneryId.JP_BRIDGE.id() && CastleTownSurfaces.TORII==SceneryId.JP_TORII.id(),"ID parity");
+        for(int id=1376;id<=1403;id++) {
+            GameObjectDef def=EntityHandler.getObjectDef(id);
+            require(def.getObjectModel().equals(server[id].getObjectModel()) && def.getName().equals(server[id].getName())
+                && def.getDescription().equals(server[id].getDescription()) && !def.getDescription().isEmpty()
+                && def.width==server[id].width && def.height==server[id].height && def.type==server[id].type
+                && "WalkTo".equals(def.getCommand1()) && "Examine".equals(def.getCommand2()),"registry "+id);
+            RSModel mesh=models[def.modelID];
+            require(mesh!=null && mesh.vertHead>10 && mesh.faceHead>10, "mesh "+id);
+        }
+        for(int t=85;t<=91;t++) require(EntityHandler.getTextureDef(t)!=null,"texture "+t);
+        for(int d=229;d<=232;d++) require(EntityHandler.getDoorDef(d).getModelVar2()==88+d-229,"wall "+d);
+        require(EntityHandler.getTileDef(82).getColour()==85 && EntityHandler.getTileDef(83).getColour()==86,"mats");
+        require(EntityHandler.getElevationDef(6).getUnknown2()==87,"clay");
+        for(int dir=0;dir<8;dir+=2) crossing(dir);
+        out.println("PASS castle town native definitions, all meshes, bridge path, picking, height, rails and removal");
+    }
+}

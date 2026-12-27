@@ -16,6 +16,7 @@ public class TileValue {
 	public boolean originalProjectileAllowed = false;
 	private boolean terrainBlocked = false;
 	private int blockingSceneryCount = 0;
+	private int bridgeDeckCount;
 	private int terrainCollisionMask = 0;
 	private final int[] dynamicCollisionCounts = new int[6];
 	private boolean terrainOverlayProjectileBlocked = false;
@@ -81,6 +82,7 @@ public class TileValue {
 		copy.originalProjectileAllowed = originalProjectileAllowed;
 		copy.terrainBlocked = terrainBlocked;
 		copy.blockingSceneryCount = blockingSceneryCount;
+		copy.bridgeDeckCount = bridgeDeckCount;
 		copy.terrainCollisionMask = terrainCollisionMask;
 		System.arraycopy(dynamicCollisionCounts, 0, copy.dynamicCollisionCounts, 0, dynamicCollisionCounts.length);
 		copy.terrainOverlayProjectileBlocked = terrainOverlayProjectileBlocked;
@@ -115,7 +117,7 @@ public class TileValue {
 	public int getTerrainWallProjectileCount(){return terrainWallProjectileCount;}
 	public int getDynamicProjectileCount(){return dynamicProjectileCount;}
 	boolean hasCollisionProductState() {
-		if (terrainBlocked || blockingSceneryCount > 0
+		if (terrainBlocked || blockingSceneryCount > 0 || bridgeDeckCount > 0
 			|| terrainCollisionMask != 0 || terrainOverlayProjectileBlocked
 			|| terrainWallProjectileCount > 0 || dynamicProjectileCount > 0) {
 			return true;
@@ -175,8 +177,13 @@ public class TileValue {
 		return mask;
 	}
 	private void refreshProjectile(){originalProjectileAllowed=terrainOverlayProjectileBlocked||terrainWallProjectileCount>0;projectileAllowed=originalProjectileAllowed||dynamicProjectileCount>0;}
+	public void addBridgeDeck() { bridgeDeckCount++; refreshFullBlock(); }
+	public void removeBridgeDeck() { if (bridgeDeckCount > 0) bridgeDeckCount--; refreshFullBlock(); }
+
 	private void refreshFullBlock(){
-		if(terrainBlocked||blockingSceneryCount>0)traversalMask|=CollisionFlag.FULL_BLOCK_C;
+		// Only ordinary water (including its packed marker) may be crossed.
+		boolean bridged = bridgeDeckCount > 0 && (overlay == 2 || (overlay & 255) == 250);
+		if((terrainBlocked && !bridged) || blockingSceneryCount>0)traversalMask|=CollisionFlag.FULL_BLOCK_C;
 		else traversalMask&=~CollisionFlag.FULL_BLOCK_C;
 	}
 
@@ -211,6 +218,7 @@ public class TileValue {
 				this.projectileAllowed == other.projectileAllowed &&
 				this.originalProjectileAllowed == other.originalProjectileAllowed &&
 				this.terrainBlocked == other.terrainBlocked &&
+				this.bridgeDeckCount == other.bridgeDeckCount &&
 					this.blockingSceneryCount == other.blockingSceneryCount &&
 					this.terrainCollisionMask == other.terrainCollisionMask &&
 					Arrays.equals(this.dynamicCollisionCounts,other.dynamicCollisionCounts) &&

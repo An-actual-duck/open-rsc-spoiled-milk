@@ -2469,4 +2469,28 @@
     <doorType>1</doorType><unknown>0</unknown>
     <wallLowerHeight>192</wallLowerHeight><wallUpperFront>3</wallUpperFront><wallUpperBack>3</wallUpperBack>
   </DoorDef>
+  <DoorDef>
+    <name>Paper screen wall</name><description>A wooden lattice covered in pale paper.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <modelVar1>192</modelVar1><modelVar2>88</modelVar2><modelVar3>88</modelVar3>
+    <doorType>1</doorType><unknown>0</unknown>
+  </DoorDef>
+  <DoorDef>
+    <name>Sliding paper door</name><description>A paper screen with a recessed handle.</description>
+    <command1>Open</command1><command2>Examine</command2>
+    <modelVar1>192</modelVar1><modelVar2>89</modelVar2><modelVar3>89</modelVar3>
+    <doorType>1</doorType><unknown>0</unknown>
+  </DoorDef>
+  <DoorDef>
+    <name>Double paper door (left)</name><description>The left half of a pair of sliding screens.</description>
+    <command1>Open</command1><command2>Examine</command2>
+    <modelVar1>192</modelVar1><modelVar2>90</modelVar2><modelVar3>90</modelVar3>
+    <doorType>1</doorType><unknown>0</unknown>
+  </DoorDef>
+  <DoorDef>
+    <name>Double paper door (right)</name><description>The right half of a pair of sliding screens.</description>
+    <command1>Open</command1><command2>Examine</command2>
+    <modelVar1>192</modelVar1><modelVar2>91</modelVar2><modelVar3>91</modelVar3>
+    <doorType>1</doorType><unknown>0</unknown>
+  </DoorDef>
 </DoorDef-array>

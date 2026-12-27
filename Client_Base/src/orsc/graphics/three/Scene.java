@@ -4185,6 +4185,14 @@ public final class Scene {
 		rayY = ray[1];
 		rayZ = ray[2];
 
+		int[] deck = world.crossings.pick(rot1024_off_x, rot1024_off_y, rot1024_off_z, rayX, rayY, rayZ);
+		if (deck != null && world.isPresentationTerrainFaceTile(deck[0], deck[1])) {
+			this.terrainProjectionResult = 2;
+			this.terrainProjectionTileX = deck[0];
+			this.terrainProjectionTileZ = deck[1];
+			return deck;
+		}
+
 		int[] fixedPointHit = projectScreenToTerrainTileIterative(
 			rayX, rayY, rayZ, tileSize, world);
 		if (fixedPointHit != null) {

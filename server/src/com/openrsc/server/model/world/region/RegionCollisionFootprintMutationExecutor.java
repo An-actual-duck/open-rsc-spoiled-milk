@@ -167,6 +167,13 @@ final class RegionCollisionFootprintMutationExecutor {
 		final TileMutation mutation) {
 		GameTickEventRestorationTransientRollbackSnapshot.CollisionContribution
 			contribution = mutation.contribution;
+		if (contribution.isBridgeDeck()) {
+			if (operation == GameTickEventRestorationCollisionFootprintPlanner.Operation.REGISTER) {
+				mutation.tile.addBridgeDeck();
+			} else {
+				mutation.tile.removeBridgeDeck();
+			}
+		}
 		for (int count = 0;
 				count < contribution.getBlockingSceneryCount(); count++) {
 			if (operation
