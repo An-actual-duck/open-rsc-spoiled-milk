@@ -676,3 +676,8 @@ The [rear-right walk](tanuki/rear-right-classic-walk.aseprite) keeps the same
 timing. The far side of the curled tail follows the rump. The near side rises
 three pixels on key 0 and drops two on key 2 relative to the rump. The near
 ear stays in front of the leaf.
+
+The [back walk](tanuki/back-classic-walk.aseprite) shows the left sole on
+key 0 and the right sole on key 2 as the trailing heel rises. The tail
+curls to screen right from the lower back. Its tip lifts on key 0 and
+settles on key 2. Key 1 keeps the approved standing pose.
