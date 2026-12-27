@@ -7,7 +7,7 @@ for integration. NPC registration and combat behavior remain separate work.
 
 ## Approved character packages
 
-[package.py](package.py) builds the 13 finished character sets, with links
+[package.py](package.py) builds the 14 finished character sets, with links
 between each character, its approved poses and the [NPC design notes](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#npc-index).
 The collection includes all three modular humanoid fittings. The creature
 list deliberately excludes early studies, superseded attacks and incomplete
@@ -648,6 +648,14 @@ Frame 1 of the Classic bunny, wolf and bear in Custom_Sprites.osar
 provided scale and shading references. Anchor each body at its pivot
 when comparing poses. The tails shift the center of the visible bounds.
 Maneki-neko raises its right paw on the viewer's left, opposite the coin.
+
+### Tanuki package
+
+The approved Tanuki set is complete for a non-hostile NPC. Its ten layered
+masters cover idle and walk in five directions. Mirror the three rightward
+directions for the left views. No attacks are needed. The standalone archive
+is `individual/tanuki.zip` in each new export. See the [Tanuki plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#tanuki)
+for possible roles.
 
 ### Tanuki standing poses
 

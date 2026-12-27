@@ -27,7 +27,7 @@ Items marked **Open** remain design or balance decisions.
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
 | [Kirin](#kirin-support-summon) | Gathering support and faster recovery | Eligible nodes, rates and unlock |
 | [Raijū](#raijū) | Melee bite and Thunder Claw with up to four lightning jumps | Trigger chance, jump range and damage |
-| [Tanuki](#tanuki) | Friendly biped with a leaf cap and a ringed tail | Quest character or summon |
+| [Tanuki](#tanuki) | Non-hostile NPC with completed idle and walk animations | Hidden community, summon or rare encounter |
 | [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only, shelved for now | Individual roles and abilities |
 
 ## Goal
@@ -342,10 +342,21 @@ group and a player moving out of range mid-chain. Gameplay is pending.
 
 ### Tanuki
 
-Keep the Tanuki non-hostile. Its round belly, small smile and tucked paws
-give it a friendly, slightly goofy expression. The [standing poses](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#tanuki-standing-poses)
-use an upright, two-footed stance. Its role as a quest character or summon
-remains open.
+**Approved December 27, 2026.** The Tanuki is a non-hostile NPC. Its
+[animation package](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#tanuki-package)
+is complete with standing and walking poses in all directions. It needs
+no attacks. Keep its upright stance, round belly, tucked paws, leaf cap
+and curled, ringed tail.
+
+**Open.** Choose its role as the region develops. Possibilities include
+
+- A hidden Tanuki community that players discover through a quest, much
+  like the fairies.
+- A summon with abilities chosen as the region develops.
+- A rare encounter in the region where a Tanuki appears and gives the
+  player a gift.
+
+The encounter trigger, gift, summon abilities and locations remain undecided.
 
 ## Front poses awaiting gameplay design
 

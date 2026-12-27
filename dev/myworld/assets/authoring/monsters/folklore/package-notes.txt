@@ -17,6 +17,10 @@ Left views mirror the matching right views. Use combatIdleOffset to place
 the right-facing idle on the attack canvas. The combat keys are ordered
 from wind-up to release. The Kitsune has a separate idle in every view.
 The Karasu special has four poses. Kirin has a support role and no attack.
+The Tanuki is non-hostile. Its empty action list is intentional. Use the
+105 × 99 idle and walk frames with pivot x52. The standing pose matches
+walk key 1. Preview keys 0, 1, 2, 1 at 160 ms per beat.
+
 Raijū uses a 138 × 99 combat canvas. Place the standing profile at (+4, 0).
 Its zero-based hitFrame marks the snap for Bite (1) and the rake for
 Thunder Claw (2). The sparks follow the paw on every swipe. Only a

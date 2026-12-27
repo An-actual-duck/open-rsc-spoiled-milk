@@ -33,6 +33,7 @@ MONSTERS = {
     'kirin': ('Kirin', 'Kirin support summon', []),
     'kyubi-no-kitsune': ('Nine-tailed Kitsune', 'Nine-tailed Kitsune', ['foxfire', 'illusion']),
     'raiju': ('Raijū', 'Raijū', ['bite', 'thunder-claw']),
+    'tanuki': ('Tanuki', 'Tanuki', []),
 }
 NOTES = {
     'ninja': 'Shuriken in slot 4. Use the NPC hood and tunic for single-tint rendering.',
@@ -47,6 +48,7 @@ NOTES = {
     'daitengu': 'Fan stays in hand. Flying kunai and traveling gust are separate effects.',
     'kirin': 'Support summon for gathering and recovery. No offensive attack planned.',
     'kyubi-no-kitsune': 'Foxfire is the primary attack. Copies use weaker, single-target Foxfire and cannot summon.',
+    'tanuki': 'Non-hostile NPC. Idle and walk complete in all directions. No attacks.',
     'raiju': 'Bite hits on the snap. Thunder Claw hits on the downward rake and can chain up to four times when another player is in range.',
 }
 
@@ -112,6 +114,8 @@ def creature(dest, record, jobs):
     kappa = 'kappa' in key
     fox = key == 'kyubi-no-kitsune'
     suffix = {'kyubi-no-kitsune': '-white-classic', 'raiju': '-wolf-classic'}.get(key, '-classic')
+    if key == 'tanuki':
+        record.update(animationStatus='complete', hostile=False)
     if key == 'raiju':
         record['animationStatus'] = 'complete'
         record['combatProfiles'] = {
@@ -161,7 +165,7 @@ def creature(dest, record, jobs):
         stem = view + ('-walk-classic' if kappa else suffix+'-walk')
         master, walk = export(stem, view, 3)
         info = record['views'][view] = dict(idle=walk[1], walk=walk, order=CYCLE,
-                                          ms=[160 if kappa or fox or key == 'raiju' else 170]*4, walkMaster=master)
+                                          ms=[160 if kappa or fox or key in ('raiju', 'tanuki') else 170]*4, walkMaster=master)
         if not kappa or view=='front':
             idle, frames = export(view+suffix, view+'-idle', 1)
             info.update(idleMaster=idle, idle=frames[0])
