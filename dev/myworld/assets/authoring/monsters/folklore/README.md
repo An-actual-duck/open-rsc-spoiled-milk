@@ -7,7 +7,7 @@ for integration. NPC registration and combat behavior remain separate work.
 
 ## Approved character packages
 
-[package.py](package.py) builds the 12 finished character sets, with links
+[package.py](package.py) builds the 13 finished character sets, with links
 between each character, its approved poses and the [NPC design notes](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#npc-index).
 The collection includes all three modular humanoid fittings. The creature
 list deliberately excludes early studies, superseded attacks and incomplete
@@ -615,7 +615,7 @@ and the tips of the mane follow the shoulder sway.
 ### Raijū attacks
 
 The [Bite](raiju/bite-wolf-classic.aseprite) and
-[Thunder Claw](raiju/thunder-claw-wolf-classic.aseprite) studies face right.
+[Thunder Claw](raiju/thunder-claw-wolf-classic.aseprite) attacks face right.
 Use the Classic wolf combat canvas of 138 × 99 with pivot x69. Offset the
 standing profile by (+4, 0) for comparison. Classic npc/wolf frames 15–17
 in Custom_Sprites.osar provided the bite motion reference.
@@ -627,8 +627,9 @@ in Custom_Sprites.osar provided the bite motion reference.
 
 The preview holds the standing pose for 720 ms between attacks. Keep the
 electrical strokes on their own layer. The [encounter plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#raijū)
-covers the separate chain effect. Keep the studies outside the approved
-collection pending visual review.
+covers the separate chain effect. The approved Raijū package uses the
+twelve `-wolf-classic` masters from `2c2c21d06`. Its zero-based `hitFrame`
+is 1 for Bite and 2 for Thunder Claw. The old front studies are excluded.
 
 ## Five small animals at Classic scale
 

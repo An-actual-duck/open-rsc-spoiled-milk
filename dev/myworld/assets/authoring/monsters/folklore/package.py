@@ -32,6 +32,7 @@ MONSTERS = {
     'daitengu': ('Daitengu', 'Daitengu', ['kunai', 'mountain-gale']),
     'kirin': ('Kirin', 'Kirin support summon', []),
     'kyubi-no-kitsune': ('Nine-tailed Kitsune', 'Nine-tailed Kitsune', ['foxfire', 'illusion']),
+    'raiju': ('Raijū', 'Raijū', ['bite', 'thunder-claw']),
 }
 NOTES = {
     'ninja': 'Shuriken in slot 4. Use the NPC hood and tunic for single-tint rendering.',
@@ -46,6 +47,7 @@ NOTES = {
     'daitengu': 'Fan stays in hand. Flying kunai and traveling gust are separate effects.',
     'kirin': 'Support summon for gathering and recovery. No offensive attack planned.',
     'kyubi-no-kitsune': 'Foxfire is the primary attack. Copies use weaker, single-target Foxfire and cannot summon.',
+    'raiju': 'Bite hits on the snap. Thunder Claw hits on the downward rake and can chain up to four times when another player is in range.',
 }
 
 
@@ -109,7 +111,19 @@ def creature(dest, record, jobs):
     key = dest.name
     kappa = 'kappa' in key
     fox = key == 'kyubi-no-kitsune'
-    suffix = '-white-classic' if fox else '-classic'
+    suffix = {'kyubi-no-kitsune': '-white-classic', 'raiju': '-wolf-classic'}.get(key, '-classic')
+    if key == 'raiju':
+        record['animationStatus'] = 'complete'
+        record['combatProfiles'] = {
+            'original': {
+                'primary': 'Bite', 'special': 'Thunder Claw',
+                'chain': {
+                    'maxJumps': 4, 'requiresAnotherPlayer': True,
+                    'allowImmediateRepeat': False, 'allowReturn': True,
+                    'travelEffect': 'separate',
+                },
+            },
+        }
     if fox:
         record['animationStatus'] = 'complete'
         record['combatProfiles'] = {
@@ -124,9 +138,15 @@ def creature(dest, record, jobs):
         }
     folder = HERE.parent/key if kappa else HERE/key
     rev = KAPPA if kappa else git('log', '-1', '--format=%H', '--', str(folder)).decode().strip()
+    offset = [0, 0]
+    if key.startswith('oni-'):
+        offset = [20, 36]
+    elif 'tengu' in key:
+        offset = [3, 6]
+    elif key == 'raiju':
+        offset = [4, 0]
     record.update(revision=rev, views={}, mirror=dict(zip(VIEWS[5:], VIEWS[3:0:-1])),
-                  combatIdleOffset=[20,36] if key.startswith('oni-') else
-                  [3,6] if 'tengu' in key else [0,0])
+                  combatIdleOffset=offset)
     (dest/'masters').mkdir()
     (dest/'frames').mkdir()
 
@@ -141,15 +161,18 @@ def creature(dest, record, jobs):
         stem = view + ('-walk-classic' if kappa else suffix+'-walk')
         master, walk = export(stem, view, 3)
         info = record['views'][view] = dict(idle=walk[1], walk=walk, order=CYCLE,
-                                          ms=[160 if kappa or fox else 170]*4, walkMaster=master)
+                                          ms=[160 if kappa or fox or key == 'raiju' else 170]*4, walkMaster=master)
         if not kappa or view=='front':
             idle, frames = export(view+suffix, view+'-idle', 1)
             info.update(idleMaster=idle, idle=frames[0])
     for name in MONSTERS[key][2]:
         count = 4 if name=='cross-slash' else 3
         master, frames = export(name+suffix, name, count)
-        record['actions'].append(dict(name=name.replace('-', ' ').title(), direction='right',
-                                      frames=frames, order=list(range(count)), master=master))
+        action = dict(name=name.replace('-', ' ').title(), direction='right',
+                      frames=frames, order=list(range(count)), master=master)
+        if key == 'raiju':
+            action['hitFrame'] = {'bite': 1, 'thunder-claw': 2}[name]
+        record['actions'].append(action)
 
 
 def export_all(work, jobs):

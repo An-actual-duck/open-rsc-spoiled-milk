@@ -316,9 +316,10 @@ damage ticks or increasing total damage.
 
 ### Raijū
 
-Make this thunder wolf safer to challenge alone. Both attacks start in
-melee range. Use the [combat poses](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-attacks)
-to time the hits.
+This thunder wolf is safer to challenge alone. Both attacks start in
+melee range. The five idle views, five walks and [both attacks](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-attacks)
+are approved. The Raijū package records each impact as a zero-based
+`hitFrame`. The pose numbers below start at 1.
 
 - **Bite** is the standard single-target melee attack. Resolve the hit
   when the jaws snap shut on pose 2.
