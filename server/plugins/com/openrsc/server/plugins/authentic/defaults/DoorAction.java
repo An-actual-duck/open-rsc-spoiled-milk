@@ -74,6 +74,13 @@ public class DoorAction {
 	public void onWallObjectAction(final GameObject obj, final Integer click,
 								   final Player player) {
 
+		// Slide this leaf out of the opening until the ordinary door timer restores it.
+		if (obj.getID() == BoundaryId.PAPER_DOOR.id() || obj.getID() == BoundaryId.PAPER_DOOR_LEFT.id()
+			|| obj.getID() == BoundaryId.PAPER_DOOR_RIGHT.id()) {
+			doDoor(obj, player, -1);
+			return;
+		}
+
 		if (isMiningGuildEliteDoor(obj)) {
 			handleMiningGuildEliteDoor(obj, player);
 			return;

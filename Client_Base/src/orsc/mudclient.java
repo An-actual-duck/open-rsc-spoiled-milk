@@ -37,6 +37,7 @@ import orsc.enumerations.*;
 import orsc.graphics.Renderer2DFrame;
 import orsc.graphics.RendererSpriteTransform;
 import orsc.graphics.gui.*;
+import orsc.graphics.three.CastleTownSurfaces;
 import orsc.graphics.three.CollisionFlag;
 import orsc.graphics.three.Renderer3DDepthFrame;
 import orsc.graphics.three.Renderer3DFrame;
@@ -10733,8 +10734,45 @@ public final class mudclient implements Runnable {
 		this.packetHandler.getClientStream().finishPacket();
 	}
 
+	private long crossingRevision = -1;
+	private World crossingWorld;
+
+	private void refreshCrossings() {
+		if (world == null || sceneInstanceStore == null) return;
+		long revision = sceneInstanceStore.getResidentPlacementRevision();
+		if (crossingWorld == world && crossingRevision == revision) return;
+		world.crossings.clear();
+		boolean hasBridge = false;
+		for (int i = 0; i < getGameObjectInstanceCount(); i++) {
+			int id = getGameObjectInstanceID(i);
+			if (id != CastleTownSurfaces.BRIDGE && id != CastleTownSurfaces.TORII) continue;
+			if (!isGameObjectInstanceMaterialized(i)) continue;
+			int x = getGameObjectInstanceX(i), z = getGameObjectInstanceZ(i), dir = getGameObjectInstanceDir(i);
+			boolean straight = dir == 0 || dir == 4;
+			GameObjectDef def = EntityHandler.getObjectDef(id);
+			int cx = x*128 + 64*(straight ? def.getWidth() : def.getHeight());
+			int cz = z*128 + 64*(straight ? def.getHeight() : def.getWidth());
+			world.crossings.add(id, x, z, dir, world.getPresentationTerrainElevation(cx, cz));
+			hasBridge |= id == CastleTownSurfaces.BRIDGE;
+		}
+		if (hasBridge) {
+			for (int i = 0; i < getGameObjectInstanceCount(); i++) {
+				if (!isGameObjectInstanceMaterialized(i)) continue;
+				GameObjectDef def = EntityHandler.getObjectDef(getGameObjectInstanceID(i));
+				if (def == null || def.getType() != 1) continue;
+				int dir = getGameObjectInstanceDir(i);
+				boolean straight = dir == 0 || dir == 4;
+				world.crossings.protectObstacle(getGameObjectInstanceX(i), getGameObjectInstanceZ(i),
+					straight ? def.getWidth() : def.getHeight(), straight ? def.getHeight() : def.getWidth());
+			}
+		}
+		crossingWorld = world;
+		crossingRevision = revision;
+	}
+
 	private void drawGame(int var1) {
 		try {
+			refreshCrossings();
 			if (worldMapWindow != null && (logoutTimeout != 0 || deathScreenTimeout != 0 || showAppearanceChange
 				|| showSetRecoveryQuestion || showSetContactDetails || isSleeping || chatLayout == null)) {
 				closeWorldMap();
@@ -10964,7 +11002,7 @@ public final class mudclient implements Runnable {
 								if (!canDrawWorldSpriteAtLocalPixel(var4, var5)) {
 									continue;
 								}
-								int var6 = -this.world.getElevation(var4, var5);
+								int var6 = -this.world.getWalkingElevation(var4, var5);
 								int var7 = this.scene.drawSprite(centerX + 5000, var5, centerX + 10000, var4, var6, 145,
 									220, (byte) 109);
                                 tagCharacterGroundShadow(var7,var4,var5,145);
@@ -11111,7 +11149,7 @@ public final class mudclient implements Runnable {
 						if (!canDrawWorldSpriteAtLocalPixel(var4, var5)) {
 							continue;
 						}
-						int var6 = -this.world.getElevation(var4, var5);
+						int var6 = -this.world.getWalkingElevation(var4, var5);
 						NPCDef npcDef = EntityHandler.getNpcDef(var3.npcId);
 						int var7 = this.scene.drawSprite(20000 + centerX, var5, centerX + 30000, var4, var6,
 							npcDef.getCamera1(),
@@ -11162,10 +11200,10 @@ public final class mudclient implements Runnable {
 							int groundItemFace;
 							if (S_WANT_BANK_NOTES && this.groundItemNoted[centerX]) {
 								groundItemFace = this.scene.drawSprite(-1, var4, centerX + 20000, centerZ,
-									-this.world.getElevation(centerZ, var4) - this.groundItemHeight[centerX], 96, 64, (byte) 109);
+									-this.world.getWalkingElevation(centerZ, var4) - this.groundItemHeight[centerX], 96, 64, (byte) 109);
 							} else {
 								groundItemFace = this.scene.drawSprite(40000 + this.groundItemID[centerX], var4, centerX + 20000, centerZ,
-									-this.world.getElevation(centerZ, var4) - this.groundItemHeight[centerX], 96, 64, (byte) 109);
+									-this.world.getWalkingElevation(centerZ, var4) - this.groundItemHeight[centerX], 96, 64, (byte) 109);
 							}
 							this.scene.tagGroundItemSprite(
 								groundItemFace,
@@ -11184,13 +11222,13 @@ public final class mudclient implements Runnable {
 						int var5 = this.teleportBubbleType[centerX];
 						if (var5 == 0) {
 							this.scene.drawSprite('\uc350' + centerX, var4, centerX + '\uc350', centerZ,
-								-this.world.getElevation(centerZ, var4), 128, 256, (byte) 109);
+								-this.world.getWalkingElevation(centerZ, var4), 128, 256, (byte) 109);
 							++this.spriteCount;
 						}
 
 						if (var5 == 1) {
 							this.scene.drawSprite(centerX + '\uc350', var4, centerX + '\uc350', centerZ,
-								-this.world.getElevation(centerZ, var4), 128, 64, (byte) 109);
+								-this.world.getWalkingElevation(centerZ, var4), 128, 64, (byte) 109);
 							++this.spriteCount;
 						}
 					}
@@ -11266,7 +11304,7 @@ public final class mudclient implements Runnable {
 
 						centerX = this.cameraPositionX + this.cameraAutoMoveX;
 						centerZ = this.cameraPositionZ + this.cameraAutoMoveZ;
-						int shadowGroundHeight = -this.world.getElevation(centerX, centerZ);
+						int shadowGroundHeight = -this.world.getWalkingElevation(centerX, centerZ);
 						this.scene.setCamera(centerX, shadowGroundHeight + 180, centerZ, this.getCameraPitch(),
 							this.cameraRotation * 4, 0, this.isInFirstPersonView() ? 0 : 2000, shadowGroundHeight);
 
@@ -11292,7 +11330,7 @@ public final class mudclient implements Runnable {
 						centerZ = this.cameraPositionZ + this.cameraAutoMoveZ;
 
 						int scaledCameraZoom = getWorldScaledCameraZoom(this.cameraZoom);
-						int shadowGroundHeight = -this.world.getElevation(centerX, centerZ);
+						int shadowGroundHeight = -this.world.getWalkingElevation(centerX, centerZ);
 						int centerY = shadowGroundHeight - 180;
 						this.scene.setCamera(centerX, getCameraHeightCompensatedCenterY(centerY, this.cameraZoom, scaledCameraZoom),
 							centerZ, this.getCameraPitch(), this.cameraRotation * 4, 0,
@@ -11507,7 +11545,7 @@ public final class mudclient implements Runnable {
 							this.getSurface().drawString("Camera Rotation: " + cameraRotation, 7, i, 0xffffff, 1);
 							int cameraX = this.cameraPositionX + this.cameraAutoMoveX;
 							int cameraZ = this.cameraPositionZ + this.cameraAutoMoveZ;
-							int cameraY = -this.world.getElevation(cameraX, cameraZ) - 170;
+							int cameraY = -this.world.getWalkingElevation(cameraX, cameraZ) - 170;
 							i += 14;
 							this.getSurface().drawString("Frame: " + cameraAutoMoveFrameCount, 7, i, 0xffffffff, 1);
 							i += 14;
@@ -13050,8 +13088,8 @@ public final class mudclient implements Runnable {
                 || !Renderer3DSettings.canUseResidentObjectChunks()
                 || RendererShadowSettings.getQuality()==RendererShadowSettings.Quality.OFF) return;
         int r=Renderer3DFrame.CharacterGroundShadow.radiusForWidth(sourceWidth);
-        scene.tagCharacterGroundShadow(face,r,-world.getElevation(x-r,z),-world.getElevation(x+r,z),
-            -world.getElevation(x,z-r),-world.getElevation(x,z+r));
+        scene.tagCharacterGroundShadow(face,r,-world.getWalkingElevation(x-r,z),-world.getWalkingElevation(x+r,z),
+            -world.getWalkingElevation(x,z-r),-world.getWalkingElevation(x,z+r));
     }
 
 	private int getCombatScreenOffset(ORSCharacterDirection direction, int overlayMovement, int percent) {
@@ -15175,6 +15213,9 @@ public final class mudclient implements Runnable {
 								continue;
 							}
 							id = this.getGameObjectInstanceID(var9);
+							// The deck is picked by the terrain ray below, never as a scenery action.
+							if (id == CastleTownSurfaces.BRIDGE && (worldEditorInterface == null
+									|| !worldEditorInterface.isEditorOpen())) continue;
 							debugSceneGameObjectHover(var9, var8, var7);
 							if (!this.sceneInstanceStore.isGameObjectFrameMarked(var9)) {
 								if (this.selectedSpell < 0) {
@@ -27079,7 +27120,7 @@ public final class mudclient implements Runnable {
 				int worldX = detachedCombatEffectX[i];
 				int worldZ = detachedCombatEffectZ[i];
 				if (canDrawWorldSpriteAtLocalPixel(worldX, worldZ)) {
-					int worldY = -this.world.getElevation(worldX, worldZ) - detachedCombatEffectHeightOffset[i];
+					int worldY = -this.world.getWalkingElevation(worldX, worldZ) - detachedCombatEffectHeightOffset[i];
 					int sceneSprite = spriteCombatEffectBase + ((effectType - 1) * COMBAT_EFFECT_FRAME_SLOTS) + frame;
 					int effectWidth = getCombatEffectSceneWidth(effectType);
 					int effectHeight = getCombatEffectSceneHeight(effectType);
@@ -27124,7 +27165,7 @@ public final class mudclient implements Runnable {
 		}
 		int heightOffset = npc ? getNpcCombatEffectHeightOffset(character)
 			: getPlayerCombatEffectHeightOffset(character.combatEffectType);
-		int worldY = -this.world.getElevation(worldX, worldZ) - heightOffset;
+		int worldY = -this.world.getWalkingElevation(worldX, worldZ) - heightOffset;
 		int sceneSprite = spriteCombatEffectBase + ((character.combatEffectType - 1) * COMBAT_EFFECT_FRAME_SLOTS) + frame;
 		int effectWidth = getCombatEffectSceneWidth(character.combatEffectType);
 		int effectHeight = getCombatEffectSceneHeight(character.combatEffectType);
@@ -30053,7 +30094,7 @@ public final class mudclient implements Runnable {
 		if (this.localPlayer == null || this.world == null) {
 			return 0;
 		}
-		return -this.world.getElevation(this.localPlayer.currentX, this.localPlayer.currentZ);
+		return -this.world.getWalkingElevation(this.localPlayer.currentX, this.localPlayer.currentZ);
 	}
 
 	private void sendBlinkToTile(int tileX, int tileZ) {
@@ -31506,7 +31547,7 @@ public final class mudclient implements Runnable {
 		this.getSurface().beginRenderer2DFrame();this.getSurface().blackScreen(true);
 		this.scene.reduceSprites((byte)67,this.spriteCount);this.spriteCount=0;
 		int zoom=getWorldScaledCameraZoom(this.cameraZoom);applyGameplayFog(zoom);
-		int ground=-this.world.getElevation(this.cameraPositionX,this.cameraPositionZ);
+		int ground=-this.world.getWalkingElevation(this.cameraPositionX,this.cameraPositionZ);
 		this.scene.setCamera(this.cameraPositionX,getCameraHeightCompensatedCenterY(ground-180,this.cameraZoom,zoom),
 			this.cameraPositionZ,this.getCameraPitch(),this.cameraRotation*4,0,zoom*2,ground);
 		this.scene.setRendererSignedWorldLevel(this.browserStagedLogin.destination.level);
@@ -33438,7 +33479,7 @@ public final class mudclient implements Runnable {
 	}
 
 	private int spellAnchorY(ORSCharacter actor, SpellAnimation.Anchor anchor, int height) {
-		return -world.getElevation(actor.currentX, actor.currentZ) - height * (1 - anchor.zone) / 2;
+		return -world.getWalkingElevation(actor.currentX, actor.currentZ) - height * (1 - anchor.zone) / 2;
 	}
 
 	private void drawAssignedStep(ORSCharacter target, SpellAnimation.Playback playback) {
@@ -33589,7 +33630,7 @@ public final class mudclient implements Runnable {
 	}
 
 	private int getProjectileCenterY(int x, int z, int sceneHeight) {
-		return -this.world.getElevation(x, z) - Math.max(1, sceneHeight) / 2;
+		return -this.world.getWalkingElevation(x, z) - Math.max(1, sceneHeight) / 2;
 	}
 
 	private int getProjectileSpriteBottomY(int centerY, int projectileSize) {

@@ -427,12 +427,29 @@ public final class GameTickEventRestorationTransientRollbackSnapshot {
 		private final int[] dynamicCollisionCounts;
 		private final int dynamicProjectileCount;
 
+		private final boolean bridgeDeck;
+
+		/** A railing may also bound a water tile that carries the walkable deck. */
+		public boolean isBridgeDeck() { return bridgeDeck; }
+
+		private CollisionContribution(
+			final int x, final int y, final int blockingSceneryCount,
+			final int[] dynamicCollisionCounts, final int dynamicProjectileCount) {
+			this(x, y, blockingSceneryCount, dynamicCollisionCounts, dynamicProjectileCount, false);
+		}
+
+		CollisionContribution withDeck() {
+			return new CollisionContribution(x, y, blockingSceneryCount, dynamicCollisionCounts,
+				dynamicProjectileCount, true);
+		}
+
 		private CollisionContribution(
 			final int x,
 			final int y,
 			final int blockingSceneryCount,
 			final int[] dynamicCollisionCounts,
-			final int dynamicProjectileCount) {
+			final int dynamicProjectileCount, boolean bridgeDeck) {
+			this.bridgeDeck = bridgeDeck;
 			int[] checkedCounts = Objects.requireNonNull(
 				dynamicCollisionCounts, "dynamicCollisionCounts");
 			if (checkedCounts.length != 6 || x < 0 || y < 0

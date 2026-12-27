@@ -25,16 +25,16 @@ public final class RoofResourceFixture {
   catch(InvocationTargetException expected){check(expected.getCause() instanceof IllegalStateException,"wrong refusal");}
  }
  public static void main(String[] args)throws Exception {
-  int[][] golden={{64,6},{64,3},{96,2},{80,33},{80,15},{90,49}};
+  int[][] golden={{64,6},{64,3},{96,2},{80,33},{80,15},{90,49},{64,87}};
   for(String name:new String[]{"com.openrsc.server.io.TerrainRoofDefinitionCatalog","com.openrsc.client.entityhandling.TerrainRoofDefinitionCatalog"}){
    Class<?> type=Class.forName(name);Object shared=type.getMethod("shared").invoke(null);
-   check((Integer)type.getMethod("getCount").invoke(shared)==6,"default count changed");
-   for(int i=0;i<6;i++)check(scalar(shared,"getHeight",i)==golden[i][0]&&scalar(shared,"getFill",i)==golden[i][1],"default scalar changed");
+   check((Integer)type.getMethod("getCount").invoke(shared)==golden.length,"default count changed");
+   for(int i=0;i<golden.length;i++)check(scalar(shared,"getHeight",i)==golden[i][0]&&scalar(shared,"getFill",i)==golden[i][1],"default scalar changed");
    String base="schemaVersion=1\nids=0,1\nroof.1=65535,-123\nroof.0=64,6\n";
    Object reordered=read(type,base);check(scalar(reordered,"getHeight",1)==65535&&scalar(reordered,"getFill",0)==6,"physical rows renumbered");
-   StringBuilder extended=new StringBuilder("schemaVersion=1\nids=0,1,2,3,4,5,6\n");
-   for(int i=0;i<7;i++)extended.append("roof.").append(i).append("=80,15\n");
-   check((Integer)type.getMethod("getCount").invoke(read(type,extended.toString()))==7,"hardcoded vanilla ceiling");
+   StringBuilder extended=new StringBuilder("schemaVersion=1\nids=0,1,2,3,4,5,6,7\n");
+   for(int i=0;i<8;i++)extended.append("roof.").append(i).append("=80,15\n");
+   check((Integer)type.getMethod("getCount").invoke(read(type,extended.toString()))==8,"hardcoded vanilla ceiling");
    refuse(type,null);refuse(type,base.replace("schemaVersion=1","schemaVersion=2"));
    refuse(type,base+"roof.0=64,6\n");refuse(type,base+"extra=1\n");
    refuse(type,base.replace("ids=0,1","ids=1,0"));refuse(type,base.replace("ids=0,1","ids=0,0"));refuse(type,base.replace("ids=0,1","ids=0,2"));
@@ -43,7 +43,7 @@ public final class RoofResourceFixture {
    StringBuilder excess=new StringBuilder("schemaVersion=1\nids=");for(int i=0;i<256;i++){if(i>0)excess.append(',');excess.append(i);}refuse(type,excess.toString());
   }
   com.openrsc.client.entityhandling.EntityHandler.load(true);
-  for(int i=0;i<6;i++){
+  for(int i=0;i<golden.length;i++){
    Object roof=com.openrsc.client.entityhandling.EntityHandler.getElevationDef(i);
    check((Integer)roof.getClass().getMethod("getUnknown1").invoke(roof)==golden[i][0],"client effective height changed");
    check((Integer)roof.getClass().getMethod("getUnknown2").invoke(roof)==golden[i][1],"client effective fill changed");
@@ -148,7 +148,7 @@ class MapRuntimeResourcesTest(unittest.TestCase):
                                  (ROOT / "runtime-contract" / filename).read_bytes())
             source = work / "DirectRoofClasspath.java"
             source.write_text('public final class DirectRoofClasspath { public static void main(String[] args) { '
-                              'if(com.openrsc.server.io.TerrainRoofDefinitionCatalog.shared().getCount()!=6) '
+                              'if(com.openrsc.server.io.TerrainRoofDefinitionCatalog.shared().getCount()!=7) '
                               'throw new AssertionError("missing direct inventory"); } }')
             cp = os.pathsep.join(map(str, (work, classes)))
             subprocess.run(["javac", "-cp", cp, "-d", str(work), str(source)], check=True)

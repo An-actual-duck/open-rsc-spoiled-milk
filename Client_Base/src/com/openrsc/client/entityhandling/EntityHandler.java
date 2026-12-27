@@ -392,6 +392,8 @@ public class EntityHandler {
 		tiles.add(new TileDef(-22025, 6, 1));
 		tiles.add(new TileDef(-19912, 6, 0)); // #987038
 		tiles.add(new TileDef(-19912, 6, 1));
+		tiles.add(new TileDef(85, 2, 0)); // Bamboo mat
+		tiles.add(new TileDef(86, 2, 0)); // Bamboo mat, crosswise
 	}
 
 	private static void loadElevationDefinitions() {
@@ -489,6 +491,13 @@ public class EntityHandler {
 		textures.add(new TextureDef("snow", "", 4127, true)); // 82
 		textures.add(new TextureDef("powdery-rocky-snow", "", 4128, true)); // 83
 		textures.add(new TextureDef("magic-tree-leaves", "", 4129)); // 84
+		textures.add(new TextureDef("bamboo-mat", "", 4130)); // 85
+		textures.add(new TextureDef("bamboo-mat-cross", "", 4131)); // 86
+		textures.add(new TextureDef("clay-tile-roof", "", 4132)); // 87
+		textures.add(new TextureDef("paper-lattice", "", 4133)); // 88
+		textures.add(new TextureDef("paper-door", "", 4134)); // 89
+		textures.add(new TextureDef("paper-door-left", "", 4135)); // 90
+		textures.add(new TextureDef("paper-door-right", "", 4136)); // 91
 
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {
@@ -9255,6 +9264,10 @@ public class EntityHandler {
 		// CLERIC WELL WALLS END
 		doors.add(new DoorDef("High wooden window", "A wooden window with planks above", "WalkTo", "Examine",
 			1, 0, 275, 75, 75, i++, 0, 0, 192, 3, 3)); // 228
+		doors.add(new DoorDef("Paper screen wall", "A wooden lattice covered in pale paper.", "WalkTo", "Examine", 1, 0, 192, 88, 88, i++)); // 229
+		doors.add(new DoorDef("Sliding paper door", "A paper screen with a recessed handle.", "Open", "Examine", 1, 0, 192, 89, 89, i++)); // 230
+		doors.add(new DoorDef("Double paper door (left)", "The left half of a pair of sliding screens.", "Open", "Examine", 1, 0, 192, 90, 90, i++)); // 231
+		doors.add(new DoorDef("Double paper door (right)", "The right half of a pair of sliding screens.", "Open", "Examine", 1, 0, 192, 91, 91, i++)); // 232
 
 	}
 
@@ -10659,6 +10672,34 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Depleted Winter Ivy", "The lowest vines have been cut away.", "WalkTo", "Examine", 0, 1, 1, 0, "drape_repeat_ivy", ++i));
 		objects.add(new GameObjectDef("Magic Tree Stump", "The stump of a magic tree.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_magic_stump", ++i));
 		objects.add(new GameObjectDef("Snow machine", "So that's where all the snow comes from!", "WalkTo", "Examine", 1, 1, 1, 0, "sm_snow_machine", ++i));
+		objects.add(new GameObjectDef("Curved bridge", "An arched wooden bridge.", "WalkTo", "Examine", 0, 2, 5, 0, "sm_jp_bridge", ++i));
+		objects.add(new GameObjectDef("Torii gate", "A vermilion gate marks the way to a shrine.", "WalkTo", "Examine", 0, 4, 1, 0, "sm_jp_torii", ++i));
+		objects.add(new GameObjectDef("Bamboo fence", "Bamboo poles lashed together with rope.", "WalkTo", "Examine", 2, 1, 1, 0, "sm_jp_fence", ++i));
+		objects.add(new GameObjectDef("Courtyard wall", "A plaster wall capped with dark tiles.", "WalkTo", "Examine", 2, 1, 1, 0, "sm_jp_courtyard", ++i));
+		objects.add(new GameObjectDef("Short bamboo", "A few young bamboo shoots.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_1", ++i));
+		objects.add(new GameObjectDef("Bamboo", "A cluster of green bamboo canes.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_2", ++i));
+		objects.add(new GameObjectDef("Tall bamboo", "These canes tower over me.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_3", ++i));
+		objects.add(new GameObjectDef("Flowering cherry", "A little tree laden with pink blossoms.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_cherry_small", ++i));
+		objects.add(new GameObjectDef("Cherry blossom tree", "A wide canopy of pink blossoms.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_cherry_large", ++i));
+		objects.add(new GameObjectDef("Iris", "Deep purple petals on slender stems.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_iris", ++i));
+		objects.add(new GameObjectDef("Camellia", "Bright red flowers among glossy leaves.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_camellia", ++i));
+		objects.add(new GameObjectDef("White bell flowers", "Little white bells. I wonder if they ring?", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_white_bell", ++i));
+		objects.add(new GameObjectDef("Red oni mask", "A fearsome red face with two horns.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_oni", ++i));
+		objects.add(new GameObjectDef("Blue oni mask", "I wouldn't want to meet the owner of those teeth.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_blue_oni", ++i));
+		objects.add(new GameObjectDef("Tengu mask", "That's quite a nose!", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_tengu", ++i));
+		objects.add(new GameObjectDef("Indigo clan banner", "An indigo banner bearing a white crest.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_banner_indigo", ++i));
+		objects.add(new GameObjectDef("Crimson clan banner", "A deep red banner trimmed with gold.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_banner_burgundy", ++i));
+		objects.add(new GameObjectDef("Jade clan banner", "Three white diamonds mark this clan's banner.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_banner_petrol", ++i));
+		objects.add(new GameObjectDef("Stone lantern", "A little light beneath a heavy stone roof.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_stone_lamp", ++i));
+		objects.add(new GameObjectDef("Paper lantern", "A red paper lantern hangs from a wooden bracket.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_paper_lamp", ++i));
+		objects.add(new GameObjectDef("Hanging scroll", "A mountain painted in a few bold strokes.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_scroll", ++i));
+		objects.add(new GameObjectDef("Low table", "Just the right height if I sit on the floor.", "WalkTo", "Examine", 1, 2, 1, 0, "sm_jp_table", ++i));
+		objects.add(new GameObjectDef("Indigo floor cushion", "A soft cushion with gold tassels.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_cushion_indigo", ++i));
+		objects.add(new GameObjectDef("Crimson floor cushion", "A plump red cushion.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_cushion_burgundy", ++i));
+		objects.add(new GameObjectDef("Jade floor cushion", "A fine place to rest my feet.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_cushion_petrol", ++i));
+		objects.add(new GameObjectDef("Sunken hearth", "A cooking pot hangs over glowing embers.", "WalkTo", "Examine", 1, 2, 2, 0, "sm_jp_hearth", ++i));
+		objects.add(new GameObjectDef("Sake barrel", "A straw-wrapped barrel of rice wine.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_sake", ++i));
+		objects.add(new GameObjectDef("Waterwheel", "A wooden wheel with broad paddles.", "WalkTo", "Examine", 1, 3, 2, 0, "sm_jp_wheel", ++i));
 	}
 
 	public static void load(boolean loadMembers) {

@@ -1,6 +1,7 @@
 package com.openrsc.server.event.rsc;
 
 import com.openrsc.server.util.rsc.CollisionFlag;
+import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.util.rsc.LegacyObjectProjectileCollisionPolicy;
 
 import java.util.ArrayList;
@@ -97,6 +98,27 @@ public final class GameTickEventRestorationCollisionFootprintPlanner {
 		final ConstructorState constructor,
 		final Definition definition,
 		final Accumulator accumulator) {
+		// The bridge and gate are type 0. Only the rails and the two posts obstruct movement.
+		if (constructor.getObjectId() == SceneryId.JP_BRIDGE.id()
+			|| constructor.getObjectId() == SceneryId.JP_TORII.id()) {
+			int dir = constructor.getDirection();
+			if (dir != 0 && dir != 2 && dir != 4 && dir != 6) return true;
+			boolean straight = dir == 0 || dir == 4;
+			int x = constructor.getX(), y = constructor.getY();
+			if (constructor.getObjectId() == SceneryId.JP_TORII.id()) {
+				return accumulator.add(x, y, 1, 0, 0)
+					&& accumulator.addOffset(x, y, straight ? 3 : 0, straight ? 0 : 3, 1, 0, 0);
+			}
+			for (int row = 0; row < 5; row++) {
+				for (int lane = 0; lane < 2; lane++) {
+					int tx = x + (straight ? lane : row), ty = y + (straight ? row : lane);
+					int outside = straight ? (lane == 0 ? 0 : 4) : (lane == 0 ? 6 : 2);
+					if (!addDirectionalSceneryCollision(tx, ty, outside, accumulator)) return false;
+					accumulator.contributions.get(new TileCoordinate(tx, ty)).bridgeDeck = true;
+				}
+			}
+			return true;
+		}
 		if (definition.getCollisionType() != 1
 			&& definition.getCollisionType() != 2) {
 			return true;
@@ -592,13 +614,14 @@ public final class GameTickEventRestorationCollisionFootprintPlanner {
 					constructor.getX(), constructor.getY()));
 			for (TileCoordinate coordinate : coordinates) {
 				MutableContribution contribution = contributions.get(coordinate);
-				immutableContributions.add(
+				GameTickEventRestorationTransientRollbackSnapshot.CollisionContribution tile =
 					GameTickEventRestorationTransientRollbackSnapshot
 						.CollisionContribution.ofCounts(
 							coordinate.x, coordinate.y,
 							contribution.blockingSceneryCount,
 							contribution.dynamicCollisionCounts,
-							contribution.dynamicProjectileCount));
+							contribution.dynamicProjectileCount);
+				immutableContributions.add(contribution.bridgeDeck ? tile.withDeck() : tile);
 				uniqueRegions.add(
 					GameTickEventRestorationCollisionTransactionContract
 						.PackedRegionCoordinate.fromTile(
@@ -656,6 +679,7 @@ public final class GameTickEventRestorationCollisionFootprintPlanner {
 
 	private static final class MutableContribution {
 		private int blockingSceneryCount;
+		private boolean bridgeDeck;
 		private final int[] dynamicCollisionCounts = new int[6];
 		private int dynamicProjectileCount;
 	}

@@ -592,6 +592,7 @@ public final class NativeLayeredGameObjectRegistry<T> {
 
 	private static final class CollisionAggregate {
 		private int blockingSceneryCount;
+		private int bridgeDeckCount;
 		private final int[] dynamicCollisionCounts = new int[6];
 		private int dynamicProjectileCount;
 		private int blockingCombatProjectileCount;
@@ -602,6 +603,7 @@ public final class NativeLayeredGameObjectRegistry<T> {
 		private CollisionAggregate copy() {
 			CollisionAggregate copy = new CollisionAggregate();
 			copy.blockingSceneryCount = blockingSceneryCount;
+			copy.bridgeDeckCount = bridgeDeckCount;
 			System.arraycopy(
 				dynamicCollisionCounts, 0,
 				copy.dynamicCollisionCounts, 0,
@@ -624,6 +626,7 @@ public final class NativeLayeredGameObjectRegistry<T> {
 			final CollisionContribution contribution,
 			final boolean combatProjectileHardCover,
 			final boolean enemyProjectileFenceCover) {
+			if (contribution.isBridgeDeck()) bridgeDeckCount++;
 			blockingSceneryCount = Math.addExact(
 				blockingSceneryCount,
 				contribution.getBlockingSceneryCount());
@@ -664,6 +667,7 @@ public final class NativeLayeredGameObjectRegistry<T> {
 			final CollisionContribution contribution,
 			final boolean combatProjectileHardCover,
 			final boolean enemyProjectileFenceCover) {
+			if (contribution.isBridgeDeck()) bridgeDeckCount = subtract(bridgeDeckCount, 1);
 			blockingSceneryCount = subtract(
 				blockingSceneryCount,
 				contribution.getBlockingSceneryCount());
@@ -710,7 +714,7 @@ public final class NativeLayeredGameObjectRegistry<T> {
 		}
 
 		private boolean isEmpty() {
-			if (blockingSceneryCount != 0 || dynamicProjectileCount != 0
+			if (bridgeDeckCount != 0 || blockingSceneryCount != 0 || dynamicProjectileCount != 0
 					|| blockingCombatProjectileCount != 0
 					|| blockingEnemyProjectileFenceCount != 0) {
 				return false;
@@ -734,6 +738,7 @@ public final class NativeLayeredGameObjectRegistry<T> {
 		}
 
 		private void apply(final TileValue tile) {
+			for (int i = 0; i < bridgeDeckCount; i++) tile.addBridgeDeck();
 			for (int count = 0; count < blockingSceneryCount; count++) {
 				tile.addBlockingScenery();
 			}
