@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eastern island • Capital market study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#172723;color:#f8efde;font:15px/1.45 system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(300px,1fr) 335px;max-width:1730px;margin:auto;gap:20px;padding:20px;height:100dvh}
+#sheet{position:relative;background:#21372e;border:1px solid #536255;border-radius:9px;overflow:hidden}
+svg{height:100%;width:100%;display:block;user-select:none}
+aside{overflow:auto;padding:7px 13px 12px 0}
+h1,h2,p{margin:0}
+h1{font:normal 37px/1.1 Georgia,serif;margin:5px 0 14px}
+h2{font:normal 24px Georgia,serif;margin:4px 0 8px}
+.sub{color:#f4c487;text-transform:uppercase;letter-spacing:2px;font-weight:650;font-size:11px}
+.switch{display:flex;gap:4px;background:#0f1d19;border-radius:7px;padding:4px;margin:10px 0}
+button{cursor:pointer;font:inherit;font-size:14px;border:0;background:none;border-radius:5px;padding:8px 6px;flex:1;color:#e7e3d3}
+button:hover{background:#365345}
+button[aria-pressed=true]{background:#f4e7c7;color:#162d28;font-weight:600}
+label{display:inline-flex;align-items:center;margin:2px 14px 4px 0;cursor:pointer;font-size:14px;color:#ece9d5}
+input{accent-color:#eeab59}
+.legend{display:grid;grid-template-columns:auto auto;font-size:13px;gap:8px 10px;margin:16px 0}
+i{display:inline-block;width:13px;height:13px;margin:0 7px -2px 0;border:1px solid #fffa;border-radius:3px}
+#details{border-top:1px solid #536656;border-bottom:1px solid #536656;padding:15px 0;margin:12px 0;min-height:160px}
+#details p{color:#d4dece;font-size:14px;line-height:1.5}
+.note{font-size:13px;color:#c4cdbf;margin-top:8px}
+#coords,.scale{position:absolute;padding:6px 11px;bottom:12px;color:#fff;background:#122720e8;border:1px solid #eff4ce45;border-radius:5px;font:13px monospace;pointer-events:none}
+#coords{left:12px}.scale{right:12px}
+.lot{cursor:pointer}.lot:hover .base,.lot:focus .base,.active .base{stroke:#fff5ac;stroke-width:.48}
+text{pointer-events:none;text-anchor:middle;dominant-baseline:central;fill:#fff9e3;paint-order:stroke;stroke:#142622a8;stroke-width:.3;stroke-linejoin:round;font-family:system-ui,sans-serif}
+#grid,#road,.caption{pointer-events:none}
+@media(max-width:900px){main{display:block;height:auto}#sheet{height:72dvh}aside{padding-top:21px}}
+</style>
+<main>
+<div id="sheet">
+<svg id="map" viewBox="-20 -8 117 93" xmlns="http://www.w3.org/2000/svg" aria-label="Capital plan with proposed building footprints on the island terrain">
+<defs>
+<pattern id="tiles" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0 1V0H1" fill="none" stroke="#1a201c" stroke-width=".07"/></pattern>
+<pattern id="major" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5V0H5" fill="none" stroke="#182517" stroke-width=".11"/></pattern>
+<pattern id="planks" width="1" height=".65" patternUnits="userSpaceOnUse"><rect width="1" height=".65" fill="#b58150"/><path d="M0 0H1" stroke="#61432b" stroke-width=".11"/></pattern>
+</defs>
+<image id="ground" x="-115" y="-159" style="image-rendering:pixelated"/>
+<g id="plan"></g>
+<g id="grid" visibility="hidden"><rect x="-40" y="-100" width="160" height="200" fill="url(#tiles)"/><rect x="-40" y="-100" width="160" height="200" fill="url(#major)"/></g>
+<g id="road" visibility="hidden"></g>
+<g id="labels"></g>
+</svg>
+<div id="coords">Layer 0 · Hover for coordinates</div>
+<div class="scale">N ↑ &nbsp; <span id="ruler" style="display:inline-block;border:1px solid;border-top:0;height:6px"></span> 10 tiles</div>
+</div>
+<aside>
+<div class="sub">Eastern island &nbsp; / &nbsp; Layout study</div>
+<h1>Capital market</h1>
+<div class="switch"><button id="town" aria-pressed="true">City</button><button id="region">Shrine road</button><button id="port">Harbor</button></div>
+<div class="switch"><button id="all" aria-pressed="true">All 14 businesses</button><button id="core">Core 7 only</button></div>
+<label><input id="showgrid" type="checkbox">Tile grid</label>
+<label><input id="showroad" type="checkbox">Main route</label>
+<div class="legend" id="legend"></div>
+<div id="details" aria-live="polite"></div>
+<div class="sub">Stock policy</div>
+<p class="note">Fish starts at zero. Produce and the tea house supply low-tier goods only. Better catches, crops and dishes can earn players coins.</p>
+<p class="note">Select a roof for its footprint and shop notes. Small cream marks indicate doors. Dashed lines enclose the flat city plot.</p>
+<p class="note">Planning view only. The western bridge and harbor piers are proposed crossings. The west road and quay will need grading or steps.</p>
+</aside>
+</main>
+<script>
+const data=__CITY__;
+const $=id=>document.getElementById(id);
+const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+canvas.width=data.width;canvas.height=data.height;
+const img=ctx.createImageData(data.width,data.height), rgb=atob(data.terrain);
+for(let i=0,j=0;i<rgb.length;i+=3,j+=4){
+  for(let c=0;c<3;c++)img.data[j+c]=rgb.charCodeAt(i+c);
+  img.data[j+3]=255;
+}
+ctx.putImageData(img,0,0);
+const ground=$('ground');
+ground.setAttribute('width',data.width);ground.setAttribute('height',data.height);
+ground.setAttribute('href',canvas.toDataURL());
+const colors={court:'#a54132',shop:'#225e77',extra:'#ab6727',home:'#656054',service:'#67517e'};
+const types={court:'Palace',shop:'Core shop',extra:'Optional shop',home:'Housing',service:'Public & port'};
+$('legend').innerHTML=Object.keys(colors).map(k=>`<span><i style="background:${colors[k]}"></i>${types[k]}</span>`).join('')+'<span><i style="background:#edd3a1"></i>Public road</span>';
+const rect=([x,y,w,h],fill,attr='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${attr}/>`;
+const text=(x,y,s,size=1.5,attrs='')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="650" ${attrs}>${s}</text>`;
+let full=true,view='town',chosen=-1;
+const views={town:'-20 -8 117 93',region:'-35 -96 136 183',port:'19 36 65 48'};
+function details(i){
+  document.querySelectorAll('.lot').forEach(g=>g.classList.toggle('active',g.id==='lot'+i));
+  if(i===-1){
+    const area=data.lots.filter(l=>full||l[6]!=='extra').reduce((v,l)=>v+l[3]*l[4],0);
+    $('details').innerHTML=`<div class="sub">85 × 60 tiles &nbsp; / &nbsp; 6 homes</div><h2>${Math.round(area/51)}% building coverage</h2><p>${area.toLocaleString()} of 5,100 tiles carry buildings. ${full?'All seven extra shops fit. The palace can close without cutting off any merchant.':'Removing the seven optional businesses frees 362 tiles for gardens, stalls or wider courtyards.'}</p>`;
+    return;
+  }
+  const [name,x,y,w,h,side,k,note]=data.lots[i];
+  $('details').innerHTML=`<div class="sub">${types[k]} &nbsp; / &nbsp; ${w} × ${h} tiles</div><h2>${name}</h2><p>${note}</p><p class="note">NW corner &nbsp; ${1276-x}, ${255+y}, 0 &nbsp; · &nbsp; Door ${side}</p>`;
+}
+function draw(){
+  let art=rect([0,0,85,60],'#b4b36e','opacity=".44"'),labels='';
+  art+=rect([2,2,33,22],'#c7b477')+rect([3,3,31,20],'#a8aa61');
+  for(const r of data.streets)art+=rect(r,'#ebd3a1');
+  for(const r of data.walls)art+=rect(r,'#584739','stroke="#362e29" stroke-width=".14"');
+  for(const r of data.docks)art+=rect(r,'url(#planks)','stroke="#664333" stroke-width=".2"');
+  for(const x of [36,38.8,42,44.8])for(const y of [69,72,75])art+=rect([x,y,.38,.46],'#473731');
+  for(let x=-8;x<0;x++)art+=rect([x,x<-4?23:25,.17,2],'#ae895f');
+  for(let y=61;y<67;y++)art+=rect([42,y,3,.19],'#ae895f');
+  art+=rect([0,0,85,60],'none','stroke="#fff4c7" stroke-width=".18" stroke-dasharray=".75 .55"');
+  for(const [x,y] of [[41,-.4],[46,-.4],[41,59.6],[46,59.6],[16,23],[20,23]]){
+    art+=rect([x,y,1,1],'#963d28','stroke="#583125" stroke-width=".22"');
+  }
+  const trees=data.trees;
+  trees.forEach(([x,y],i)=>{
+    x=Math.floor(x)+.5; y=Math.floor(y)+.5;
+    art+=`<circle cx="${x+.22}" cy="${y+.27}" r="1.15" fill="#293b255e"/><circle cx="${x}" cy="${y}" r="1.06" fill="${i%3?'#58824e':'#e7ab98'}" stroke="#364d31" stroke-width=".13"/><circle cx="${x-.29}" cy="${y-.28}" r=".58" fill="#fff8c33d"/>`;
+  });
+  data.lots.forEach(([name,x,y,w,h,dir,k],i)=>{
+    if(k==='extra'&&!full)return;
+    const [dx,dy,dw,dh]={N:[w>>1,-.25,1,.55],S:[w>>1,h-.3,1,.55],E:[w-.3,h>>1,.55,1],W:[-.25,h>>1,.55,1]}[dir];
+    art+=`<g class="lot" tabindex="0" role="button" aria-label="${name}" id="lot${i}">`+
+      rect([x+.3,y+.4,w,h],'#202d254d')+
+      rect([x,y,w,h],colors[k],'class="base" stroke="#28322c" stroke-width=".21"')+
+      `<path d="M${x} ${y}h${w}l-1.3 1.35H${x+1.3}Z" fill="#fff4d339"/><path d="M${x} ${y+h}h${w}l-1.3 -1.35H${x+1.3}Z" fill="#160e122c"/>`+
+      rect([x+dx,y+dy,dw,dh],'#fff0c6','stroke="#453b2f" stroke-width=".13"')+'</g>';
+    labels+=text(x+w/2,y+h/2,name.startsWith('Home')?'Home':name,Math.min(w/(name.length*.67),k==='court'&&i===0?2.45:1.65));
+  });
+  labels+=text(18.5,26.5,'PALACE ROAD',1.35,'style="fill:#634a35;stroke:none;letter-spacing:.23px"')+
+    text(71,13,'GARDEN LANE',1.12,'style="fill:#634a35;stroke:none;letter-spacing:.23px"')+
+    text(43.7,40,'MARKET SQUARE',1.45,'style="fill:#634a35;stroke:none;letter-spacing:.23px"')+
+    text(-11.5,19.7,'West bridge')+text(44,-3.3,'↑  Shrine road',1.85)+text(40.4,81,'SOUTH BAY',1.8)+text(53,64,'Port steps',1.5);
+  if(view==='region')labels+=rect([19,-84,12,15],'#b6422f88','stroke="#ffe3ac" stroke-width=".26"')+text(24,-88,'Kami shrine',3)+text(69,-49,'Eastern trail',2.5);
+  $('plan').innerHTML=art;
+  $('labels').innerHTML=labels;
+  $('map').setAttribute('viewBox',views[view]);
+  const path=data.streets.filter(r=>r[1]<0).map(([x,y])=>(x+1)+','+(y+.5)).join(' ');
+  $('road').innerHTML=`<polyline points="${path} 44,0 44,37 44,42.5 44,59 43.5,61 43.5,76" stroke="#a64326" stroke-width=".48" stroke-dasharray=".9 .56" fill="none"/>`;
+  document.querySelectorAll('.lot').forEach(g=>{
+    const i=Number(g.id.slice(3));g.onclick=()=>details(chosen=chosen===i?-1:i);
+    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}};
+    g.onmouseenter=()=>{if(chosen===-1)details(i)};
+    g.onmouseleave=()=>details(chosen);
+  });
+  details(chosen);
+  scale();
+}
+function scale(){
+  $('ruler').style.width=10*$('map').getScreenCTM().a+'px';
+}
+new ResizeObserver(scale).observe($('map'));
+for(const k in views)$(k).onclick=()=>{view=k;for(const s in views)$(s).setAttribute('aria-pressed',s===k);draw()};
+for(const k of ['all','core'])$(k).onclick=()=>{full=k==='all';chosen=-1;$('all').setAttribute('aria-pressed',full);$('core').setAttribute('aria-pressed',!full);draw()};
+for(const k of ['grid','road'])$('show'+k).onchange=e=>$(k).setAttribute('visibility',e.target.checked?'visible':'hidden');
+$('map').addEventListener('pointermove',e=>{
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('map').getScreenCTM().inverse());
+  $('coords').textContent=`X ${1276-Math.floor(p.x)}   Y ${255+Math.floor(p.y)}   L 0`;
+});
+$('map').onclick=e=>{if(!e.target.closest('.lot'))details(chosen=-1)};
+draw();
+</script>
+</html>
