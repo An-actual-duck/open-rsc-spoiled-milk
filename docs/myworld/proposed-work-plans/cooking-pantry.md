@@ -51,10 +51,15 @@ Keep potions the stronger choice for deliberate boosts. Compare meal
 effects against the equivalent potion both alone and together, including
 what happens when a player eats several portions in succession.
 
-**Open for balancing.** Choose eligible dishes, effects, strength, duration
-and refresh or stacking rules. Decide how bites of a cake or pizza share
-one benefit. Check that eating several slices cannot multiply the effect
-beyond the intended strength.
+**Agreed.** A player can have only one active food buff at a time.
+Eating another serving or a different meal cannot stack food buffs or
+increase their strength. This limit applies only to food buffs.
+
+**Open for balancing.** Choose eligible dishes, effects, strength and
+duration. Try refreshing the timer on another serving of the same meal.
+Decide whether a different meal replaces the active buff or leaves it
+in place. Test both repeated bites of one pizza and switching from pizza
+to cake while a buff is active.
 
 ## Cooking experience
 
