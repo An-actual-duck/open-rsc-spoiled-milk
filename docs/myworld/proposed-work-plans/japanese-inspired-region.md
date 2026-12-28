@@ -1,6 +1,6 @@
 # Japanese-inspired region expansion plan
 
-**Updated December 27, 2026.** This is the shared plan for the region. The
+**Updated December 28, 2026.** This is the shared plan for the region. The
 outline remains flexible. The region name, location, access, ranks, levels
 and roster can all change as the map takes shape.
 
@@ -277,6 +277,19 @@ checking bulk preparation with pizzas and cakes. The sunken hearth and
 cooking pot remain scenery until their role is decided.
 
 ## Regional ingredients
+
+**Artwork ready for review, December 28.** The [regional item art](../../../dev/myworld/assets/authoring/items/regional-ingredients/README.md)
+includes the four crops, raw, cooked and burnt catches, gathered plants,
+recolorable paper and blank scrolls, and optional tied scroll and bomb
+designs. The extra forms let us compare possible yields before choosing
+recipes. All 11 wood palettes have previews.
+
+Model Studio has four growing crop models, matching rice stubble and a
+picked persimmon tree. Soybeans and wasabi can reuse disturbed soil. A
+one-tile Kami offering altar is a separate concept. Review the artwork
+before importing models, assigning IDs or placing new resources. Check
+orchard spacing, the waterline at rice and wasabi, and harvest reach
+from walkable ground in the game and editor.
 
 **Selected for planning, December 27, 2026.** Four crops and three catches
 are approved for the first selection. Recipes and placements are examples.
@@ -751,6 +764,10 @@ behavior from an easy mistake.
 - [x] Select seven regional ingredients and record the broader Cooking proposal.
 - [ ] Agree on pantry access, meal benefits and the XP trial. Test bulk
       cooking with existing cakes and pizzas before adding regional recipes.
+- [x] Prepare item artwork, paper and scroll palettes, crop models and the
+      optional altar concept for visual review.
+- [ ] Review [the art candidates](#regional-ingredients), choose yields and
+      verify approved assets in the game and editor.
 - [x] Record the Herblaw bomb, ninja scroll and Kami shrine proposals.
 - [ ] Test one damage bomb and one status bomb against single targets and
       groups. Check ingredient cost, attack timing and who can be affected.
