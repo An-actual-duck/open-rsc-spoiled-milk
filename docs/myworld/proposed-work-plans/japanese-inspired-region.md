@@ -162,6 +162,15 @@ Reserve seven core businesses. Nearby stalls can share a building.
 | Turtle shell armorer | Buy armor made from Kappa shells and metal. | Near the sword shop |
 | Clothier | Buy Mystic robes in the approved Sokutai style. | Near the fan shop |
 
+**Market frontages.** Mix rectangular buildings with L-shaped shops.
+Give the fish buyer a covered 5 × 3 corner facing the port steps. Show
+fresh catches on the counter as scenery even when trade stock is empty.
+Face the produce baskets toward the square. Recess the armorer's and
+textile merchant's displays and give the tea house a deeper veranda.
+Keep awnings over the display and leave a clear aisle to each door.
+Check the stalls with roofs shown and hidden. Three garden homes and
+the forge yard break up the rows beyond the market.
+
 **Food merchants.** Only low-tier produce and simple low-tier meals may
 appear for sale. Let players sell better crops and dishes for coins. Keep
 those purchases out of the shop inventory, including after a restock or

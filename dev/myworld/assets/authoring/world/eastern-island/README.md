@@ -137,18 +137,23 @@ second command to compare the planning area with a saved island before
 building the town. The check expects the pre-city terrain and no placements
 in the proposed area. Changes inside the existing shrine are outside it.
 
-Select **Shrine road** to see the eastern approach from the lake, **City**
-to compare shop footprints, or **Harbor** to inspect the port. Toggle the
+Select **Shrine** to see the eastern approach from the lake, **City**
+to compare plots, **Market** to inspect covered counters, or **Harbor** to inspect the port. Toggle the
 seven optional businesses and the tile grid. Select a roof for the editor
 coordinates of its northwest tile, dimensions and entrance direction.
 
-The full layout covers 1,589 of 5,100 tiles in buildings. The core version
-uses 1,227. These counts exclude streets, walls, gardens and piers. The
+The full layout reserves 1,589 of 5,100 tiles for building plots, with
+1,467 enclosed and 122 in open corners. The core version reserves 1,227.
+Striped edges mark covered display counters. The fish seller faces the
+port steps, the produce baskets face the square, and the tea house opens
+onto a deeper veranda. Recessed doors sit beside the displays. Three
+homes have small gardens and the forge has a work yard. The
 33 × 22 palace compound occupies the northwest corner. A four-tile avenue
 runs between the northern entrance and the two fishing businesses.
 
-The check treats buildings and trees as solid and verifies four-direction
-access to the exterior of each public door, the west bridge and both piers
+The check treats enclosed rooms, displays and trees as solid. It verifies
+four-direction access to each counter position, exterior door, the west
+bridge and both piers
 even with the palace compound closed. It assumes a walkable bridge and
 dock decking. Grade or step the approach east of the bridge (up to 18
 elevation units per tile) and the harbor descent (up to 16). Recheck
