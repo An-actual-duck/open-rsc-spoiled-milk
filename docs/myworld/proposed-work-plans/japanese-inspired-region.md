@@ -10,7 +10,7 @@ important. Give players reasons to visit the same places outside combat too.
 
 | Area | Current state | Next decision |
 |---|---|---|
-| [Island terrain](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) | Separate 28,890-tile study with a volcanic highland route, five level plots and three crossing sites | Review the layout and resolve eastern map bounds and PvP before integration |
+| [Island terrain](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) | Separate 32,108-tile editor study with an 85 × 60 capital, four other plots and three crossing sites | Resolve eastern map bounds and PvP before integration |
 | [Capital and scenery](#scenery-and-the-capital) | Building kit and 43 scenery entries available in Core | Lay out districts, paths, water and resource access |
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
 | [Fishing](#fishing-locations) | Existing rod and location system available | Place multiple spots and assign catches to rod tiers |

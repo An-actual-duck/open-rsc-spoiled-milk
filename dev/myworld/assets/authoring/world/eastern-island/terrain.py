@@ -136,6 +136,53 @@ rough = 2.35 * noise(10) + 1.17 * noise(4) + 0.51 * noise(2) + 0.15 * noise(1)
 protect = 1 - np.maximum(hill(48, 97, 20, 21), hill(175, 205, 30, 32))
 coast = biggest(blur(signed(polygon(outline)), 1.7) + rough > 6 * protect)
 coast = ~biggest(~coast)
+
+# Eastern headlands, sheltered capital bay and southern sand spit.
+promontory = [
+    (155, 174),
+    (165, 146),
+    (181, 135),
+    (190, 139),
+    (197, 144),
+    (211, 141),
+    (207, 146),
+    (217, 150),
+    (218, 158),
+    (224, 167),
+    (223, 175),
+    (228, 180),
+    (232, 188),
+    (228, 196),
+    (219, 191),
+    (211, 195),
+    (209, 204),
+    (216, 215),
+    (215, 220),
+    (211, 226),
+    (216, 230),
+    (203, 233),
+    (194, 245),
+    (191, 252),
+    (196, 264),
+    (186, 256),
+    (180, 240),
+    (168, 231),
+    (159, 229),
+    (147, 229),
+    (138, 235),
+    (137, 248),
+    (145, 258),
+    (136, 256),
+    (123, 245),
+    (114, 239),
+    (109, 225),
+    (113, 211),
+    (135, 194),
+]
+extra = blur(signed(polygon(promontory)), 2.2) + rough * 0.68
+coast = ~biggest(~biggest(coast | (extra > 0)))
+
+
 # Lake and river flow into the southern inlet. Three straight five-tile spans.
 riverU = profile(
     [
@@ -216,6 +263,20 @@ for cx, cy, w, h, z in [
     (199, 185, 12, 19, 119),
 ]:
     base += hill(cx, cy, w, h) * z * fold
+
+# Carry the low eastern ridges out to the tips. The central bay stays low.
+slope_hills = (
+    210 * hill(199, 142, 14, 8)
+    + 170 * hill(212, 154, 7, 14)
+    + 70 * hill(211, 163, 8, 12)
+    + 128 * hill(224, 186, 9, 7)
+    + 65 * hill(211, 216, 6, 11)
+    + 187 * hill(210, 226, 9, 9)
+    + 130 * hill(189, 243, 9, 16)
+    + 115 * hill(129, 241, 8, 10)
+)
+base += slope_hills * fold
+
 # Snow cone and central bowl. Alternate long lava ribs with narrow erosion channels.
 dx = U - 108
 dy = V - 81
@@ -234,7 +295,7 @@ base += cone
 # Gradual shelves at the foot of the volcano and on the southern plain.
 base = blur(np.maximum(base, 17), 1.3)
 plots = [
-    ("Castle town", 115, 159, 60, 50, 64),
+    ("Castle town", 115, 159, 85, 60, 64),
     ("Mountain village", 47, 88, 23, 21, 222),
     ("Temple terrace", 163, 74, 21, 19, 235),
     ("Fishing village", 54, 216, 25, 19, 56),
@@ -256,8 +317,25 @@ for name, x, y, w, h, z in plots:
     base = plateau(x, y, w, h, z, 13 if z < 100 else 15)
 cliffs = smooth((137 - V) / 59 + 0.58 * n1 + 0.32 * n2 + 0.45 * n4)
 cliffs = np.maximum(cliffs, 0.95 * hill(192, 249, 29, 38))
+
+shelter = np.maximum.reduce(
+    [hill(151, 231, 28, 15), hill(214, 200, 14, 18), hill(124, 232, 14, 13)]
+)
+cliffs = np.maximum(
+    cliffs * (1 - shelter),
+    np.maximum.reduce(
+        [
+            hill(206, 142, 26, 12),
+            hill(229, 188, 10, 9),
+            hill(190, 249, 10, 16),
+            hill(210, 226, 10, 11),
+        ]
+    ),
+)
+
 # Sandy shallows and alternating bluff faces, terraces fall back to sea level.
 beach = smooth((V - 95) / 65 + 0.45 * n4 + 0.33 * n1 - 0.24 * n2) * (1 - cliffs)
+beach = np.maximum(beach, 0.97 * shelter * (1 - cliffs))
 base *= smooth(cd / (3.3 + 9.2 * beach + 3 * (1 - cliffs)))
 base *= smooth(bank / 7)
 
@@ -360,6 +438,47 @@ base[touch] = 0
 for _ in range(8):
     base = np.minimum(base, minimum_filter(base, 3) + 128)
 z = np.rint(np.where(touch, 0, base)).astype(int)
+
+
+# Local elevation profiles retained from the approved survey. Each row
+# gives the starting (u, v) and consecutive heights going east. These
+# preserve riverbank grading and keep the old coastal trails passable.
+profiles = [
+    # Foothills north of the city
+    (164, 142, [161]),
+    (164, 143, [158]),
+    (164, 144, [155]),
+    (164, 145, [152]),
+    (164, 146, [149]),
+    (164, 147, [146]),
+    (175, 147, [173, 173]),
+    (164, 148, [141, 156, 170]),
+    (175, 148, [150, 153, 156, 157]),
+    (178, 149, [134, 134]),
+    # Approach to the southern river crossing
+    (109, 210, [11, 28, 42, 55, 62]),
+    (109, 211, [19, 32, 47, 57]),
+    (108, 212, [20, 28, 42, 53]),
+    (107, 213, [18, 32, 44]),
+    (106, 214, [11, 24, 41, 54]),
+    (106, 215, [22, 39, 53, 60]),
+    (105, 216, [7, 23, 45, 62]),
+    (105, 217, [13, 30, 52, 66]),
+    (103, 218, [13, 24, 30, 45, 63, 70]),
+    (104, 219, [39, 47, 57, 64]),
+    (103, 220, [26, 39, 46, 49]),
+    (103, 221, [20]),
+    # Southern headland
+    (182, 228, [154, 177]),
+    (181, 229, [131, 154, 177]),
+    (180, 230, [108, 111]),
+    (183, 230, [177]),
+    (179, 231, [85, 88, 95, 106]),
+    (179, 232, [65, 72, 83, 102]),
+    (182, 233, [102]),
+]
+for x, y, heights in profiles:
+    z[y, x : x + len(heights)] = heights
 
 
 def corners(b):
@@ -493,7 +612,9 @@ def check():
     walk = (overlay == 0) | ((overlay >= 61) & (overlay <= 82) & (overlay % 2 == 1))
     assert np.array_equal(walk, ~blocked)
     assert label(walk)[1] == 1 and label(water)[1] == 1
-    assert abs(land.sum() - 28287) < 0.05 * 28287 and V[land].max() + 96 < 427
+    assert land.sum() == 32108 and V[land].max() + 96 < 427
+    assert walk.sum() == 21138 and label(land)[1] == 1
+    assert plots[0][3:5] == (85, 60)
     assert not np.any(q[:, water])
     assert slope.max() <= 128
     print(f"{land.sum()} land, {walk.sum()} connected walkable tiles, peak {z.max()}")
