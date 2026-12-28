@@ -12,8 +12,8 @@ important. Give players reasons to visit the same places outside combat too.
 |---|---|---|
 | [Capital and scenery](#scenery-and-the-capital) | Building kit and 43 scenery entries available in Core | Lay out districts, paths, water and resource access |
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
-| [Fishing](#fishing-locations) | Existing rod and location system available | Choose species and plan multiple banks and piers |
-| [Cooking](#cooking-and-meals) | A broader overhaul is under consideration | [Select ingredients](#ingredient-shortlist) first, then agree on the Cooking design |
+| [Fishing](#fishing-locations) | Existing rod and location system available | Place multiple spots and assign catches to rod tiers |
+| [Cooking](#cooking-and-meals) | [Seven ingredients](#regional-ingredients) selected and [pantry design](cooking-pantry.md) proposed | Decide storage access, meal benefits and XP |
 | [NPCs](#npc-index) | Base outfits and selected creature animation sets approved in the art branches | Choose encounters and implement gameplay |
 
 The NPC notes consolidate the December art reviews through revision
@@ -241,14 +241,14 @@ relationship to mined gems open. Test the intact canopy through respawn.
 
 Plan several fishable stretches of water across the region. Give each
 location multiple usable spots, with a mix of familiar and regional catches.
-These are candidate layouts pending the map and species selection.
+The three new catches are selected. Their locations and rod tiers remain open.
 
-| Location | Existing catches to consider | Possible new catch | Placement goal |
+| Location | Existing catches to consider | Planned new catch | Placement goal |
 |---|---|---|---|
 | Mountain streams | Trout, salmon | Ayu | Several clear banks along the village route |
 | Lowland river and sheltered canals | Pike, trout | Catfish | A town fishing area close to a kitchen, clear of bridge traffic |
 | Coastal shallows and piers | Shrimp, sardines, herring, mackerel | Squid | Easily reached spots for ordinary meals |
-| Outer coast or harbor mouth | Cod, tuna, bass | Sea bream | More demanding catches with room for several players |
+| Outer coast or harbor mouth | Cod, tuna, bass | Existing catches only | More demanding catches with room for several players |
 
 Follow the [Fishing rework](../completed-work-plans/fishing-rework-plan.md)
 and [current pool definitions](../../../server/plugins/com/openrsc/server/plugins/authentic/skills/fishing/Fishing.java).
@@ -262,29 +262,24 @@ and how that would affect Herblaw.
 
 ## Cooking and meals
 
-Use the region to explore a wider Cooking overhaul. Aim to make meals
-worth the time spent gathering and combining ingredients. Give familiar
-fish a place in actual recipes alongside new catches. Preserve a simple
-way to cook a catch on its own.
+The [Cooking and pantry plan](cooking-pantry.md) covers the wider overhaul.
+Players can cook directly from a personal pantry at ranges and store the
+results there. Campfires use carried supplies only. Complex meals should
+grant a modest benefit alongside healing while preserving the value of
+potions. An XP bonus of roughly 10% per ingredient is under consideration.
 
-**Decision order**
+Give familiar fish a place in regional recipes alongside the new catches.
+Test a meal made with existing fish and one with a regional catch after
+checking bulk preparation with pizzas and cakes. The sunken hearth and
+cooking pot remain scenery until their role is decided.
 
-1. Choose the crops and catches. Check that each has a distinct purpose
-   and enough places to gather it.
-2. Review Justin's broader Cooking concept before deciding preparation
-   steps, stations, interface, healing, other benefits, XP or costs.
-3. Prototype one meal using an existing fish and one with a regional catch.
-   Compare them with cooking the fish alone, including time, inventory
-   space and the value of the extra ingredients. Test the complete trip
-   from gathering to serving.
-4. Decide whether to enable the sunken hearth and cooking pot as a working
-   station. It is currently scenery. Check existing recipes such as
-   [seaweed soup](../../../server/plugins/com/openrsc/server/plugins/custom/skills/cooking/NewCookingRecipes.java)
-   and anchovy pizza when changing shared Cooking behavior.
+## Regional ingredients
 
-## Ingredient shortlist
+**Selected for planning, December 27, 2026.** Four crops and three catches
+are approved for the first selection. Recipes and placements are examples.
+No collection levels, rewards or recipe values have been assigned.
 
-**Suggestions for selection only.** Checked against the server item
+Checked against the server item
 definitions, item constants and normal catch pools at `ac1cfdc90`. Reuse
 existing ingredients where they cover the same role. For instance, use
 cabbage instead of adding napa cabbage. Keep edible seaweed distinct from
@@ -302,14 +297,16 @@ of quest access before considering it for regular meals.
 |---|---|
 | Ayu (sweetfish) | A stream specialty for [grilled fish mixed with rice](https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/5828/index.html) |
 | Catfish | A lowland catch for a pot with existing onion and cabbage |
-| Sea bream | A coastal centerpiece for [sea bream rice](https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/2808/index.html) |
 | Squid | A seafood catch with a different preparation, such as [stuffing it with rice](https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/829/index.html) |
 
-For a small first selection, try rice, soybeans, wasabi, ayu and squid.
-Salmon, tuna, shrimp, edible seaweed and eggs give that selection several
-meal combinations immediately. Defer sea bream if it would play the same
-role as ayu or existing fish. The dish examples illustrate possibilities
-and leave the actual Cooking rules open.
+**Reuse** salmon, tuna, trout, shrimp, sardines, mackerel, cod and bass
+alongside eggs, flour, cabbage, onion, potatoes, mushrooms, edible seaweed,
+chicken, beef and spices.
+
+**Optional eighth ingredient.** Consider edible bamboo shoots from the
+existing ordinary clumps. Keep this separate from the proposed moon bamboo
+ingredient for Herblaw. Leave sea bream in reserve unless it fills a
+distinct role that ayu and existing fish cannot cover.
 
 ## Artwork and affected systems
 
@@ -594,7 +591,9 @@ behavior from an easy mistake.
 ## Suggested implementation order
 
 - [x] Add the building kit, scenery, regional plants and depleted forms to Core.
-- [ ] Select ingredients, then review the broader Cooking proposal.
+- [x] Select seven regional ingredients and record the broader Cooking proposal.
+- [ ] Agree on pantry access, meal benefits and the XP trial. Test bulk
+      cooking with existing cakes and pizzas before adding regional recipes.
 - [ ] Assign resource uses, tools and levels. Map fishing pools and gathering
       routes alongside settlements and encounter areas.
 - [ ] Test the first meals, plant depletion and regrowth, rod access and any
