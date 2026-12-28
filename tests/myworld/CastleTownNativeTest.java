@@ -99,14 +99,15 @@ public final class CastleTownNativeTest {
         require(CastleTownSurfaces.BRIDGE==SceneryId.JP_BRIDGE.id() && CastleTownSurfaces.TORII==SceneryId.JP_TORII.id(),"ID parity");
         int altar = SceneryId.JP_KAMI_ALTAR.id();
         require(altar == 1419 && "sm_jp_kami_altar".equals(EntityHandler.getObjectDef(altar).getObjectModel()), "Kami altar");
-        for(int id=1376;id<=altar;id++) {
+        for(int id=1376;id<=SceneryId.JP_PERSIMMON_PICKED.id();id++) {
             GameObjectDef def=EntityHandler.getObjectDef(id);
             require(def.getObjectModel().equals(server[id].getObjectModel()) && def.getName().equals(server[id].getName())
                 && def.getDescription().equals(server[id].getDescription()) && !def.getDescription().isEmpty()
                 && def.width==server[id].width && def.height==server[id].height && def.type==server[id].type
                 && "WalkTo".equals(def.getCommand1()) && "Examine".equals(def.getCommand2()),"registry "+id);
             if (id>=1404) {
-                boolean solid=id==altar || id==SceneryId.JP_SAKAKI.id() || id==SceneryId.JP_MOON_BAMBOO.id()
+                boolean solid=id==altar || id==SceneryId.JP_PERSIMMON.id() || id==SceneryId.JP_PERSIMMON_PICKED.id()
+                    ||  id==SceneryId.JP_SAKAKI.id() || id==SceneryId.JP_MOON_BAMBOO.id()
                     || id==SceneryId.JP_HORAI.id() || id==SceneryId.JP_SAKAKI_STUMP.id()
                     || (id>=SceneryId.JP_MOON_BAMBOO_CUT.id() && id<=SceneryId.JP_BAMBOO_3_CUT.id());
                 require(SceneryId.getById(id).id()==id && def.width==1 && def.height==1
@@ -114,6 +115,20 @@ public final class CastleTownNativeTest {
             }
             RSModel mesh=models[def.modelID];
             require(mesh!=null && mesh.vertHead>10 && mesh.faceHead>10, "mesh "+id);
+        }
+        String[] crops = {"Rice", "Soybeans", "Wasabi", "Persimmon"};
+        for (int i = 0; i < crops.length; i++) {
+            int id = 3648 + i;
+            String png = crops[i].toLowerCase(java.util.Locale.ROOT);
+            com.openrsc.client.entityhandling.defs.ItemDef item = EntityHandler.getItemDef(id);
+            require(crops[i].equals(item.getName()) && !item.isStackable()
+                && item.getSpriteLocation().startsWith("external-png:" + png + "@"), "crop item " + id);
+            String path = "/myworld-assets/sprites/items/inventory-ground/resources/" + png + ".png";
+            try (java.io.InputStream in = CastleTownNativeTest.class.getResourceAsStream(path)) {
+                require(in != null, "missing packaged sprite " + id);
+                java.awt.image.BufferedImage icon = javax.imageio.ImageIO.read(in);
+                require(icon.getWidth() == 48 && icon.getHeight() == 32, "crop canvas " + id);
+            }
         }
         for(int t=85;t<=91;t++) require(EntityHandler.getTextureDef(t)!=null,"texture "+t);
         for(int d=229;d<=232;d++) require(EntityHandler.getDoorDef(d).getModelVar2()==88+d-229,"wall "+d);

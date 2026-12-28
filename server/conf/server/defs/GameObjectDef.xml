@@ -15190,4 +15190,40 @@
     <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_jp_kami_altar</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Rice plants</name><description>Golden heads of rice bend under the weight of the grain.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_rice</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Soybean plant</name><description>Green pods hang beneath the leaves.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_soybean</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Wasabi plant</name><description>Broad leaves shade a thick green stem.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_wasabi</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Persimmon tree</name><description>Ripe orange fruit weighs down the branches.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_persimmon</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Rice stubble</name><description>Only the cut stalks remain.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_rice_cut</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Picked persimmon tree</name><description>Someone has picked the last fruit.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_persimmon_picked</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>
