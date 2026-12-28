@@ -11,7 +11,7 @@ important. Give players reasons to visit the same places outside combat too.
 | Area | Current state | Next decision |
 |---|---|---|
 | [Island terrain](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) | Separate 32,108-tile editor study with an 85 × 60 capital, five other plots including the mountain shrine, and three crossing sites | Resolve eastern map bounds and PvP before integration |
-| [Capital and scenery](#scenery-and-the-capital) | Palace, market, homes and port planned for the city plain | Lay out the [seven businesses](#capital-market) and connect the market to the port and shrine road |
+| [Capital and scenery](#scenery-and-the-capital) | Palace, market, homes and port planned for the city plain | Review the [market layout](#capital-market) with seven core shops and seven optional sites |
 | [Regional equipment](#regional-equipment) | Fans, turtle shell armor, Mystic robes and clan garb planned | Choose crafting methods, tiers and clan rewards |
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
 | [Fishing](#fishing-locations) | Existing rod and location system available | Place multiple spots and assign catches to rod tiers |
@@ -150,7 +150,7 @@ road to the waterfront through the market, with a guarded turn toward
 the palace and quieter side streets for homes. Keep the route between
 shops and docks open to players without palace access.
 
-Reserve seven businesses. Nearby stalls can share a building.
+Reserve seven core businesses. Nearby stalls can share a building.
 
 | Business | What players can do | Suggested location |
 |---|---|---|
@@ -161,6 +161,21 @@ Reserve seven businesses. Nearby stalls can share a building.
 | Fan shop | Buy the weapon required to cast ninja scrolls. Reserve the shop while the crafting process is open. | Where the shrine road enters the market |
 | Turtle shell armorer | Buy armor made from Kappa shells and metal. | Near the sword shop |
 | Clothier | Buy Mystic robes in the approved Sokutai style. | Near the fan shop |
+
+**Food merchants.** Only low-tier produce and simple low-tier meals may
+appear for sale. Let players sell better crops and dishes for coins. Keep
+those purchases out of the shop inventory, including after a restock or
+world restart. Check this with a second player. The fish buyer retains the
+separate zero-stock rule.
+
+**[Layout study](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#capital-layout).**
+Place the fish buyer and rod merchant opposite one another above the port
+steps. Compare the seven core shops with a fuller market that adds a
+produce stall, tea house, paper seller, apothecary, textile merchant,
+general store and jeweler. The full proposal fits six homes, a bank,
+forge, workshop, public kitchen, cargo shed and palace compound alongside
+the businesses. If the streets feel crowded, defer the jeweler until gems
+have a regional use and fold textile supplies into the clothier.
 
 **Open.** Choose prices, stock tiers, which fish and preparation states the
 buyer accepts, and whether other players can buy back catches sold there.

@@ -121,6 +121,40 @@ are **1256, 230**, **1286, 278** and **1292, 321** from north to south.
 Each footprint has two adjacent five-tile spans with three level tiles
 on both banks. Leave the water underneath the deck.
 
+## Capital layout
+
+This proposal overlays the terrain study without changing an editor save.
+From the Core root, generate the standalone interactive map and open
+`index.html` in the resulting directory.
+
+```bash
+out=$(python3 scripts/workspace-layout.py path reviews capital-layout --mkdir)
+python3 -B dev/myworld/assets/authoring/world/eastern-island/capital.py "$out"
+```
+
+Optionally append `--check-save "/path/to/project-directory"` to the
+second command to compare the planning area with a saved island before
+building the town. The check expects the pre-city terrain and no placements
+in the proposed area. Changes inside the existing shrine are outside it.
+
+Select **Shrine road** to see the eastern approach from the lake, **City**
+to compare shop footprints, or **Harbor** to inspect the port. Toggle the
+seven optional businesses and the tile grid. Select a roof for the editor
+coordinates of its northwest tile, dimensions and entrance direction.
+
+The full layout covers 1,589 of 5,100 tiles in buildings. The core version
+uses 1,227. These counts exclude streets, walls, gardens and piers. The
+33 × 22 palace compound occupies the northwest corner. A four-tile avenue
+runs between the northern entrance and the two fishing businesses.
+
+The check treats buildings and trees as solid and verifies four-direction
+access to the exterior of each public door, the west bridge and both piers
+even with the palace compound closed. It assumes a walkable bridge and
+dock decking. Grade or step the approach east of the bridge (up to 18
+elevation units per tile) and the harbor descent (up to 16). Recheck
+collision, approach grades, interiors and counter access in the editor and
+game after construction. Shop policies are in the [market plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#capital-market).
+
 ## Recreate the review
 
 Run from the Core root with Python 3, NumPy and SciPy. The original used
