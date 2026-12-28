@@ -597,8 +597,8 @@ def ensure_runtime_paths_are_wired() -> None:
     require("getChaosRecoilChance()" in equipment
             and "return ringItem == null ? 0.0D : EnchantingItemEffects.getChaosRingRecoilChance(ringItem.getCatalogId());" in equipment,
             "Chaos recoil should come only from the ring")
-    require_regex(equipment, r"getChaosRecoilDamageDivisor\(\)\s*\{\s*return 4;\s*\}",
-                  "Chaos recoil should reflect 25% damage on successful procs")
+    recoil = (ROOT / "server/src/com/openrsc/server/model/combat/Recoil.java").read_text()
+    require("damage(hitsLost, 25)" in recoil, "Chaos recoil should return 25% on activation")
     require("getChaosAmuletYieldBonusPercent()" in equipment
             and "EnchantingItemEffects.getChaosAmuletYieldBonusPercent(wristItem.getCatalogId())" in equipment
             and "getChaosAmuletBonusRuneWeights()" in equipment
@@ -672,7 +672,9 @@ def ensure_runtime_paths_are_wired() -> None:
             "Nature cleansing necklace should add to poison tick drain")
     require_regex(equipment, r"getNatureCleansingPoisonDecayBonus.*?getNatureCleansingPoisonDecayBonus\(neckItem",
                   "Nature cleansing should come from the equipped Necklace neck slot")
-    require("getNatureFoodHealingBonus" in eating and "Math.ceil(totalHeal * (1.0D + foodBonus))" in eating,
+    leather = (ROOT / "server/src/com/openrsc/server/content/monsterslayer/SlayerLeatherEffects.java").read_text()
+    require("SlayerLeatherEffects.foodHealing(player, totalHeal)" in eating
+            and "getNatureFoodHealingBonus()" in leather and "Math.ceil(healing * (1.0D + nature))" in leather,
             "Nature jewelry should increase food healing")
     require("getNatureFoodHealingBonus()" in equipment
             and "getNatureFoodHealingBonus(ringItem.getCatalogId())" in equipment,
@@ -684,7 +686,7 @@ def ensure_runtime_paths_are_wired() -> None:
             and "getNatureAlchemyAmuletCharges(final Player player, final Item item)" in effects
             and "setNatureAlchemyAmuletCharges(final Player player, final Item item, final int charges)" in effects
             and "NATURE_ALCHEMY_CHARGES_CACHE_PREFIX" in effects,
-            "Nature alchemy amulet charges should be account-backed")
+            "Nature alchemy amulet charges should be item")
     require("tryAlchemyMonsterLootWithNatureAmulet" in equipment
             and "EnchantingItemEffects.getNatureAlchemyAmuletCharges(player, wristItem)" in equipment
             and "EnchantingItemEffects.setNatureAlchemyAmuletCharges(player, wristItem, charges)" in equipment
@@ -776,7 +778,7 @@ def ensure_runtime_paths_are_wired() -> None:
             "Damage callers that own follow-up effects should be able to use post-mitigation, overkill-capped damage")
     require("setPoisonOwnerId" in poison_event
             and "getBloodNecklaceLeachPercent()" in poison_event
-            and "final int actualDamage = settleTypedPoisonDamage(damage);" in poison_event
+            and "final int actualDamage=damage>0?settleTypedPoisonDamage(damage):0;" in poison_event
             and 'DamageRequest.SourceCategory.DOT, "generic-poison"' in poison_event
             and "getResolvedDamageTransaction().apply(request)" in poison_event
             and "applyLeach(actualDamage);" in poison_event
@@ -791,11 +793,11 @@ def ensure_runtime_paths_are_wired() -> None:
 
     combat_direct = java_method_body(
         combat_event,
-        "private void inflictDamage(final Mob hitter, final Mob target, int damage)",
+        "private DamageResult inflictDamage(",
     )
     pvm_direct = java_method_body(
         pvm_melee,
-        "private void inflictDamage(final Mob hitter, final Mob target, int damage)",
+        "private DamageResult inflictDamage(",
     )
     projectile_direct = java_method_body(projectile_event, "private void projectileDamage()")
     scythe_cleave = java_method_body(
@@ -831,7 +833,8 @@ def ensure_runtime_paths_are_wired() -> None:
             and "applyBloodAmuletLifesteal" not in summoning,
             "Siphoning should not recurse through chain, blood-robe splash, or summon damage")
     require(
-        (combat_event + pvm_melee + projectile_event).count("applyBloodAmuletLifesteal(") == 4,
+        (combat_event + pvm_melee + projectile_event).count("applyBloodAmuletLifesteal(") == 5
+        and "player.applyBloodAmuletLifesteal(dealt);" in java_method_body(pvm_melee, "private int applyScythePvpCleave("),
         "Siphoning should have only direct melee, projectile, and explicit scythe-cleave activation points",
     )
     require(
@@ -916,7 +919,6 @@ def ensure_runtime_paths_are_wired() -> None:
             (
                 r"!\s*hitter\s*\.\s*isPlayer\s*\(\s*\)",
                 r"baseDamage\s*<=\s*0",
-                r"!\s*target\s*\.\s*isNpc\s*\(\s*\)",
             ),
         ),
         (
@@ -928,7 +930,6 @@ def ensure_runtime_paths_are_wired() -> None:
             (
                 r"!\s*hitter\s*\.\s*isPlayer\s*\(\s*\)",
                 r"baseDamage\s*<=\s*0",
-                r"!\s*target\s*\.\s*isNpc\s*\(\s*\)",
             ),
         ),
         (
@@ -940,7 +941,6 @@ def ensure_runtime_paths_are_wired() -> None:
             (
                 r"!\s*caster\s*\.\s*isPlayer\s*\(\s*\)",
                 r"secondaryEffectDamage\s*<=\s*0",
-                r"!\s*opponent\s*\.\s*isNpc\s*\(\s*\)",
             ),
         ),
     )
@@ -957,7 +957,7 @@ def ensure_runtime_paths_are_wired() -> None:
         require("ChaosChainLightningProc.tryApply" in apply_chain,
                 f"Chaos necklace {label} must delegate its shared proc policy")
         require(
-            "ChainLightningTraversalPolicy.selectNext" in select_chain,
+            "ChainLightningTraversalPolicy.selectCombatant" in select_chain,
             f"Chaos necklace {label} must use the shared traversal policy",
         )
         require_regex(
@@ -968,7 +968,7 @@ def ensure_runtime_paths_are_wired() -> None:
     for pattern, label in (
         (r"Summoning\s*\.\s*isPlayerAreaEffectSuppressed\s*\(", "Guard Dog AoE suppression"),
         (r"chance\s*<=\s*0(?:\.0+)?D?\b", "non-positive proc chance"),
-        (r"random\s*\.\s*nextDouble\s*\(\s*\)\s*>=\s*chance\b", "per-hop chance roll"),
+        (r"!CombatLuck\.roll\(source,\s*chance,\s*random\)", "per-hop chance roll"),
         (r"target\s*==\s*null", "missing-target rejection"),
         (r"ChainLightningTraversalPolicy\s*\.\s*MAX_HOPS", "shared hop cap"),
         (r"new\s+Projectile\s*\(\s*anchor\s*,\s*target\s*,\s*projectileForHop\s*\(\s*hop\s*\)",
@@ -995,6 +995,11 @@ def ensure_runtime_paths_are_wired() -> None:
         r"\bMAX_HOPS\s*=\s*3\b",
         "Chaos necklace traversal should retain its three-hop limit",
     )
+    require(all("Recoil.chaosRing(primarySettlement.getActualDamage())" in source
+                for source in (combat_event, pvm_melee))
+            and "recoilHitsLost = damageResult.getActualDamage();" in projectile_direct
+            and "Recoil.chaosRing(damage)" in projectile_event,
+            "Chaos rings should use Hits actually lost across all three attack paths")
     require("getChaosRecoilChance" in combat_event
             and "getChaosRecoilChance" in pvm_melee
             and "getChaosRecoilChance" in projectile_event
@@ -1004,16 +1009,18 @@ def ensure_runtime_paths_are_wired() -> None:
             "Chaos recoil should use yellow hitsplats across melee and projectile paths")
 
     require("getLawItemMaxCharges" in law_jewelry
-            and "new Item(target.getCatalogId(), target.getAmount(), target.getNoted())" in law_jewelry,
-            "Law amulet manual banking should preserve selected stack amount and note state")
+            and "target.portion(target.getAmount())" in law_jewelry,
+            "Law ring manual banking should preserve selected stack amount and note state")
     require("public static boolean isLawBankingNecklace" in effects
             and "public static boolean isLawBankingItem" in effects
+            and "item.getItemStatus().getCharges().singleBalance()" in effects
+            and "item.setRemainingCharges(clampedCharges)" in effects
             and "LAW_BANKING_CHARGES_CACHE_PREFIX" in effects,
-            "Law banking necklace/ring charge helpers should be account-backed")
+            "Law banking necklace/ring charge helpers should use item charges with legacy fallback")
     require("getLawBankingItemCharges(final Player player, final Item item)" in effects
             and "setLawBankingItemCharges(final Player player, final Item item, final int charges)" in effects
             and "player.getCache().set(getLawBankingChargesCacheKey(item.getCatalogId()), clampedCharges);" in effects,
-            "Law banking necklace/ring charges should be stored on the player cache")
+            "Law banking necklace/ring charges should retain the legacy cache fallback")
     require("DEATH_AMULET_BURST_CHARGE_CACHE_PREFIX" in effects
             and "DEATH_AMULET_BURST_CHARGE_REQUIRED_POINTS = 10000" in effects
             and "DEATH_AMULET_BURST_CHARGE_POINTS_PER_COMBAT_LEVEL = 10" in effects
@@ -1033,7 +1040,7 @@ def ensure_runtime_paths_are_wired() -> None:
     require("EnchantingItemEffects.isLawBankingItem(item.getCatalogId())" in law_jewelry
             and "EnchantingItemEffects.getLawBankingItemCharges(player, item)" in law_jewelry
             and "EnchantingItemEffects.setLawBankingItemCharges(player, item, charges)" in law_jewelry,
-            "Manual law ring use and recharge should share account-backed banking charges")
+            "Manual law ring use and recharge should share item banking charges")
     require("chargeLawRunesForBankingRecharge" in law_jewelry
             and "getLawBankingRechargeRuneCost" in law_jewelry
             and "return Math.max(10, (missingCharges + 9) / 10);" in law_jewelry
@@ -1045,7 +1052,7 @@ def ensure_runtime_paths_are_wired() -> None:
             and "EnchantingItemEffects.setLawBankingItemCharges(player, neckItem, charges)" in equipment
             and "Your law necklace sends the loot to your bank and runs out of charges." in equipment
             and "remove(neckItem, 1, true);" not in equipment,
-            "Law necklace monster-loot banking should spend account-backed charges and run out at zero")
+            "Law necklace monster-loot banking should spend item charges and run out at zero")
     require("bankSkillingDropWithLawRing" in equipment
             and "if (item.getDef(player.getWorld()).isStackable())" in equipment
             and "EnchantingItemEffects.getLawBankingItemCharges(player, ringItem)" in equipment
@@ -1053,7 +1060,7 @@ def ensure_runtime_paths_are_wired() -> None:
             and "Your law ring sends your resources to your bank and runs out of charges." in equipment
             and "remove(ringItem, 1, true);" not in equipment
             and "for (int count = 0; count < item.getAmount() && charges > 0; count++)" in equipment,
-            "Law ring skilling banking should skip stackables and charge per unstackable item from account-backed charges")
+            "Law ring skilling banking should skip stackables and charge per unstackable item from item charges")
 
 
 def main() -> None:

@@ -109,6 +109,7 @@ public class ProjectileEvent extends SingleTickEvent {
 	private boolean clericDeferredRallyResolved;
 	private int clericDirectDamageDealt;
 	private int secondaryEffectDamage;
+	private int recoilHitsLost;
 	private final ProjectileLaunchSnapshot launchSnapshot;
 	private final ProjectileImpactLedger impactLedger;
 	private final ProjectileResourceLedger resourceLedger;
@@ -430,7 +431,7 @@ public class ProjectileEvent extends SingleTickEvent {
 				if (opponent.isPlayer()) {
 					final Player opponentPlayer = (Player) opponent;
 					if (opponentPlayer.getCarriedItems().getEquipment().getChaosRecoilChance() > 0.0D) {
-						recoilDamage(opponentPlayer, caster, secondaryEffectDamage);
+						recoilDamage(opponentPlayer, caster, recoilHitsLost);
 					} else if (opponent.getSkills().getLevel(Skill.HITS.id()) > 0
 							&& opponentPlayer.checkRingOfLife(caster)) {
 						completeProjectileImpact(impact);
@@ -525,10 +526,8 @@ public class ProjectileEvent extends SingleTickEvent {
 			return;
 		}
 		final boolean recoilSuccess=com.openrsc.server.model.combat.CombatLuck.favorable(opponent,recoilChance,()->DataConversions.getRandom().nextDouble(),()->DataConversions.getRandom().nextDouble()<recoilChance);
-		final int divisor = opponent.getCarriedItems().getEquipment().getChaosRecoilDamageDivisor();
-		int reflectedDamage = damage <= 0 ? 0 : Math.max(1, damage / divisor);
-		final boolean proc = recoilSuccess;
-		if (!proc || reflectedDamage == 0)
+		final int reflectedDamage = com.openrsc.server.model.combat.Recoil.chaosRing(damage);
+		if (!recoilSuccess || reflectedDamage == 0)
 			return;
 
 		final DamageRequest damageRequest = DamageRequest.resolvedLegacy(
@@ -553,6 +552,7 @@ public class ProjectileEvent extends SingleTickEvent {
 	}
 
 	private void projectileDamage() {
+		recoilHitsLost = 0;
         if (com.openrsc.server.model.combat.PlayerCombatSafety.blocks(caster, opponent)) {
             damage = 0;
             secondaryEffectDamage = 0;
@@ -651,6 +651,7 @@ public class ProjectileEvent extends SingleTickEvent {
 			}
             godPrimaryResult=damageResult;
 			damageDealt = damageResult.getLegacyDamageDealt();
+			recoilHitsLost = damageResult.getActualDamage();
 			damage = damageResult.getRequest().getResolvedDamage();
 		} else if (damage >= 0) {
 			final DamageRequest damageRequest = DamageRequest.resolvedLegacy(
@@ -662,6 +663,7 @@ public class ProjectileEvent extends SingleTickEvent {
 			final DamageResult damageResult = opponent.getWorld().getServer()
 				.getResolvedDamageTransaction().apply(damageRequest);
 			damageDealt = damageResult.getLegacyDamageDealt();
+			recoilHitsLost = damageResult.getActualDamage();
 		} else {
 			// The admin projectile hook historically accepts signed values. A
 			// negative value raises Hits above max and is not damage, so it cannot
@@ -729,7 +731,7 @@ public class ProjectileEvent extends SingleTickEvent {
 			if (isPrimaryProjectileAttackType() && !attackSuppressed
 				&& com.openrsc.server.content.monsterslayer.SlayerRewardCombat.pendantHit(affectedPlayer, caster, slayerActualDamage))
 				caster.killedBy(affectedPlayer);
-			DivineRetribution.Result result = DivineRetribution.apply(affectedPlayer, caster, damageDealt);
+			DivineRetribution.Result result = DivineRetribution.apply(affectedPlayer, caster, recoilHitsLost);
 			if (result.killedAttacker()) {
 				if (type == 2 || type == 5) {
 					affectedPlayer.resetRange();
@@ -749,7 +751,8 @@ public class ProjectileEvent extends SingleTickEvent {
 		if (caster.isPlayer() && isPrimaryProjectileAttackType()) {
 			((Player) caster).applyBloodAmuletLifesteal(damageDealt);
 		}
-		if (isClericEligibleProjectileType()) {
+		if (isClericEligibleProjectileType() && !phaseBlocked && godPrimaryResult != null
+				&& !godPrimaryResult.isAttackSuppressed()) {
 			clericDirectDamageDealt = slayerActualDamage;
 			clericDirectImpactResolved = true;
 			final ClericDirectCombatRuntime.AfterDamage clericAfter =

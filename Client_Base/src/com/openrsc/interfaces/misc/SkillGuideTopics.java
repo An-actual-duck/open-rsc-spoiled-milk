@@ -114,6 +114,10 @@ final class SkillGuideTopics {
 				page(topics, "Slayer", article("Starting Slayer tasks",
 					"Speak to Hobart in Falador. Tasks with special mechanics come with starter supplies, and Slayer associates sell replacements."));
 				page(topics, "Wilderness", wilderness());
+				page(topics, "Damage return",
+					article("Recoil", "Returns a percentage of the damage you take. Recoil 20% returns 2 damage when you take 10 and 4 when you take 20. A hit of 0 returns nothing.",
+						"An item's chance to activate is separate from the percentage it returns."),
+					article("Thorns", "Deals a fixed amount to the attacker on each direct hit. Thorns 1 returns 1 damage whether the hit deals 0, 10 or 20. Cancelled attacks do not trigger it."));
 				page(topics, "Progression", article("Melee equipment",
 					"Weapon tabs show the level you need to wield a weapon. See Smithing for how to make metal equipment and Worship for god-aligned gear.",
 					"The Melee skill cape unlocks at level 99."));

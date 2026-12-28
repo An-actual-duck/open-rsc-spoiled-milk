@@ -440,8 +440,8 @@ public final class CurrentPvpFoundationCharacterization {
         recipient.getSkills().setTemporaryLevelAndMaxStat(Skill.HITS.id(),40,100,false);
         require(ClericDirectCombatRuntime.afterExistingLifesteal(recipient,enemy,10).getRallyHealing()==1,
             "P6 lifesteal keeps PvE threshold and amount");
-        require(ClericDirectCombatRuntime.afterExistingLifesteal(enemy,recipient,20).getThornsDamage()==2,
-            "P6 thorns keeps PvE 10% reflection against players");
+        require(ClericDirectCombatRuntime.afterExistingLifesteal(enemy,recipient,20).getThornsDamage()==1,
+            "P6 Thorns keeps the same flat damage against players");
         require(ClericTimedEffectRuntime.blessing(enemy,ClericEffectFamily.GUTHIX_BLESSING)==null,
             "nearby enemy receives no party blessing");
         require(ClericTimedEffectRuntime.blessing(caster,ClericEffectFamily.GUTHIX_BLESSING)==null,

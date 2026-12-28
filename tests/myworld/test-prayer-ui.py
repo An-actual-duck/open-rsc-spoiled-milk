@@ -108,7 +108,7 @@ def main():
         'addPrayerDefinition(80, "Greater Smithing Favor", "Smithing XP +30%.");',
         'addPrayerDefinition(80, "Greater Crafting Favor", "Crafting XP +30%.");',
         'addSpecialPrayerDefinition(60, "Saving Grace", "Chance to lifesteal 100% of attack damage. Lower HP is more likely to trigger.");',
-        'addSpecialPrayerDefinition(60, "Divine Retribution", "Chance to recoil double damage taken. Higher hits are more likely to trigger.");',
+        'addSpecialPrayerDefinition(60, "Divine Retribution", "Recoil 200% returns twice the damage taken. Bigger hits trigger it more often.");',
         'addSpecialPrayerDefinition(60, "Corrosive Aura", "Enemies that damage you receive 10-50 poison stacks. Lower HP applies more stacks.");',
         '"Reserve " + pointCost + " prayer points. " + effectText',
     ):

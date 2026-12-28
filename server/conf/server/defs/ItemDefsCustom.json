@@ -969,7 +969,7 @@
     {
       "id": 1314,
       "name": "Sapphire Ring of Recoil",
-      "description": "Has 10% chance to recoil 25% damage taken.",
+      "description": "Recoil 25% with a 10% chance to activate on damaging hits.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 1,
@@ -9686,7 +9686,7 @@
     {
       "id": 1693,
       "name": "Emerald Ring of Recoil",
-      "description": "Has 20% chance to recoil 25% damage taken.",
+      "description": "Recoil 25% with a 20% chance to activate on damaging hits.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -9709,7 +9709,7 @@
     {
       "id": 1694,
       "name": "Ruby Ring of Recoil",
-      "description": "Has 30% chance to recoil 25% damage taken.",
+      "description": "Recoil 25% with a 30% chance to activate on damaging hits.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -9732,7 +9732,7 @@
     {
       "id": 1695,
       "name": "Diamond Ring of Recoil",
-      "description": "Has 50% chance to recoil 25% damage taken.",
+      "description": "Recoil 25% with a 50% chance to activate on damaging hits.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,
@@ -9755,7 +9755,7 @@
     {
       "id": 1696,
       "name": "Dragonstone Ring of Recoil",
-      "description": "Has 90% chance to recoil 25% damage taken.",
+      "description": "Recoil 25% with a 90% chance to activate on damaging hits.",
       "command": "",
       "isFemaleOnly": 0,
       "isMembersOnly": 0,

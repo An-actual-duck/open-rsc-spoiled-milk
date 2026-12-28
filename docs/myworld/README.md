@@ -311,6 +311,7 @@ into one of the category folders, not directly into `docs/myworld/`.
   source list.
 - [god-knight-equipment-audit.md](info/god-knight-equipment-audit.md): god
   knight equipment source and tuning record.
+- [Recoil and Thorns](info/recoil-and-thorns.md) covers damage returned on direct hits and the Cleric balance choice.
 - [jewelry-and-retired-robe-effects.md](info/jewelry-and-retired-robe-effects.md):
   current jewelry effects and robe effects retired from cloth armor.
 - [new-ideas-and-issues.md](info/new-ideas-and-issues.md): intake list for

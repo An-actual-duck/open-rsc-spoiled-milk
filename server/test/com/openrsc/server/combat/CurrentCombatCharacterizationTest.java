@@ -1508,7 +1508,7 @@ public final class CurrentCombatCharacterizationTest {
         assertEquals(20,protection.getDamage(),"Barkskin changes defense, not final flat damage");
         assertEquals(0,protection.getPreventedDamage(),"retired Ward/Aegis reduction absent");
         apply(defending,ClericSpellId.GUTHIX_VENGEANCE,6,origin,validator);
-        assertEquals(2,ClericDirectCombatRuntime.afterExistingLifesteal(enemy,defender,20).getThornsDamage(),"P6 reflection uses factual direct damage");
+        assertEquals(1,ClericDirectCombatRuntime.afterExistingLifesteal(enemy,defender,20).getThornsDamage(),"P6 Thorns returns one damage");
         apply(attacking,ClericSpellId.ZAMORAK_WRATH,6,ClericEffectOrigins.current(caster,attacker),ClericEffectOrigins.validatorFor(attacker));
         attacker.getSkills().setTemporaryLevelAndMaxStat(Skill.HITS.id(),40,100,false);
         assertEquals(23,ClericDirectCombatRuntime.maximum(attacker,enemy,20),"maximum bonus precedes mitigation");

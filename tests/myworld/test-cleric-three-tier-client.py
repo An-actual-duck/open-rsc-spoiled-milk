@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Schema5 actual-client transport, sparse book, composite HUD and detailed guide gates."""
 from pathlib import Path
-import argparse, os, subprocess, tempfile
+import argparse, os, re, subprocess, tempfile
 ROOT = Path(__file__).resolve().parents[2]
 
 def validate_wiring():
@@ -15,7 +15,10 @@ def validate_wiring():
     for required in ('codeAtIndex(this.panelMagic.getControlSelectedListIndex', 'this.clericSpellbook.atIndex(index)', 'this.clericSpellbook.atIndex(code)', 'putShort(definition.getStableCode())', 'definition.hasResources(id->this.getInventoryCount(id,false))', 'ClericSpellSummary.describe(definition)', 'getClericHoverText()', 'status.getClericHoverLines()'):
         assert required in mud, required
     assert 'drawClericPowerTooltip' not in mud, 'Spellbook power popout must stay in the guide'
-    assert 'CLIENT_VERSION = ClericBlessingContract.CLIENT_VERSION' in config
+    contract = (client/'orsc/ClericBlessingContract.java').read_text()
+    def version(source):
+        return int(re.search(r'CLIENT_VERSION = (\d+)', source).group(1))
+    assert version(config) >= version(contract), 'Client must support the Cleric contract'
     assert 'FIRST_EXPANDED_CLIENT_VERSION = 10053' in npc
 
 def main():

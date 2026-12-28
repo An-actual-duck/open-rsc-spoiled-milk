@@ -57,8 +57,8 @@ public final class ClericBlessingMagnitude implements ClericCompositeMagnitude {
     return god == ClericAlignment.GUTHIX && tier >= 2 ? 5 + 2 * (power - 1) : 0;
   }
 
-  public int reflectPercent() {
-    return god == ClericAlignment.GUTHIX && tier >= 3 ? power + 4 : 0;
+  public int thornsDamage() {
+    return god == ClericAlignment.GUTHIX && tier >= 3 ? 1 : 0;
   }
 
   public int maxDamagePercent() {
@@ -93,9 +93,9 @@ public final class ClericBlessingMagnitude implements ClericCompositeMagnitude {
       if (defensePercent() > 0)
         out.add(
             new ClericBlessingComponent(ClericBlessingContract.DEFENSE, defensePercent(), 0, 0));
-      if (reflectPercent() > 0)
+      if (thornsDamage() > 0)
         out.add(
-            new ClericBlessingComponent(ClericBlessingContract.REFLECTION, reflectPercent(), 0, 0));
+            new ClericBlessingComponent(ClericBlessingContract.REFLECTION, thornsDamage(), 0, 0));
     }
     if (god == ClericAlignment.ZAMORAK) {
       out.add(

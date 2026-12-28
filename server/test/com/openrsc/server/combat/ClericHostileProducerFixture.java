@@ -103,7 +103,8 @@ public final class ClericHostileProducerFixture {
       inflict.setAccessible(true);
       int before = target.getLevel(Skill.HITS.id()),
           beforeCredit = contribution(target, reflector, "getCombatDamageInfoBy");
-      inflict.invoke(melee, target, reflector, 100, false, false);
+      // Ten flat returns build 3 bonus damage and 50 hundredths of carry at 35%.
+      for (int i = 0; i < 10; i++) inflict.invoke(melee, target, reflector, 0, false, false);
       check(
           before - target.getLevel(Skill.HITS.id()) == 13,
           "real Thorns producer amplifies10 to13 with carry");

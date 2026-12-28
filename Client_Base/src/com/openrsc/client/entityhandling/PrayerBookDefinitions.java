@@ -88,7 +88,7 @@ final class PrayerBookDefinitions {
 		addPrayerDefinition(22, "Smithing Favor", "Smithing XP +20%.");
 		addPrayerDefinition(46, "Strong Smithing Favor", "Smithing XP +25%.");
 		addPrayerDefinition(80, "Greater Smithing Favor", "Smithing XP +30%.");
-		addSpecialPrayerDefinition(60, "Divine Retribution", "Chance to recoil double damage taken. Higher hits are more likely to trigger.");
+		addSpecialPrayerDefinition(60, "Divine Retribution", "Recoil 200% returns twice the damage taken. Bigger hits trigger it more often.");
 		addSpecialPrayerDefinition(80, "Zamorak's Bolts of Wrath", "Requires your god crossbow. Free tier 6 bolts; matching cape: 60 points and tier 8 bolts. Overrides equipped ammunition. Opens Bleed 2 wounds.");
 	}
 

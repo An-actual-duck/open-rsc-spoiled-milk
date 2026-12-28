@@ -119,7 +119,7 @@ public final class GuideUpdateClientFixture {
         }
         call(mc, "setSkillGuideChosen", new Class<?>[]{String.class}, "Crafting");
         guide.changeTab(0);
-        check(rows(guide).size() == 26, "all 26 implemented hide families listed");
+        check(rows(guide).size() == 28, "all 28 implemented hide families listed");
         Set<Integer> hideIds = new HashSet<Integer>();
         for (Object row : rows(guide)) {
             Method item = row.getClass().getDeclaredMethod("getItemID");item.setAccessible(true);

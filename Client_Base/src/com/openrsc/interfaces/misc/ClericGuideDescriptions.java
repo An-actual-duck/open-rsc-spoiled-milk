@@ -48,7 +48,7 @@ final class ClericGuideDescriptions {
 			case ClericBlessingContract.DEFENSE:
 				return "Raises ranged defense by up to " + percent + ".";
 			case ClericBlessingContract.REFLECTION:
-				return "Reflects up to " + percent + " of direct damage received.";
+				return "Deals " + amount + " damage to the attacker on each direct hit, even if you take 0 damage.";
 			case ClericBlessingContract.MAX_DAMAGE:
 				return "Raises maximum direct melee damage by up to " + percent + ".";
 			case ClericBlessingContract.DEALT_DAMAGE:
@@ -60,7 +60,7 @@ final class ClericGuideDescriptions {
 			case ClericBlessingContract.SUMMON_WEAKNESS:
 				return "Enemies take up to " + percent + " more damage from summons.";
 			case ClericBlessingContract.RECOIL_WEAKNESS:
-				return "Enemies take up to " + percent + " more recoil and reflected damage.";
+				return "Enemies take up to " + percent + " more damage from Recoil, Thorns and other retaliation effects.";
 			case ClericBlessingContract.MAGIC_DEFENSE_REDUCTION:
 				return "Reduces enemy magic defense by up to " + percent + ".";
 			case ClericBlessingContract.MAX_MELEE_REDUCTION:

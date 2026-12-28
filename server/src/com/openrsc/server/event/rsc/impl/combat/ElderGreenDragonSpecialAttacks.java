@@ -243,7 +243,7 @@ public final class ElderGreenDragonSpecialAttacks {
 			player.getParty().sendParty();
 		}
 		CorrosiveAura.apply(player, dragon, damageDealt);
-		DivineRetribution.Result result = DivineRetribution.apply(player, dragon, damageDealt);
+		DivineRetribution.Result result = DivineRetribution.apply(player, dragon, damageResult.getActualDamage());
 		if (result.killedAttacker()) {
 			dragon.killedBy(player);
 			return damageDealt;
