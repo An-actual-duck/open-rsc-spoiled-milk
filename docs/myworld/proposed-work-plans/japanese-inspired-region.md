@@ -11,12 +11,13 @@ important. Give players reasons to visit the same places outside combat too.
 | Area | Current state | Next decision |
 |---|---|---|
 | [Island terrain](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) | Separate 32,108-tile editor study with an 85 × 60 capital, five other plots including the mountain shrine, and three crossing sites | Resolve eastern map bounds and PvP before integration |
-| [Capital and scenery](#scenery-and-the-capital) | Building kit and 43 scenery entries available in Core | Lay out districts, paths, water and resource access |
+| [Capital and scenery](#scenery-and-the-capital) | Palace, market, homes and port planned for the city plain | Lay out the [seven businesses](#capital-market) and connect the market to the port and shrine road |
+| [Regional equipment](#regional-equipment) | Fans, turtle shell armor, Mystic robes and clan garb planned | Choose crafting methods, tiers and clan rewards |
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
 | [Fishing](#fishing-locations) | Existing rod and location system available | Place multiple spots and assign catches to rod tiers |
 | [Cooking](#cooking-and-meals) | [Seven ingredients](#regional-ingredients) selected and [pantry design](cooking-pantry.md) proposed | Decide storage access, meal benefits and XP |
 | [Herblaw bombs](#herblaw-bombs) | Proposed throwable potions with area effects | Choose a damage bomb and a status bomb to test |
-| [Ninja scrolls](#ninja-scrolls) | Stackable Magic attacks made from [log papers and monster offerings](#paper-and-offerings) | Choose the first technique, recipe and batch size |
+| [Ninja scrolls](#ninja-scrolls) | Stackable Magic attacks cast with a fan and made from [log papers and monster offerings](#paper-and-offerings) | Choose the first technique, recipe and batch size |
 | [Kami shrines](#kami-shrines-and-blessing) | Proposed regional Blessing stations | Choose the shrine interaction and recipe access |
 | [NPCs](#npc-index) | Base outfits and selected creature animation sets approved in the art branches | Choose encounters and implement gameplay |
 
@@ -120,9 +121,8 @@ groups with enough accessible spawns to support them.
 
 ## Scenery and the capital
 
-Give the region a central castle town
-on the scale of Varrock or Falador. The existing samurai city is the natural
-candidate. Keep the name, layout and district sizes open. Aim for Classic's
+Build the capital around the samurai city, on the scale of Varrock or
+Falador. Keep the name, layout and district sizes open. Aim for Classic's
 medieval fantasy feel with timber framing, woven fibers, plaster, clay,
 stone and hand-forged fittings. The setting can borrow from different
 periods of Japanese architecture.
@@ -131,8 +131,60 @@ The [placement guide](../../../dev/myworld/assets/authoring/world/castle-town/RE
 lists editor IDs, collision and direction rules. The building kit includes
 two bamboo mat orientations, red clay roof 6 and paper boundaries 229–232.
 Scenery 1376–1403 covers the first 28 models, 1404–1410 the seven regional
-plants and 1411–1418 the eight custom depleted forms. Placement and gameplay
-are separate from availability in the editor.
+plants and 1411–1418 the eight custom depleted forms. The Kami altar is
+1419. The [crop models](#regional-ingredients) occupy 1420–1425. Placement
+and gameplay are separate from availability in the editor.
+
+### Capital market
+
+Extend the shrine path farthest from the mountain toward the city. In the
+[island study](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mountain-shrine-approach)
+that is the eastern lakeside approach at **1217, 208** on layer 0. Preserve
+the other approach and the shared climb. Use the latest editor save with
+the adjusted sake barrel when work on the city begins.
+
+The **85 × 60** plain at X 1192–1276, Y 255–314 overlooks the southern bay.
+Reserve space for a **palace**, **market**, **residential district** and
+**port**. Start with the market. A suggested layout connects the shrine
+road to the waterfront through the market, with a guarded turn toward
+the palace and quieter side streets for homes. Keep the route between
+shops and docks open to players without palace access.
+
+Reserve seven businesses. Nearby stalls can share a building.
+
+| Business | What players can do | Suggested location |
+|---|---|---|
+| Fish market | Sell their catch. Every fish the merchant buys starts at zero stock and has no automatic supply. | On the quay beside the fishing spots |
+| Fishing rod seller | Buy fishing rods. | Beside the fish market |
+| Two-handed sword shop | Buy two-handed swords like those carried by the city guards. | On the palace approach |
+| Ranged shop | Buy longbows and arrows. | Near the sword shop |
+| Fan shop | Buy the weapon required to cast ninja scrolls. Reserve the shop while the crafting process is open. | Where the shrine road enters the market |
+| Turtle shell armorer | Buy armor made from Kappa shells and metal. | Near the sword shop |
+| Clothier | Buy Mystic robes in the approved Sokutai style. | Near the fan shop |
+
+**Open.** Choose prices, stock tiers, which fish and preparation states the
+buyer accepts, and whether other players can buy back catches sold there.
+Test that the fish market has no stock before the first sale and generates
+no fish as time passes.
+
+### Regional equipment
+
+- **Fans.** Equip a fan as the weapon and [ninja scrolls](#ninja-scrolls)
+  as ammunition. The scroll determines the technique. Fan materials and
+  crafting steps remain open.
+- **Turtle shell armor.** Combine turtle shells dropped by [Kappa](#kappa-family)
+  with metals. Choose eligible variants, metal tiers and piece costs. If
+  River Strike also uses a River Kappa shell, compare the cost of a lasting
+  armor piece with the cost of repeat scroll batches before setting drops.
+- **Mystic robes.** Use the [Sokutai outfit](#humanoid-fittings) for the
+  player robes. The proposed crafting route spins metal into thread and
+  combines it with wool. Different metals would determine robe tiers.
+  Decide spinning tools, quantities and levels during recipe design.
+- **Ninja garb.** Reserve the outfit for the clans. Keep it out of city
+  shops. Consider a regional assignment system inspired by Slayer and
+  belt progression. Players would complete clan assignments, advance in
+  rank and earn new gear. Player ranks, rewards and the relationship to
+  [NPC ranks](#mountain-village--ranged) remain open.
 
 ### Building kit and garden scenery
 
@@ -180,7 +232,7 @@ Try the same clan crest on banners at the
 city entrance and inside the grounds. Check that players can still tell
 districts apart with roofs and upper floors hidden.
 
-### Suggested first build
+### Building kit checks
 
 1. Furnish one small inn. Use the bamboo mat floor, clay roof, paper walls,
    paired entrance and single interior door. Hang a paper lantern outside
@@ -360,9 +412,10 @@ also receives it. Keep PvP rules, friendly targets and walls in the tests.
 
 ## Ninja scrolls
 
-**Design intent.** Equip a stack of ninja scrolls in the ammo slot. When
-the player chooses Attack, the equipped scroll takes priority and casts its
-special Magic attack. The scroll type determines the technique. Blessing
+**Design intent.** Equip a [fan](#regional-equipment) as the weapon and a
+stack of ninja scrolls in the ammo slot. Both are required. When the
+player chooses Attack with this pairing, the scroll takes priority and
+casts its special Magic attack. The scroll type determines the technique. Blessing
 provides a way to create the scrolls at [Kami shrines](#kami-shrines-and-blessing).
 
 ### Paper and offerings
@@ -435,8 +488,9 @@ each approved technique and bring it to the same Kami shrines.
 **Suggested controls.** The current
 [Attack handler](../../../server/src/com/openrsc/server/net/rsc/handlers/AttackHandler.java)
 tries autocast before weapon attacks. Give scrolls priority over both on a
-normal Attack click. Keep a deliberately selected spell available for a
-single cast. Preserve the saved autocast choice while scrolls are equipped.
+normal Attack click only while a fan and scrolls are equipped. Keep a
+deliberately selected spell available for a single cast. Preserve the
+saved autocast choice while scrolls are equipped.
 
 - Check range, equipment, Magic requirements and target eligibility before
   spending anything. Consume one scroll per cast at release. Use one attack
@@ -444,11 +498,13 @@ single cast. Preserve the saved autocast choice while scrolls are equipped.
 - On the final scroll, finish the cast, stop attacking and tell the player
   the stack ran out. A fresh Attack click can use the usual combat rules.
   This avoids unexpectedly running into melee or spending runes.
-- Check bows with scrolls equipped, switching ammo during an attack,
-  cancelling before release, automatic retaliation and the last scroll.
+- Verify that scrolls cannot fire unarmed or with a bow or another weapon.
+  Recheck the fan and scroll at release. Removing the fan or changing
+  ammo before release must not spend a scroll. Test automatic retaliation,
+  cancellation and the last scroll.
   A single attack must never fire a weapon and a scroll together.
 
-**Open.** Choose techniques, Magic and Blessing levels, available weapons,
+**Open.** Choose techniques, Magic and Blessing levels, fan tiers,
 rune costs if any, attack speed, tradeability and the rules for automatic
 retaliation. Test scroll costs against comparable spells before setting
 production quantities.
@@ -511,8 +567,9 @@ Verify the thrown projectile, damage and timing separately from the held art.
 
 ### Humanoid fittings
 
-The outfit parts can also fit a player. Player availability and equipment
-stats remain open. Each fitting has its own README under
+The [regional equipment plan](#regional-equipment) uses the ninja and
+Sokutai fittings for player gear. Samurai gear availability and all
+equipment stats remain open. Each fitting has its own README under
 `dev/myworld/assets/authoring/equipment/`. These are the art revisions
 reviewed here, including work still on separate branches.
 
@@ -779,13 +836,19 @@ behavior from an easy mistake.
 - [ ] Review [the art candidates](#regional-ingredients), choose yields and
       verify approved assets in the game and editor.
 - [x] Register the Kami altar and place it in the mountain shrine study.
+- [ ] Lay out the [capital market](#capital-market) and its seven businesses.
+      Walk from the eastern shrine path to the port and each counter.
+      Leave room for the palace and residential district.
+- [ ] Check the fish buyer at zero stock and after a player sale. Review
+      fan access, armor and robe recipes, and clan rewards before setting
+      shop inventories.
 - [x] Record the Herblaw bomb, ninja scroll and Kami shrine proposals.
 - [ ] Test one damage bomb and one status bomb against single targets and
       groups. Check ingredient cost, attack timing and who can be affected.
 - [ ] Test a complete scroll run from logs and a monster drop to a blessed
       stack. Check one short of a batch, leftover blanks, a full pack and an
       upgraded satchel. Compare casts per trip with gathering and travel time.
-- [ ] Test one monster technique from equipping through the last cast.
+- [ ] Test a fan and one scroll technique from equipping through the last cast.
       Verify autocast and worship settings survive the trial. Update the
       relevant gathering, production and combat guides.
 - [ ] Assign resource uses, tools and levels. Map fishing pools and gathering
