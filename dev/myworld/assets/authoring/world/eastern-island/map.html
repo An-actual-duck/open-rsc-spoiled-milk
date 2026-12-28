@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" /><meta
+        name="viewport"
+        content="width=device-width,initial-scale=1"
+    />
+    <title>Eastern island · Terrain study</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            color: #223936;
+            background: #f8f4e7;
+            font: 15px/1.45 system-ui;
+        }
+        main {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 355px;
+            height: 100dvh;
+        }
+        section {
+            position: relative;
+            overflow: hidden;
+            background: #175166;
+        }
+        aside {
+            padding: 24px;
+            overflow: auto;
+            border-left: 5px solid #e7dabb;
+        }
+        h1,
+        h2 {
+            font-family: Georgia, serif;
+            font-weight: 400;
+            line-height: 1.1;
+            margin: 6px 0 12px;
+        }
+        h1 {
+            font-size: 37px;
+        }
+        h2 {
+            font-size: 22px;
+        }
+        small {
+            font: bold 11px/1.4 system-ui;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #9a452a;
+        }
+        p {
+            font-size: 14px;
+            margin: 8px 0 14px;
+        }
+        hr {
+            border: 0;
+            border-top: 1px solid #cec5ad;
+            margin: 18px 0;
+        }
+        button {
+            font: 600 14px system-ui;
+            border: none;
+            color: inherit;
+            background: none;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+        button:hover,
+        .on {
+            background: #ded6bf;
+        }
+        .on {
+            background: #194851;
+            color: white;
+        }
+        nav,
+        .tools {
+            position: absolute;
+            display: flex;
+            gap: 3px;
+            top: 18px;
+            left: 18px;
+            padding: 4px;
+            background: #faf5e6;
+            box-shadow: 0 3px 14px #002b3850;
+            border-radius: 6px;
+        }
+        .tools {
+            left: auto;
+            right: 18px;
+        }
+        .tools button {
+            font-size: 18px;
+            padding: 4px 11px;
+        }
+        #surface {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: grab;
+        }
+        #surface:active {
+            cursor: grabbing;
+        }
+        #status {
+            position: absolute;
+            bottom: 18px;
+            left: 18px;
+            max-width: 95%;
+            background: #112e37de;
+            color: #fff8e2;
+            padding: 8px 14px;
+            border-radius: 5px;
+            font: 14px/1.35 monospace;
+            pointer-events: none;
+        }
+        #location {
+            width: 100%;
+            border-radius: 4px;
+            display: block;
+        }
+        #sites button {
+            font-weight: 500;
+            display: flex;
+            width: 100%;
+            align-items: center;
+            padding: 5px 4px;
+            text-align: left;
+            gap: 9px;
+        }
+        b {
+            display: inline-grid;
+            place-content: center;
+            color: white;
+            background: #954a31;
+            border-radius: 50%;
+            width: 23px;
+            height: 23px;
+            font-size: 13px;
+        }
+        span {
+            margin-left: auto;
+            color: #546760;
+            font: 13px monospace;
+        }
+        .links {
+            display: flex;
+            gap: 5px;
+        }
+        .links button {
+            border: 1px solid #cabc9d;
+            flex: 1;
+            font-size: 13px;
+        }
+        #detail {
+            font-size: 13px;
+            min-height: 38px;
+            margin: 10px 0;
+            color: #405951;
+        }
+        @media (max-width: 950px) {
+            main {
+                display: block;
+            }
+            section {
+                height: 79dvh;
+            }
+            aside {
+                overflow: visible;
+                border: 0;
+            }
+            .tools {
+                top: 71px;
+                flex-direction: column;
+            }
+            nav button {
+                padding: 7px 6px;
+                font-size: 12px;
+            }
+            #location {
+                max-width: 400px;
+            }
+        }
+    </style>
+    <main>
+        <section>
+            <canvas id="surface"></canvas>
+            <nav>
+                <button class="on">Relief</button><button>Walkability</button
+                ><button>Compare size</button
+                ><button id="marks">Hide sites</button>
+            </nav>
+            <div class="tools">
+                <button id="minus">−</button><button id="fit">Fit</button
+                ><button id="plus">+</button>
+            </div>
+            <div id="status">
+                Drag to pan · Scroll to zoom · Hover for editor tiles
+            </div>
+        </section>
+        <aside>
+            <small>Surface study &nbsp; / &nbsp; 01</small>
+            <h1>Eastern island</h1>
+            <p id="intro"></p>
+            <canvas id="location" width="640" height="345"></canvas>
+            <p>
+                Proposed position east of the Wilderness. Everything south of
+                the dashed boundary stays clear for Morytania.
+            </p>
+            <hr />
+            <h2>Level building sites</h2>
+            <div id="sites"></div>
+            <div id="detail">
+                Walk around the lake to reach all five sites, or take the high
+                pass behind the volcano.
+            </div>
+            <h2>Bridge reserves</h2>
+            <div class="links" id="links"></div>
+            <p>
+                Each crossing spans five water tiles with two lanes and level
+                banks. The bridges are still to be placed.
+            </p>
+            <hr />
+            <small>Editor copy only</small>
+            <p>
+                Coordinates on hover use the separate draft at level 0. The
+                eastern position would need negative X coordinates. World bounds
+                and Wilderness rules still need review before placement.
+            </p>
+            <p>
+                Colours show shaded relief. The editor contains the actual
+                grass, rock, snow and sand tiles.
+            </p>
+        </aside>
+    </main>
+    <script>
+        const data = __STUDY_TERRAIN__;
+        const by = (id) => document.getElementById(id),
+            surface = by("surface"),
+            g = surface.getContext("2d");
+        const { plots, spans, rw, rh } = data,
+            W = 240,
+            H = 336;
+        function decode(key) {
+            return Uint8Array.from(atob(data[key]), (c) => c.charCodeAt(0));
+        }
+        const tiles = decode("tiles"),
+            ov = decode("overlay"),
+            col = decode("colors"),
+            z = new Uint16Array(decode("height").buffer);
+        by("intro").textContent =
+            data.land.toLocaleString("en-US") +
+            " land tiles, about " +
+            Math.round(100 * (data.land / data.other - 1)) +
+            "% larger than Karamja and Brimhaven together.";
+        function layer(w, h, fn) {
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d"),
+                im = ctx.createImageData(w, h);
+            for (let i = 0; i < w * h; i++) {
+                let c = fn(i);
+                if (c) {
+                    im.data.set(c, i * 4);
+                    im.data[i * 4 + 3] = 255;
+                }
+            }
+            ctx.putImageData(im, 0, 0);
+            return canvas;
+        }
+        const accessible = (i) =>
+            ov[i] == 0 || (ov[i] >= 61 && ov[i] <= 82 && ov[i] % 2 == 1);
+        const terrain = layer(W, H, (i) => tiles.subarray(3 * i, 3 * i + 3));
+        const walk = layer(W, H, (i) =>
+            ov[i] == 2
+                ? [30, 88, 112]
+                : accessible(i)
+                  ? [151, 205, 155]
+                  : [131, 91, 76],
+        );
+        const outline = layer(W, H, (i) =>
+            ov[i] == 2 ? null : [236, 192, 114],
+        );
+        const ref = decode("ref"),
+            mainland = decode("main");
+        const old = layer(rw, rh, (i) => (ref[i] ? [180, 206, 167] : null));
+        const west = layer(400, 465, (i) =>
+            mainland[i] ? [138, 164, 128] : null,
+        );
+        const atlas = by("location").getContext("2d");
+        atlas.fillStyle = "#20566a";
+        atlas.fillRect(0, 0, 640, 345);
+        atlas.save();
+        atlas.setTransform(0.82, 0, 0, 0.82, 58, -53);
+        atlas.drawImage(west, 0, 0);
+        atlas.drawImage(outline, 400, 96);
+        atlas.restore();
+        atlas.strokeStyle = "#f6d99e";
+        atlas.setLineDash([8, 6]);
+        atlas.lineWidth = 2;
+        atlas.beginPath();
+        atlas.moveTo(0, 297);
+        atlas.lineTo(640, 297);
+        atlas.stroke();
+        atlas.fillStyle = "#fffcdf";
+        atlas.font = "bold 25px system-ui";
+        atlas.shadowColor = "#142e32";
+        atlas.shadowBlur = 5;
+        atlas.fillText("Wilderness", 146, 179);
+        atlas.fillText("Island", 442, 166);
+        atlas.font = "20px system-ui";
+        atlas.fillText("Y 427", 20, 326);
+        atlas.fillText("Reserved south", 447, 326);
+        let mode = 0,
+            markers = true,
+            scale = 1,
+            cx = 120,
+            cy = 149,
+            s,
+            w,
+            h;
+        const modes = Array.from(document.querySelectorAll("nav button")).slice(
+            0,
+            3,
+        );
+        function tag(x, y, text, fill = "#934429") {
+            g.beginPath();
+            g.arc(x, y, 12, 0, Math.PI * 2);
+            g.fillStyle = fill;
+            g.fill();
+            g.lineWidth = 1.7;
+            g.strokeStyle = "#fffbdf";
+            g.stroke();
+            g.fillStyle = "#fff";
+            g.font = "bold 13px system-ui";
+            g.textAlign = "center";
+            g.fillText(text, x, y + 4);
+        }
+        function draw() {
+            w = surface.clientWidth;
+            h = surface.clientHeight;
+            const d = devicePixelRatio || 1;
+            if (
+                surface.width != Math.round(w * d) ||
+                surface.height != Math.round(h * d)
+            ) {
+                surface.width = w * d;
+                surface.height = h * d;
+            }
+            g.setTransform(d, 0, 0, d, 0, 0);
+            g.imageSmoothingEnabled = false;
+            g.fillStyle = mode === 1 ? "#1e5870" : "#175166";
+            g.fillRect(0, 0, w, h);
+            s =
+                Math.max(
+                    0.1,
+                    Math.min(
+                        (w - 24) / (mode === 2 ? 455 : 211),
+                        (h - 128) / 273,
+                    ),
+                ) * scale;
+            let X = (u) => w / 2 + s * (u - cx),
+                Y = (v) => h / 2 + s * (v - cy);
+            if (mode === 2) {
+                g.drawImage(outline, X(0), Y(0), W * s, H * s);
+                g.drawImage(old, X(245), Y(149 - rh / 2), rw * s, rh * s);
+                g.fillStyle = "#fff5de";
+                g.font = "bold " + Math.min(16, w / 37) + "px system-ui";
+                g.textAlign = "center";
+                g.fillText(
+                    "Eastern island · " + data.land.toLocaleString("en-US"),
+                    X(120),
+                    Y(292),
+                );
+                g.fillText(
+                    "Karamja + Brimhaven · " +
+                        data.other.toLocaleString("en-US"),
+                    X(245 + rw / 2),
+                    Y(292),
+                );
+            } else {
+                // Continue the same sea tint past the draft edges.
+                const base = mode ? walk : terrain;
+                if (!mode) {
+                    for (let i = 0; i < W; i++) {
+                        g.drawImage(
+                            base,
+                            i,
+                            0,
+                            1,
+                            1,
+                            X(i),
+                            0,
+                            s + 1,
+                            Math.max(0, Y(0)),
+                        );
+                    }
+                    for (let i = 0; i < H; i++) {
+                        g.drawImage(
+                            base,
+                            0,
+                            i,
+                            1,
+                            1,
+                            0,
+                            Y(i),
+                            Math.max(0, X(0)),
+                            s + 1,
+                        );
+                        g.drawImage(
+                            base,
+                            W - 1,
+                            i,
+                            1,
+                            1,
+                            X(W),
+                            Y(i),
+                            Math.max(0, w - X(W)),
+                            s + 1,
+                        );
+                    }
+                }
+                g.drawImage(base, X(0), Y(0), W * s, H * s);
+                if (markers) {
+                    plots.forEach(([name, x, y, a, b], i) => {
+                        g.save();
+                        g.setLineDash([5, 3]);
+                        g.lineWidth = 1.6;
+                        g.fillStyle = "#fcf3bf25";
+                        g.strokeStyle = "#fff6c9";
+                        g.fillRect(X(x), Y(y), a * s, b * s);
+                        g.strokeRect(X(x), Y(y), a * s, b * s);
+                        g.restore();
+                        tag(X(x + a / 2), Y(y + b / 2), i + 1);
+                    });
+                    spans.forEach(([x, y], i) => {
+                        g.strokeStyle = "#fcdb91";
+                        g.lineWidth = 2;
+                        g.strokeRect(X(x - 2), Y(y), 5 * s, 2 * s);
+                        tag(X(x + 0.5), Y(y + 1) - 15, "ABC"[i], "#204553");
+                    });
+                }
+                if (mode === 1) {
+                    g.fillStyle = "#fff9e2";
+                    g.font = "bold 13px system-ui";
+                    g.textAlign = "left";
+                    g.fillText(
+                        "Green  /  walkable      Brown  /  blocked",
+                        19,
+                        88,
+                    );
+                }
+            }
+            g.fillStyle = "#fff8db";
+            g.textAlign = "center";
+            g.font = "bold 15px Georgia";
+            g.fillText("N", w - 40, 99);
+            g.beginPath();
+            g.moveTo(w - 40, 106);
+            g.lineTo(w - 47, 131);
+            g.lineTo(w - 40, 125);
+            g.lineTo(w - 33, 131);
+            g.fill();
+            const unit = s > 10 ? 5 : s > 3 ? 10 : 25;
+            g.fillRect(w - 23 - unit * s, h - 24, unit * s, 2);
+            g.font = "13px system-ui";
+            g.textAlign = "right";
+            g.fillText(unit + " tiles", w - 23, h - 31);
+        }
+        function reset() {
+            cx = mode === 2 ? 224 : 120;
+            cy = 149;
+            scale = 1;
+            draw();
+        }
+        function choose(n) {
+            mode = n;
+            modes.forEach((e, i) => e.classList.toggle("on", i === mode));
+            by("marks").disabled = mode === 2;
+            by("status").textContent =
+                mode === 2
+                    ? "Both islands at the same scale"
+                    : "Drag to pan  ·  Scroll to zoom  ·  Hover for editor tiles";
+            reset();
+        }
+        modes.forEach((e, i) => (e.onclick = () => choose(i)));
+        function focusAt(x, y, a, b, text) {
+            if (mode === 2) choose(0);
+            markers = true;
+            by("marks").textContent = "Hide sites";
+            cx = x;
+            cy = y;
+            scale = 1;
+            draw();
+            scale = Math.max(
+                1,
+                Math.min(w / (a + 38), (h - 120) / (b + 36)) / s,
+            );
+            draw();
+            by("detail").textContent = text;
+        }
+        plots.forEach(([n, x, y, a, b, z], i) => {
+            let button = document.createElement("button");
+            button.innerHTML =
+                "<b>" +
+                (i + 1) +
+                "</b>" +
+                n +
+                "<span>" +
+                a +
+                " × " +
+                b +
+                "</span>";
+            button.onclick = () =>
+                focusAt(
+                    x + a / 2,
+                    y + b / 2,
+                    a,
+                    b,
+                    n +
+                        " · X " +
+                        (1392 - x - a) +
+                        "–" +
+                        (1391 - x) +
+                        "   Y " +
+                        (96 + y) +
+                        "–" +
+                        (95 + y + b) +
+                        " · Height " +
+                        z,
+                );
+            by("sites").append(button);
+        });
+        spans.forEach(([x, y], i) => {
+            let button = document.createElement("button");
+            button.textContent =
+                "ABC"[i] + " · " + ["North", "Centre", "South"][i];
+            button.onclick = () =>
+                focusAt(
+                    x + 0.5,
+                    y + 1,
+                    12,
+                    8,
+                    "Bridge " +
+                        "ABC"[i] +
+                        " · Anchor " +
+                        (1389 - x) +
+                        ", " +
+                        (96 + y) +
+                        ", 0 · Orientation 2 or 6",
+                );
+            by("links").append(button);
+        });
+        by("marks").onclick = () => {
+            markers = !markers;
+            by("marks").textContent = markers ? "Hide sites" : "Show sites";
+            draw();
+        };
+        by("fit").onclick = reset;
+        function zoom(f, x = w / 2, y = h / 2) {
+            let old = s;
+            scale = Math.min(14, Math.max(0.7, scale * f));
+            draw();
+            cx += (x - w / 2) * (1 / old - 1 / s);
+            cy += (y - h / 2) * (1 / old - 1 / s);
+            draw();
+        }
+        by("minus").onclick = () => zoom(0.75);
+        by("plus").onclick = () => zoom(1.33);
+        surface.onwheel = (e) => {
+            e.preventDefault();
+            zoom(e.deltaY > 0 ? 0.86 : 1 / 0.86, e.offsetX, e.offsetY);
+        };
+        let drag = null;
+        surface.onpointerdown = (e) => {
+            surface.setPointerCapture(e.pointerId);
+            drag = [e.clientX, e.clientY, cx, cy];
+        };
+        surface.onlostpointercapture = () => (drag = null);
+        surface.onpointermove = (e) => {
+            if (drag) {
+                cx = drag[2] + (drag[0] - e.clientX) / s;
+                cy = drag[3] + (drag[1] - e.clientY) / s;
+                draw();
+            }
+            let x = Math.floor(cx + (e.offsetX - w / 2) / s),
+                y = Math.floor(cy + (e.offsetY - h / 2) / s),
+                i = y * W + x;
+            by("status").textContent =
+                mode == 2
+                    ? "Both islands at the same scale"
+                    : x < 0 || y < 0 || x >= W || y >= H || ov[i] == 2
+                      ? "Water"
+                      : "Editor  " +
+                        (1391 - x) +
+                        ", " +
+                        (96 + y) +
+                        ", 0  ·  Height " +
+                        z[i] +
+                        "  ·  " +
+                        (ov[i] == 0 || ov[i] == 255
+                            ? "Colour " + col[i]
+                            : "Floor " + ov[i]) +
+                        "  ·  " +
+                        (accessible(i) ? "Walkable" : "Blocked");
+        };
+        window.onresize = draw;
+        reset();
+    </script>
+</html>
