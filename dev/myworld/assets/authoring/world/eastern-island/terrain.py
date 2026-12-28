@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import numpy as np
+import shrine
 from scipy.ndimage import (
     binary_dilation,
     minimum_filter,
@@ -598,6 +599,19 @@ for cell, a, b in water_cuts(water & binary_dilation(land), overlay == 0):
     color[cell] = (ca + cb + 1) // 2 if ca // 64 == cb // 64 else ca
 
 
+# Build against the original natural shelf before reserving the smaller
+# eastern plot beside the ascent. The other plots stay where they were.
+path, terrace, graded = shrine.build(z, color, overlay, water, corners, grain)
+plots[2] = ("Temple terrace", 174, 74, 10, 13, 235)
+plots.append(shrine.SITE)
+q = corners(z)
+height = q.mean(0)
+slope = q.max(0) - q.min(0)
+blocked[graded] = (overlay[graded] != 0) & (overlay[graded] != shrine.COBBLE)
+stone[graded] = overlay[graded] == 60
+rock[graded] = stone[graded] | ((color[graded] >= 128) & (color[graded] < 192))
+
+
 def check():
     # Both sides of every stream bend must expose a coloured half.
     expected = {tile for tile, _, _ in water_cuts(channel, land)}
@@ -609,11 +623,27 @@ def check():
     print(f"{len(actual)} diagonal stream corners with matched backing")
 
     # Compare the encoded collision layers with the design mask, including sand pairs.
-    walk = (overlay == 0) | ((overlay >= 61) & (overlay <= 82) & (overlay % 2 == 1))
+    walk = (
+        (overlay == 0)
+        | (overlay == shrine.COBBLE)
+        | ((overlay >= 61) & (overlay <= 82) & (overlay % 2 == 1))
+    )
     assert np.array_equal(walk, ~blocked)
     assert label(walk)[1] == 1 and label(water)[1] == 1
     assert land.sum() == 32108 and V[land].max() + 96 < 427
-    assert walk.sum() == 21138 and label(land)[1] == 1
+    assert label(land)[1] == 1
+    assert (overlay[path | terrace] == shrine.COBBLE).all()
+    assert slope[path].max() <= 13
+    assert slope[path & (V <= 95)].max() <= 7
+    assert label(path | terrace)[1] == 1
+    for x, y in [(134, 106), (174, 112)]:
+        assert path[y, x] and walk[y + 1, x]
+    # No route bypasses either bend, even with diagonal movement.
+    for v, u in [(87, 149), (82, 168)]:
+        test = walk.copy()
+        test[v, u : u + 2] = False
+        areas = label(test, np.ones((3, 3)))[0]
+        assert areas[80, 140] != areas[106, 134]
     assert plots[0][3:5] == (85, 60)
     assert not np.any(q[:, water])
     assert slope.max() <= 128

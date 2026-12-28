@@ -1,8 +1,9 @@
 # Eastern island terrain study
 
 This is a movable surface design for the [regional plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md).
-The five level plots and three crossings are reservations. No building,
-road, bridge, spawn, travel link or gameplay rule is part of the terrain.
+The six level plots and three crossings are reservations. The mountain
+shrine has a paved site and an approach path. Buildings, bridges, spawns,
+travel links and gameplay rules remain separate work.
 
 ## Geography
 
@@ -29,9 +30,10 @@ The blocked base colour overlay suppresses the diagonal in both the editor
 and client. The generator grades a narrow connected strip at those bends
 and leaves the lake cliffs and open sea cliffs blocked.
 
-The study has 21,138 connected walkable tiles. Five plots occupy 6,737.
-Reserving five tiles around each plot still leaves 11,097 walkable tiles
-for paths, gathering and encounters. That count includes narrow passes.
+The study has 20,849 connected walkable tiles. Six plots occupy 6,648.
+Excluding the cobbled path and a five-tile buffer around each plot leaves
+10,773 walkable tiles for paths, gathering and encounters. That count
+includes narrow passes.
 
 The capital occupies 5,100 level tiles between X 1192–1276 and Y 255–314.
 The expansion extends the original plain 25 tiles east and 10 south,
@@ -59,9 +61,27 @@ would treat the projected coordinates as PvP territory.
 |---|---|---|---|
 | Castle town | 1234, 285 | 85 × 60 | 64 |
 | Mountain village | 1333, 194 | 23 × 21 | 222 |
-| Temple terrace | 1218, 179 | 21 × 19 | 235 |
+| Temple terrace | 1212, 176 | 10 × 13 | 235 |
 | Fishing village | 1325, 321 | 25 × 19 | 56 |
 | Paddy fields | 1319, 279 | 20 × 14 | 40 |
+| Shrine terrace | 1251, 178 | 12 × 15 | 648 |
+
+## Mountain shrine approach
+
+The east-facing building site occupies X 1246–1257, Y 171–185 on layer 0.
+Keep its east entrance clear at X 1246, Y 175–176. The slope uses part
+of the former temple reservation. The smaller level terrace to the east
+is a separate building site.
+
+Start at **1257, 202** on the west lakeside or **1217, 208** on the east.
+The two cobbled paths meet at **1217, 190**. Three flights cross the
+hillside with flat turns. Both lanes share the same grade, with at most
+7 elevation units of rise per tile on the switchbacks and 13 on the
+eastern approach. The path uses 312 cobblestone tiles (floor 29) plus
+180 on the terrace. Steep banks and the strips between flights block
+shortcuts. The old high pass remains open to the north.
+
+## Crossings
 
 The [curved bridge](../castle-town/README.md#curved-bridge) fits across
 X in direction 2 or 6. The minimum X, Y corners of the water footprints
