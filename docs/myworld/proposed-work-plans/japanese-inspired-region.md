@@ -356,9 +356,10 @@ provides a way to create the scrolls at [Kami shrines](#kami-shrines-and-blessin
    Turn it into blank scrolls that stack by wood. Players can prepare
    blanks in bulk before heading to a shrine.
 2. **Hunt for offerings.** Each batch also consumes an unstackable
-   ingredient. Regional monsters can drop parts associated with their
-   signature attacks. The part determines the technique and the paper
-   determines which recipes the player can make.
+   ingredient. Regional enemies are the primary source of offerings.
+   Any enemy anywhere in the world with a special attack is a candidate,
+   including existing bosses. The part determines the technique and the
+   paper determines which recipes the player can make.
 3. **Bless the scrolls.** Bring the blanks and offerings to a Kami altar.
    Spend the matching materials from the player's inventory and award
    Blessing XP. Finished scrolls stack by technique and equip in the ammo
@@ -406,6 +407,13 @@ and show the matching paper at the shrine. Test pulling beside walls and
 occupied tiles. For an immovable boss, try keeping the hit while skipping
 the pull. Decide PvP movement rules separately. The earlier piercing wind
 blade remains an optional idea for a future enemy.
+
+**Candidates beyond the region.** The [Frost Specter](../../../server/src/com/openrsc/server/content/npccombat/FrostSpecter.java)
+could inspire a magical scythe sweep in a forward crescent two tiles deep.
+The [Mystic Blue Dragon](../../../server/src/com/openrsc/server/content/npccombat/MysticBlueDragon.java)
+could lend its Frost Breath to a scroll that slows enemies around the
+target. Both are examples for review. Choose an unstackable offering for
+each approved technique and bring it to the same Kami shrines.
 
 ### Using a scroll
 
