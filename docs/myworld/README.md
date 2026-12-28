@@ -198,6 +198,9 @@ into one of the category folders, not directly into `docs/myworld/`.
 
 - [Japanese-inspired region](proposed-work-plans/japanese-inspired-region.md)
   covers the capital, scenery, regional resources, Fishing and Cooking.
+  Proposed combat additions include [Herblaw bombs](proposed-work-plans/japanese-inspired-region.md#herblaw-bombs)
+  and [ninja scrolls](proposed-work-plans/japanese-inspired-region.md#ninja-scrolls)
+  made through [Blessing at Kami shrines](proposed-work-plans/japanese-inspired-region.md#kami-shrines-and-blessing).
   See the [selected ingredients](proposed-work-plans/japanese-inspired-region.md#regional-ingredients)
   and the [NPC index](proposed-work-plans/japanese-inspired-region.md#npc-index)
   for the three factions, combat levels 81–100 and folklore encounters.
