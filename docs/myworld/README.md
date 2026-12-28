@@ -198,9 +198,12 @@ into one of the category folders, not directly into `docs/myworld/`.
 
 - [Japanese-inspired region](proposed-work-plans/japanese-inspired-region.md)
   covers the capital, scenery, regional resources, Fishing and Cooking.
-  See the [ingredient shortlist](proposed-work-plans/japanese-inspired-region.md#ingredient-shortlist)
+  See the [selected ingredients](proposed-work-plans/japanese-inspired-region.md#regional-ingredients)
   and the [NPC index](proposed-work-plans/japanese-inspired-region.md#npc-index)
   for the three factions, combat levels 81–100 and folklore encounters.
+
+- [Cooking overhaul and personal pantries](proposed-work-plans/cooking-pantry.md)
+  covers bulk cooking at ranges, campfire restrictions, meal benefits and a possible XP bonus.
 
 - [NPC offensive Power assignments](proposed-work-plans/npc-offensive-powers/README.md):
   complete explicit powers, current/proposed damage ceilings, selection weights and preserved exceptions.
