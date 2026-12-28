@@ -97,7 +97,7 @@ public final class CastleTownNativeTest {
         com.openrsc.server.external.GameObjectDef[] server=DockSupportNativeTest.loadServerDefinitions(root);
         RSModel[] models=DockSupportNativeTest.loadClientModels(root);
         require(CastleTownSurfaces.BRIDGE==SceneryId.JP_BRIDGE.id() && CastleTownSurfaces.TORII==SceneryId.JP_TORII.id(),"ID parity");
-        for(int id=1376;id<=1410;id++) {
+        for(int id=1376;id<=1418;id++) {
             GameObjectDef def=EntityHandler.getObjectDef(id);
             require(def.getObjectModel().equals(server[id].getObjectModel()) && def.getName().equals(server[id].getName())
                 && def.getDescription().equals(server[id].getDescription()) && !def.getDescription().isEmpty()
@@ -105,7 +105,8 @@ public final class CastleTownNativeTest {
                 && "WalkTo".equals(def.getCommand1()) && "Examine".equals(def.getCommand2()),"registry "+id);
             if (id>=1404) {
                 boolean solid=id==SceneryId.JP_SAKAKI.id() || id==SceneryId.JP_MOON_BAMBOO.id()
-                    || id==SceneryId.JP_HORAI.id();
+                    || id==SceneryId.JP_HORAI.id() || id==SceneryId.JP_SAKAKI_STUMP.id()
+                    || (id>=SceneryId.JP_MOON_BAMBOO_CUT.id() && id<=SceneryId.JP_BAMBOO_3_CUT.id());
                 require(SceneryId.getById(id).id()==id && def.width==1 && def.height==1
                     && def.type==(solid?1:0), "flora footprint "+id);
             }

@@ -6,6 +6,7 @@ import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.SceneryId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.constants.custom.MyWorldItemId;
+import com.openrsc.server.external.GameObjectDef;
 import com.openrsc.server.model.PlayerAppearance;
 import com.openrsc.server.model.Point;
 import com.openrsc.server.model.container.Item;
@@ -42,7 +43,9 @@ public final class HarvestingRequirementsFixture {
 	public static void main(String[] args) throws Exception {
 		try (CurrentCombatHarness harness = new CurrentCombatHarness()) {
 			harness.server().getConfig().WANT_FATIGUE = false;
-			harness.installPlugin(OpLocTrigger.class, new Harvesting());
+			Harvesting harvesting = new Harvesting();
+			checkDepletedPlants(harness, harvesting);
+			harness.installPlugin(OpLocTrigger.class, harvesting);
 			harness.installPlugin(OpNpcTrigger.class, new Sheep());
 			harness.installPlugin(UseInvTrigger.class, new GrapeEmpowerment());
 			harness.installDefaultPlugin(new Default());
@@ -211,6 +214,32 @@ public final class HarvestingRequirementsFixture {
 
 	private static int count(Player player, ItemId itemId) {
 		return player.getCarriedItems().getInventory().countId(itemId.id());
+	}
+
+	private static void checkDepletedPlants(CurrentCombatHarness harness, Harvesting harvesting) {
+		int[][] pairs = {
+			{1404, 1411}, {1405, 1270}, {1406, 1412}, {1407, 1413},
+			{1408, 1270}, {1409, 1414}, {1410, 1415},
+			{1380, 1416}, {1381, 1417}, {1382, 1418},
+			{1385, 1270}, {1386, 1270}, {1387, 1270}
+		};
+		for (int[] pair : pairs) {
+			// A future fruit drop must not force the old bare fruit-tree model.
+			check(harvesting.depletedSceneryId(pair[0], ItemId.LEMON.id()) == pair[1],
+				"Wrong depleted plant for " + pair[0]);
+			check(harness.server().getEntityHandler().getObjectHarvestingDef(pair[0]) == null,
+				"Unexpected gathering action on scenery " + pair[0]);
+			GameObjectDef full = harness.server().getEntityHandler().getGameObjectDef(pair[0]);
+			GameObjectDef bare = harness.server().getEntityHandler().getGameObjectDef(pair[1]);
+			check(full.width == bare.width && full.height == bare.height && full.type == bare.type,
+				"Harvest changes collision for " + pair[0]);
+		}
+		check(harvesting.depletedSceneryId(SceneryId.WINTER_IVY.id(), -1) == SceneryId.DEPLETED_WINTER_IVY.id(),
+			"Winter ivy must retain the upper vines");
+		check(harvesting.depletedSceneryId(-1, ItemId.LEMON.id()) == 1252, "Legacy fruit tree fallback");
+		check(harvesting.depletedSceneryId(-1, ItemId.CORN.id()) == 1272, "Legacy corn fallback");
+		check(harvesting.depletedSceneryId(SceneryId.FLAX.id(), -1) == SceneryId.DAMAGED_GROUND.id(),
+			"Default soil fallback");
 	}
 
 	private static double harvestingXp(Player player) {

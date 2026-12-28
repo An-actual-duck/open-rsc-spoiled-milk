@@ -10707,6 +10707,14 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Foxfire blossom", "The petals look like little blue flames.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_foxfire", ++i));
 		objects.add(new GameObjectDef("Moon bamboo", "A ring of gold marks each joint of the silver canes.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_moon_bamboo", ++i));
 		objects.add(new GameObjectDef("Horai jewel tree", "Silver roots, a golden trunk and fruit like pearls.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_horai", ++i));
+		objects.add(new GameObjectDef("Lotus pads", "Only the floating leaves remain.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_lotus_pads", ++i));
+		objects.add(new GameObjectDef("Sakaki stump", "A few freshly cut stems share a single root.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_sakaki_stump", ++i));
+		objects.add(new GameObjectDef("Fallen log", "The mushrooms have been picked clean.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_bare_log", ++i));
+		objects.add(new GameObjectDef("Cut moon bamboo", "The silver stalks are hollow inside.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_moon_bamboo_cut", ++i));
+		objects.add(new GameObjectDef("Depleted Horai jewel tree", "There are no jewels left among the leaves.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_horai_picked", ++i));
+		objects.add(new GameObjectDef("Cut short bamboo", "A few hollow stalks poke out of the ground.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_1_cut", ++i));
+		objects.add(new GameObjectDef("Cut bamboo", "The pale cuts look fresh.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_2_cut", ++i));
+		objects.add(new GameObjectDef("Cut tall bamboo", "All that height reduced to a handful of stubs.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_3_cut", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
