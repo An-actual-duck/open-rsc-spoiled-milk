@@ -15,8 +15,8 @@ important. Give players reasons to visit the same places outside combat too.
 | [Fishing](#fishing-locations) | Existing rod and location system available | Place multiple spots and assign catches to rod tiers |
 | [Cooking](#cooking-and-meals) | [Seven ingredients](#regional-ingredients) selected and [pantry design](cooking-pantry.md) proposed | Decide storage access, meal benefits and XP |
 | [Herblaw bombs](#herblaw-bombs) | Proposed throwable potions with area effects | Choose a damage bomb and a status bomb to test |
-| [Ninja scrolls](#ninja-scrolls) | Proposed stackable Magic attacks in the ammo slot | Choose the first technique and what happens on the last scroll |
-| [Kami shrines](#kami-shrines-and-blessing) | Proposed regional Blessing stations | Choose scroll materials and the shrine interaction |
+| [Ninja scrolls](#ninja-scrolls) | Stackable Magic attacks made from [log papers and monster offerings](#paper-and-offerings) | Choose the first technique, recipe and batch size |
+| [Kami shrines](#kami-shrines-and-blessing) | Proposed regional Blessing stations | Choose the shrine interaction and recipe access |
 | [NPCs](#npc-index) | Base outfits and selected creature animation sets approved in the art branches | Choose encounters and implement gameplay |
 
 The NPC notes consolidate the December art reviews through revision
@@ -350,10 +350,64 @@ the player chooses Attack, the equipped scroll takes priority and casts its
 special Magic attack. The scroll type determines the technique. Blessing
 provides a way to create the scrolls at [Kami shrines](#kami-shrines-and-blessing).
 
-**Suggested first technique.** A wind blade cuts through the chosen enemy
-and can strike one enemy immediately behind it. Lining up opponents gives
-the player a different decision from grouping enemies for a bomb. Try
-straight and diagonal shots, a blocked second tile and a lone target.
+### Paper and offerings
+
+1. **Gather logs and make paper.** Each wood produces its own paper.
+   Turn it into blank scrolls that stack by wood. Players can prepare
+   blanks in bulk before heading to a shrine.
+2. **Hunt for offerings.** Each batch also consumes an unstackable
+   ingredient. Regional monsters can drop parts associated with their
+   signature attacks. The part determines the technique and the paper
+   determines which recipes the player can make.
+3. **Bless the scrolls.** Bring the blanks and offerings to a Kami altar.
+   Spend the matching materials from the player's inventory and award
+   Blessing XP. Finished scrolls stack by technique and equip in the ammo
+   slot. Carrying capacity limits the number of offerings per trip.
+
+Follow the existing [Woodcutting guide](../../../Client_Base/src/com/openrsc/interfaces/misc/SkillGuideInterface.java)
+for paper progression. The 11 current log types in order are ordinary,
+pine, oak, willow, palm, maple, yew, ebony, magic, blood and Ice Crystal.
+Start with a few useful papers. Multiple techniques can use the same
+paper so a new monster can give an existing wood another use.
+
+**Illustrative recipe only.** One River Kappa shell and five blank willow
+scrolls yield five River Strike scrolls. With two shells and twelve blanks,
+Make All produces ten scrolls and leaves two blanks. The recipe, name,
+drop and yield are all provisional.
+
+**Trip size.** With a [30-slot starting inventory](../../../server/src/com/openrsc/server/model/container/Inventory.java)
+and no other items, one stack of 145 blanks leaves room for 29 shells at
+that yield. The first shell frees a slot for the finished stack. Check
+space after consuming inputs and complete each exchange together so a
+full pack works. Show the batch count, total output and leftovers before
+confirmation. Use the player's actual satchel capacity. Count only carried,
+unnoted offerings. Drawing from a bank or pantry would bypass the trips.
+
+**Open.** Choose the papermaking skill, tools and log yield. Try Crafting
+for paper and Blessing for the technique. Decide whether making paper and
+rolling blanks share one action. Balance casts per trip alongside the
+time to gather logs, hunt for the parts and reach the shrine.
+
+### Monster techniques
+
+**Proposed direction.** Let players recognize a move in combat, obtain an
+offering from that creature and use a version of the move themselves.
+Keep the recognizable motion and targeting pattern. Tune player damage,
+cooldowns, target limits and control effects separately.
+
+| Source | Possible offering | Scroll technique to try |
+|---|---|---|
+| [River Kappa](#kappa-family) | Shell | **River Strike.** A water palm deals Magic damage and pulls one eligible enemy toward the caster. |
+| [Daitengu](#daitengu) | Fan feather | **Mountain Gale.** Sweep a cone of wind through enemies ahead. Test knockback separately. |
+| [Raijū](#raijū) | Charged claw | **Thunder Claw.** A lightning strike can jump between enemies. It needs a second target to chain. |
+
+Start with River Strike. Preview the technique in the shell's examine text
+and show the matching paper at the shrine. Test pulling beside walls and
+occupied tiles. For an immovable boss, try keeping the hit while skipping
+the pull. Decide PvP movement rules separately. The earlier piercing wind
+blade remains an optional idea for a future enemy.
+
+### Using a scroll
 
 **Suggested controls.** The current
 [Attack handler](../../../server/src/com/openrsc/server/net/rsc/handlers/AttackHandler.java)
@@ -383,10 +437,10 @@ with shrine-based item creation, particularly ninja scrolls. Full worship
 is a possible later expansion if there is a compelling prayer set and
 devotion mechanic to build around it.
 
-**Suggested first interaction.** Gather a sakaki branch, bring blank
-scrolls to a shrine and choose a technique to bless. Preview the inputs,
-output and level requirement before making a batch. A shrine near the
-mountain village could teach the first technique. Other shrines could
+**Suggested first interaction.** Use a monster offering or stack of blank
+scrolls on the shrine altar to see matching [recipes](#paper-and-offerings).
+Show any missing materials and the Blessing level needed. A shrine near
+the mountain village could teach the first technique. Other shrines could
 offer a reason to explore the region.
 
 Keep the shrine action separate from choosing a god. A follower of any
@@ -399,9 +453,9 @@ use the three alignments in
 A dedicated shrine interaction can award Blessing XP without extending
 those rules.
 
-**Open.** Decide how players obtain blank scrolls, whether a branch is
-consumed per batch, and whether recipes depend on shrine location. Leave
-room for other blessed items once the first scroll has a clear use.
+**Open.** Decide whether recipes depend on shrine location. Sakaki branches
+could serve as offerings for other blessed items. Leave the monster recipes
+simple while testing the first scroll.
 
 ## Artwork and affected systems
 
@@ -692,9 +746,12 @@ behavior from an easy mistake.
 - [x] Record the Herblaw bomb, ninja scroll and Kami shrine proposals.
 - [ ] Test one damage bomb and one status bomb against single targets and
       groups. Check ingredient cost, attack timing and who can be affected.
-- [ ] Bless one batch of scrolls at a shrine and test one technique from
-      equipping through exhaustion. Verify autocast and worship settings
-      survive the trial. Update Herblaw, Blessing and Magic guides as needed.
+- [ ] Test a complete scroll run from logs and a monster drop to a blessed
+      stack. Check one short of a batch, leftover blanks, a full pack and an
+      upgraded satchel. Compare casts per trip with gathering and travel time.
+- [ ] Test one monster technique from equipping through the last cast.
+      Verify autocast and worship settings survive the trial. Update the
+      relevant gathering, production and combat guides.
 - [ ] Assign resource uses, tools and levels. Map fishing pools and gathering
       routes alongside settlements and encounter areas.
 - [ ] Test the first meals, plant depletion and regrowth, rod access and any
