@@ -286,8 +286,8 @@ designs. The extra forms let us compare possible yields before choosing
 recipes. All 11 wood palettes have previews.
 
 Model Studio has four growing crop models, matching rice stubble and a
-picked persimmon tree. Soybeans and wasabi can reuse disturbed soil. A
-one-tile Kami offering altar is a separate concept. Review the artwork
+picked persimmon tree. Soybeans and wasabi can reuse disturbed soil.
+All six crop models still need scenery IDs. Review their artwork
 before importing models, assigning IDs or placing new resources. Check
 orchard spacing, the waterline at rice and wasabi, and harvest reach
 from walkable ground in the game and editor.
@@ -464,9 +464,9 @@ volcano above the lake. Either lakeside approach reaches the same winding
 cobblestone climb. Leave the first visit open on foot. Further shrines
 or shortcuts may unlock later. The [terrain study](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mountain-shrine-approach)
 includes an east-facing [shrine hall and garden](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mountain-shrine-hall).
-Both trails pass through two torii gates. The offering table marks the
-future Kami altar location. The shrine is scenery until the altar and
-Blessing interaction are ready.
+Both trails pass through two torii gates. The one-tile Kami altar
+(scenery 1419) faces the entrance at **1255, 175, 0**. It can be
+examined. Implement the Blessing interaction separately.
 
 **Suggested first interaction.** Use a monster offering or stack of blank
 scrolls on the shrine altar to see matching [recipes](#paper-and-offerings).
@@ -777,6 +777,7 @@ behavior from an easy mistake.
       optional altar concept for visual review.
 - [ ] Review [the art candidates](#regional-ingredients), choose yields and
       verify approved assets in the game and editor.
+- [x] Register the Kami altar and place it in the mountain shrine study.
 - [x] Record the Herblaw bomb, ninja scroll and Kami shrine proposals.
 - [ ] Test one damage bomb and one status bomb against single targets and
       groups. Check ingredient cost, attack timing and who can be affected.

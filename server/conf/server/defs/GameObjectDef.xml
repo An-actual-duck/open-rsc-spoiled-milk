@@ -15184,4 +15184,10 @@
     <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_jp_bamboo_3_cut</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Kami altar</name><description>A sacred offering tray beneath a braided rope and paper streamers.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_kami_altar</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

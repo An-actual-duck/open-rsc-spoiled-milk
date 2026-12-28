@@ -25,7 +25,7 @@ def layout():
 
     def object_at(x, y, kind, direction=0):
         # The first tile owns the placement even on rotated multi-tile props.
-        span = {1377: 4, 1397: 2}.get(kind, 1)
+        span = 4 if kind == 1377 else 1
         footprint = [
             (x + i, y) if direction in (0, 4) else (x, y + i) for i in range(span)
         ]
@@ -80,8 +80,8 @@ def layout():
         object_at(1249, y, 1392, 2)
         for x in (1252, 1254):
             object_at(x, y, 1399, 2)
-    object_at(1255, 175, 1397, 2)
-    object_at(1256, 175, 1396, 2)
+    # The raised altar faces east down the aisle. Hang the scroll beside it.
+    object_at(1255, 175, 1419, 2)
     object_at(1256, 176, 1396, 2)
     for y in (172, 179):
         object_at(1255, y, 1402)
@@ -160,6 +160,7 @@ def layout():
                 pending.append((a, b))
         return seen
 
+    assert (1255, 175) in blocked and (1255, 176) not in blocked
     links = {frozenset(((x, y), (x - rot, y - 1 + rot))) for x, y, _, rot in doors}
     for start in ((1257, 202), (1217, 208)):
         outer = flood(start, links)
@@ -169,7 +170,9 @@ def layout():
         )
         assert (1254, 175) not in outer
         for doorway in links:
-            assert {(1254, 175), (1254, 176)} <= flood(start, links - {doorway})
+            assert {(1254, 175), (1254, 176), (1255, 176)} <= flood(
+                start, links - {doorway}
+            )
     return tiles, objects, doors
 
 

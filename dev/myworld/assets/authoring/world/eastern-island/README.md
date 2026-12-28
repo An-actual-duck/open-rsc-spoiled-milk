@@ -93,9 +93,10 @@ paired door artwork before release. The current editor projects the two
 handles at different heights. Verify the texture axes in the game before
 changing either the shared art or its mapping.
 
-The low offering table at **1255, 175** is scenery. Keep both tiles in
-front of the table clear when replacing it with the planned Kami altar.
-The furnishings provide no Blessing, worship or travel interaction.
+The **Kami altar** (scenery 1419) at **1255, 175, 0** faces east
+(direction 2). Its single-tile base is solid. Keep X 1254, Y 175–176
+open for visitors. The altar supports Examine. Blessing and scroll
+creation remain future work.
 
 Generate the base terrain under **Recreate the review** first, then run the layout check.
 
@@ -104,7 +105,7 @@ python3 -B dev/myworld/assets/authoring/world/eastern-island/shrine_hall.py "$ou
 ```
 
 The script verifies footprints, both approaches, both torii openings
-and access to the table through each door independently. It writes
+and access to the altar through each door independently. It writes
 `shrine.tsv` as a separate layer-0 patch for the bare terrain study.
 Each row starts with a family, X and Y. Tile rows carry elevation,
 colour, overlay, roof, north wall, east wall and diagonal in stored

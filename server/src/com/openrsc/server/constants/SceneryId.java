@@ -1405,7 +1405,8 @@ public enum SceneryId {
 	JP_HORAI_PICKED(1415),
 	JP_BAMBOO_1_CUT(1416),
 	JP_BAMBOO_2_CUT(1417),
-	JP_BAMBOO_3_CUT(1418);
+	JP_BAMBOO_3_CUT(1418),
+	JP_KAMI_ALTAR(1419);
 
 	private int sceneryId;
 

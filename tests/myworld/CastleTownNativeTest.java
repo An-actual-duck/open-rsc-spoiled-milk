@@ -97,18 +97,20 @@ public final class CastleTownNativeTest {
         com.openrsc.server.external.GameObjectDef[] server=DockSupportNativeTest.loadServerDefinitions(root);
         RSModel[] models=DockSupportNativeTest.loadClientModels(root);
         require(CastleTownSurfaces.BRIDGE==SceneryId.JP_BRIDGE.id() && CastleTownSurfaces.TORII==SceneryId.JP_TORII.id(),"ID parity");
-        for(int id=1376;id<=1418;id++) {
+        int altar = SceneryId.JP_KAMI_ALTAR.id();
+        require(altar == 1419 && "sm_jp_kami_altar".equals(EntityHandler.getObjectDef(altar).getObjectModel()), "Kami altar");
+        for(int id=1376;id<=altar;id++) {
             GameObjectDef def=EntityHandler.getObjectDef(id);
             require(def.getObjectModel().equals(server[id].getObjectModel()) && def.getName().equals(server[id].getName())
                 && def.getDescription().equals(server[id].getDescription()) && !def.getDescription().isEmpty()
                 && def.width==server[id].width && def.height==server[id].height && def.type==server[id].type
                 && "WalkTo".equals(def.getCommand1()) && "Examine".equals(def.getCommand2()),"registry "+id);
             if (id>=1404) {
-                boolean solid=id==SceneryId.JP_SAKAKI.id() || id==SceneryId.JP_MOON_BAMBOO.id()
+                boolean solid=id==altar || id==SceneryId.JP_SAKAKI.id() || id==SceneryId.JP_MOON_BAMBOO.id()
                     || id==SceneryId.JP_HORAI.id() || id==SceneryId.JP_SAKAKI_STUMP.id()
                     || (id>=SceneryId.JP_MOON_BAMBOO_CUT.id() && id<=SceneryId.JP_BAMBOO_3_CUT.id());
                 require(SceneryId.getById(id).id()==id && def.width==1 && def.height==1
-                    && def.type==(solid?1:0), "flora footprint "+id);
+                    && def.type==(solid?1:0), "regional footprint "+id);
             }
             RSModel mesh=models[def.modelID];
             require(mesh!=null && mesh.vertHead>10 && mesh.faceHead>10, "mesh "+id);
