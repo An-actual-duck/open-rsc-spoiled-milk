@@ -10716,6 +10716,12 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Cut bamboo", "The pale cuts look fresh.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_2_cut", ++i));
 		objects.add(new GameObjectDef("Cut tall bamboo", "All that height reduced to a handful of stubs.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_3_cut", ++i));
 		objects.add(new GameObjectDef("Kami altar", "A sacred offering tray beneath a braided rope and paper streamers.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_kami_altar", ++i));
+		objects.add(new GameObjectDef("Rice plants", "Golden heads of rice bend under the weight of the grain.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_rice", ++i));
+		objects.add(new GameObjectDef("Soybean plant", "Green pods hang beneath the leaves.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_soybean", ++i));
+		objects.add(new GameObjectDef("Wasabi plant", "Broad leaves shade a thick green stem.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_wasabi", ++i));
+		objects.add(new GameObjectDef("Persimmon tree", "Ripe orange fruit weighs down the branches.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_persimmon", ++i));
+		objects.add(new GameObjectDef("Rice stubble", "Only the cut stalks remain.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_rice_cut", ++i));
+		objects.add(new GameObjectDef("Picked persimmon tree", "Someone has picked the last fruit.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_persimmon_picked", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
@@ -10807,6 +10813,14 @@ public class EntityHandler {
 					false, false, 0, tint, true, false, true, id));
 			}
 		}
+		setCustomItemDefinition(3648, new ItemDef("Rice", "A bundle of freshly cut rice.", "",
+			0, -1, "external-png:rice@37x25", false, false, 0, 0, false, false, true, 3648));
+		setCustomItemDefinition(3649, new ItemDef("Soybeans", "A handful of fresh soybean pods.", "",
+			0, -1, "external-png:soybeans@29x23", false, false, 0, 0, false, false, true, 3649));
+		setCustomItemDefinition(3650, new ItemDef("Wasabi", "A pungent green stem with a peppery bite.", "",
+			0, -1, "external-png:wasabi@38x28", false, false, 0, 0, false, false, true, 3650));
+		setCustomItemDefinition(3651, new ItemDef("Persimmon", "A plump orange fruit with a leafy cap.", "",
+			0, -1, "external-png:persimmon@25x23", false, false, 0, 0, false, false, true, 3651));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

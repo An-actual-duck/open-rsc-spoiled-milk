@@ -217,11 +217,18 @@ public final class HarvestingRequirementsFixture {
 	}
 
 	private static void checkDepletedPlants(CurrentCombatHarness harness, Harvesting harvesting) {
+		int[] crops = {MyWorldItemId.RICE, MyWorldItemId.SOYBEANS, MyWorldItemId.WASABI, MyWorldItemId.PERSIMMON};
+		String[] names = {"Rice", "Soybeans", "Wasabi", "Persimmon"};
+		for (int i = 0; i < crops.length; i++) {
+			check(crops[i] == 3648 + i && names[i].equals(harness.server().getEntityHandler().getItemDef(crops[i]).getName()),
+				"Wrong regional crop item " + crops[i]);
+		}
 		int[][] pairs = {
 			{1404, 1411}, {1405, 1270}, {1406, 1412}, {1407, 1413},
 			{1408, 1270}, {1409, 1414}, {1410, 1415},
 			{1380, 1416}, {1381, 1417}, {1382, 1418},
-			{1385, 1270}, {1386, 1270}, {1387, 1270}
+			{1385, 1270}, {1386, 1270}, {1387, 1270},
+			{1420, 1424}, {1421, 1270}, {1422, 1270}, {1423, 1425}
 		};
 		for (int[] pair : pairs) {
 			// A future fruit drop must not force the old bare fruit-tree model.

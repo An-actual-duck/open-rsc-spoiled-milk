@@ -546,6 +546,10 @@ public final class Harvesting implements OpLocTrigger {
 			case JP_BAMBOO_1: return SceneryId.JP_BAMBOO_1_CUT.id();
 			case JP_BAMBOO_2: return SceneryId.JP_BAMBOO_2_CUT.id();
 			case JP_BAMBOO_3: return SceneryId.JP_BAMBOO_3_CUT.id();
+			case JP_RICE: return SceneryId.JP_RICE_CUT.id();
+			case JP_PERSIMMON: return SceneryId.JP_PERSIMMON_PICKED.id();
+			case JP_SOYBEAN:
+			case JP_WASABI:
 			case JP_IRIS:
 			case JP_CAMELLIA:
 			case JP_WHITE_BELL:

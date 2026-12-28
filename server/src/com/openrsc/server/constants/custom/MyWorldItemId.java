@@ -138,6 +138,10 @@ public final class MyWorldItemId {
 	public static final int SNOWCAP_MUSHROOM = 3499;
 	public static final int WINTER_IVY = 3500;
 	public static final int CRYSTALLINE_ROSE = 3501;
+	public static final int RICE = 3648;
+	public static final int SOYBEANS = 3649;
+	public static final int WASABI = 3650;
+	public static final int PERSIMMON = 3651;
     public static final int BUG_OFF=3462, BUG_OFF_TWO=3463, BUG_OFF_ONE=3464, EMPTY_BUG_OFF_CAN=3465, SANGUINARY_GLAND=3466;
     public static final int NAGA_SCALES = 3470;
     public static final int GROUND_NAGA_SCALE = 3471;

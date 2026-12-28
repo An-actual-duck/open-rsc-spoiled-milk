@@ -51,6 +51,12 @@ pinned in the script) against native OB3 geometry and both sprite archives.
 | 1417 | Cut bamboo | 1 × 1 | sm_jp_bamboo_2_cut |
 | 1418 | Cut tall bamboo | 1 × 1 | sm_jp_bamboo_3_cut |
 | 1419 | Kami altar | 1 × 1 | sm_jp_kami_altar |
+| 1420 | Rice plants | 1 × 1 | sm_jp_rice |
+| 1421 | Soybean plant | 1 × 1 | sm_jp_soybean |
+| 1422 | Wasabi plant | 1 × 1 | sm_jp_wasabi |
+| 1423 | Persimmon tree | 1 × 1 | sm_jp_persimmon |
+| 1424 | Rice stubble | 1 × 1 | sm_jp_rice_cut |
+| 1425 | Picked persimmon tree | 1 × 1 | sm_jp_persimmon_picked |
 
 ### Kami altar
 
@@ -186,3 +192,31 @@ Use the same native conversion process as the growing plants.
 | bamboo-1-cut | `44901e3d116b5c9406a1a43b36da1fd2370f00b476991afd3dabfca599d0c8de` |
 | bamboo-2-cut | `2e284e950a62b5f138acf5a4178eaa8985d0eb758d145624ad6812f5dff4b932` |
 | bamboo-3-cut | `f1bcb4d16f2f3bd18e6c0d2a9cd3a131dd055fd3513857c82757c037da759748` |
+
+
+### Regional crops
+
+| Growing scenery | Item | Depleted scenery |
+| --- | --- | --- |
+| 1420 Rice plants | 3648 Rice | 1424 Rice stubble |
+| 1421 Soybean plant | 3649 Soybeans | 1270 Damaged Ground |
+| 1422 Wasabi plant | 3650 Wasabi | 1270 Damaged Ground |
+| 1423 Persimmon tree | 3651 Persimmon | 1425 Picked persimmon tree |
+
+Use the growing scenery IDs in the editor. All four plants have matching
+depleted collision. Only the tree blocks its tile. Place rice and wasabi
+on walkable banks until harvesting reach from shore has been tested.
+The four ingredients are nonstackable, tradable and noteable. Their base
+price is zero pending balance. Gathering and cooking are still pending.
+
+The six original models are from Model Studio project `region-crops-03`.
+Use `scripts/import-native-scenery.py` with the matching OBJ and MTL.
+
+| Mesh | Native SHA-256 |
+| --- | --- |
+| sm_jp_rice | `35e735ac8ddc28bff3fc4bc3507897c1c4bae34bee8afc66c11db54f259fb48a` |
+| sm_jp_soybean | `f1714a73a42e2db873b08b26e42403cc0e230a085a9f8ff90c075395793d0abc` |
+| sm_jp_wasabi | `6534ad278e31be77b5eecd2cf638d7e26f20119fef0a7368f2f4e2f94002b7e5` |
+| sm_jp_persimmon | `36ef7cbe97d35756767626b70c1e858f08317adfd3559a3d61c694e782e13c49` |
+| sm_jp_rice_cut | `2554732e3d4548d05ae74d291fe8ca5cf8835b63238b85129a5cdc9e19399fbf` |
+| sm_jp_persimmon_picked | `bb1a7d42cc76c986381ccc109fb7c2ec29319af96a288ce96e469aac7aed894c` |

@@ -2,7 +2,10 @@
 
 Review candidates for the [regional plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md).
 The 31 layered Aseprite masters and 55 transparent PNGs are authoring assets.
-They have no item IDs, recipes, drop rates or live registrations.
+Rice (3648), soybeans (3649), wasabi (3650) and persimmon (3651) have
+[matching scenery](../../world/castle-town/README.md#regional-crops).
+The four inventory PNGs are copied unchanged to the runtime resources
+folder. Other artwork remains for review. Recipes and yields are pending.
 
 | Group | PNGs | What to review |
 |---|---:|---|

@@ -285,10 +285,11 @@ recolorable paper and blank scrolls, and optional tied scroll and bomb
 designs. The extra forms let us compare possible yields before choosing
 recipes. All 11 wood palettes have previews.
 
-Model Studio has four growing crop models, matching rice stubble and a
-picked persimmon tree. Soybeans and wasabi can reuse disturbed soil.
-All six crop models still need scenery IDs. Review their artwork
-before importing models, assigning IDs or placing new resources. Check
+The [crop ID table](../../../dev/myworld/assets/authoring/world/castle-town/README.md#regional-crops)
+pairs growing scenery 1420–1423 with items 3648–3651. Rice stubble
+and the picked persimmon tree have IDs 1424 and 1425. Soybeans and
+wasabi reuse Damaged Ground. All six models are available for placement.
+Harvesting requirements, yields, timers and recipes are pending. Check
 orchard spacing, the waterline at rice and wasabi, and harvest reach
 from walkable ground in the game and editor.
 
