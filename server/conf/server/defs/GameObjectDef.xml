@@ -15136,4 +15136,52 @@
     <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_jp_horai</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Lotus pads</name><description>Only the floating leaves remain.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_lotus_pads</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Sakaki stump</name><description>A few freshly cut stems share a single root.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_sakaki_stump</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Fallen log</name><description>The mushrooms have been picked clean.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_bare_log</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Cut moon bamboo</name><description>The silver stalks are hollow inside.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_moon_bamboo_cut</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Depleted Horai jewel tree</name><description>There are no jewels left among the leaves.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_horai_picked</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Cut short bamboo</name><description>A few hollow stalks poke out of the ground.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_bamboo_1_cut</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Cut bamboo</name><description>The pale cuts look fresh.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_bamboo_2_cut</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Cut tall bamboo</name><description>All that height reduced to a handful of stubs.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_bamboo_3_cut</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

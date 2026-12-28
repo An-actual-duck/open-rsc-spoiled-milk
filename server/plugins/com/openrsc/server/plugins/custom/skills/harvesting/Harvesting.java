@@ -517,24 +517,7 @@ public final class Harvesting implements OpLocTrigger {
 
 			}
 			obj = player.getViewArea().getGameObject(object.getID(), object.getX(), object.getY());
-			int depId = object.getID() == SceneryId.WINTER_IVY.id()
-				? SceneryId.DEPLETED_WINTER_IVY.id() : SceneryId.DAMAGED_GROUND.id();
-			int prodId = def.getProdId();
-			if (DataConversions.inArray(itemsFruitTree, prodId)) {
-				depId = 1252; //exhausted tree
-			} else if (DataConversions.inArray(itemsRegPalm, prodId)) {
-				depId = 1253; //exhausted palm
-			} else if (DataConversions.inArray(itemsOtherPalm, prodId)) {
-				depId = 1254; //exhausted palm2
-			} else if (prodId == ItemId.FRESH_PINEAPPLE.id()) {
-				depId = 1255; //exhausted pineapple
-			} else if (DataConversions.inArray(itemsBush, prodId)) {
-				depId = 1261; //depleted bush
-			} else if (prodId == ItemId.CORN.id()) {
-				depId = 1272; //depleted corn
-			} else if (prodId == ItemId.DRAGONFRUIT.id()) {
-				depId = 1294; //depleted dragonfruit
-			}
+			int depId = depletedSceneryId(object.getID(), def.getProdId());
 			if (obj != null && obj.getID() == object.getID() && def.getRespawnTime() > 0) {
 				GameObject newObject = new GameObject(player.getWorld(), object.getLocation(), depId, object.getDirection(), object.getType());
 				player.getWorld().replaceGameObject(object, newObject);
@@ -549,6 +532,45 @@ public final class Harvesting implements OpLocTrigger {
 			GameObject obj = player.getViewArea().getGameObject(object.getID(), object.getX(), object.getY());
 			batchHarvest(player, toolId, obj, def);
 		}
+	}
+
+	/** Match the depleted model to the plant before falling back to the legacy produce groups. */
+	public int depletedSceneryId(int sceneryId, int prodId) {
+		switch (SceneryId.getById(sceneryId)) {
+			case WINTER_IVY: return SceneryId.DEPLETED_WINTER_IVY.id();
+			case JP_LOTUS: return SceneryId.JP_LOTUS_PADS.id();
+			case JP_SAKAKI: return SceneryId.JP_SAKAKI_STUMP.id();
+			case JP_HEAVENLY_LIGHT: return SceneryId.JP_BARE_LOG.id();
+			case JP_MOON_BAMBOO: return SceneryId.JP_MOON_BAMBOO_CUT.id();
+			case JP_HORAI: return SceneryId.JP_HORAI_PICKED.id();
+			case JP_BAMBOO_1: return SceneryId.JP_BAMBOO_1_CUT.id();
+			case JP_BAMBOO_2: return SceneryId.JP_BAMBOO_2_CUT.id();
+			case JP_BAMBOO_3: return SceneryId.JP_BAMBOO_3_CUT.id();
+			case JP_IRIS:
+			case JP_CAMELLIA:
+			case JP_WHITE_BELL:
+			case JP_SPIDER_LILY:
+			case JP_FOXFIRE:
+				return SceneryId.DAMAGED_GROUND.id();
+			default:
+				break;
+		}
+		if (DataConversions.inArray(itemsFruitTree, prodId)) {
+			return 1252; //exhausted tree
+		} else if (DataConversions.inArray(itemsRegPalm, prodId)) {
+			return 1253; //exhausted palm
+		} else if (DataConversions.inArray(itemsOtherPalm, prodId)) {
+			return 1254; //exhausted palm2
+		} else if (prodId == ItemId.FRESH_PINEAPPLE.id()) {
+			return 1255; //exhausted pineapple
+		} else if (DataConversions.inArray(itemsBush, prodId)) {
+			return 1261; //depleted bush
+		} else if (prodId == ItemId.CORN.id()) {
+			return 1272; //depleted corn
+		} else if (prodId == ItemId.DRAGONFRUIT.id()) {
+			return 1294; //depleted dragonfruit
+		}
+		return SceneryId.DAMAGED_GROUND.id();
 	}
 
 	private boolean harvestingChecks(final GameObject obj, final Player player) {

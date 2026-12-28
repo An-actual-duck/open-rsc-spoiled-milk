@@ -42,6 +42,14 @@ pinned in the script) against native OB3 geometry and both sprite archives.
 | 1408 | Foxfire blossom | 1 × 1 | sm_jp_foxfire |
 | 1409 | Moon bamboo | 1 × 1 | sm_jp_moon_bamboo |
 | 1410 | Horai jewel tree | 1 × 1 | sm_jp_horai |
+| 1411 | Lotus pads | 1 × 1 | sm_jp_lotus_pads |
+| 1412 | Sakaki stump | 1 × 1 | sm_jp_sakaki_stump |
+| 1413 | Fallen log | 1 × 1 | sm_jp_bare_log |
+| 1414 | Cut moon bamboo | 1 × 1 | sm_jp_moon_bamboo_cut |
+| 1415 | Depleted Horai jewel tree | 1 × 1 | sm_jp_horai_picked |
+| 1416 | Cut short bamboo | 1 × 1 | sm_jp_bamboo_1_cut |
+| 1417 | Cut bamboo | 1 × 1 | sm_jp_bamboo_2_cut |
+| 1418 | Cut tall bamboo | 1 × 1 | sm_jp_bamboo_3_cut |
 
 ## Placement
 
@@ -129,3 +137,41 @@ castle town models. Keep the earlier candidate package intact.
 | foxfire | `be2338749d980a739331bebb07c889c0a9eba87462e5cb62359d0b599e228579` |
 | moon-bamboo | `1457f90f2e441cdbee5f4c962277751b2ec504514fbb0b0380e300b0933101f1` |
 | horai | `34efc6da5227c0da4a4d779faea3a493b6546b99dfa5237a51e48932c5703def` |
+
+
+### Depleted plants
+
+Use the growing ID when planting a resource. Both states are available as
+scenery for map building. Harvesting.depletedSceneryId selects the matching
+model before the usual produce rules. The swap keeps the same direction,
+footprint and collision. These mappings do not enable gathering. Items,
+tools, rates, XP and ingredient uses are still undecided.
+
+| Growing scenery | Depleted ID | What remains |
+| --- | --- | --- |
+| 1404 Sacred lotus | 1411 | All four floating pads |
+| 1405 Red spider lily, 1408 Foxfire blossom | 1270 | Damaged Ground |
+| 1406 Sakaki | 1412 | Six clipped shoots at the original root |
+| 1407 Heavenly light mushroom | 1413 | The original fallen log |
+| 1409 Moon bamboo | 1414 | Hollow silver stalks |
+| 1410 Horai jewel tree | 1415 | The whole tree without the fruit and stems |
+| 1380 Short bamboo, 1381 Bamboo, 1382 Tall bamboo | 1416, 1417, 1418 respectively | Cut stalks matching each clump |
+| 1385 Iris, 1386 Camellia, 1387 White bell flowers | 1270 | Damaged Ground |
+
+Iris, camellia and white bell flowers are planned as common ingredients.
+Ordinary bamboo can use the matching cut forms if chopping is enabled later.
+
+The eight additional models come from Model Studio recipe commit 482949f,
+`recipes/castle_town/depleted.py` and `templates/castle-flora-depleted.json`.
+Use the same native conversion process as the growing plants.
+
+| Source folder | Native OB3 SHA-256 |
+| --- | --- |
+| lotus-pads | `2938a41a9d8abc665e14afef057aa01bd7fa14f99a4c0e7c790d3f13c3fffc9c` |
+| sakaki-stump | `ebdd7bf4acb13a0f54f6f3b3d4040febd5780e9038c8fa87476a0472486e94e3` |
+| bare-log | `9dc8490cda73666bc6a8b9269b37f1c0787c825074afd731cd812126c20e1a34` |
+| moon-bamboo-cut | `b9574587d404d49fe223b90d01936c596cbc268e26b48c587f42b2568cb5e782` |
+| horai-picked | `14e4f834df4cb8c10c36ad588f4a5128eb65089694ee54f350e64453f587bfb1` |
+| bamboo-1-cut | `44901e3d116b5c9406a1a43b36da1fd2370f00b476991afd3dabfca599d0c8de` |
+| bamboo-2-cut | `2e284e950a62b5f138acf5a4178eaa8985d0eb758d145624ad6812f5dff4b932` |
+| bamboo-3-cut | `f1bcb4d16f2f3bd18e6c0d2a9cd3a131dd055fd3513857c82757c037da759748` |
