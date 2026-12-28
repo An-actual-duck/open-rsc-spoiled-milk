@@ -790,4 +790,6 @@ Before shipping an agreed phase, check directional sprites, grip and clipping,
 projectile timing and spell effects in game. Verify paths, patrol boundaries,
 respawns and repeatable combat access. Recount the 81–100 groups by combat
 style, test any Slayer assignments and update relevant guides and release
-notes. Judge completion against the roster chosen for that phase.
+notes. Judge completion against the roster chosen for that phase.[^unused-drops]
+
+[^unused-drops]: Before the expansion is complete, find uses for bat wings, other wings and any remaining unused drops from existing enemies. Those uses can fit anywhere in the game.
