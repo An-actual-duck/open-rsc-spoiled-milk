@@ -14,6 +14,9 @@ important. Give players reasons to visit the same places outside combat too.
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
 | [Fishing](#fishing-locations) | Existing rod and location system available | Place multiple spots and assign catches to rod tiers |
 | [Cooking](#cooking-and-meals) | [Seven ingredients](#regional-ingredients) selected and [pantry design](cooking-pantry.md) proposed | Decide storage access, meal benefits and XP |
+| [Herblaw bombs](#herblaw-bombs) | Proposed throwable potions with area effects | Choose a damage bomb and a status bomb to test |
+| [Ninja scrolls](#ninja-scrolls) | Proposed stackable Magic attacks in the ammo slot | Choose the first technique and what happens on the last scroll |
+| [Kami shrines](#kami-shrines-and-blessing) | Proposed regional Blessing stations | Choose scroll materials and the shrine interaction |
 | [NPCs](#npc-index) | Base outfits and selected creature animation sets approved in the art branches | Choose encounters and implement gameplay |
 
 The NPC notes consolidate the December art reviews through revision
@@ -308,6 +311,98 @@ existing ordinary clumps. Keep this separate from the proposed moon bamboo
 ingredient for Herblaw. Leave sea bream in reserve unless it fills a
 distinct role that ayu and existing fish cannot cover.
 
+## Herblaw bombs
+
+**Design intent.** Give players a way to turn potions into throwable weapons
+through Herblaw. A bomb damages the chosen target. When it bursts, nearby
+enemies take splash damage or receive a status effect, depending on the
+recipe. Players aim at one enemy and can use its position to catch a group.
+
+**First two recipes to try.** These are examples for testing. Names,
+ingredients and numbers are open.
+
+| Working name | Possible regional ingredient | What the player sees |
+|---|---|---|
+| Foxfire bomb | Foxfire blossom | A direct hit and a burst that deals a portion of the hit to nearby enemies |
+| Spider lily bomb | Red spider lily | A direct hit and a cloud that poisons nearby enemies |
+
+Start with a one-tile radius around the target. Compare the damage bomb
+with Water spells and shuriken against the same group. Give the status
+bomb a reason to be used even when its immediate damage is modest.
+
+**Suggested handling.** Throw one bomb at one target. Spend one bomb at
+release regardless of the number of enemies caught. Resolve the burst once
+at impact, exclude the primary from the splash and check each nearby enemy
+for combat eligibility. A secondary hit should never start another burst.
+[ThrowingEvent](../../../server/src/com/openrsc/server/event/rsc/impl/projectile/ThrowingEvent.java)
+already handles throws and shuriken target selection. A bomb needs one
+projectile and a single impact location.
+
+**Open.** Choose the base potions, doses per batch, yields, equipment slot,
+combat skill and XP, range, speed, damage scaling and target limit. Decide
+whether a zero-damage hit still spreads a status and whether the primary
+also receives it. Keep PvP rules, friendly targets and walls in the tests.
+
+## Ninja scrolls
+
+**Design intent.** Equip a stack of ninja scrolls in the ammo slot. When
+the player chooses Attack, the equipped scroll takes priority and casts its
+special Magic attack. The scroll type determines the technique. Blessing
+provides a way to create the scrolls at [Kami shrines](#kami-shrines-and-blessing).
+
+**Suggested first technique.** A wind blade cuts through the chosen enemy
+and can strike one enemy immediately behind it. Lining up opponents gives
+the player a different decision from grouping enemies for a bomb. Try
+straight and diagonal shots, a blocked second tile and a lone target.
+
+**Suggested controls.** The current
+[Attack handler](../../../server/src/com/openrsc/server/net/rsc/handlers/AttackHandler.java)
+tries autocast before weapon attacks. Give scrolls priority over both on a
+normal Attack click. Keep a deliberately selected spell available for a
+single cast. Preserve the saved autocast choice while scrolls are equipped.
+
+- Check range, equipment, Magic requirements and target eligibility before
+  spending anything. Consume one scroll per cast at release. Use one attack
+  timer and show which technique is active.
+- On the final scroll, finish the cast, stop attacking and tell the player
+  the stack ran out. A fresh Attack click can use the usual combat rules.
+  This avoids unexpectedly running into melee or spending runes.
+- Check bows with scrolls equipped, switching ammo during an attack,
+  cancelling before release, automatic retaliation and the last scroll.
+  A single attack must never fire a weapon and a scroll together.
+
+**Open.** Choose techniques, Magic and Blessing levels, available weapons,
+rune costs if any, attack speed, tradeability and the rules for automatic
+retaliation. Test scroll costs against comparable spells before setting
+production quantities.
+
+## Kami shrines and Blessing
+
+**Design intent.** Kami is the working name for a regional deity. Start
+with shrine-based item creation, particularly ninja scrolls. Full worship
+is a possible later expansion if there is a compelling prayer set and
+devotion mechanic to build around it.
+
+**Suggested first interaction.** Gather a sakaki branch, bring blank
+scrolls to a shrine and choose a technique to bless. Preview the inputs,
+output and level requirement before making a batch. A shrine near the
+mountain village could teach the first technique. Other shrines could
+offer a reason to explore the region.
+
+Keep the shrine action separate from choosing a god. A follower of any
+god or a player who has never worshipped should be able to use it with
+the required Blessing level and materials. Preserve existing alignment,
+devotion, prayers and Cleric spells. The current
+[altar rules](../../../server/plugins/com/openrsc/server/plugins/custom/myworld/skills/blessing/SigilProduction.java)
+use the three alignments in
+[PrayerCatalog](../../../server/src/com/openrsc/server/model/entity/player/PrayerCatalog.java).
+A dedicated shrine interaction can award Blessing XP without extending
+those rules.
+
+**Open.** Decide how players obtain blank scrolls, whether a branch is
+consumed per batch, and whether recipes depend on shrine location. Leave
+room for other blessed items once the first scroll has a clear use.
+
 ## Artwork and affected systems
 
 **Approved outfit artwork, December 18, 2026.** Justin approved the ninja,
@@ -594,6 +689,12 @@ behavior from an easy mistake.
 - [x] Select seven regional ingredients and record the broader Cooking proposal.
 - [ ] Agree on pantry access, meal benefits and the XP trial. Test bulk
       cooking with existing cakes and pizzas before adding regional recipes.
+- [x] Record the Herblaw bomb, ninja scroll and Kami shrine proposals.
+- [ ] Test one damage bomb and one status bomb against single targets and
+      groups. Check ingredient cost, attack timing and who can be affected.
+- [ ] Bless one batch of scrolls at a shrine and test one technique from
+      equipping through exhaustion. Verify autocast and worship settings
+      survive the trial. Update Herblaw, Blessing and Magic guides as needed.
 - [ ] Assign resource uses, tools and levels. Map fishing pools and gathering
       routes alongside settlements and encounter areas.
 - [ ] Test the first meals, plant depletion and regrowth, rod access and any
