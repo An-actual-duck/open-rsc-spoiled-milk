@@ -6,7 +6,7 @@ road, bridge, spawn, travel link or gameplay rule is part of the terrain.
 
 ## Geography
 
-The 187 × 250 bounding box contains 28,890 land tiles. The reference is the
+The 203 × 250 bounding box contains 32,108 land tiles. The reference is the
 28,287-tile connected Karamja and Brimhaven landmass in the December 28
 source world, counting docks and excluding water and empty space. Both
 silhouettes use the same scale. The island ends at Y 369, leaving Y 370–426
@@ -29,22 +29,21 @@ The blocked base colour overlay suppresses the diagonal in both the editor
 and client. The generator grades a narrow connected strip at those bends
 and leaves the lake cliffs and open sea cliffs blocked.
 
-The study has 18,830 connected walkable tiles. Five plots occupy 4,637.
-Reserving five tiles around each plot still leaves 11,258 walkable tiles
+The study has 21,138 connected walkable tiles. Five plots occupy 6,737.
+Reserving five tiles around each plot still leaves 11,097 walkable tiles
 for paths, gathering and encounters. That count includes narrow passes.
 
-The limiting site is the 3,000-tile capital. For scale, the server's
-inclusive regional bounds in `Point.inFalador()` cover 5,141 tiles and the
-union in `Point.inVarrock()` covers 7,418. These include streets and open
-ground. Consider an 85 × 60 capital plain extending mostly east if the
-castle, market and residential streets need that scale. This would require
-some extra coastal land. No enlargement is included in the current draft.
+The capital occupies 5,100 level tiles between X 1192–1276 and Y 255–314.
+The expansion extends the original plain 25 tiles east and 10 south,
+adding coastal foothills around the bay. All previously walkable ground
+remains connected. For scale, the regional bounds in `Point.inFalador()`
+cover 5,141 tiles including streets and open ground.
 
 ## Coordinate convention
 
 East decreases X. Only 48 blank columns remain at the eastern edge of the
 Wilderness. Project the island east of that channel on the planning map.
-The projected land would occupy X −214 to −28. The current editor requires
+The projected land would occupy X −230 to −28. The current editor requires
 nonnegative horizontal coordinates, so the study uses a separate project
 with 35 new sectors at X 1152–1391 and Y 96–431 on level 0.
 
@@ -58,7 +57,7 @@ would treat the projected coordinates as PvP territory.
 
 | Reservation | Editor centre X, Y | Level tiles | Height |
 |---|---|---|---|
-| Castle town | 1246, 280 | 60 × 50 | 64 |
+| Castle town | 1234, 285 | 85 × 60 | 64 |
 | Mountain village | 1333, 194 | 23 × 21 | 222 |
 | Temple terrace | 1218, 179 | 21 × 19 | 235 |
 | Fishing village | 1325, 321 | 25 × 19 | 56 |
@@ -84,8 +83,8 @@ python3 -B dev/myworld/assets/authoring/world/eastern-island/review.py "$package
 Open `index.html` in the output folder. Relief colours are illustrative.
 Hover to see source floor or colour IDs. The generator also writes
 `terrain.tsv` with five tab-separated integers per row, ordered as editor
-X, Y, vertex elevation, base colour and floor overlay. It includes a
-23-tile water margin. The file is an authoring interchange, with no direct
+X, Y, vertex elevation, base colour and floor overlay. It includes up to
+23 tiles of surrounding water within the study grid. The file is an authoring interchange, with no direct
 runtime consumer.
 
 Run `python3 -B dev/myworld/assets/authoring/world/eastern-island/terrain.py`
