@@ -50,6 +50,17 @@ pinned in the script) against native OB3 geometry and both sprite archives.
 | 1416 | Cut short bamboo | 1 × 1 | sm_jp_bamboo_1_cut |
 | 1417 | Cut bamboo | 1 × 1 | sm_jp_bamboo_2_cut |
 | 1418 | Cut tall bamboo | 1 × 1 | sm_jp_bamboo_3_cut |
+| 1419 | Kami altar | 1 × 1 | sm_jp_kami_altar |
+
+### Kami altar
+
+The approved Model Studio model comes from `kami-altar-02/kami-altar`.
+Use `scripts/import-native-scenery.py` with the original OBJ and MTL
+and the basename `sm_jp_kami_altar`. The native model has 484 vertices
+and 422 faces. Its SHA-256 is
+`a757d69bd43265b045a021f4d6d632f1363aade71111635372732dda3356251d`.
+Place it with direction 2 to face east. The [mountain shrine](../eastern-island/README.md#mountain-shrine-hall)
+uses it as solid, examinable scenery. It does not change a player's alignment.
 
 ## Placement
 

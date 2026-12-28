@@ -10715,6 +10715,7 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Cut short bamboo", "A few hollow stalks poke out of the ground.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_1_cut", ++i));
 		objects.add(new GameObjectDef("Cut bamboo", "The pale cuts look fresh.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_2_cut", ++i));
 		objects.add(new GameObjectDef("Cut tall bamboo", "All that height reduced to a handful of stubs.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_bamboo_3_cut", ++i));
+		objects.add(new GameObjectDef("Kami altar", "A sacred offering tray beneath a braided rope and paper streamers.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_kami_altar", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
