@@ -19,6 +19,27 @@ Keep the high trail around the north face and the western ridge pass
 open for exploration. The lake route connects both banks before any
 bridges are built. The summit remains unwalkable.
 
+## Riverbanks and space for settlements
+
+The Classic diagonal comes from the water tile. Its exposed triangle uses
+the ground colour stored underneath the water overlay. At each cut, sample
+the two adjoining land colours, keeping the sample on one palette ramp.
+On a bend, keep the immediate bank in plain ground where slope permits.
+The blocked base colour overlay suppresses the diagonal in both the editor
+and client. The generator grades a narrow connected strip at those bends
+and leaves the lake cliffs and open sea cliffs blocked.
+
+The study has 18,830 connected walkable tiles. Five plots occupy 4,637.
+Reserving five tiles around each plot still leaves 11,258 walkable tiles
+for paths, gathering and encounters. That count includes narrow passes.
+
+The limiting site is the 3,000-tile capital. For scale, the server's
+inclusive regional bounds in `Point.inFalador()` cover 5,141 tiles and the
+union in `Point.inVarrock()` covers 7,418. These include streets and open
+ground. Consider an 85 × 60 capital plain extending mostly east if the
+castle, market and residential streets need that scale. This would require
+some extra coastal land. No enlargement is included in the current draft.
+
 ## Coordinate convention
 
 East decreases X. Only 48 blank columns remain at the eastern edge of the

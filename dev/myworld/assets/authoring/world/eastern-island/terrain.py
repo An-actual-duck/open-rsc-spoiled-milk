@@ -3,6 +3,7 @@
 from pathlib import Path
 import numpy as np
 from scipy.ndimage import (
+    binary_dilation,
     minimum_filter,
     gaussian_filter as blur,
     distance_transform_edt as dist,
@@ -413,7 +414,81 @@ color[water] = 0
 blocked[water] = True
 
 
+# At a diagonal corner the Classic renderer compares the two land neighbours
+# with water. Blocked base colours have an overlay and suppress that cut.
+# Give only the stream (lake outlet to sand flats) a connected grass lip.
+
+channel = water & river & (V >= 126) & (V <= 243)
+rim = land & binary_dilation(channel)
+# A one-tile diagonal step needs a dry corner to connect its two sides.
+inside_turn = (
+    (np.roll(rim, 1, 0) | np.roll(rim, -1, 0))
+    & (np.roll(rim, 1, 1) | np.roll(rim, -1, 1))
+    & binary_dilation(channel, structure=np.ones((3, 3)))
+)
+shelf = land & blocked & (rim | inside_turn)
+shelf &= (overlay == 255) | (overlay == 60)
+before = ~blocked
+for y, x in zip(*np.where(shelf & ~rim)):
+    shelf[y, x] = False
+    if label(before | shelf)[1] != 1:
+        shelf[y, x] = True
+
+
+# Cap the rise on the new lip, propagating only as far as required
+# to keep adjoining paths within the same walkable slope limit.
+def grade_bank():
+    walk = before | shelf
+    for _ in range(12):
+        floor = corners(z).min(0)
+        steep = walk & (corners(z).max(0) - floor > 28)
+        if not steep.any():
+            return
+        for y, x in zip(*np.where(steep)):
+            v = z[y : y + 2, x - 1 : x + 1]
+            np.minimum(v, floor[y, x] + 28, out=v)
+    raise AssertionError("Riverbank grading did not converge")
+
+
+grade_bank()
+q = corners(z)
+slope = q.max(0) - q.min(0)
+height = q.mean(0)
+blocked[shelf] = False
+overlay[shelf] = 0
+stone[shelf] = False
+# Keep the newly exposed soil on the same olive/brown ramps.
+rock[shelf] = False
+color[shelf & (color >= 128)] = 122
+
+
+def water_cuts(water_mask, plain):
+    # Classic cut priority in world X, Y. U increases toward negative X.
+    for y, x in zip(*np.where(water_mask)):
+        east, west, north, south = (y, x + 1), (y, x - 1), (y - 1, x), (y + 1, x)
+        for a, b in ((east, north), (west, south), (west, north), (east, south)):
+            if plain[a] and plain[b]:
+                yield (y, x), a, b
+                break
+
+
+# Match each exposed half to the two actual neighbours. Don't average
+# colour IDs across ramp boundaries, which would introduce a third colour.
+for cell, a, b in water_cuts(water & binary_dilation(land), overlay == 0):
+    ca, cb = color[a], color[b]
+    color[cell] = (ca + cb + 1) // 2 if ca // 64 == cb // 64 else ca
+
+
 def check():
+    # Both sides of every stream bend must expose a coloured half.
+    expected = {tile for tile, _, _ in water_cuts(channel, land)}
+    actual = {tile for tile, _, _ in water_cuts(channel, overlay == 0)}
+    assert expected == actual
+    assert all(color[tile] != 0 for tile in actual)
+    assert (slope[~blocked] <= 28).all()
+    assert (bank[shelf] <= 1.5).all()
+    print(f"{len(actual)} diagonal stream corners with matched backing")
+
     # Compare the encoded collision layers with the design mask, including sand pairs.
     walk = (overlay == 0) | ((overlay >= 61) & (overlay <= 82) & (overlay % 2 == 1))
     assert np.array_equal(walk, ~blocked)
