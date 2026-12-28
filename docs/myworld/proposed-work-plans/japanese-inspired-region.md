@@ -1,11 +1,46 @@
-# Japanese-inspired region
+# Japanese-inspired region expansion plan
 
-**Status** — Proposed, December 18, 2026. Justin approved the direction as a
-flexible outline. He can rename any place, faction, rank or creature and expand
-or trim the roster as the region takes shape. Levels, abilities and encounter
-ideas below are working targets. No final region name has been chosen.
+**Updated December 27, 2026.** This is the shared plan for the region. The
+outline remains flexible. The region name, location, access, ranks, levels
+and roster can all change as the map takes shape.
 
-## Goal
+Build a castle town, mountain village and temple grounds where players can
+train, gather ingredients, fish and cook. The original combat goal is still
+important. Give players reasons to visit the same places outside combat too.
+
+| Area | Current state | Next decision |
+|---|---|---|
+| [Capital and scenery](#scenery-and-the-capital) | Building kit and 43 scenery entries available in Core | Lay out districts, paths, water and resource access |
+| [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
+| [Fishing](#fishing-locations) | Existing rod and location system available | Choose species and plan multiple banks and piers |
+| [Cooking](#cooking-and-meals) | A broader overhaul is under consideration | [Select ingredients](#ingredient-shortlist) first, then agree on the Cooking design |
+| [NPCs](#npc-index) | Base outfits and selected creature animation sets approved in the art branches | Choose encounters and implement gameplay |
+
+The NPC notes consolidate the December art reviews through revision
+`2f55d9e0c`. Artwork approval covers poses and animation intent. NPC
+definitions, combat logic, traveling effects, rewards and placements still
+need implementation and testing. Items marked **Open** remain undecided.
+
+## NPC index
+
+| Design | Intended role | What remains to decide |
+|---|---|---|
+| [Ninja](#mountain-village--ranged) | Ranged patrols, darts through shuriken | Rank colors, projectile timing and any special throws |
+| [Samurai](#samurai-city--melee) | City defenders, including two-handed guards | Final ranks, weapons and attack speed |
+| [Temple caster](#rival-temple-clan--magic) | Rival magical faction | Spells and casting gestures |
+| [Kappa](#kappa-family) | Claw and single-target Sumo Strike | Stun behavior |
+| [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
+| [River Kappa](#kappa-family) | Claw and magic pull | Water hand travel and pull limits |
+| [Red and Blue Oni](#red-and-blue-oni) | Club swing and target-centered ground slam | Stagger and stun durations, damage rounding |
+| [Karasu Tengu](#karasu-tengu) | Rising draw cut and three-hit cross slash | Range and strike allocation |
+| [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
+| [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
+| [Kirin](#kirin-support-summon) | Gathering support and faster recovery | Eligible nodes, rates and unlock |
+| [Raijū](#raijū) | Melee bite and Thunder Claw with up to four lightning jumps | Trigger chance, jump range and damage |
+| [Tanuki](#tanuki) | Non-hostile NPC with completed idle and walk animations | Hidden community, summon or rare encounter |
+| [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only, shelved for now | Individual roles and abilities |
+
+## Combat goal
 
 Give players several places to train melee, ranged and magic combat against
 distinct opponents in the **81–100** bracket. Lower ranks make the settlements
@@ -19,6 +54,10 @@ especially around level 93. Count roaming enemies and accessible groups
 separately from one-off quest fights and bosses when reviewing coverage.
 
 ## Player experience and proposed roster
+
+Plan around five regular tiers per faction. Optional bosses sit outside
+those five. The ranged ninja ranks are the most developed. Names for
+the other two groups can change as their roles take shape.
 
 ### Samurai city · melee
 
@@ -44,12 +83,17 @@ high ranks once the basic attack works.
 
 | Level | Working name | Weapon or role |
 |---:|---|---|
-| 24 | Ninja Apprentice | Darts |
-| 46 | Genin | Darts |
-| 68 | Chunin | Throwing knives |
-| 82 | Ninja Warrior | Roaming shuriken patrol |
-| 93 | Jonin | Shuriken specialist |
+| 24 | Ninja Genin | Darts |
+| 46 | Ninja Genin Senior | Darts |
+| 68 | Ninja Chunin | Throwing knives |
+| 82 | Ninja Chunin Senior | Roaming shuriken patrol |
+| 93 | Ninja Jonin | Shuriken specialist |
 | 110+ | Ninja Master | Possible boss with a unique weapon |
+
+The two Senior variants acknowledge the idea of a more experienced peer
+(senpai) within a rank. Ninja Jonin is the working fifth name. Keep the hood,
+tunic with sash, trousers, forearm wraps and boots independently wearable.
+Use the neutral charcoal outfit to test rank colors on the headband and sash.
 
 ### Rival temple clan · magic
 
@@ -70,13 +114,215 @@ gets 82 and 93, melee gets 89 and 95, and magic gets 91 and 99. Preserve
 that variety as the roster changes. Consider repeatable Slayer tasks for
 groups with enough accessible spawns to support them.
 
+## Scenery and the capital
+
+Give the region a central castle town
+on the scale of Varrock or Falador. The existing samurai city is the natural
+candidate. Keep the name, layout and district sizes open. Aim for Classic's
+medieval fantasy feel with timber framing, woven fibers, plaster, clay,
+stone and hand-forged fittings. The setting can borrow from different
+periods of Japanese architecture.
+
+The [placement guide](../../../dev/myworld/assets/authoring/world/castle-town/README.md)
+lists editor IDs, collision and direction rules. The building kit includes
+two bamboo mat orientations, red clay roof 6 and paper boundaries 229–232.
+Scenery 1376–1403 covers the first 28 models, 1404–1410 the seven regional
+plants and 1411–1418 the eight custom depleted forms. Placement and gameplay
+are separate from availability in the editor.
+
+### Building kit and garden scenery
+
+| Piece | Design | Placement and follow-up |
+|---|---|---|
+| Bamboo mat floor | Warm straw-colored weave with thin dark edging | Keep the repeating seams quiet. Alternate the two orientations where appropriate. |
+| Red clay roof | Rows of rounded overlapping tiles with a dark lip | Check the ridge and corners on both a small house and a broad shrine roof. |
+| Paper screen wall | Warm ivory paper behind a dark wooden lattice, with a solid timber sill | Match adjoining posts and door heights. Keep the grid large enough to read at normal zoom. |
+| Single sliding door | One framed paper panel, recessed pull and visible track | Opens individually and returns after three seconds. Sliding animation is still open. |
+| Double sliding doors | Paired paper panels with matching pulls at the center | Place adjacent halves facing the same direction. Each opens independently. |
+| Bamboo | Short, medium and tall clumps with jointed stalks, leafy tops and varied lean | Each clump has a matching cut state. Chopping and yields are open. |
+| Flowering cherry tree | Spreading branches, dark forked trunk, broken clusters of pale pink blossom | Use the smaller tree for gardens and the larger one for avenues. Sparse fallen petals can mark the canopy edge. |
+| Wall masks | Horned oni and a Japanese goblin mask | Choose a red oni, blue oni or tengu mask to suit the building. |
+
+### Selected additions
+
+These 14 additions round out the original list above. Favor pieces that
+work in several locations. Use existing scenery and textures for the
+remaining details. The designs and placements below are suggestions.
+
+| Piece | Suggested design | Places to reuse it |
+|---|---|---|
+| Bamboo fencing | Short runs of split stalks tied to thicker posts | Gardens, village lanes and training grounds |
+| Curved bridge | A shallow wooden arch with low rails and clear approaches | Canal crossings, gardens and the castle approach |
+| Clan banners | Vertical cloth with a large, simple crest and a distinct color per clan | Patrol routes, settlements and courtyards |
+| Courtyard walls | Pale earthen panels with a dark tiled cap | Residences, compounds and castle grounds |
+| Torii gates | Vermilion uprights and a broad projecting lintel | Shrine entrances and hillside shrine paths |
+| Stone lanterns | A squat pedestal, open light chamber and broad stone cap | Shrine paths, bridges and gardens |
+| Paper lanterns | A ribbed paper shade with dark end caps | Shopfronts, inns and covered entries |
+| Low tables | A broad wooden top on short legs | Homes, inns and meeting rooms |
+| Floor cushions | A separate square cushion with a contrasting edge | Table seating and quiet rooms |
+| Hanging scrolls | A narrow wall hanging with bold brushwork | Homes, halls and temples |
+| Sunken hearth with cooking pot | One floor piece with a recessed fire and suspended pot | Farmhouses, inns and village kitchens |
+| Sake barrels | Straw wrapping, rope bands and a bold painted mark | Storerooms, market stalls and inns |
+| Waterwheels | Exposed wooden paddles aligned with the waterline | Canal workshops and mountain streams |
+| New flowers | Small, readable clusters that mix with existing ground cover | Garden borders, roadsides and woodland clearings |
+
+The curved bridge is a fixed two-by-five walkable surface. Place it once
+over existing water with level, clear approaches and a cardinal orientation.
+Clicking the deck walks across the arch. Keep both approaches clear of
+fishing spots and decorations.
+
+Use iris, camellia and white bell flowers in garden borders.
+Try the same clan crest on banners at the
+city entrance and inside the grounds. Check that players can still tell
+districts apart with roofs and upper floors hidden.
+
+### Suggested first build
+
+1. Furnish one small inn. Use the bamboo mat floor, clay roof, paper walls,
+   paired entrance and single interior door. Hang a paper lantern outside
+   and put a low table and cushions inside to check the scale against a player.
+2. Enclose a garden with bamboo fencing and a courtyard wall. Use a torii
+   and stone lanterns to lead from the garden to a shrine. Check visibility
+   through the bamboo, cherry blossoms and flowers.
+3. Try the curved bridge at a canal crossing. Place a waterwheel on the
+   bank and use clan banners to mark the route to the castle.
+
+Check tile repeats and corners, door openings from both sides, player
+footing across the bridge, and wall decorations under camera rotation.
+Compare the editor and game at normal zoom. Bamboo harvesting, cooking
+at the hearth and moving scenery remain open.
+
+### Visual references
+
+- [Web Japan on sliding paper screens and wood lattice](https://web-japan.org/kidsweb/virtual/house/house03.html)
+  and [rush-mat rooms](https://web-japan.org/kidsweb/explore/housing/q7.html).
+  Use the rectangular mat layout as inspiration for the bamboo floor.
+- [Nagamachi samurai district](https://www.japan.travel/en/spot/668/)
+  for earthen walls enclosing homes and gardens.
+- [Kurashiki's historic canal quarter](https://www.japan.travel/en/us/blog/preserving-the-past-in-kurashiki/)
+  for the relationship between buildings, water and paths.
+- [Shrine and temple traditions](https://www.japan.travel/en/guide/shrine-and-temple-traditions/)
+  for the difference between a shrine approach and a roofed temple gate.
+
+## Regional plants
+
+**Available for placement.** Use the growing ID when mapping a resource.
+The [depleted models](../../../dev/myworld/assets/authoring/world/castle-town/README.md#depleted-plants)
+are paired with their plants. Collection, item definitions, shears or axe
+requirements, XP, yields, respawn times and uses remain open.
+
+| Growing ID and plant | Depleted state | Possible use to investigate |
+|---|---|---|
+| 1385 Iris, 1386 Camellia, 1387 White bell flowers | 1270 disturbed soil | Common ingredients for frequently made potions. Give each a reason to be gathered. |
+| 1404 Sacred lotus | 1411 floating pads | Petals as a Herblaw ingredient. Place within reach from a bank. |
+| 1405 Red spider lily | 1270 disturbed soil | Herblaw secondary for a harmful effect or its remedy |
+| 1406 Sakaki | 1412 cut stems | A shrine plant supplying branches for Herblaw or a quest |
+| 1407 Heavenly light mushroom | 1413 fallen log | Caps for a restorative potion |
+| 1408 Foxfire blossom | 1270 disturbed soil | Herblaw secondary associated with fire |
+| 1409 Moon bamboo | 1414 cut silver stalks | Distinctive shoot for Herblaw |
+| 1410 Horai jewel tree | 1415 intact tree without fruit | A new gemstone obtained through Harvesting |
+| 1380–1382 Short, ordinary and tall bamboo | 1416–1418 matching cut stalks | Decide whether these provide building material, edible shoots or both |
+
+**Herblaw.** Start by looking for gaps in the
+[existing ingredient families](../in-progress-work-plans/herblaw-side-ingredient-expansion-plan.md).
+Match supply to expected use. Check whether a proposed ingredient would
+replace an existing gathering spot or duplicate a secondary. Keep the
+three common flowers easy to reach. Leave the Tengu fan out of the flora
+list to avoid confusion with equipment.
+
+**Horai jewel tree.** Explore a gem that grows on the tree and can be
+picked without cutting it down. Decide whether players harvest an uncut
+gem directly or extract one from a jewel fruit. Before adding an extra
+processing step, choose a use for the cut gem, check where it belongs in
+Crafting and consider jewelry and Enchanting. Leave rarity and the
+relationship to mined gems open. Test the intact canopy through respawn.
+
+## Fishing locations
+
+Plan several fishable stretches of water across the region. Give each
+location multiple usable spots, with a mix of familiar and regional catches.
+These are candidate layouts pending the map and species selection.
+
+| Location | Existing catches to consider | Possible new catch | Placement goal |
+|---|---|---|---|
+| Mountain streams | Trout, salmon | Ayu | Several clear banks along the village route |
+| Lowland river and sheltered canals | Pike, trout | Catfish | A town fishing area close to a kitchen, clear of bridge traffic |
+| Coastal shallows and piers | Shrimp, sardines, herring, mackerel | Squid | Easily reached spots for ordinary meals |
+| Outer coast or harbor mouth | Cod, tuna, bass | Sea bream | More demanding catches with room for several players |
+
+Follow the [Fishing rework](../completed-work-plans/fishing-rework-plan.md)
+and [current pool definitions](../../../server/plugins/com/openrsc/server/plugins/authentic/skills/fishing/Fishing.java).
+Spots in a location share a catch pool. The equipped rod selects its own
+tier and up to three tiers below. Check each proposed pool with appropriate
+rods, including lower rods for players returning for common fish. Check
+boundary coordinates, Examine lists and casting access from shore. Keep a
+quiet fishing option outside River Kappa pull range. Decide whether each
+new catch can yield [fish oil](../../../server/plugins/com/openrsc/server/plugins/authentic/skills/cooking/ObjectCooking.java)
+and how that would affect Herblaw.
+
+## Cooking and meals
+
+Use the region to explore a wider Cooking overhaul. Aim to make meals
+worth the time spent gathering and combining ingredients. Give familiar
+fish a place in actual recipes alongside new catches. Preserve a simple
+way to cook a catch on its own.
+
+**Decision order**
+
+1. Choose the crops and catches. Check that each has a distinct purpose
+   and enough places to gather it.
+2. Review Justin's broader Cooking concept before deciding preparation
+   steps, stations, interface, healing, other benefits, XP or costs.
+3. Prototype one meal using an existing fish and one with a regional catch.
+   Compare them with cooking the fish alone, including time, inventory
+   space and the value of the extra ingredients. Test the complete trip
+   from gathering to serving.
+4. Decide whether to enable the sunken hearth and cooking pot as a working
+   station. It is currently scenery. Check existing recipes such as
+   [seaweed soup](../../../server/plugins/com/openrsc/server/plugins/custom/skills/cooking/NewCookingRecipes.java)
+   and anchovy pizza when changing shared Cooking behavior.
+
+## Ingredient shortlist
+
+**Suggestions for selection only.** Checked against the server item
+definitions, item constants and normal catch pools at `ac1cfdc90`. Reuse
+existing ingredients where they cover the same role. For instance, use
+cabbage instead of adding napa cabbage. Keep edible seaweed distinct from
+ordinary seaweed. Giant carp already exists and needs a separate check
+of quest access before considering it for regular meals.
+
+| Harvestable | Where it could grow | What it adds |
+|---|---|---|
+| Rice | Flooded fields below the village | A shared base for rice balls, bowls and stuffed fish dishes |
+| Soybeans | Dry plots beside paddies | Beans for meals, with tofu or miso as optional future products |
+| Wasabi | Shaded stream edges | A fresh seasoning for several fish dishes |
+| Persimmon | Small orchard near the town | A fruit for drying or sweet dishes away from the fishing route |
+
+| Catch | Role in a meal |
+|---|---|
+| Ayu (sweetfish) | A stream specialty for [grilled fish mixed with rice](https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/5828/index.html) |
+| Catfish | A lowland catch for a pot with existing onion and cabbage |
+| Sea bream | A coastal centerpiece for [sea bream rice](https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/2808/index.html) |
+| Squid | A seafood catch with a different preparation, such as [stuffing it with rice](https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/829/index.html) |
+
+For a small first selection, try rice, soybeans, wasabi, ayu and squid.
+Salmon, tuna, shrimp, edible seaweed and eggs give that selection several
+meal combinations immediately. Defer sea bream if it would play the same
+role as ayu or existing fish. The dish examples illustrate possibilities
+and leave the actual Cooking rules open.
+
 ## Artwork and affected systems
 
-**Humanoids** use the existing Classic body, movement and equipment layers.
-Draw new modular outfits for the three factions, including headgear, clothing
-and armor. Establish each faction's silhouette first, then use details such as
-a crest, sash or shoulder plates to distinguish rank at native size. Keep the
-pieces reusable if wearable player versions are approved later.
+**Approved outfit artwork, December 18, 2026.** Justin approved the ninja,
+samurai and temple caster base outfits. All three use the Classic humanoid
+body and modular equipment layers. Keep the approved silhouettes when
+adding rank details or recolors.
+
+**Temple caster follow-up.** This NPC fights with magic. The listed elements
+are suggestions. Once the spells are chosen, review which casts need their
+own animations. The current attack loop demonstrates how the sleeves and
+hands fit the standard combat poses. Preserve the deep drape and consistent
+hand size when animating the cast.
 
 Existing [shuriken](../../../dev/myworld/assets/authoring/equipment/held-shuriken/README.md),
 [darts and knives](../../../dev/myworld/assets/authoring/equipment/thrown-weapons/README.md)
@@ -86,32 +332,294 @@ Ranged Tutor demonstrates a held shuriken. At the planning baseline the generic
 NPC projectile choices include darts and throwing knives but lack shuriken.
 Verify the thrown projectile, damage and timing separately from the held art.
 
-**Folklore monsters** each need original spritework from the ground up in
-Classic style and resolution. Design the creature's silhouette, approve standing
-poses across directions, then animate movement and attacks. Select creatures
-as habitats and combat roles emerge. Possible encounters include Kappa along
-rivers, Tengu on mountain paths, Oni in strongholds, Kitsune using illusions,
-Yuki-onna in snowy areas and Jorogumo in spider territory. Gashadokuro and
-Yamata no Orochi are possible future bosses. These are options for expansion.
+### Humanoid fittings
+
+The outfit parts can also fit a player. Player availability and equipment
+stats remain open. Each fitting has its own README under
+`dev/myworld/assets/authoring/equipment/`. These are the art revisions
+reviewed here, including work still on separate branches.
+
+| Directory | Revision | Integration notes |
+|---|---|---|
+| `ninja/` | `dcf914499` | Use the standard humanoid melee poses for the throw. Keep the held shuriken in slot 4 and sync its projectile separately. |
+| `samurai/` | `1b8182e44` | Fit the two-handed sword in slot 4. Keep the armor in slots 5–9. Preserve the red lacing through both step poses. |
+| `temple-caster/` | `d5520677e` | Keep the weapon slots free for the base Sokutai outfit. The wide sleeves hang from the raised arms. |
+
+## Folklore encounters
+
+The [art notes](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md)
+record the Classic masters, pivots and preview timing. Use the attack poses
+below to synchronize gameplay. The pauses between preview loops are for
+comparison only. Each special still needs a frequency and a combat test.
+Use one-based pose numbers below. Numbered export files keep their original
+zero-based indices.
+
+### Kappa family
+
+Start the family in the 40s, with the Spiked Kappa as the original level 40
+reference. Riverbanks are a possible habitat. Exact levels remain open.
+All three use a raised claw for their ordinary melee attack. Each has five
+Classic walk directions, a claw sequence and one distinct special. The
+special occupies loose frames 18–20, after the claw at 15–17.
+
+| Variant | Special | Open |
+|---|---|---|
+| Kappa · green, smooth shell | **Sumo Strike.** Crouch, drive the palm into one target on the middle frame, then recoil. Aim for a stunning blow. | Whether stun is guaranteed, chance-based or only suggested by the impact, and its duration if applied. |
+| Spiked Kappa | **Shell slam.** Crouch and spin to expose the spikes. Deal melee damage to targets within one tile of the Kappa, with a chance to cause bleed. | Bleed chance, strength, duration and whether rolls are independent. |
+| River Kappa · blue, smooth shell | **Water palm.** Strike a Water Rune and send a palm-shaped spell to grab one player, deal magic damage and pull them toward the caster. | Cast range, pull distance, collision rules and timing of damage. |
+
+The River Kappa's final pose shows the palm breaking through the glyph.
+Start the separate traveling water hand there. The glyph breaking is the
+launch cue. Test that the player takes only one hit and that the pull
+cannot carry them through walls or onto occupied or blocked tiles.
+
+The three READMEs under `dev/myworld/assets/authoring/monsters/` at
+`art/kappa-front` revision `258ff3320` cover `kappa/`, `spiked-kappa/` and
+`river-kappa/`. Use their Classic combat sections. The special masters are
+`sumo-strike-classic.aseprite`, `shell-slam-classic.aseprite` and
+`water-cast-classic.aseprite`, respectively.
+
+### Red and Blue Oni
+
+Strongholds are a possible home for the pair. Both use a [basic club swing](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#oni-basic-club-swing)
+against one target. The special is a [ground slam](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#oni-ground-slam).
+Resolve it when the club hits the ground.
+
+- Deal the primary hit once. Each other eligible target within **one tile
+  of the primary** takes **25% of the damage dealt to the primary**.
+- Roll separately for every affected target, including the primary.
+  Red Oni has a **10% chance to stagger** each. The higher-level Blue Oni
+  uses the electrically charged slam with a **20% chance to stun** instead.
+
+Check a 20-damage primary hit with two neighbors. Each neighbor takes 5,
+and there are three independent status rolls. Include a player adjacent
+only to the Oni to catch an incorrectly centered slam.
+
+**Open** — Exact levels, rounding, status durations and behavior on zero damage.
+
+### Karasu Tengu
+
+Mountain paths are a possible home for both Tengu.
+Keep the katana sheathed at the left hip until the attack. The
+[approved set](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#karasu-tengu-approved-animation-set)
+uses a quick rising draw cut for the ordinary single-target melee attack.
+The second pose is contact.
+
+**Cross slash** uses four poses played once. Grip without damage, strike
+diagonally, cut back across the first trail to form an X, then sweep through.
+Poses 2, 3 and 4 each resolve one strike. Distribute **three strikes total**
+among up to three nearby players around the Tengu. One player can take all
+three. Use `cross-slash-classic.aseprite`. The earlier vertical sequence is
+retained for comparison.
+
+**Open** — Radius, damage per strike, allocation with two players, selection
+above three and handling a target that leaves or dies mid-combination.
+
+### Daitengu
+
+The [fan wielder](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#daitengu-approved-animation-set)
+keeps the fan in hand for both attacks.
+
+- **Primary ranged attack.** A fan swipe hides the launch of one kunai
+  at one player. The blade glints in pose 2 and launches in pose 3.
+  Hand off to the flying kunai at launch, drawing it only once. Resolve
+  one projectile hit.
+- **Mountain Gale.** A stronger, less frequent magic attack sweeps the
+  fan through an Air Rune. Launch a separate wind effect on release.
+  Aim a widening cone from the Daitengu through its primary target,
+  extending **four tiles** from the caster. Include diagonal facings.
+
+**Trial** — Test knockback as a way to regain throwing distance. Compare
+fights with and without it, especially near walls and in repeated casts.
+Keep it only if players can still approach and fight comfortably.
+
+**Open** — Exact tile masks, damage, cast frequency, knockback chance and
+distance. Preview the footprint in all eight directions. Check the fourth
+tile along the axis, the fifth tile outside it, both edges, and tiles
+behind the caster. Check blocked destinations before moving players.
+
+### Nine-tailed Kitsune foxfire
+
+**Character animation set complete.** The white, red-tipped Kyūbi no
+Kitsune uses Foxfire as its primary attack in both solo and group combat.
+Illusion is its special ability. Keep
+its [standing pose separate from the walk](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#kitsune-movement).
+The nine tails flutter independently while moving.
+
+The Kitsune leans forward, raises its tails and forms a fireball over
+each tip. The nine flames streak forward together on release.
+
+**Original.** Select up to nine distinct eligible targets
+within a three-tile radius. The working assumption centers the radius on
+the Kitsune. Each target receives one fireball per cast. Leave unused
+shots unassigned. With one player in range there is only one hit, even
+though all nine flames appear during the cast.
+
+**Illusion copies.** A copy's only attack is a weaker, single-target
+version of the same fire magic. Reuse the Foxfire cast and launch at most
+one damaging projectile, regardless of how many players are nearby.
+Copies cannot cast Illusion or create further copies. The exact damage
+reduction remains open.
+
+At release, use the selected targets to launch individual projectiles.
+The [three-frame cast](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#kitsune-foxfire-cast)
+shows the initial streaks. It deals no separate damage. Test zero, one,
+nine and more than nine eligible targets, including the radius boundary.
+With three players in range, verify that the original fires once at each
+and a copy fires at just one. Check that a copy never enters the summoning
+animation. Selection priority above nine, damage and projectile travel
+remain open.
+
+### Nine-tailed Kitsune illusions
+
+The Kitsune draws the Life Rune in a circle beneath its paws. On release,
+each eligible player within one or two tiles of the caster can cause one
+illusion to appear. Choose the radius during playtesting. Each copy has
+very low health and defense, with enough offense to merit attention but
+less than the original. Test whether one damaging hit should always
+destroy it. Only real Kitsune can cast this ability.
+
+**One active copy per player.** The player who caused a copy to appear
+does not count again until that copy dies or despawns. Share this limit
+across Kitsune. Walking out of range and back in must not reset it.
+
+For implementation, reserve each player's slot at release before placing
+the illusion, so simultaneous casts cannot claim the same player. Store
+the matching illusion's identity and release only that reservation on
+removal. Roll back failed placements. Despawn associated copies on player
+logout, death or world change, and when their caster is removed. Give
+copies a finite lifetime. Keep these associations temporary.
+
+Test two overlapping casters, repeated activations, partially full groups,
+a blocked spawn tile and removal followed by a fresh cast. A delayed
+cleanup from an old illusion must leave a newer association intact.
+Consider a separate encounter cap if crowded fights still produce too
+many copies. Lifetime, cap, targeting and damage values remain open.
+
+The [illusion cast](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#kitsune-illusion-cast)
+is approved. The spawning and combat rules are planned work.
+
+### Kirin support summon
+
+The Kirin should help its summoner both while gathering and in combat.
+A quest is a possible way to earn its trust and unlock the summon.
+
+- **Gathering.** When the player gathers a resource successfully, the Kirin
+  can preserve the node. The player keeps the normal yield and the node
+  remains available. This reflects the Kirin's gentle tread through nature.
+- **Purifying Flame.** Help the summoner recover from ongoing harmful effects.
+  Poison clears sooner, bleeding wounds seal faster and burns go out sooner.
+
+When designing the mechanics, decide which resources qualify, whether node
+preservation is guaranteed or chance-based, and how much faster each effect
+clears. Keep the quest and balance values open until then.
+
+The [Kirin artwork](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#kirin-standing-directions)
+includes five standing poses and walk cycles. No offensive attack is planned.
+
+Check that a preserved node awards the usual yield and experience only once.
+A failed gather should grant nothing. Test each condition independently and
+together. Faster recovery should reduce time afflicted without accelerating
+damage ticks or increasing total damage.
+
+### Raijū
+
+This thunder wolf is safer to challenge alone. Both attacks start in
+melee range. The five idle views, five walks and [both attacks](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-attacks)
+are approved. The Raijū package records each impact as a zero-based
+`hitFrame`. The pose numbers below start at 1.
+
+- **Bite** is the standard single-target melee attack. Resolve the hit
+  when the jaws snap shut on pose 2.
+- **Thunder Claw** is a melee swipe. Resolve the hit on the downward rake
+  in pose 3. The electrical streaks belong to the claw itself. The hit has
+  a chance to start a chain with up to four additional lightning jumps.
+
+Use the Thunder spell's targeting rule between eligible players. Each jump
+starts from the last player struck and must go to a different player.
+Earlier targets become eligible again after an intervening jump.
+With only one player, the swipe still deals melee damage and no chain
+can start. With two in range, the full sequence can be A → B → A → B → A.
+Stop as soon as no valid next player exists. Display the traveling lightning
+only for jumps that occur.
+
+Decide the activation chance, handling of zero-damage rolls, jump range
+and per-jump damage during balancing. Test solo, two players, a larger
+group and a player moving out of range mid-chain. Gameplay is pending.
+
+### Tanuki
+
+**Approved December 27, 2026.** The Tanuki is a non-hostile NPC. Its
+[animation package](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#tanuki-package)
+is complete with standing and walking poses in all directions. It needs
+no attacks. Keep its upright stance, round belly, tucked paws, leaf cap
+and curled, ringed tail.
+
+**Open.** Choose its role as the region develops. Possibilities include
+
+- A hidden Tanuki community that players discover through a quest, much
+  like the fairies.
+- A summon with abilities chosen as the region develops.
+- A rare encounter in the region where a Tanuki appears and gives the
+  player a gift.
+
+The encounter trigger, gift, summon abilities and locations remain undecided.
+
+## Front poses awaiting gameplay design
+
+These 14 concepts are shelved for now. Keep their
+roles open, including whether each is hostile, passive or a summon.
+
+| Current artwork | Creatures | Possible direction |
+|---|---|---|
+| [Classic front studies](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#raijū-and-nue-style-comparison) | Nue | Open |
+| [Small Classic front studies](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#five-small-animals-at-classic-scale) | Baku, Kamaitachi, Maneki-neko, Nekomata | Open |
+| Original fronts | Yuki-onna, Jorōgumo | Snowy ground and spider territory, respectively |
+| Original fronts | Gashadokuro, Yamata no Orochi | Possible bosses |
+| Original fronts | Kasa-obake, Kodama, Ōmukade, Shuten-dōji, Umibōzu | Open |
+
+The single-tailed Kitsune is an earlier exploration of the nine-tailed
+character. It does not add another planned encounter.
+
+### Recording the next NPC
+
+As each concept develops, move it into the index and record its role, approved
+art, movement loop and any special equipment. For each ability, note what
+triggers it, where its area starts, who can be hit and how often, which
+pose starts travel or makes contact, and what effect follows. For a summon,
+include who benefits and when its effects stop. Keep tentative ideas and
+balance values under **Open**. Include a test that distinguishes the intended
+behavior from an easy mistake.
 
 ## Suggested implementation order
 
-- [ ] Start with the level 93 shuriken ninja. Fit one original outfit to the
-      existing humanoid and preview it holding, walking and throwing.
+- [x] Add the building kit, scenery, regional plants and depleted forms to Core.
+- [ ] Select ingredients, then review the broader Cooking proposal.
+- [ ] Assign resource uses, tools and levels. Map fishing pools and gathering
+      routes alongside settlements and encounter areas.
+- [ ] Test the first meals, plant depletion and regrowth, rod access and any
+      chosen Herblaw or gem uses. Update the affected skill guides.
+- [x] Complete the base outfit artwork for the shuriken ninja, two-handed
+      samurai and temple caster, including directional movement and combat fits.
 - [ ] Test one single-target NPC throw from wind-up through impact. Reuse the
       outfit with a simpler rank marker and darts to check how much work a
       second rank needs.
-- [ ] Make one two-handed city guard and one temple caster. Compare all three
-      silhouettes together before producing further ranks.
+- [ ] Choose the temple caster's spells, then add any needed casting animations
+      and check the release timing against the spell effects.
+- [ ] Compare all three silhouettes together before producing further ranks.
 - [ ] Plan routes, group sizes, attacks, drops and Slayer eligibility around
       actual training spots. Expand the approved ranks and place them.
-- [ ] Choose original monsters and boss encounters as the region grows.
+- [ ] Select the encounters for the first playable area. Wire the River Kappa
+      water hand, Daitengu kunai and gust, and Kitsune fireballs separately
+      from the character sprites as those enemies enter development.
+- [ ] Test the Kirin's gathering and recovery effects independently of combat
+      encounters when the summon is added.
 
 ## Open decisions and review
 
-Justin will settle names, map location and access, final ranks, outfit designs,
-combat effects, rewards and which monsters belong in each phase. The first
-three prototypes can be reviewed without committing to a full map or roster.
+Justin will settle names, map location and access, final ranks, rank variations,
+combat effects, rewards and which monsters belong in each phase. The approved
+outfits leave the map and roster open.
 
 Before shipping an agreed phase, check directional sprites, grip and clipping,
 projectile timing and spell effects in game. Verify paths, patrol boundaries,
