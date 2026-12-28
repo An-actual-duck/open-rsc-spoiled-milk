@@ -35,6 +35,13 @@ pinned in the script) against native OB3 geometry and both sprite archives.
 | 1401 | Sunken hearth | 2 × 2 | sm_jp_hearth |
 | 1402 | Sake barrel | 1 × 1 | sm_jp_sake |
 | 1403 | Waterwheel | 3 × 2 | sm_jp_wheel |
+| 1404 | Sacred lotus | 1 × 1 | sm_jp_lotus |
+| 1405 | Red spider lily | 1 × 1 | sm_jp_spider_lily |
+| 1406 | Sakaki | 1 × 1 | sm_jp_sakaki |
+| 1407 | Heavenly light mushroom | 1 × 1 | sm_jp_heavenly_light |
+| 1408 | Foxfire blossom | 1 × 1 | sm_jp_foxfire |
+| 1409 | Moon bamboo | 1 × 1 | sm_jp_moon_bamboo |
+| 1410 | Horai jewel tree | 1 × 1 | sm_jp_horai |
 
 ## Placement
 
@@ -84,3 +91,41 @@ or provide a crossing over lava or other impassable ground.
 After building the Core client and server, run
 `tests/myworld/test-castle-town.sh` to verify model registration, deck
 height, click targets, pathing, collision and removal.
+
+### Regional plants
+
+These seven entries use **Examine** only. They are reserved as future
+ingredient sources. No recipes, tool requirements or collection rates are
+assigned. Keep the plants separate from any eventual Tengu fan equipment.
+
+| ID | Placement | Possible future ingredient |
+| --- | --- | --- |
+| 1404 | Sacred lotus on level pond water near temples | Lotus petals |
+| 1405 | Red spider lilies beside graves and old paths | Spider lily |
+| 1406 | Sakaki along shrine boundaries | Sakaki branch |
+| 1407 | Heavenly light mushrooms in damp woods | Mushroom cap |
+| 1408 | Foxfire blossoms near kitsune | Foxfire blossom |
+| 1409 | Moon bamboo in small groves | Moon bamboo shoot |
+| 1410 | Horai jewel tree in a secluded garden | Jewel fruit |
+
+Sakaki, moon bamboo and the jewel tree block their centre tile. Allow about a
+tile of clearance around the jewel tree for its canopy. The other entries
+preserve the underlying terrain collision, so the lotus never opens a path
+across water. The mushrooms include their own fallen wood. Both the mushrooms
+and the foxfire use bright materials without a particle or lighting effect.
+
+The local Model Studio recipe at 27aafd7 in recipes/castle_town/flora.py
+uses templates/castle-flora.json. Build using the regional flora instructions
+there. Convert each reviewed OBJ with scripts/import-native-scenery.py and
+the corresponding mesh name above. These entries follow the original 28
+castle town models. Keep the earlier candidate package intact.
+
+| Source folder | Native OB3 SHA-256 |
+| --- | --- |
+| lotus | `cee344a1ea6af536ddef1d6e8fcbab46e7154c7ca27b281130e6387ac3d0b8ba` |
+| spider-lily | `4c025903af7b910eec8e0056049094b46491462db6aab692f53c4ada568bfa26` |
+| sakaki | `419ba49a5f39a20221e0e3762b3994acef2fe07c694713d312a91c8cde15adca` |
+| heavenly-light | `78887e1a70a1460f9a026ba613b3e52ae158fae787b214f71951d3a048184d52` |
+| foxfire | `be2338749d980a739331bebb07c889c0a9eba87462e5cb62359d0b599e228579` |
+| moon-bamboo | `1457f90f2e441cdbee5f4c962277751b2ec504514fbb0b0380e300b0933101f1` |
+| horai | `34efc6da5227c0da4a4d779faea3a493b6546b99dfa5237a51e48932c5703def` |

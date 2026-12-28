@@ -10700,6 +10700,13 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Sunken hearth", "A cooking pot hangs over glowing embers.", "WalkTo", "Examine", 1, 2, 2, 0, "sm_jp_hearth", ++i));
 		objects.add(new GameObjectDef("Sake barrel", "A straw-wrapped barrel of rice wine.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_sake", ++i));
 		objects.add(new GameObjectDef("Waterwheel", "A wooden wheel with broad paddles.", "WalkTo", "Examine", 1, 3, 2, 0, "sm_jp_wheel", ++i));
+		objects.add(new GameObjectDef("Sacred lotus", "A pink flower rising from a bed of floating leaves.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_lotus", ++i));
+		objects.add(new GameObjectDef("Red spider lily", "Long red petals curl like a spider's legs.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_spider_lily", ++i));
+		objects.add(new GameObjectDef("Sakaki", "A glossy evergreen with tiny white flowers.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_sakaki", ++i));
+		objects.add(new GameObjectDef("Heavenly light mushroom", "A cluster of pale green caps on a rotting log.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_heavenly_light", ++i));
+		objects.add(new GameObjectDef("Foxfire blossom", "The petals look like little blue flames.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_foxfire", ++i));
+		objects.add(new GameObjectDef("Moon bamboo", "A ring of gold marks each joint of the silver canes.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_moon_bamboo", ++i));
+		objects.add(new GameObjectDef("Horai jewel tree", "Silver roots, a golden trunk and fruit like pearls.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_horai", ++i));
 	}
 
 	public static void load(boolean loadMembers) {

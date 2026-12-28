@@ -15094,4 +15094,46 @@
     <type>1</type><width>3</width><height>2</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_jp_wheel</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Sacred lotus</name><description>A pink flower rising from a bed of floating leaves.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_lotus</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Red spider lily</name><description>Long red petals curl like a spider's legs.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_spider_lily</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Sakaki</name><description>A glossy evergreen with tiny white flowers.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_sakaki</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Heavenly light mushroom</name><description>A cluster of pale green caps on a rotting log.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_heavenly_light</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Foxfire blossom</name><description>The petals look like little blue flames.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_foxfire</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Moon bamboo</name><description>A ring of gold marks each joint of the silver canes.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_moon_bamboo</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Horai jewel tree</name><description>Silver roots, a golden trunk and fruit like pearls.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_horai</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>
