@@ -207,16 +207,29 @@ final class CurrentCombatReflectionCharacterization {
 				path.thornsEffectKey(), CombatStyle.MELEE, event,
 				defender, attacker, 1, 1, 0, true,
 				path + " Thorns transaction");
+
+			final Npc zeroAttacker = npcWithHits(harness, x + 2, 621, 10);
+			final Object zeroEvent = path.event(harness, zeroAttacker, defender, 0);
+			path.invokePrimary(zeroEvent, zeroAttacker, defender, 0);
+			assertEquals(9, zeroAttacker.getLevel(Skill.HITS.id()),
+				path + " ordinary zero still triggers Thorns once");
+			assertEquals(30, defender.getLevel(Skill.HITS.id()),
+				path + " zero hit costs no Hits");
 			x += 4;
 		}
-		assertEquals(6, observedResults(harness).size(),
-			"three primary hits and three Thorns reflections are observed");
+		assertEquals(12, observedResults(harness).size(),
+			"six primary hits and six Thorns reflections are observed");
 	}
 
 	static void meleeJewelryRecoilPolicies(
 			final CurrentCombatHarness harness) throws Exception {
 		CurrentCombatCharacterizationTest.resetDamageObserver(harness);
 		int x = 740;
+		assertEquals(2, com.openrsc.server.model.combat.Recoil.damage(10, 20), "Recoil 20% on 10");
+		assertEquals(4, com.openrsc.server.model.combat.Recoil.damage(20, 20), "Recoil 20% on 20");
+		assertEquals(0, com.openrsc.server.model.combat.Recoil.chaosRing(0), "Recoil excludes zero hits");
+		assertEquals(1, com.openrsc.server.model.combat.Recoil.chaosRing(1), "Chaos ring minimum");
+		assertEquals(5, com.openrsc.server.model.combat.Recoil.chaosRing(20), "Chaos ring 25%");
 		for (MeleeReflectionPath path : MeleeReflectionPath.values()) {
 			final Player defender = harness.player(
 				"recoil own " + path.ordinal(), x, 620);

@@ -261,12 +261,10 @@ public final class ClericBlessingsFixture {
       check(
           ClericDirectCombatRuntime.combineFervorRollChance(r, 0.2) == 0.2, "old accuracy retired");
       cast(c, r, 17);
-      check(
-          ClericDirectCombatRuntime.afterExistingLifesteal(n, r, 100).getThornsDamage() == 10,
-          "Guthix reflection terminal damage");
-      check(
-          ClericDirectCombatRuntime.afterExistingLifesteal(n, r, 0).getThornsDamage() == 0,
-          "no reflection on zero hit");
+      for (int hit : new int[]{0, 10, 20, 100}) {
+        check(ClericDirectCombatRuntime.afterExistingLifesteal(n, r, hit).getThornsDamage() == 1,
+            "Thorns 1 on a direct hit of " + hit);
+      }
       r.setParty(null);
       check(
           registry(r).size(ClericEffectOrigins.validatorFor(r)) == 0,
@@ -401,8 +399,9 @@ public final class ClericBlessingsFixture {
       for (Packet packet : outgoing) if (packet.getID() == statsOpcode) lastStats = packet;
       check(
           lastStats != null
-              && lastStats.getBuffer().getInt(lastStats.getBuffer().writerIndex() - 4) == 45,
-          "actual equipment packet contains combined HolyPower45");
+              && lastStats.getBuffer().getInt(lastStats.getBuffer().writerIndex() - 4)
+                  == r.getCarriedItems().getEquipment().getEquipmentHolyPower(),
+          "equipment packet reports gear alone while the cast uses combined Holy Power");
       fund(r, ClericSpellCatalog.fromCode(14));
       packet(r, 14);
       check(
@@ -522,8 +521,12 @@ public final class ClericBlessingsFixture {
       skill(r, Skill.HITS, 500, 1000);
       inflict.invoke(event, n, r, 100, false, false);
       check(
-          n.getLevel(Skill.HITS.id()) == 990 && r.getLevel(Skill.HITS.id()) == 400,
-          "actual primary event applies one terminal reflection");
+          n.getLevel(Skill.HITS.id()) == 999 && r.getLevel(Skill.HITS.id()) == 400,
+          "actual primary event applies one flat Thorns hit");
+      inflict.invoke(event, n, r, 0, true, false);
+      check(n.getLevel(Skill.HITS.id()) == 999, "suppressed attack cannot trigger Thorns");
+      inflict.invoke(event, n, r, 0, false, false);
+      check(n.getLevel(Skill.HITS.id()) == 998, "ordinary zero triggers Thorns");
       cast(c, r, 17);
       for (ItemId item :
           new ItemId[] {
@@ -545,8 +548,8 @@ public final class ClericBlessingsFixture {
         check(r.getLevel(Skill.HITS.id()) == 1, "actual survival event leaves oneHP");
       }
       check(
-          n.getLevel(Skill.HITS.id()) == 996,
-          "Thorns accumulates factual4HP damage per survival hit, not legacy5");
+          n.getLevel(Skill.HITS.id()) == 990,
+          "Thorns returns one on each of ten survival hits");
       java.util.Arrays.fill(r.getCarriedItems().getEquipment().getList(), null);
       cast(c, r, 17);
       skill(r, Skill.HITS, 5, 1000);

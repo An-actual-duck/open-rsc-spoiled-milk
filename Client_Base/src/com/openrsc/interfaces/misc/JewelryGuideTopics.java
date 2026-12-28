@@ -26,8 +26,8 @@ final class JewelryGuideTopics {
 				+ ") and deal more damage (" + percentages(3, 6, 9, 15, 25) + ")."),
 			effect("Mind - Hearthcraft", "Bonus Cooking, Herblaw, and Fishing XP of " + XP_BONUS),
 			effect("Body - Gains", "Bonus Melee, Defense, Strength, and Hits XP of " + XP_BONUS),
-			effect("Chaos - Recoil", "Reflect a quarter of the damage you take from an attack with a "
-				+ "10%, 20%, 30%, 50%, 90% chance by gem."),
+			effect("Chaos - Recoil 25%", "Returns a quarter of the damage you take, with a minimum of 1 on damaging hits. "
+				+ "Activation chance by gem is 10%, 20%, 30%, 50% or 90%."),
 			effect("Cosmic - Fortune", "Reroll a failed rare monster drop roll with a 5%, 10%, 15%, 20%, 25% chance by gem."),
 			effect("Nature - Nourishment", "Restores " + YIELD_BONUS + " more Hits from food."),
 			effect("Law - Skill Banking", "Sends non-stackable gathered resources to your bank, using one charge per item. "

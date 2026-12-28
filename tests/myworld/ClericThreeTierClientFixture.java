@@ -242,7 +242,9 @@ public final class ClericThreeTierClientFixture {
     check(
         rows.get(1).getClericHoverText().contains("7 poison")
             && rows.get(1).getClericHoverText().contains("each drained stat other than Hits every 5 sec")
-            && rows.get(1).getClericHoverText().contains("15% ranged defense"),
+            && rows.get(1).getClericHoverText().contains("15% ranged defense")
+            && rows.get(1).getClericHoverText().contains("Thorns: 1 damage to the attacker")
+            && rows.get(1).getClericHoverText().contains("even on a 0"),
         "Guthix details");
     check(
         rows.get(2).getClericHoverText().contains("strictly below 50% Hits"), "lifesteal boundary");

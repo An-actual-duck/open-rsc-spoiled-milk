@@ -341,7 +341,7 @@ def ensure_source_mappings_exist() -> None:
 
     for snippet in (
         "hasInventoryUseCommand(def.getCommand())",
-        "hasInventoryUseCommand(equippedItems[j].getCommand())",
+        "hasInventoryUseCommand(equippedItems[slot].getCommand())",
     ):
         if snippet not in mudclient_text:
             fail(f"mudclient.java missing duplicate Use menu guard: {snippet}")
@@ -367,7 +367,7 @@ def ensure_source_mappings_exist() -> None:
         '" Ring of Skill Banking"',
         'addLawBankingRingLine(1714, tiers, ringPrices, gemMasks, lawBankCharges);',
         'setCustomItemDefinition(1314, new ItemDef("Sapphire Ring of Recoil"',
-        '"Has %d%% chance to recoil 25%% damage taken."',
+        '"Recoil 25%% with a %d%% chance to activate on damaging hits."',
         '"Has %d%% per-hop chain lightning, up to 3 halving hits."',
         'addChaosWeavingAmuletLine(1719, tiers, amuletPrices, gemMasks);',
         'addDeathReapingNecklaceLine(1663, tiers, necklacePrices, gemMasks);',
@@ -582,11 +582,11 @@ def ensure_examine_copy(items: dict[int, dict[str, Any]]) -> None:
 
 def ensure_jewelry_effect_ladders(items: dict[int, dict[str, Any]]) -> None:
     exact_lines = {
-        1314: "Has 10% chance to recoil 25% damage taken.",
-        1693: "Has 20% chance to recoil 25% damage taken.",
-        1694: "Has 30% chance to recoil 25% damage taken.",
-        1695: "Has 50% chance to recoil 25% damage taken.",
-        1696: "Has 90% chance to recoil 25% damage taken.",
+        1314: "Recoil 25% with a 10% chance to activate on damaging hits.",
+        1693: "Recoil 25% with a 20% chance to activate on damaging hits.",
+        1694: "Recoil 25% with a 30% chance to activate on damaging hits.",
+        1695: "Recoil 25% with a 50% chance to activate on damaging hits.",
+        1696: "Recoil 25% with a 90% chance to activate on damaging hits.",
         1648: "Has 10% per-hop chain lightning, up to 3 halving hits.",
         1649: "Has 20% per-hop chain lightning, up to 3 halving hits.",
         1650: "Has 30% per-hop chain lightning, up to 3 halving hits.",
@@ -677,6 +677,7 @@ def ensure_all_enchanted_jewelry_has_effect_examine(items: dict[int, dict[str, A
         "An enchanted amulet.",
     }
     effect_words = (
+        "Recoil ",
         "Adds ",
         "Has ",
         "Boosts ",

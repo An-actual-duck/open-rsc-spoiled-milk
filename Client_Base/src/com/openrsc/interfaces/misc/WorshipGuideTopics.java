@@ -49,7 +49,7 @@ final class WorshipGuideTopics {
 				combatPrayer(client, "Melee Power", "Increases melee damage."),
 				combatPrayer(client, "Ranged Protection", "Reduces ranged damage taken."),
 				favor(client, "Smithing"),
-				prayer(client, "Divine Retribution", "Requires the Zamorak mace. Incoming attacks can reflect twice the damage taken. "
+				prayer(client, "Divine Retribution", "Requires the Zamorak mace. Recoil 200% can return twice the damage you take to the attacker. "
 					+ "Bigger hits have a higher chance to trigger it.", SPECIAL_COST),
 				prayer(client, "Zamorak's Bolts of Wrath", BOLT_COST,
 					"Critical hits or main hits of at least 70% of maximum can open a bleed. "

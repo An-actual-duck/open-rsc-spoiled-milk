@@ -4087,7 +4087,7 @@ public class EntityHandler {
 
 
 		// Rings
-		setCustomItemDefinition(1314, new ItemDef("Sapphire Ring of Recoil", "Has 10% chance to recoil 25% damage taken.", "", 900, -1, "items:502", false, true, 1200, 19711, true, false, true, 1314));
+		setCustomItemDefinition(1314, new ItemDef("Sapphire Ring of Recoil", "Recoil 25% with a 10% chance to activate on damaging hits.", "", 900, -1, "items:502", false, true, 1200, 19711, true, false, true, 1314));
 		setCustomItemDefinition(1315, new ItemDef("Ring of splendor", "An enchanted ring.", "", 1275, -1, "items:502", false, true, 1200, 3394611, true, false, true, 1315));
 		setCustomItemDefinition(1316, new ItemDef("Sapphire Ring of Nourishment", "Boosts food healing by 10%.", "", 2025, -1, "items:502", false, true, 1200, 16724736, true, false, true, 1316));
 		setCustomItemDefinition(1317, new ItemDef("Diamond Ring of Lifesaving", "Has a 50% chance not to break after saving you.", "", 3525, -1, "items:502", false, true, 1200, 0xFFFFFF, true, false, true, 1317));
@@ -6200,7 +6200,7 @@ public class EntityHandler {
 		addRingLine(1688, tiers, "Sorcery", "Adds +%d magic power.", 3, ringPrices, gemMasks);
 
 		addExplicitRingLine(1693, new String[] {"Emerald", "Ruby", "Diamond", "Dragonstone"},
-			"Recoil", "Has %d%% chance to recoil 25%% damage taken.",
+			"Recoil", "Recoil 25%% with a %d%% chance to activate on damaging hits.",
 			new int[] {20, 30, 50, 90},
 			new int[] {3000, 6000, 12000, 35000}, new int[] {3394611, 16724736, 0, 12255487});
 		addNatureNourishmentRingLine(1697, new String[] {"Emerald", "Ruby", "Diamond", "Dragonstone"},

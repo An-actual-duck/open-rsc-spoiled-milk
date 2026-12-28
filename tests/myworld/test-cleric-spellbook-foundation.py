@@ -116,7 +116,7 @@ public final class ClericSpellbookFoundationFixture {
     for(int power=1;power<=tier*2;power++){
      ClericBlessingMagnitude m=(ClericBlessingMagnitude)ClericEffectCatalog.get(d.getId(),power).getMagnitude();
      if(d.getAlignment()==ClericAlignment.SARADOMIN)check(m.undeadDamagePercent()==25+10*(power-1)&&m.regenerationPercent()==(tier>=2?200+50*(power-1):100)&&m.healingPerPulse()==(tier==3?power:0),"Sara incremental values");
-     if(d.getAlignment()==ClericAlignment.GUTHIX)check(m.poisonCleanse()==power+1&&m.restoreIntervalSeconds()==11-power&&m.defensePercent()==(tier>=2?3+2*power:0)&&m.reflectPercent()==(tier>=3?power+4:0),"Guthix incremental values");
+     if(d.getAlignment()==ClericAlignment.GUTHIX)check(m.poisonCleanse()==power+1&&m.restoreIntervalSeconds()==11-power&&m.defensePercent()==(tier>=2?3+2*power:0)&&m.thornsDamage()==(tier>=3?1:0),"Guthix incremental values");
      if(d.getAlignment()==ClericAlignment.ZAMORAK)check(m.maxDamagePercent()==3+2*power&&m.dealtDamagePercent()==(tier>=2?power+2:0)&&m.lifestealPercent()==(tier>=3?power+4:0),"Zam incremental values");
      check(ClericEffectCatalog.get(d.getId(),power).getDuration().toMilliseconds(640)==60000,"shared60s");
     }

@@ -2165,10 +2165,6 @@ public class Equipment {
 		return ringItem == null ? 0.0D : EnchantingItemEffects.getChaosRingRecoilChance(ringItem.getCatalogId());
 	}
 
-	public int getChaosRecoilDamageDivisor() {
-		return 4;
-	}
-
 	public double getDeathAmuletDamagePerKillBonus() {
 		Item wristItem = getEquippedWristItem();
 		return wristItem == null ? 0.0D : EnchantingItemEffects.getDeathAmuletDamagePerKillBonus(wristItem.getCatalogId());

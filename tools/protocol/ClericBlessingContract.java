@@ -253,7 +253,7 @@ public final class ClericBlessingContract {
         text = amount + "% direct-hit lifesteal strictly below " + first + "% Hits";
         break;
       case REFLECTION:
-        text = "Reflect " + amount + "% direct damage received";
+        text = amount + " damage to the attacker per direct hit, even on a 0";
         break;
       case UNDEAD_DAMAGE:
         text = "+" + amount + "% direct melee, ranged and Magic attack damage against undead";
@@ -265,7 +265,7 @@ public final class ClericBlessingContract {
         text = "+" + amount + "% damage received from summons";
         break;
       case RECOIL_WEAKNESS:
-        text = "+" + amount + "% reflected and recoil damage received";
+        text = "+" + amount + "% damage taken from Recoil, Thorns and other retaliation effects";
         break;
       case MAGIC_DEFENSE_REDUCTION:
         text = "-" + amount + "% Magic defense";
@@ -345,7 +345,7 @@ public final class ClericBlessingContract {
         text = "direct-hit lifesteal (%): " + values + "; strictly below " + first + "% Hits";
         break;
       case REFLECTION:
-        text = "direct damage received reflected (%): " + values;
+        text = "damage per direct hit (including 0 hits): " + values;
         break;
       case UNDEAD_DAMAGE:
         text = "direct melee/ranged/Magic attack damage against undead (%): +" + values;
@@ -357,7 +357,7 @@ public final class ClericBlessingContract {
         text = "summon damage weakness (%): " + values;
         break;
       case RECOIL_WEAKNESS:
-        text = "recoil/reflection weakness (%): " + values;
+        text = "weakness to Recoil, Thorns and other retaliation (%): " + values;
         break;
       case MAGIC_DEFENSE_REDUCTION:
         text = "Magic defense reduction (%): " + values;

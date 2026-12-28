@@ -373,10 +373,9 @@ public class PvmMeleeEvent extends GameTickEvent {
 			final double recoilChance = targetPlayer.getCarriedItems().getEquipment().getChaosRecoilChance();
 			if (recoilChance > 0.0D) {
 				final boolean recoilSuccess=com.openrsc.server.model.combat.CombatLuck.favorable(targetPlayer,recoilChance,combatRandom()::nextDouble,()->combatRandom().nextDouble()<recoilChance);
-				final int divisor = targetPlayer.getCarriedItems().getEquipment().getChaosRecoilDamageDivisor();
-				final int reflectedDamage = damage <= 0 ? 0 : Math.max(1, damage / divisor);
-				final boolean proc = recoilSuccess;
-				if (proc && reflectedDamage > 0) {
+				final int reflectedDamage = primarySettlement == null ? 0 :
+					com.openrsc.server.model.combat.Recoil.chaosRing(primarySettlement.getActualDamage());
+				if (recoilSuccess && reflectedDamage > 0) {
 					inflictMeleeJewelryRecoilDamage(
 						targetMob, attackerMob, reflectedDamage);
 				}
@@ -596,7 +595,7 @@ public class PvmMeleeEvent extends GameTickEvent {
 		if (target.isPlayer() && hitter.isPlayer()) {
 			DivineGrace.apply((Player) hitter, damageDealt);
 		}
-        if (!offhand) {
+        if (!offhand && !phaseBlocked && !damageResult.isAttackSuppressed()) {
 		final ClericDirectCombatRuntime.AfterDamage clericAfter =
 			ClericDirectCombatRuntime.afterExistingLifesteal(hitter, target, damageResult.getActualDamage());
 		if (clericAfter.getThornsDamage() > 0) {
@@ -615,7 +614,7 @@ public class PvmMeleeEvent extends GameTickEvent {
 					&& com.openrsc.server.content.monsterslayer.SlayerRewardCombat.pendantHit(
 						(Player)target, hitter, damageResult.getActualDamage())) onDeath(hitter, target);
 				DivineRetribution.Result result = DivineRetribution.apply(
-					(Player) target, hitter, damageDealt);
+					(Player) target, hitter, damageResult.getActualDamage());
 				if (result.killedAttacker()) {
 					onDeath(hitter, target);
 				}

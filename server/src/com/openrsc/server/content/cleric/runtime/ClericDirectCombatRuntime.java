@@ -71,13 +71,13 @@ public final class ClericDirectCombatRuntime {
 
   public static AfterDamage afterExistingLifesteal(
       Mob attacker, Mob defender, int actual, boolean lifesteal) {
-    if (actual <= 0 || !eligible(attacker, defender)) return new AfterDamage(0, 0);
-    int heal = lifesteal ? applyDeferredRally(attacker, defender, actual) : 0;
-    int reflect =
-        defender instanceof Player
-            ? carry((Player) defender, ClericEffectFamily.GUTHIX_BLESSING, 9, actual)
-            : 0;
-    return new AfterDamage(heal, reflect);
+    // Callers exclude cancelled and blocked attacks. A normal zero still hits Thorns.
+    if (actual < 0 || !eligible(attacker, defender)) return new AfterDamage(0, 0);
+    int heal = lifesteal && actual > 0 ? applyDeferredRally(attacker, defender, actual) : 0;
+    ClericBlessingMagnitude blessing = defender instanceof Player
+        ? ClericTimedEffectRuntime.blessing((Player) defender, ClericEffectFamily.GUTHIX_BLESSING)
+        : null;
+    return new AfterDamage(heal, blessing == null ? 0 : blessing.thornsDamage());
   }
 
   public static int applyDeferredRally(Mob attacker, Mob defender, int actual) {

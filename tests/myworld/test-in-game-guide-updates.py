@@ -20,8 +20,8 @@ def check_metadata():
                          r'MyWorldItemId\.(\w+_COIF)', crafting)
     assert len(recipes) >= 6
     for family, level, item in recipes:
-        if family == "King black dragon hide":
-            continue
+        if family in ("King black dragon hide", "Mystic Blue Dragon hide"):
+            item = item.replace("_COIF", "_CUIRASS")
         pattern = f'addLeatherGuide({ids[item]}, "{level}", "{family} armor");'
         assert pattern in guide, "Missing recipe-backed guide family: " + pattern
 

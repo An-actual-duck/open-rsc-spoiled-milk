@@ -33,7 +33,7 @@ public final class DivineRetribution {
 			return Result.noProc();
 		}
 
-		final int reflectedDamage = incomingDamage * 2;
+		final int reflectedDamage = com.openrsc.server.model.combat.Recoil.damage(incomingDamage, 200);
 		attacker.getUpdateFlags().setCombatEffect(new CombatEffect(attacker, CombatEffect.DIVINE_RETRIBUTION));
 		final DamageRequest damageRequest = DamageRequest.resolvedLegacy(
 			defender, attacker, DamageRequest.SourceCategory.OWNED_EFFECT,
