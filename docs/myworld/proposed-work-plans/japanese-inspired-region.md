@@ -10,7 +10,7 @@ important. Give players reasons to visit the same places outside combat too.
 
 | Area | Current state | Next decision |
 |---|---|---|
-| [Island terrain](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) | Separate 32,108-tile editor study with an 85 × 60 capital, four other plots and three crossing sites | Resolve eastern map bounds and PvP before integration |
+| [Island terrain](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) | Separate 32,108-tile editor study with an 85 × 60 capital, five other plots including the mountain shrine, and three crossing sites | Resolve eastern map bounds and PvP before integration |
 | [Capital and scenery](#scenery-and-the-capital) | Building kit and 43 scenery entries available in Core | Lay out districts, paths, water and resource access |
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
 | [Fishing](#fishing-locations) | Existing rod and location system available | Place multiple spots and assign catches to rod tiers |
@@ -459,11 +459,16 @@ with shrine-based item creation, particularly ninja scrolls. Full worship
 is a possible later expansion if there is a compelling prayer set and
 devotion mechanic to build around it.
 
+**Access.** The only shrine available at first is on the east face of the
+volcano above the lake. Either lakeside approach reaches the same winding
+cobblestone climb. Leave the first visit open on foot. Further shrines
+or shortcuts may unlock later. The [terrain study](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mountain-shrine-approach)
+reserves a flat, east-facing site for the shrine.
+
 **Suggested first interaction.** Use a monster offering or stack of blank
 scrolls on the shrine altar to see matching [recipes](#paper-and-offerings).
-Show any missing materials and the Blessing level needed. A shrine near
-the mountain village could teach the first technique. Other shrines could
-offer a reason to explore the region.
+Show any missing materials and the Blessing level needed. The mountain
+shrine could teach the first technique.
 
 Keep the shrine action separate from choosing a god. A follower of any
 god or a player who has never worshipped should be able to use it with

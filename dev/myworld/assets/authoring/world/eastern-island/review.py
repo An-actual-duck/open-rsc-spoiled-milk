@@ -65,6 +65,7 @@ def relief():
     c[t.snow] = [217, 231, 232]
     c[t.ash] = [105, 102, 98]
     c[t.sand] = [248, 221, 162] - (t.cd[t.sand] * 5)[:, None]
+    c[t.path | t.terrace] = [201, 187, 162]
     dy, dx = np.gradient(gaussian_filter(h, 0.7) * 0.024)
     light = (0.74 + dx * 0.48 + dy * 0.47) / np.sqrt(1 + dx * dx + dy * dy)
     c *= np.clip(0.54 + 0.66 * light, 0.44, 1.33)[:, :, None]

@@ -215,7 +215,7 @@
             <h2>Level building sites</h2>
             <div id="sites"></div>
             <div id="detail">
-                Walk around the lake to reach all five sites, or take the high
+                Walk around the lake to reach all six sites, or take the high
                 pass behind the volcano.
             </div>
             <h2>Bridge reserves</h2>
@@ -274,7 +274,7 @@
             return canvas;
         }
         const accessible = (i) =>
-            ov[i] == 0 || (ov[i] >= 61 && ov[i] <= 82 && ov[i] % 2 == 1);
+            ov[i] == 0 || ov[i] == 29 || (ov[i] >= 61 && ov[i] <= 82 && ov[i] % 2 == 1);
         const terrain = layer(W, H, (i) => tiles.subarray(3 * i, 3 * i + 3));
         const walk = layer(W, H, (i) =>
             ov[i] == 2
