@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eastern island • Capital market study</title>
+<title>Eastern island • Capital market • Covered stalls</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#172723;color:#f8efde;font:15px/1.45 system-ui,sans-serif}
@@ -38,6 +38,7 @@ text{pointer-events:none;text-anchor:middle;dominant-baseline:central;fill:#fff9
 <defs>
 <pattern id="tiles" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0 1V0H1" fill="none" stroke="#1a201c" stroke-width=".07"/></pattern>
 <pattern id="major" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5V0H5" fill="none" stroke="#182517" stroke-width=".11"/></pattern>
+<pattern id="boards" width="1" height=".44" patternUnits="userSpaceOnUse"><path d="M0 0H1" stroke="#865131" stroke-width=".08"/></pattern>
 <pattern id="planks" width="1" height=".65" patternUnits="userSpaceOnUse"><rect width="1" height=".65" fill="#b58150"/><path d="M0 0H1" stroke="#61432b" stroke-width=".11"/></pattern>
 </defs>
 <image id="ground" x="-115" y="-159" style="image-rendering:pixelated"/>
@@ -52,7 +53,7 @@ text{pointer-events:none;text-anchor:middle;dominant-baseline:central;fill:#fff9
 <aside>
 <div class="sub">Eastern island &nbsp; / &nbsp; Layout study</div>
 <h1>Capital market</h1>
-<div class="switch"><button id="town" aria-pressed="true">City</button><button id="region">Shrine road</button><button id="port">Harbor</button></div>
+<div class="switch"><button id="town" aria-pressed="true">City</button><button id="region">Shrine</button><button id="market">Market</button><button id="port">Harbor</button></div>
 <div class="switch"><button id="all" aria-pressed="true">All 14 businesses</button><button id="core">Core 7 only</button></div>
 <label><input id="showgrid" type="checkbox">Tile grid</label>
 <label><input id="showroad" type="checkbox">Main route</label>
@@ -60,7 +61,7 @@ text{pointer-events:none;text-anchor:middle;dominant-baseline:central;fill:#fff9
 <div id="details" aria-live="polite"></div>
 <div class="sub">Stock policy</div>
 <p class="note">Fish starts at zero. Produce and the tea house supply low-tier goods only. Better catches, crops and dishes can earn players coins.</p>
-<p class="note">Select a roof for its footprint and shop notes. Small cream marks indicate doors. Dashed lines enclose the flat city plot.</p>
+<p class="note">Striped awnings mark covered stalls. Select a building for details. Small cream marks indicate doors. Dashed lines enclose the flat city plot.</p>
 <p class="note">Planning view only. The western bridge and harbor piers are proposed crossings. The west road and quay will need grading or steps.</p>
 </aside>
 </main>
@@ -84,16 +85,68 @@ $('legend').innerHTML=Object.keys(colors).map(k=>`<span><i style="background:${c
 const rect=([x,y,w,h],fill,attr='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${attr}/>`;
 const text=(x,y,s,size=1.5,attrs='')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="650" ${attrs}>${s}</text>`;
 let full=true,view='town',chosen=-1;
-const views={town:'-20 -8 117 93',region:'-35 -96 136 183',port:'19 36 65 48'};
+const views={town:'-20 -8 117 93',region:'-35 -96 136 183',market:'27 27.5 57 38',port:'19 36 65 48'};
 function details(i){
   document.querySelectorAll('.lot').forEach(g=>g.classList.toggle('active',g.id==='lot'+i));
   if(i===-1){
-    const area=data.lots.filter(l=>full||l[6]!=='extra').reduce((v,l)=>v+l[3]*l[4],0);
-    $('details').innerHTML=`<div class="sub">85 × 60 tiles &nbsp; / &nbsp; 6 homes</div><h2>${Math.round(area/51)}% building coverage</h2><p>${area.toLocaleString()} of 5,100 tiles carry buildings. ${full?'All seven extra shops fit. The palace can close without cutting off any merchant.':'Removing the seven optional businesses frees 362 tiles for gardens, stalls or wider courtyards.'}</p>`;
+    const shown=data.lots.filter(l=>full||l[6]!=='extra');
+    const area=shown.reduce((v,l)=>v+l[3]*l[4],0);
+    const open=shown.reduce((v,l)=>{
+      const bay=data.fronts[l[0]];
+      return bay?v+bay.recess[2]*bay.recess[3]:v;
+    },0);
+    $('details').innerHTML=`<div class="sub">85 × 60 tiles &nbsp; / &nbsp; 6 homes</div><h2>${Math.round((area-open)/51)}% enclosed</h2><p>${(area-open).toLocaleString()} enclosed tiles and ${open} tiles of open frontage and gardens. Select Market to inspect the covered counters or Harbor to see the piers.</p>`;
     return;
   }
   const [name,x,y,w,h,side,k,note]=data.lots[i];
-  $('details').innerHTML=`<div class="sub">${types[k]} &nbsp; / &nbsp; ${w} × ${h} tiles</div><h2>${name}</h2><p>${note}</p><p class="note">NW corner &nbsp; ${1276-x}, ${255+y}, 0 &nbsp; · &nbsp; Door ${side}</p>`;
+  const bay=data.fronts[name];
+  const entry=bay?bay.kind+' · '+bay.recess[2]+' × '+bay.recess[3]+' tiles':'Door '+side;
+  $('details').innerHTML=`<div class="sub">${types[k]} &nbsp; / &nbsp; ${w} × ${h} plot</div><h2>${name}</h2><p>${note}</p><p class="note">NW corner &nbsp; ${1276-x}, ${255+y}, 0 &nbsp;<br>${entry}</p>`;
+}
+// Draw both roof wings as a single outline. The open corner has its own
+// floor, counter and fabric edge so the route to the door stays visible.
+function cornerShop(name,x,y,w,h,k,bay){
+  const {recess:[a,b,r,d],display,door:[dx],north,west,kind}=bay;
+  const innerY=north?b+d:b;
+  const sx=west?1:-1, sy=north?1:-1;
+  const originX=west?x:x+w,originY=north?y:y+h;
+  const shape=`M0 ${d} H${r} V0 H${w} V${h} H0 Z`;
+  const surface=kind==='Garden'?'#789956':display?'#d9b67f':'#c6b092';
+  let art=rect([a,b,r,d],surface);
+  if(display){
+    const [cx,cy,n]=display;
+    art+=rect([a,b,r,d],'url(#boards)');
+    art+=rect([cx,cy,n,1],'#78502d','stroke="#452f22" stroke-width=".1"');
+    const stripe=north?cy-.63:cy+1;
+    for(let j=0;j<n*2;j++){
+      art+=rect([cx+j/2,stripe,.5,.63],j%2?'#f7e4b3':colors[k]);
+    }
+    for(let j=0;j<n;j++){
+      const u=cx+j+.5,v=cy+.5;
+      if(name==='Fish'){
+        art+=`<g transform="translate(${u} ${v}) rotate(-32)"><path fill="#98c6d8" d="M-.15 0L-.44 -.21V.21Z"/><ellipse cx=".07" rx=".33" ry=".17" fill="#d8f1ef"/><circle cx=".25" r=".045" fill="#202f35"/></g>`;
+      }else if(name==='Produce'){
+        art+=`<circle cx="${u}" cy="${v}" r=".41" fill="#e7bf79"/>`;
+        for(const [ox,oy] of [[-.15,.08],[.14,.11],[0,-.14]]){
+          art+=`<circle cx="${u+ox}" cy="${v+oy}" r=".15" fill="${['#66813c','#c14527','#829d37','#e78f1f','#967143'][j]}"/>`;
+        }
+      }else if(name==='Textiles'){
+        art+=rect([u-.35,v-.36,.7,.72],['#e6b273','#6fa5ab','#bd5142','#aa84ab'][j]);
+      }else{
+        art+=`<circle cx="${u}" cy="${v}" r=".3" stroke="#ebca89" stroke-width=".09" fill="${name==='Shells'?'#536b45':'#e8dfb5'}"/>`;
+      }
+    }
+  }else if(kind==='Garden'){
+    art+=`<circle cx="${a+Math.floor(r/2)+.5}" cy="${b+Math.floor(d/2)+.5}" r=".85" fill="#f3bfaa" stroke="#995e48" stroke-width=".12"/>`;
+  }
+  art+=`<g transform="translate(${originX} ${originY}) scale(${sx} ${sy})">
+    <path class="base" d="${shape}" fill="${colors[k]}" stroke="#28322c" stroke-width=".21"/>
+    <path d="M0 ${d}H${r}L${r+.8} ${d+1}H1Z M${r} 0H${w}l-.9 1H${r+.8}Z" fill="#fff7da33"/>
+    <path d="M0 ${h}H${w}l-1 -1H1Z M${r} 0V${d}l.8 1V1Z" fill="#160e123c"/>
+    </g>`;
+  art+=rect([dx,innerY-.24,1,.48],'#fff0c6','stroke="#453b2f" stroke-width=".12"');
+  return {art,label:text(x+w/2,north?innerY+(h-d)/2:y+(h-d)/2,
+    name.startsWith('Home')?'Home':name,Math.min(1.48,w/(name.length*.67)))};
 }
 function draw(){
   let art=rect([0,0,85,60],'#b4b36e','opacity=".44"'),labels='';
@@ -115,6 +168,12 @@ function draw(){
   });
   data.lots.forEach(([name,x,y,w,h,dir,k],i)=>{
     if(k==='extra'&&!full)return;
+    if(data.fronts[name]){
+      const corner=cornerShop(name,x,y,w,h,k,data.fronts[name]);
+      art+='<g class="lot" tabindex="0" role="button" aria-label="'+name+'" id="lot'+i+'">'+corner.art+'</g>';
+      labels+=corner.label;
+      return;
+    }
     const [dx,dy,dw,dh]={N:[w>>1,-.25,1,.55],S:[w>>1,h-.3,1,.55],E:[w-.3,h>>1,.55,1],W:[-.25,h>>1,.55,1]}[dir];
     art+=`<g class="lot" tabindex="0" role="button" aria-label="${name}" id="lot${i}">`+
       rect([x+.3,y+.4,w,h],'#202d254d')+

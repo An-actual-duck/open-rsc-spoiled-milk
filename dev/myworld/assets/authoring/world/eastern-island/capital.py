@@ -250,6 +250,42 @@ for i, (x, y, w, h, side) in enumerate(
         )
     )
 
+# Corner, width, depth, treatment. Each recess belongs to its existing plot.
+# The inner row of a covered recess holds a display or bench, with space
+# for customers and a clear end tile to reach the shop door.
+fronts = {
+    "Fish": ("SE", 5, 3, "Fresh catch counter"),
+    "Produce": ("NW", 6, 3, "Produce baskets"),
+    "Tea house": ("NE", 5, 4, "Tea veranda"),
+    "Shells": ("NW", 4, 3, "Armor display"),
+    "Textiles": ("SE", 5, 3, "Fabric display"),
+    "Forge": ("NE", 4, 3, "Work yard"),
+    "Home 2": ("SW", 3, 3, "Garden"),
+    "Home 3": ("NE", 3, 3, "Garden"),
+    "Home 5": ("SE", 4, 3, "Garden"),
+}
+
+
+def frontage(lot):
+    name, x, y, w, h, *_ = lot
+    corner, width, depth, kind = fronts[name]
+    assert 2 <= width <= w - 3 and 2 <= depth <= h - 2
+    north, west = corner[0] == "N", corner[1] == "W"
+    left = x if west else x + w - width
+    top = y if north else y + h - depth
+    recess = (left, top, width, depth)
+    display = None
+    if kind not in ("Garden", "Work yard"):
+        # Leave the inner corner open as the doorway.
+        display = (
+            left + int(not west),
+            top + (depth - 1 if north else 0),
+            width - 1,
+            1,
+        )
+    return dict(recess=recess, display=display, kind=kind, north=north, west=west)
+
+
 # Rectangles of road and paving. The southern landing and docks are below the city.
 streets = [
     (42, 0, 4, 60),
@@ -342,7 +378,15 @@ def rect(r):
 
 
 def door(lot):
-    _, x, y, w, h, side, *_ = lot
+    name, x, y, w, h, side, *_ = lot
+    if name in fronts:
+        bay = frontage(lot)
+        left, top, width, depth = bay["recess"]
+        # All recessed entrances open onto the inner edge of the long wing.
+        return (
+            left + (width - 1 if bay["west"] else 0),
+            top + (depth - 1 if bay["north"] else 0),
+        )
     return {
         "N": (x + w // 2, y - 1),
         "S": (x + w // 2, y + h),
@@ -399,6 +443,16 @@ def verify(save, road):
         ), r
         used[region] = True
         clear[region] = False
+    assert fronts.keys() <= {lot[0] for lot in lots}
+    for lot in lots:
+        if lot[0] in fronts:
+            bay = frontage(lot)
+            clear[rect(bay["recess"])] = True
+            if bay["display"]:
+                clear[rect(bay["display"])] = False
+            elif bay["kind"] == "Garden":
+                x, y, width, depth = bay["recess"]
+                clear[V + y + depth // 2, U + x + width // 2] = False
     for x, y in trees:
         u, v = U + int(x), V + int(y)
         assert not used[v, u], (x, y)
@@ -415,6 +469,14 @@ def verify(save, road):
                 continue
             x, y = door(lot)
             assert areas[V + y, U + x] == root, lot
+            if lot[0] in fronts:
+                bay = frontage(lot)
+                opening = rect(bay["recess"])
+                assert (areas[opening][mask[opening]] == root).all(), lot
+                if bay["display"]:
+                    left, top, width, _ = bay["display"]
+                    aisle = top + (-1 if bay["north"] else 1)
+                    assert (areas[rect((left, aisle, width, 1))] == root).all(), lot
         for x, y in [(-19, 23), (36, 78), (44, 76), (0, 26), (84, 39)]:
             assert areas[V + y, U + x] == root
     print(
@@ -424,7 +486,7 @@ def verify(save, road):
     )
     print("Road max slope", max(t.slope[rect(r)].max() for r in road))
     print(
-        "Buildings",
+        "Plots",
         sum(l[3] * l[4] for l in lots),
         "of 5100 tiles. Optional shops",
         sum(l[3] * l[4] for l in lots if l[6] == "extra"),
@@ -441,6 +503,11 @@ if __name__ == "__main__":
     data = dict(
         trees=trees,
         lots=lots,
+        fronts={
+            lot[0]: dict(frontage(lot), door=door(lot))
+            for lot in lots
+            if lot[0] in fronts
+        },
         streets=road,
         walls=walls,
         docks=docks,
