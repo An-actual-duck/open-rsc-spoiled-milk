@@ -1,9 +1,9 @@
 # Eastern island terrain study
 
 This is a movable surface design for the [regional plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md).
-The six level plots and three crossings are reservations. The mountain
-shrine has a paved site and an approach path. Buildings, bridges, spawns,
-travel links and gameplay rules remain separate work.
+The mountain shrine occupies one of six level plots. Five plots and
+three crossings remain reserved. Bridges, spawns, travel links and
+gameplay rules remain separate work.
 
 ## Geography
 
@@ -30,7 +30,7 @@ The blocked base colour overlay suppresses the diagonal in both the editor
 and client. The generator grades a narrow connected strip at those bends
 and leaves the lake cliffs and open sea cliffs blocked.
 
-The study has 20,849 connected walkable tiles. Six plots occupy 6,648.
+Before scenery, the study has 20,849 connected walkable tiles. Six plots occupy 6,648.
 Excluding the cobbled path and a five-tile buffer around each plot leaves
 10,773 walkable tiles for paths, gathering and encounters. That count
 includes narrow passes.
@@ -80,6 +80,37 @@ hillside with flat turns. Both lanes share the same grade, with at most
 eastern approach. The path uses 312 cobblestone tiles (floor 29) plus
 180 on the terrace. Steep banks and the strips between flights block
 shortcuts. The old high pass remains open to the north.
+
+## Mountain shrine hall
+
+The lower torii at **1216, 187** marks the first turn. The upper torii at
+**1246, 174** frames the central aisle. Step through either paper panel
+at X 1251, Y 175–176 to enter the 6 × 8 hall. The south panel at
+**1253, 180** leads to the cherry garden and a bamboo rail above the lake.
+The hall uses paper screens, a red tile roof and two orientations of matting.
+In the editor, turn off **View → Show roofs** to see inside. Check the
+paired door artwork before release. The current editor projects the two
+handles at different heights. Verify the texture axes in the game before
+changing either the shared art or its mapping.
+
+The low offering table at **1255, 175** is scenery. Keep both tiles in
+front of the table clear when replacing it with the planned Kami altar.
+The furnishings provide no Blessing, worship or travel interaction.
+
+Generate the base terrain under **Recreate the review** first, then run the layout check.
+
+```bash
+python3 -B dev/myworld/assets/authoring/world/eastern-island/shrine_hall.py "$out"
+```
+
+The script verifies footprints, both approaches, both torii openings
+and access to the table through each door independently. It writes
+`shrine.tsv` as a separate layer-0 patch for the bare terrain study.
+Each row starts with a family, X and Y. Tile rows carry elevation,
+colour, overlay, roof, north wall, east wall and diagonal in stored
+map units. Scenery and boundary rows carry a definition ID and direction.
+Apply all rows together in one editor command. Keep the door edges free
+of static walls so that opening a panel clears the passage.
 
 ## Crossings
 

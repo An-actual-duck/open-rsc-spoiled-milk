@@ -463,7 +463,10 @@ devotion mechanic to build around it.
 volcano above the lake. Either lakeside approach reaches the same winding
 cobblestone climb. Leave the first visit open on foot. Further shrines
 or shortcuts may unlock later. The [terrain study](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mountain-shrine-approach)
-reserves a flat, east-facing site for the shrine.
+includes an east-facing [shrine hall and garden](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mountain-shrine-hall).
+Both trails pass through two torii gates. The offering table marks the
+future Kami altar location. The shrine is scenery until the altar and
+Blessing interaction are ready.
 
 **Suggested first interaction.** Use a monster offering or stack of blank
 scrolls on the shrine altar to see matching [recipes](#paper-and-offerings).
