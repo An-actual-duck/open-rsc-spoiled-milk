@@ -15055,7 +15055,7 @@
   <GameObjectDef>
     <name>Low table</name><description>Just the right height if I sit on the floor.</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <type>1</type><width>2</width><height>1</height><groundItemVar>0</groundItemVar>
+    <type>1</type><width>2</width><height>1</height><groundItemVar>49</groundItemVar>
     <objectModel>sm_jp_table</objectModel>
   </GameObjectDef>
   <GameObjectDef>
@@ -15229,13 +15229,13 @@
   <GameObjectDef>
     <name>Display shelf</name><description>A low cedar counter with room for wares below.</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>60</groundItemVar>
     <objectModel>sm_jp_shelf</objectModel>
   </GameObjectDef>
   <GameObjectDef>
     <name>Long display shelf</name><description>Goods can be laid out along the broad wooden top.</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <type>1</type><width>2</width><height>1</height><groundItemVar>0</groundItemVar>
+    <type>1</type><width>2</width><height>1</height><groundItemVar>60</groundItemVar>
     <objectModel>sm_jp_long_shelf</objectModel>
   </GameObjectDef>
   <GameObjectDef>
@@ -15253,13 +15253,13 @@
   <GameObjectDef>
     <name>Open crate</name><description>An empty slatted crate.</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>44</groundItemVar>
     <objectModel>sm_jp_open_crate</objectModel>
   </GameObjectDef>
   <GameObjectDef>
     <name>Small crate</name><description>A small wooden crate nailed shut.</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>48</groundItemVar>
     <objectModel>sm_jp_small_crate</objectModel>
   </GameObjectDef>
   <GameObjectDef>
