@@ -7,7 +7,7 @@ import capital as c
 import terrain as t
 
 # Stored floor and roof values are one higher than their editor definition IDs.
-WOOD, DECK, COBBLE, MAT, CROSS_MAT = 3, 4, 29, 83, 84
+WOOD, DECK, COBBLE, SMART_MAT = 3, 4, 29, 101
 PAPER, CLAY, CHARCOAL, BAMBOO, CEDAR = 230, 7, 8, 9, 10
 GREY, BRICK = 5, 30
 SINGLE, LEFT, RIGHT = 230, 231, 232
@@ -137,7 +137,10 @@ def build(save):
         for at in inside:
             border = any(p not in inside for p in near(at))
             if kind in ("court", "home") or name == "Tea house":
-                floor = CROSS_MAT if border else MAT
+                # Local X increases eastward here. Mask bits follow N, E, S, W.
+                a, b = at
+                sides = ((a, b-1), (a+1, b), (a, b+1), (a-1, b))
+                floor = SMART_MAT + sum(1 << i for i, n in enumerate(sides) if n not in inside)
             elif name in ("Forge", "Kitchen", "Workshop", "Storehouse"):
                 floor = BRICK
             elif border and name in ("Bank", "Swords", "Shells", "Fish"):

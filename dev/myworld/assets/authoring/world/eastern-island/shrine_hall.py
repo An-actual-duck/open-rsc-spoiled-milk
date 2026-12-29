@@ -59,11 +59,11 @@ def layout():
             cell(x, y)[4 if along_x else 5] = 230
 
     # The shrine hall. Screen walls use stored wall 230 (definition 229).
-    # Turn the mat binding around the edge of the main prayer space.
+    # Smart mat binding on exposed edges only. World X decreases eastward.
     for x in range(1251, 1257):
         for y in range(172, 180):
-            border = x in (1251, 1256) or y in (172, 179)
-            cell(x, y)[2:4] = [84 if border else 83, 7]
+            mask = (y == 172) + 2*(x == 1251) + 4*(y == 179) + 8*(x == 1256)
+            cell(x, y)[2:4] = [101 + mask, 7]
         edge(x, 172, True)
         edge(x, 180, True, 230 if x == 1253 else None)
     for y in range(172, 180):

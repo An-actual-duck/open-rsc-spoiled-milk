@@ -182,6 +182,12 @@ public class EntityHandler {
 		return REGISTRY.texture(id);
 	}
 
+	public static boolean hasFixedTerrainAxes(int id) {
+		if (id < 0 || id >= textureCount()) return false;
+		TextureDef definition = getTextureDef(id);
+		return definition != null && definition.getFixedTerrainAxes();
+	}
+
 	public static boolean isTriplanarTerrainTexture(int id) {
 		if (id < 0 || id >= textureCount()) return false;
 		TextureDef definition = getTextureDef(id);
@@ -392,8 +398,41 @@ public class EntityHandler {
 		tiles.add(new TileDef(-22025, 6, 1));
 		tiles.add(new TileDef(-19912, 6, 0)); // #987038
 		tiles.add(new TileDef(-19912, 6, 1));
-		tiles.add(new TileDef(85, 2, 0)); // Bamboo mat
-		tiles.add(new TileDef(86, 2, 0)); // Bamboo mat, crosswise
+		tiles.add(new TileDef(85, 2, 0, "Bamboo mat|legacy|Lengthwise")); // Bamboo mat
+		tiles.add(new TileDef(86, 2, 0, "Bamboo mat|legacy|Crosswise"));
+		// Paired definitions persist Smart Edge through ordinary map serialization.
+		tiles.add(new TileDef(95, 2, 0, "Bamboo mat|manual|0"));
+		tiles.add(new TileDef(96, 2, 0, "Bamboo mat|manual|1"));
+		tiles.add(new TileDef(97, 2, 0, "Bamboo mat|manual|2"));
+		tiles.add(new TileDef(98, 2, 0, "Bamboo mat|manual|3"));
+		tiles.add(new TileDef(99, 2, 0, "Bamboo mat|manual|4"));
+		tiles.add(new TileDef(100, 2, 0, "Bamboo mat|manual|5"));
+		tiles.add(new TileDef(101, 2, 0, "Bamboo mat|manual|6"));
+		tiles.add(new TileDef(102, 2, 0, "Bamboo mat|manual|7"));
+		tiles.add(new TileDef(103, 2, 0, "Bamboo mat|manual|8"));
+		tiles.add(new TileDef(104, 2, 0, "Bamboo mat|manual|9"));
+		tiles.add(new TileDef(105, 2, 0, "Bamboo mat|manual|10"));
+		tiles.add(new TileDef(106, 2, 0, "Bamboo mat|manual|11"));
+		tiles.add(new TileDef(107, 2, 0, "Bamboo mat|manual|12"));
+		tiles.add(new TileDef(108, 2, 0, "Bamboo mat|manual|13"));
+		tiles.add(new TileDef(109, 2, 0, "Bamboo mat|manual|14"));
+		tiles.add(new TileDef(110, 2, 0, "Bamboo mat|manual|15"));
+		tiles.add(new TileDef(95, 2, 0, "Bamboo mat|smart|0"));
+		tiles.add(new TileDef(96, 2, 0, "Bamboo mat|smart|1"));
+		tiles.add(new TileDef(97, 2, 0, "Bamboo mat|smart|2"));
+		tiles.add(new TileDef(98, 2, 0, "Bamboo mat|smart|3"));
+		tiles.add(new TileDef(99, 2, 0, "Bamboo mat|smart|4"));
+		tiles.add(new TileDef(100, 2, 0, "Bamboo mat|smart|5"));
+		tiles.add(new TileDef(101, 2, 0, "Bamboo mat|smart|6"));
+		tiles.add(new TileDef(102, 2, 0, "Bamboo mat|smart|7"));
+		tiles.add(new TileDef(103, 2, 0, "Bamboo mat|smart|8"));
+		tiles.add(new TileDef(104, 2, 0, "Bamboo mat|smart|9"));
+		tiles.add(new TileDef(105, 2, 0, "Bamboo mat|smart|10"));
+		tiles.add(new TileDef(106, 2, 0, "Bamboo mat|smart|11"));
+		tiles.add(new TileDef(107, 2, 0, "Bamboo mat|smart|12"));
+		tiles.add(new TileDef(108, 2, 0, "Bamboo mat|smart|13"));
+		tiles.add(new TileDef(109, 2, 0, "Bamboo mat|smart|14"));
+		tiles.add(new TileDef(110, 2, 0, "Bamboo mat|smart|15"));
 	}
 
 	private static void loadElevationDefinitions() {
@@ -501,6 +540,22 @@ public class EntityHandler {
 		textures.add(new TextureDef("charcoal-tile-roof", "", 4137)); // 92
 		textures.add(new TextureDef("woven-bamboo-awning", "", 4138)); // 93
 		textures.add(new TextureDef("cedar-shingles", "", 4139)); // 94
+		textures.add(new TextureDef("bamboo-mat-00", "", 4140, false, true)); // 95
+		textures.add(new TextureDef("bamboo-mat-01", "", 4141, false, true)); // 96
+		textures.add(new TextureDef("bamboo-mat-02", "", 4142, false, true)); // 97
+		textures.add(new TextureDef("bamboo-mat-03", "", 4143, false, true)); // 98
+		textures.add(new TextureDef("bamboo-mat-04", "", 4144, false, true)); // 99
+		textures.add(new TextureDef("bamboo-mat-05", "", 4145, false, true)); // 100
+		textures.add(new TextureDef("bamboo-mat-06", "", 4146, false, true)); // 101
+		textures.add(new TextureDef("bamboo-mat-07", "", 4147, false, true)); // 102
+		textures.add(new TextureDef("bamboo-mat-08", "", 4148, false, true)); // 103
+		textures.add(new TextureDef("bamboo-mat-09", "", 4149, false, true)); // 104
+		textures.add(new TextureDef("bamboo-mat-10", "", 4150, false, true)); // 105
+		textures.add(new TextureDef("bamboo-mat-11", "", 4151, false, true)); // 106
+		textures.add(new TextureDef("bamboo-mat-12", "", 4152, false, true)); // 107
+		textures.add(new TextureDef("bamboo-mat-13", "", 4153, false, true)); // 108
+		textures.add(new TextureDef("bamboo-mat-14", "", 4154, false, true)); // 109
+		textures.add(new TextureDef("bamboo-mat-15", "", 4155, false, true)); // 110
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {
 			loadCustomTextureDefinitions();
