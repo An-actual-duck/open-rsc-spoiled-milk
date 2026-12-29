@@ -173,6 +173,11 @@ fresh catches on the counter as scenery even when trade stock is empty.
 Face the produce baskets toward the square. Recess the armorer's and
 textile merchant's displays and give the tea house a deeper veranda.
 Keep awnings over the display and leave a clear aisle to each door.
+Use the fish market as the reference for a deeper canopy with two posts.
+Plan low timber stalls and racks that can turn a corner between the posts,
+with room for the merchant behind them. Start with a fresh fish rack.
+Reuse barrels near the port, archery targets by the bow shop and training
+dummies where shoppers can try weapons.
 Check the stalls with roofs shown and hidden. Three garden homes and
 the forge yard break up the rows beyond the market.
 
