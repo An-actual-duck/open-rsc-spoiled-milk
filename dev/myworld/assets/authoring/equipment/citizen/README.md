@@ -1,0 +1,43 @@
+# Eastern island citizen fitting
+
+Front idle art for review. Use the same clothing on a Classic humanoid NPC
+and a player. Each piece has a transparent native 64 × 102 frame at offset
+(0, 0). The front fitting uses temporary appearance IDs only. Other views,
+motion, combat and game item registration remain open.
+
+| Appearance slot | Frame | Coverage |
+| --- | --- | --- |
+| 6 | kosode-*/00.png | Crossed lapels, short sleeves, tied obi |
+| 7 | wrap/00.png | Lower wrap and dark gaiters |
+| 9 | sandals/00.png | Tabi and woven sandals |
+
+The hair, head, neck equipment, gloves and weapon slots stay free. The
+wrap closes left over right. Keep that overlap and the side knot on the
+wearer's left hip consistent when preparing the reverse angles. Use short
+sleeves with ordinary lowered hands. Reserve the raised arms, hanging
+sleeves and court cap for the sorcerer's Sokutai.
+
+CitizenArt draws the three components. Grey is the primary cloth dye.
+The NPC renderer supplies no blue mask, so the obi uses fixed inks baked
+from a second palette at export. Each variant shares the same cut. The
+wrap and sandals are shared. The fitting harness adapts the existing
+samurai fitting at 1b8182e44 and compares the two actual client draw paths
+for all eight combinations, both bodies, four dyes and five skin tones.
+Only frame 00 is fitted. Do not register these partial sets for gameplay.
+
+From the worker root with the usual desktop client dependencies installed,
+run the following headless build. The resulting index.html switches between
+actual player renders of each combination. Only the three equipment layers
+belong on the actor. The fitting sheet is for review only.
+
+```bash
+src=dev/myworld/assets/authoring/equipment/citizen
+out="$(python3 scripts/workspace-layout.py path art citizen-outfit --mkdir)"
+classes="$(mktemp -d "$out/classes.XXXXXX")"
+cp="$classes:PC_Client/lib/*:PC_Client/lib/lwjgl/*:Client_Base/src"
+find Client_Base/src PC_Client/src -name '*.java' > "$classes/sources"
+javac -proc:none -encoding UTF-8 -cp "$cp" -d "$classes" @"$classes/sources" "$src"/*.java
+ln -s "$PWD/runtime-contract" "$classes/map-runtime"
+java -Djava.awt.headless=true -Xmx1200m -cp "$cp" orsc.CitizenFitting "$out"
+cp "$src/index.html" "$out/"
+```
