@@ -142,6 +142,11 @@ and gameplay are separate from availability in the editor.
 
 ### Capital market
 
+Use the [Eastern island scenery list](eastern-island-scenery.md) for
+district suggestions, editor IDs, footprints and approval status. The
+fish market is the reference for the covered corners. The six approved
+market models still need scenery IDs before placement.
+
 Extend the shrine path farthest from the mountain toward the city. In the
 [island study](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mountain-shrine-approach)
 that is the eastern lakeside approach at **1217, 208** on layer 0. Preserve
