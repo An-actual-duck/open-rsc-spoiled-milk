@@ -162,7 +162,10 @@ def build(save):
             assert adj in inside and (a, b) not in inside
             key = edge((a, b), adj)
             assert key not in panels
-            panels[key] = (LEFT if i == -1 else RIGHT) if pair else SINGLE
+            # Pulls meet when 231 is at the lower world coordinate.
+            # Local east reverses world X, while south follows world Y.
+            first = 0 if key[2] == 0 else -1
+            panels[key] = (LEFT if i == first else RIGHT) if pair else SINGLE
             doorways.add(key)
             public.add((a, b))
             if not (name in c.fronts and c.frontage(lot)["display"]):
