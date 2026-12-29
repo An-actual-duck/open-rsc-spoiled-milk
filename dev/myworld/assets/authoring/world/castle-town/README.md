@@ -77,14 +77,28 @@ Scenery by name or ID. The two mat weaves and the roof may appear by number.
 | --- | --- | --- |
 | Floor | 82, 83 | Woven bamboo mat, lengthwise and crosswise |
 | Roof | 6 | Red clay tiles |
+| Roof | 7 | Charcoal ceramic tiles |
+| Roof | 8 | Woven bamboo awning |
+| Roof | 9 | Weathered cedar shingles |
 | Boundary | 229 | Paper screen wall |
 | Boundary | 230 | Single sliding paper door |
 | Boundary | 231, 232 | Left and right halves of a double paper door |
 
 The floor and roof columns use editor IDs. Their stored map values are 83, 84
-and 7 respectively. Place doors on straight wall edges. Place the two halves on
+and 7–10 respectively. Place doors on straight wall edges. Place the two halves on
 adjacent edges with matching orientation. Each leaf opens individually and
 returns after three seconds. There is no sliding animation.
+
+### Capital materials
+
+The procedural recipes in `scripts/install-capital-roofs.py` compile 64 × 64
+materials directly into custom textures 92–94 and classic sprites 4137–4139.
+Use `--check` to compare every entry without writing. The three new roofs
+append to the shared roof catalog. The original red roof stays at 6.
+Use bamboo on the projecting row above a counter. Its rise is 32, half the
+main roof rise. The town uses grey floor 4 and brick 29 indoors, cobblestone
+28 on streets, and both bamboo weaves for rooms with a mat border.
+These numbers are zero-based editor IDs.
 
 ### Curved bridge
 

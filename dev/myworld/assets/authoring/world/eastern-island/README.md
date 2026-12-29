@@ -176,9 +176,14 @@ starting point. This independent study has no live-world placements.
 | Fish stall porch | 1239, 312 |
 | Port approach | 1233, 315 |
 
-The 28 single-story shells use paper walls, sliding panels and red clay
-roofs. Five open corners have roof extensions and decking for future
-displays. Leave the counters, furnishings, merchants, trees, wall art and
+The 28 single-story shells use paper walls and sliding panels. Keep red
+clay over the palace and most shops. Homes, the forge and workshop use
+charcoal ceramic tiles. Cedar shingles distinguish the fish market, rod
+seller and storehouse. The five open display corners have woven bamboo
+awnings over wooden decking. Bamboo mats with crosswise borders cover the
+palace, homes and tea house. Shops use plain grey stone with brick accents
+at the bank, armorer, fish market and sword shop. Use brick in workrooms,
+the storehouse and public kitchen. See the [material IDs](../castle-town/README.md#capital-materials). Leave the counters, furnishings, merchants, trees, wall art and
 lighting for later passes. The west bridge spans unmodified water. The
 two piers use raised wooden bridge flooring above water. Only the short
 approaches and pier heights need grading.

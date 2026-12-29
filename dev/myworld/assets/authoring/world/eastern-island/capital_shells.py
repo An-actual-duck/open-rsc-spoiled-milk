@@ -8,7 +8,8 @@ import terrain as t
 
 # Stored floor and roof values are one higher than their editor definition IDs.
 WOOD, DECK, COBBLE, MAT, CROSS_MAT = 3, 4, 29, 83, 84
-PAPER, CLAY = 230, 7
+PAPER, CLAY, CHARCOAL, BAMBOO, CEDAR = 230, 7, 8, 9, 10
+GREY, BRICK = 5, 30
 SINGLE, LEFT, RIGHT = 230, 231, 232
 BRIDGE, COURTYARD = 1376, 1379
 
@@ -122,22 +123,28 @@ def build(save):
                 # One row of open eaves over the future counter, supported
                 # by the wall behind it. Keep the rest of the corner open.
                 for at in cells(bay["display"]):
-                    tile(*at)[3] = CLAY
+                    tile(*at)[3] = BAMBOO
             elif name == "Forge":
                 for at in recess:
                     tile(*at)[2] = COBBLE
         rooms[name] = inside
-        floor = (
-            MAT
-            if kind in ("court", "home")
-            or name in ("Fans", "Robes", "Tea house", "Textiles")
-            else WOOD
-        )
-        if name in ("Forge", "Shells", "Swords"):
-            floor = COBBLE
+        roof = CLAY
+        if kind == "home" or name in ("Forge", "Workshop"):
+            roof = CHARCOAL
+        elif name in ("Fish", "Rods", "Storehouse"):
+            roof = CEDAR
+
         for at in inside:
             border = any(p not in inside for p in near(at))
-            tile(*at)[2:4] = [CROSS_MAT if floor == MAT and border else floor, CLAY]
+            if kind in ("court", "home") or name == "Tea house":
+                floor = CROSS_MAT if border else MAT
+            elif name in ("Forge", "Kitchen", "Workshop", "Storehouse"):
+                floor = BRICK
+            elif border and name in ("Bank", "Swords", "Shells", "Fish"):
+                floor = BRICK
+            else:
+                floor = GREY
+            tile(*at)[2:4] = [floor, roof]
 
         dx, dy = {"N": (0, 1), "S": (0, -1), "E": (-1, 0), "W": (1, 0)}[side]
         pair = name in ("Palace", "Bank", "Storehouse", "Workshop", "Swords")

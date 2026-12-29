@@ -25,7 +25,7 @@ public final class RoofResourceFixture {
   catch(InvocationTargetException expected){check(expected.getCause() instanceof IllegalStateException,"wrong refusal");}
  }
  public static void main(String[] args)throws Exception {
-  int[][] golden={{64,6},{64,3},{96,2},{80,33},{80,15},{90,49},{64,87}};
+  int[][] golden={{64,6},{64,3},{96,2},{80,33},{80,15},{90,49},{64,87},{64,92},{32,93},{64,94}};
   for(String name:new String[]{"com.openrsc.server.io.TerrainRoofDefinitionCatalog","com.openrsc.client.entityhandling.TerrainRoofDefinitionCatalog"}){
    Class<?> type=Class.forName(name);Object shared=type.getMethod("shared").invoke(null);
    check((Integer)type.getMethod("getCount").invoke(shared)==golden.length,"default count changed");
@@ -148,7 +148,7 @@ class MapRuntimeResourcesTest(unittest.TestCase):
                                  (ROOT / "runtime-contract" / filename).read_bytes())
             source = work / "DirectRoofClasspath.java"
             source.write_text('public final class DirectRoofClasspath { public static void main(String[] args) { '
-                              'if(com.openrsc.server.io.TerrainRoofDefinitionCatalog.shared().getCount()!=7) '
+                              'if(com.openrsc.server.io.TerrainRoofDefinitionCatalog.shared().getCount()!=10) '
                               'throw new AssertionError("missing direct inventory"); } }')
             cp = os.pathsep.join(map(str, (work, classes)))
             subprocess.run(["javac", "-cp", cp, "-d", str(work), str(source)], check=True)
