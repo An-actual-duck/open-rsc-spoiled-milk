@@ -88,7 +88,7 @@ The lower torii at **1216, 187** marks the first turn. The upper torii at
 **1246, 174** frames the central aisle. Step through either paper panel
 at X 1251, Y 175–176 to enter the 6 × 8 hall. The south panel at
 **1253, 180** leads to the cherry garden and a bamboo rail above the lake.
-The hall uses paper screens, a red tile roof and two orientations of matting.
+The hall uses paper screens, a red tile roof and a continuous Smart Edge bamboo floor.
 In the editor, turn off **View → Show roofs** to see inside. Check the
 paired door artwork before release. The current editor projects the two
 handles at different heights. Verify the texture axes in the game before
@@ -180,7 +180,7 @@ The 28 single-story shells use paper walls and sliding panels. Keep red
 clay over the palace and most shops. Homes, the forge and workshop use
 charcoal ceramic tiles. Cedar shingles distinguish the fish market, rod
 seller and storehouse. The five open display corners have woven bamboo
-awnings over wooden decking. Bamboo mats with crosswise borders cover the
+awnings over wooden decking. Smart Edge bamboo mats with a continuous weave cover the
 palace, homes and tea house. Shops use plain grey stone with brick accents
 at the bank, armorer, fish market and sword shop. Use brick in workrooms,
 the storehouse and public kitchen. See the [material IDs](../castle-town/README.md#capital-materials). Leave the counters, furnishings, merchants, trees, wall art and

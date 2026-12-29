@@ -75,7 +75,9 @@ Scenery by name or ID. The two mat weaves and the roof may appear by number.
 
 | Editor category | Definition ID | Appearance |
 | --- | --- | --- |
-| Floor | 82, 83 | Woven bamboo mat, lengthwise and crosswise |
+| Floor | 82, 83 | Original woven bamboo mat, lengthwise and crosswise |
+| Floor | 84–99 | Bamboo mat, manual borders |
+| Floor | 100–115 | Bamboo mat, Smart Edge |
 | Roof | 6 | Red clay tiles |
 | Roof | 7 | Charcoal ceramic tiles |
 | Roof | 8 | Woven bamboo awning |
@@ -84,8 +86,7 @@ Scenery by name or ID. The two mat weaves and the roof may appear by number.
 | Boundary | 230 | Single sliding paper door |
 | Boundary | 231, 232 | Left and right halves of a double paper door |
 
-The floor and roof columns use editor IDs. Their stored map values are 83, 84
-and 7–10 respectively. Place doors on straight wall edges. Place the two halves on
+The floor and roof columns use editor IDs. Stored map values are one higher. Place doors on straight wall edges. Place the two halves on
 adjacent edges with matching orientation. Each leaf opens individually and
 returns after three seconds. There is no sliding animation.
 
@@ -97,8 +98,23 @@ Use `--check` to compare every entry without writing. The three new roofs
 append to the shared roof catalog. The original red roof stays at 6.
 Use bamboo on the projecting row above a counter. Its rise is 32, half the
 main roof rise. The town uses grey floor 4 and brick 29 indoors, cobblestone
-28 on streets, and both bamboo weaves for rooms with a mat border.
+28 on streets, and Smart Edge bamboo for the shrine, palace and homes.
 These numbers are zero-based editor IDs.
+
+### Bamboo flooring
+
+Choose **Floors → Walkable → Bamboo mat → Smart Edge**. Paint adjoining
+squares to join them. Erasing, repainting or switching a square to manual
+closes the binding on each newly exposed Smart edge. Only other Smart
+mats of the same material join. Diagonals have no effect. Manual borders
+and the two original mats stay exactly as placed.
+
+Stored values 85–100 and 101–116 encode the same masks in manual and
+Smart mode. Add 1 for north, 2 for east (decreasing world X), 4 for south
+and 8 for west. The editor discovers each family from TileDef.getEdgeVariant.
+Both modes share textures 95–110 and classic sprites 4140–4155. Verify
+the reed pattern and bindings with `python3 scripts/install-bamboo-floors.py --check`.
+The archives retain the original mats so existing projects need no migration.
 
 ### Curved bridge
 

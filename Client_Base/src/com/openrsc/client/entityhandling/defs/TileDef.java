@@ -10,6 +10,15 @@ public class TileDef {
 	private int featherNeighborTexture = -1;
 	private int featherNeighborRgb = -1;
 	private boolean featherEdges;
+	private String edgeVariant = "";
+
+	/** Optional editor family, placement mode and NESW binding mask. */
+	public TileDef(int colour, int tileValue, int objectType, String edgeVariant) {
+		this(colour, tileValue, objectType);
+		this.edgeVariant = edgeVariant;
+	}
+
+	public String getEdgeVariant() { return edgeVariant; }
 
 	public TileDef(int colour, int tileValue, int objectType) {
 		this.colour = colour;

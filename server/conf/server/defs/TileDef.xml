@@ -191,4 +191,36 @@
   <TileDef><colour>-19912</colour><unknown>6</unknown><objectType>1</objectType></TileDef>
   <TileDef><colour>85</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
   <TileDef><colour>86</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>95</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>96</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>97</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>98</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>99</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>100</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>101</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>102</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>103</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>104</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>105</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>106</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>107</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>108</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>109</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>110</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>95</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>96</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>97</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>98</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>99</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>100</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>101</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>102</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>103</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>104</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>105</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>106</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>107</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>108</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>109</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>110</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
 </TileDef-array>

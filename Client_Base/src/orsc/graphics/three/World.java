@@ -9183,7 +9183,11 @@ public final class World {
 			addWallShadowCaster(kind, faceVertexCoords);
 			float[] textureU = new float[vertexCount];
 			float[] textureV = new float[vertexCount];
-			if (terrainVariationMask >= TextureFeather.FLAG) {
+			// Directional floor borders use map axes even on split triangles.
+			int terrainTexture = texture == Scene.TRANSPARENT ? fallbackColor : texture;
+			if (terrainVariationMask >= TextureFeather.FLAG
+				|| ((kind == Renderer3DModelKind.TERRAIN || family == Renderer3DMaterialFamily.TERRAIN)
+					&& EntityHandler.hasFixedTerrainAxes(terrainTexture))) {
 				int baseX = Integer.MAX_VALUE, baseZ = Integer.MAX_VALUE;
 				for (int i = 0; i < vertexCount; i++) {
 					baseX = Math.min(baseX, faceVertexCoords[i * 3]);
@@ -9197,7 +9201,6 @@ public final class World {
 				populateTextureCoordinates(texture, faceVertexCoords, textureU, textureV);
 			}
             WallTextureMapping.apply(textureU, textureUStart, textureUScale);
-			int terrainTexture = texture == Scene.TRANSPARENT ? fallbackColor : texture;
 			if ((kind == Renderer3DModelKind.TERRAIN || family == Renderer3DMaterialFamily.TERRAIN)
 				&& EntityHandler.isTriplanarTerrainTexture(terrainTexture)) {
 				terrainVariationMask |= Renderer3DWorldChunkFrame.TRIPLANAR_TERRAIN_FLAG;

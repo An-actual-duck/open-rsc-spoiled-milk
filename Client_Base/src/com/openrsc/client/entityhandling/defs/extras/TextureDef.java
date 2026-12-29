@@ -5,6 +5,14 @@ public class TextureDef {
 	private String animationName;
 	private int nativeSpriteId;
 	private boolean triplanarTerrain;
+	private boolean fixedTerrainAxes;
+
+	public TextureDef(String dataName, String animationName, int nativeSpriteId, boolean triplanarTerrain, boolean fixedTerrainAxes) {
+		this(dataName, animationName, nativeSpriteId, triplanarTerrain);
+		this.fixedTerrainAxes = fixedTerrainAxes;
+	}
+
+	public boolean getFixedTerrainAxes() { return fixedTerrainAxes; }
 
 	public TextureDef(String dataName, String animationName) {
 		this(dataName, animationName, -1);
