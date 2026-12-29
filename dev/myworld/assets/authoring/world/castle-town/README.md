@@ -57,6 +57,28 @@ pinned in the script) against native OB3 geometry and both sprite archives.
 | 1423 | Persimmon tree | 1 × 1 | sm_jp_persimmon |
 | 1424 | Rice stubble | 1 × 1 | sm_jp_rice_cut |
 | 1425 | Picked persimmon tree | 1 × 1 | sm_jp_persimmon_picked |
+| 1426 | Display shelf | 1 × 1 | sm_jp_shelf |
+| 1427 | Long display shelf | 2 × 1 | sm_jp_long_shelf |
+| 1428 | Fresh fish display | 2 × 1 | sm_jp_fish_display |
+| 1429 | Fish drying rack | 1 × 1 | sm_jp_drying_rack |
+| 1430 | Open crate | 1 × 1 | sm_jp_open_crate |
+| 1431 | Small crate | 1 × 1 | sm_jp_small_crate |
+| 1432 | Scroll shelf | 2 × 1 | sm_jp_scroll_shelf |
+| 1433 | Floor futon | 1 × 2 | sm_jp_floor_futon |
+| 1434 | Royal futon | 2 × 2 | sm_jp_royal_futon |
+
+### Market and room furnishings
+
+The six market props come from Model Studio `castle-market` at `e6bc06c`
+and the three interior pieces from `castle-rooms` at `e3981ac`. Convert each
+approved OBJ with its matching MTL using `scripts/import-native-scenery.py`.
+The source key is the mesh name without `sm_jp_`, with hyphens for underscores.
+
+These pieces have solid footprints and an Examine action. Align shelves
+with the wall and leave a clear path to the door. Use the indigo futon in
+homes and reserve the royal futon for castle bedrooms. Neither grants Rest.
+The [scenery list](../../../../../docs/myworld/proposed-work-plans/eastern-island-scenery.md)
+covers placement at the fish market and the cooking pit.
 
 ### Kami altar
 

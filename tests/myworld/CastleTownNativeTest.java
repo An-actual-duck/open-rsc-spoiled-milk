@@ -91,6 +91,16 @@ public final class CastleTownNativeTest {
         flags=w.crossings.route(w.collisionFlags,w);
         for(int j=0;j<4;j++)require(flags[10+(straight?j:0)][10+(straight?0:j)]==((j==0||j==3)?64:0),"gate posts");
     }
+    private static void furnishing(SceneryId scenery, int id, String model, int width, int height,
+                                   int vertices, int faces, RSModel[] models) {
+        GameObjectDef def = EntityHandler.getObjectDef(id);
+        require(scenery.id() == id && SceneryId.getById(id) == scenery && model.equals(def.getObjectModel()),
+            "furnishing ID " + id);
+        require(def.width == width && def.height == height && def.type == 1, "solid footprint " + id);
+        RSModel mesh = models[def.modelID];
+        require(mesh.vertHead == vertices && mesh.faceHead == faces, "complete mesh " + id);
+    }
+
     public static void main(String[] args) throws Exception {
         java.io.PrintStream out=System.out;
         Path root=Paths.get(args[0]);
@@ -99,13 +109,13 @@ public final class CastleTownNativeTest {
         require(CastleTownSurfaces.BRIDGE==SceneryId.JP_BRIDGE.id() && CastleTownSurfaces.TORII==SceneryId.JP_TORII.id(),"ID parity");
         int altar = SceneryId.JP_KAMI_ALTAR.id();
         require(altar == 1419 && "sm_jp_kami_altar".equals(EntityHandler.getObjectDef(altar).getObjectModel()), "Kami altar");
-        for(int id=1376;id<=SceneryId.JP_PERSIMMON_PICKED.id();id++) {
+        for(int id=1376;id<=SceneryId.JP_ROYAL_FUTON.id();id++) {
             GameObjectDef def=EntityHandler.getObjectDef(id);
             require(def.getObjectModel().equals(server[id].getObjectModel()) && def.getName().equals(server[id].getName())
                 && def.getDescription().equals(server[id].getDescription()) && !def.getDescription().isEmpty()
                 && def.width==server[id].width && def.height==server[id].height && def.type==server[id].type
                 && "WalkTo".equals(def.getCommand1()) && "Examine".equals(def.getCommand2()),"registry "+id);
-            if (id>=1404) {
+            if (id>=1404 && id<=SceneryId.JP_PERSIMMON_PICKED.id()) {
                 boolean solid=id==altar || id==SceneryId.JP_PERSIMMON.id() || id==SceneryId.JP_PERSIMMON_PICKED.id()
                     ||  id==SceneryId.JP_SAKAKI.id() || id==SceneryId.JP_MOON_BAMBOO.id()
                     || id==SceneryId.JP_HORAI.id() || id==SceneryId.JP_SAKAKI_STUMP.id()
@@ -116,6 +126,15 @@ public final class CastleTownNativeTest {
             RSModel mesh=models[def.modelID];
             require(mesh!=null && mesh.vertHead>10 && mesh.faceHead>10, "mesh "+id);
         }
+        furnishing(SceneryId.JP_SHELF, 1426, "sm_jp_shelf", 1, 1, 192, 144, models);
+        furnishing(SceneryId.JP_LONG_SHELF, 1427, "sm_jp_long_shelf", 2, 1, 192, 144, models);
+        furnishing(SceneryId.JP_FISH_DISPLAY, 1428, "sm_jp_fish_display", 2, 1, 776, 732, models);
+        furnishing(SceneryId.JP_DRYING_RACK, 1429, "sm_jp_drying_rack", 1, 1, 484, 429, models);
+        furnishing(SceneryId.JP_OPEN_CRATE, 1430, "sm_jp_open_crate", 1, 1, 200, 150, models);
+        furnishing(SceneryId.JP_SMALL_CRATE, 1431, "sm_jp_small_crate", 1, 1, 248, 186, models);
+        furnishing(SceneryId.JP_SCROLL_SHELF, 1432, "sm_jp_scroll_shelf", 2, 1, 1024, 678, models);
+        furnishing(SceneryId.JP_FLOOR_FUTON, 1433, "sm_jp_floor_futon", 1, 2, 232, 184, models);
+        furnishing(SceneryId.JP_ROYAL_FUTON, 1434, "sm_jp_royal_futon", 2, 2, 312, 246, models);
         String[] crops = {"Rice", "Soybeans", "Wasabi", "Persimmon"};
         for (int i = 0; i < crops.length; i++) {
             int id = 3648 + i;

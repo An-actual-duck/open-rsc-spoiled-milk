@@ -144,9 +144,8 @@ and gameplay are separate from availability in the editor.
 
 Use the [Eastern island scenery list](eastern-island-scenery.md) for
 district suggestions, editor IDs, footprints and approval status. The
-fish market is the reference for the covered corners. The six approved
-market models still need scenery IDs before placement. Review the new scroll
-shelf and both futons before integration. Leave bookcases and raised beds
+fish market is the reference for the covered corners. Use approved market props
+1426–1431, scroll shelf 1432, floor futon 1433 and royal futon 1434. Leave bookcases and raised beds
 out of this region. Reserve the royal quilt for the castle.
 
 Extend the shrine path farthest from the mountain toward the city. In the

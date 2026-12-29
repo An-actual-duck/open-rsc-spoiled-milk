@@ -13,9 +13,7 @@ the counter. These are proposed placements on layer 0.
 |---|---|
 | Used | Present on the study map. Preserve existing placements. Repeat in a similar setting. |
 | Regional | Approved regional artwork with an editor ID. Use in the indicated setting. |
-| Pending | Approved market artwork awaiting Core integration. No editor ID yet. |
 | Approved | Existing props accepted for reuse in the listed settings. |
-| Review | New interior models awaiting visual approval and Core integration. |
 | Check | Choose intentionally for the listed interaction or service. Visual approval alone does not authorize a new resource or training site. |
 | Reserved | Keep for a specific landmark or habitat, even after approval. |
 
@@ -52,12 +50,12 @@ all reusable decorations, including those for future shrines.
 | 1356 | Support short | 1 × 1 | Solid | Approved | Short piling at the low end of a dock. Check exposed height against the deck. |
 | 45 | Railing | 1 × 1 | Solid | Approved | Short timber rail beside a drop. Occupies the tile, unlike the bamboo fence. |
 | 8 | Logs | 1 × 1 | Solid | Approved | Fuel behind the forge, kitchen or woodshed. |
-| — | Display shelf | 1 × 1 | TBD | Pending | Single low return at the end of a stall or beside the clothier. |
-| — | Long display shelf | 2 × 1 | TBD | Pending | Two-tile counter for folded cloth, produce or shop displays. |
-| — | Fresh fish display | 2 × 1 | TBD | Pending | Two-tile sloping tray between the existing posts. Display fish do not imply stock. |
-| — | Fish drying rack | 1 × 1 | TBD | Pending | Turn the hanging fish toward the quay on the short side of the stall. |
-| — | Open crate | 1 × 1 | TBD | Pending | Empty slatted box behind the counter or at the unloading point. |
-| — | Small crate | 1 × 1 | TBD | Pending | Closed box by the storehouse or a stall wall. |
+| 1426 | Display shelf | 1 × 1 | Solid | Regional | Single low return at the end of a stall or beside the clothier. |
+| 1427 | Long display shelf | 2 × 1 | Solid | Regional | Two-tile counter for folded cloth, produce or shop displays. |
+| 1428 | Fresh fish display | 2 × 1 | Solid | Regional | Two-tile sloping tray between the existing posts. Display fish do not imply stock. |
+| 1429 | Fish drying rack | 1 × 1 | Solid | Regional | Turn the hanging fish toward the quay on the short side of the stall. |
+| 1430 | Open crate | 1 × 1 | Solid | Regional | Empty slatted box behind the counter or at the unloading point. |
+| 1431 | Small crate | 1 × 1 | Solid | Regional | Closed box by the storehouse or a stall wall. |
 
 ## Shops and training
 
@@ -76,7 +74,7 @@ all reusable decorations, including those for future shrines.
 | 257 | Cauldron | 1 × 1 | Solid | Approved | Green-filled cauldron for the apothecary. Leave out of food preparation areas. |
 | 273 | Table | 2 × 1 | Solid | Approved | Sturdy worktable for paper, gems or the workshop. |
 | 278 | Stool | 1 × 1 | Solid | Approved | Three-legged workshop stool. Leave one clear side to approach the worktable. |
-| — | Scroll shelf | 2 × 1 | TBD | Review | Face the open side into a study, paper shop or fan shop. |
+| 1432 | Scroll shelf | 2 × 1 | Solid | Regional | Face the open side into a study, paper shop or fan shop. |
 
 ## Homes and tea house
 
@@ -92,7 +90,7 @@ all reusable decorations, including those for future shrines.
 | 279 | Bench | 1 × 1 | Solid | Approved | Short wall bench for a narrow porch or waiting area. |
 | 281 | Table | 1 × 1 | Solid | Approved | Round side table for an inn or small corner. |
 | 25 | Candles | 1 × 1 | Solid | Approved | Freestanding candlestick for a quiet interior. Keep clear of foot traffic. |
-| — | Floor futon | 1 × 2 | TBD | Review | Single indigo quilt and pillow for homes and guest rooms. |
+| 1433 | Floor futon | 1 × 2 | Solid | Regional | Single indigo quilt and pillow for homes and guest rooms. |
 
 ## Palace and shrine
 
@@ -111,7 +109,7 @@ all reusable decorations, including those for future shrines.
 | 1393 | Jade clan banner | 1 × 1 | Solid | Regional | Jade banner for a distinct compound. Keep allegiance open. |
 | 1056 | Urn | 1 × 1 | Solid | Approved | Blue ornamental urn in an alcove, reception room or formal garden. |
 | 10 | Throne | 1 × 1 | Solid | Approved | One high seat for the palace audience hall if needed. |
-| — | Royal futon | 2 × 2 | TBD | Review | Reserve the crimson quilt with the gold crest for castle sleeping quarters. |
+| 1434 | Royal futon | 2 × 2 | Solid | Regional | Reserve the crimson quilt with the gold crest for castle sleeping quarters. |
 
 ## Gardens and riverbanks
 
@@ -175,7 +173,7 @@ all reusable decorations, including those for future shrines.
 
 | Avoid for ordinary decoration | Why and what to use |
 |---|---|
-| Crates 182, 185, 290, 291 and 328–329 | Searchable containers. Wait for the approved open and closed crates. |
+| Crates 182, 185, 290, 291 and 328–329 | Searchable containers. Use open crate 1430 or small crate 1431. |
 | Barrels 83, 880, 967, 1132–1138 and sacks 783, 927, 1075–1076 | Different contents or actions. Use empty 22, sake 1402 and sacks 55. |
 | Stalls 322–327 and 1183 | Steal actions. Use the new counters under the existing awnings. |
 | Fight dummy 562 | Different training rewards from 49. Check [Dummy.java](../../../server/plugins/com/openrsc/server/plugins/authentic/misc/Dummy.java). |
@@ -198,9 +196,9 @@ share a scenery anchor with a table.
 
 Use the [regional building kit](../../../dev/myworld/assets/authoring/world/castle-town/README.md#placement)
 for wall, door, roof and floor IDs. Those use separate editor categories.
-The six pending pieces are from Model Studio recipe `castle-market` at
-`e6bc06c`. The three interior studies use `castle-rooms` at `e3981ac`.
-Names are working labels until registration.
+Market props 1426–1431 come from Model Studio recipe `castle-market` at
+`e6bc06c`. Furnishings 1432–1434 use `castle-rooms` at `e3981ac`.
+All nine are approved for placement. They have no storage, trading or Rest actions.
 
 The December 28, 2026 review checked the selected IDs against the saved
 editor catalog and [server definitions](../../../server/conf/server/defs/GameObjectDef.xml).
