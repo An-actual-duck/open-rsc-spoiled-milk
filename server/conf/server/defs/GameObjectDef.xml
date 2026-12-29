@@ -15226,4 +15226,58 @@
     <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_jp_persimmon_picked</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Display shelf</name><description>A low cedar counter with room for wares below.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_shelf</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Long display shelf</name><description>Goods can be laid out along the broad wooden top.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>2</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_long_shelf</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Fresh fish display</name><description>The catch of the day, laid out in neat rows.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>2</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_fish_display</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Fish drying rack</name><description>Fish hang here to dry in the sea breeze.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_drying_rack</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Open crate</name><description>An empty slatted crate.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_open_crate</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Small crate</name><description>A small wooden crate nailed shut.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_small_crate</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Scroll shelf</name><description>Rolls of parchment bound with coloured silk.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>2</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_scroll_shelf</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Floor futon</name><description>A soft pillow and a neatly folded indigo quilt.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>2</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_floor_futon</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Royal futon</name><description>A golden crest adorns the crimson quilt.</description>
+    <command1>WalkTo</command1><command2>Examine</command2>
+    <type>1</type><width>2</width><height>2</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_jp_royal_futon</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

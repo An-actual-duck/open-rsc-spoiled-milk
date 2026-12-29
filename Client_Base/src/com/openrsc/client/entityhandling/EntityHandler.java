@@ -10779,6 +10779,15 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Persimmon tree", "Ripe orange fruit weighs down the branches.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_persimmon", ++i));
 		objects.add(new GameObjectDef("Rice stubble", "Only the cut stalks remain.", "WalkTo", "Examine", 0, 1, 1, 0, "sm_jp_rice_cut", ++i));
 		objects.add(new GameObjectDef("Picked persimmon tree", "Someone has picked the last fruit.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_persimmon_picked", ++i));
+		objects.add(new GameObjectDef("Display shelf", "A low cedar counter with room for wares below.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_shelf", ++i));
+		objects.add(new GameObjectDef("Long display shelf", "Goods can be laid out along the broad wooden top.", "WalkTo", "Examine", 1, 2, 1, 0, "sm_jp_long_shelf", ++i));
+		objects.add(new GameObjectDef("Fresh fish display", "The catch of the day, laid out in neat rows.", "WalkTo", "Examine", 1, 2, 1, 0, "sm_jp_fish_display", ++i));
+		objects.add(new GameObjectDef("Fish drying rack", "Fish hang here to dry in the sea breeze.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_drying_rack", ++i));
+		objects.add(new GameObjectDef("Open crate", "An empty slatted crate.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_open_crate", ++i));
+		objects.add(new GameObjectDef("Small crate", "A small wooden crate nailed shut.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_small_crate", ++i));
+		objects.add(new GameObjectDef("Scroll shelf", "Rolls of parchment bound with coloured silk.", "WalkTo", "Examine", 1, 2, 1, 0, "sm_jp_scroll_shelf", ++i));
+		objects.add(new GameObjectDef("Floor futon", "A soft pillow and a neatly folded indigo quilt.", "WalkTo", "Examine", 1, 1, 2, 0, "sm_jp_floor_futon", ++i));
+		objects.add(new GameObjectDef("Royal futon", "A golden crest adorns the crimson quilt.", "WalkTo", "Examine", 1, 2, 2, 0, "sm_jp_royal_futon", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
