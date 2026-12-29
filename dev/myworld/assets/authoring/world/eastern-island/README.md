@@ -1,9 +1,10 @@
 # Eastern island terrain study
 
 This is a movable surface design for the [regional plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md).
-The mountain shrine occupies one of six level plots. Five plots and
-three crossings remain reserved. Bridges, spawns, travel links and
-gameplay rules remain separate work.
+The mountain shrine and capital occupy two of six level plots. The
+middle river crossing carries the west road. Four plots and two
+crossings remain reserved. Spawns, travel links and gameplay rules
+remain separate work.
 
 ## Geography
 
@@ -159,6 +160,45 @@ dock decking. Grade or step the approach east of the bridge (up to 18
 elevation units per tile) and the harbor descent (up to 16). Recheck
 collision, approach grades, interiors and counter access in the editor and
 game after construction. Shop policies are in the [market plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#capital-market).
+
+## Capital shells
+
+The first construction pass uses the full layout on layer 0. It keeps
+the previous shrine save, including the adjusted sake barrel, as its
+starting point. This independent study has no live-world placements.
+
+| Landmark | Editor X, Y |
+|---|---|
+| North road | 1233, 255 |
+| Western bridge anchor | 1286, 278 |
+| Palace gate | 1258, 279 |
+| Market crossroads | 1233, 294 |
+| Fish stall porch | 1239, 312 |
+| Port approach | 1233, 315 |
+
+The 28 single-story shells use paper walls, sliding panels and red clay
+roofs. Five open corners have roof extensions and decking for future
+displays. Leave the counters, furnishings, merchants, trees, wall art and
+lighting for later passes. The west bridge spans unmodified water. The
+two piers use raised wooden bridge flooring above water. Only the short
+approaches and pier heights need grading.
+
+To reproduce the editor patch from the **pre-city** study, run from Core
+with the same dependencies as the layout review.
+
+```bash
+out=$(python3 scripts/workspace-layout.py path reviews capital-shells --mkdir)
+python3 -B dev/myworld/assets/authoring/world/eastern-island/capital_shells.py "$out" --check-save "$checkpoint"
+```
+
+Set `checkpoint` to the saved project directory first. The generator
+checks the base terrain, each door panel separately, exterior access with
+all doors closed and access with the palace gate blocked. It writes
+`capital.tsv` for the editor. Tile rows contain X, Y, seven new stored
+values and seven expected original values in the shrine patch order.
+Verify those originals before applying. Scenery and boundary rows carry
+X, Y, definition ID and direction. Apply the patch as one undoable edit
+and save to a new checkpoint. Do not reapply it on a developed city.
 
 ## Recreate the review
 

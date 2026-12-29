@@ -11,7 +11,7 @@ important. Give players reasons to visit the same places outside combat too.
 | Area | Current state | Next decision |
 |---|---|---|
 | [Island terrain](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) | Separate 32,108-tile editor study with an 85 × 60 capital, five other plots including the mountain shrine, and three crossing sites | Resolve eastern map bounds and PvP before integration |
-| [Capital and scenery](#scenery-and-the-capital) | Palace, market, homes and port planned for the city plain | Review the [market layout](#capital-market) with seven core shops and seven optional sites |
+| [Capital and scenery](#scenery-and-the-capital) | [Capital shells and roads](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#capital-shells) in the editor study | Review entrances and sightlines before furnishing shops |
 | [Regional equipment](#regional-equipment) | Fans, turtle shell armor, Mystic robes and clan garb planned | Choose crafting methods, tiers and clan rewards |
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
 | [Fishing](#fishing-locations) | Existing rod and location system available | Place multiple spots and assign catches to rod tiers |
@@ -860,9 +860,10 @@ behavior from an easy mistake.
 - [ ] Review [the art candidates](#regional-ingredients), choose yields and
       verify approved assets in the game and editor.
 - [x] Register the Kami altar and place it in the mountain shrine study.
-- [ ] Lay out the [capital market](#capital-market) and its seven businesses.
-      Walk from the eastern shrine path to the port and each counter.
-      Leave room for the palace and residential district.
+- [x] Build roads and shells for the [capital market](#capital-market),
+      palace, homes and port in the editor study. Include all 14 shop sites.
+- [ ] Review the empty buildings before decorating. Check the route from
+      the eastern shrine path to the port and each counter after furnishing.
 - [ ] Check the fish buyer at zero stock and after a player sale. Review
       fan access, armor and robe recipes, and clan rewards before setting
       shop inventories.
