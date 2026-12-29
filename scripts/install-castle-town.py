@@ -68,6 +68,11 @@ def build(source):
                     "A"
                 ).getextrema() == (255, 255)
                 pixels = list(struct.iter_unpack("BBB", im.convert("RGB").tobytes()))
+            if k in ("shoji", "slider", "pair-left", "pair-right"):
+                # A wall samples U upward and V along its edge. Pack the sill at
+                # U=0 and retain left-to-right order along V for paired pulls.
+                pixels = [pixels[(size - 1 - u) * size + v]
+                          for v in range(size) for u in range(size)]
             palette = sorted(set(pixels))
             assert (
                 len(palette) <= 256
