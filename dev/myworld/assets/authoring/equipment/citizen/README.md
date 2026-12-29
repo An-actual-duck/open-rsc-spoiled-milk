@@ -1,9 +1,9 @@
 # Eastern island citizen fitting
 
-Front idle art for review. Use the same clothing on a Classic humanoid NPC
+All eight idle views for review. Use the same clothing on a Classic humanoid NPC
 and a player. Each piece has a transparent native 64 × 102 frame at offset
-(0, 0). The front fitting uses temporary appearance IDs only. Other views,
-motion, combat and game item registration remain open.
+(0, 0). The fitting uses temporary appearance IDs only. Walking, combat and
+game item registration remain open.
 
 | Appearance slot | Frame | Coverage |
 | --- | --- | --- |
@@ -20,10 +20,20 @@ sleeves and court cap for the sorcerer's Sokutai.
 CitizenArt draws the three components. Grey is the primary cloth dye.
 The NPC renderer supplies no blue mask, so the obi uses fixed inks baked
 from a second palette at export. Each variant shares the same cut. The
-wrap and sandals are shared. The fitting harness adapts the existing
+wrap and sandals are shared across all dyes. The fitting harness adapts the existing
 samurai fitting at 1b8182e44 and compares the two actual client draw paths
-for all eight combinations, both bodies, four dyes and five skin tones.
-Only frame 00 is fitted. Do not register these partial sets for gameplay.
+for all eight directions, eight combinations, both bodies, four dyes and
+five skin tones. Do not register these partial sets for gameplay.
+
+Use frames 00, 03, 06, 09 and 12 for front through back. Set hasF on the
+top and wrap to use 18, 21 and 24 before mirroring the left views. The
+reversed lapels, wrap fold and tied end keep their anatomical placement.
+Sandals mirror the standard five views. Keep the hand cutouts clear when
+extending the short sleeves to moving frames.
+
+Use index.html for side-by-side fittings and directions-3x.png for the
+complete clockwise lineup in all four colors. The left views in the
+viewer come directly from the client, including the reverse slots.
 
 From the worker root with the usual desktop client dependencies installed,
 run the following headless build. The resulting index.html switches between

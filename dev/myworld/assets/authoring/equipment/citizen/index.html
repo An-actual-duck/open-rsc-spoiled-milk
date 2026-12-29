@@ -15,7 +15,7 @@ label,button,select{cursor:pointer}label{white-space:nowrap}
 button,select{background:#26332e;padding:.46em .7em;color:inherit;font:inherit;border:1px solid #707566;border-radius:4px}
 button:hover,select:hover{border-color:#e8c57d}
 input{accent-color:#deb56e}
-main{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:#27342e}
+main{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#27342e}
 figure{margin:0;text-align:center}
 canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto;margin:auto}
 .stage{background:#495750;padding:10px 0 20px;overflow:hidden}
@@ -25,45 +25,51 @@ footer{margin-top:1.6rem}
 @media(max-width:760px){main{grid-template-columns:1fr 1fr}}
 </style>
 <header><div><small>Eastern island &nbsp; / &nbsp; Common dress</small><h1>Citizen fitting</h1></div>
-<small>Front idle &nbsp; · &nbsp; 64 × 102</small></header>
+<small>Directional idles &nbsp; · &nbsp; 64 × 102</small></header>
 <section>
 <label><input type="checkbox" checked value="1"> Wrap top &amp; sash</label>
 <label><input type="checkbox" checked value="2"> Lower wrap</label>
 <label><input type="checkbox" checked value="4"> Sandals</label>
-<select id="body" aria-label="Body"><option value="-1">Both bodies</option><option value="0">Male</option><option value="1">Female</option></select>
-<select id="skin" aria-label="Skin tone"><option value="-1">Mixed skin tones</option><option value="0">Tone 1</option><option value="1">Tone 2</option><option value="2">Tone 3</option><option value="3">Tone 4</option><option value="4">Tone 5</option></select>
+<select id="dye" aria-label="Dye"><option>Indigo</option><option>Madder</option><option>Willow</option><option>Walnut</option></select>
+<select id="body" aria-label="Body"><option value="0">Male</option><option value="1">Female</option></select>
+<select id="skin" aria-label="Skin tone"><option value="0">Tone 1</option><option value="1" selected>Tone 2</option><option value="2">Tone 3</option><option value="3">Tone 4</option><option value="4">Tone 5</option></select>
+<label><input id="mirror" type="checkbox"> Show left views</label>
 <button id="reset">Reset</button>
 </section>
 <main></main>
 <footer><span>Enlarged above · Native scale below</span><span>Classic player renderer</span></footer>
 <script>
-const names=['Indigo','Madder','Willow','Walnut'];
-const inputs=[...document.querySelectorAll('input')];
+const pieces=[...document.querySelectorAll('input[value]')];
 const body=document.querySelector('#body'), skin=document.querySelector('#skin');
-const figures=names.map(name=>{
+const dye=document.querySelector('#dye'), mirror=document.querySelector('#mirror');
+const figures=Array.from({length:5},()=>{
  const f=document.createElement('figure');
- f.innerHTML='<div class="stage"><canvas width="64" height="102" style="width:256px"></canvas></div><figcaption>'+name+'</figcaption><canvas class="native" width="64" height="102"></canvas>';
+ f.innerHTML='<div class="stage"><canvas width="64" height="102" style="width:256px"></canvas></div><figcaption></figcaption><canvas class="native" width="64" height="102"></canvas>';
  document.querySelector('main').append(f);
- return f.querySelectorAll('canvas');
+ return f;
 });
 const src=new Image();
 function render(){
- const mask=inputs.reduce((n,c)=>c.checked?n+Number(c.value):n,0);
- figures.forEach((pair,i)=>{
-  const b=body.value<0?i%2:Number(body.value),s=skin.value<0?[1,0,3,2][i]:Number(skin.value);
-  for(const c of pair){
+ const mask=pieces.reduce((n,c)=>c.checked?n+Number(c.value):n,0);
+ const row=((dye.selectedIndex*2+Number(body.value))*5+Number(skin.value))*102;
+ const names=mirror.checked?['Front','Front left','Left','Rear left','Back']:['Front','Front right','Right','Rear right','Back'];
+ figures.forEach((f,i)=>{
+  const d=mirror.checked?(8-i)%8:i;
+  f.querySelector('figcaption').textContent=names[i];
+  for(const c of f.querySelectorAll('canvas')){
    const ctx=c.getContext('2d');
    ctx.clearRect(0,0,64,102);
-   ctx.drawImage(src,mask*64,((i*2+b)*5+s)*102,64,102,0,0,64,102);
+   ctx.drawImage(src,(8*d+mask)*64,row,64,102,0,0,64,102);
   }
  });
 }
 document.querySelector('#reset').onclick=()=>{
- for(const c of inputs)c.checked=true;
- skin.value=body.value='-1';render();
+ for(const c of pieces)c.checked=true;
+ mirror.checked=false;
+ skin.value='1';body.value='0';dye.selectedIndex=0;render();
 };
 document.addEventListener('change',render);
 src.onload=render;
-src.src="fittings.png";
+src.src="direction-fits.png";
 </script>
 </html>
