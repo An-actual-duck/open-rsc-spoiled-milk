@@ -112,6 +112,12 @@ The floor and roof columns use editor IDs. Stored map values are one higher. Pla
 adjacent edges with matching orientation. Each leaf opens individually and
 returns after three seconds. There is no sliding animation.
 
+The wall and sliding panels (229–232) use textures 88–91. Author the
+artwork upright. The castle town importer turns it clockwise for both
+native caches because wall U increases upward. Place 231 at the lower
+coordinate along the wall and 232 at the next coordinate so both pulls
+meet in the middle.
+
 ### Capital materials
 
 The procedural recipes in `scripts/install-capital-roofs.py` compile 64 × 64
