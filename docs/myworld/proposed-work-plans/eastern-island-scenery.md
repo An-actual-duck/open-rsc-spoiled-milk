@@ -14,7 +14,8 @@ the counter. These are proposed placements on layer 0.
 | Used | Present on the study map. Preserve existing placements. Repeat in a similar setting. |
 | Regional | Approved regional artwork with an editor ID. Use in the indicated setting. |
 | Pending | Approved market artwork awaiting Core integration. No editor ID yet. |
-| Suggested | Existing scenery proposed for the shared palette. Await owner approval before general use. |
+| Approved | Existing props accepted for reuse in the listed settings. |
+| Review | New interior models awaiting visual approval and Core integration. |
 | Check | Choose intentionally for the listed interaction or service. Visual approval alone does not authorize a new resource or training site. |
 | Reserved | Keep for a specific landmark or habitat, even after approval. |
 
@@ -24,12 +25,16 @@ occupies the footprint, **open** preserves terrain collision and **edge**
 blocks a boundary. Open decorations still need a free placement slot.
 Use the specific IDs here even if another entry has the same model.
 
+**Unique landmark.** Keep the single approved Kami altar (1419) at
+**1255, 175, 0**, direction 2, in the mountain shrine. Exclude it from
+all reusable decorations, including those for future shrines.
+
 ## Dressing the districts
 
 - **Quay and warehouse.** Start with an empty barrel and sacks at a loading point. Put the cart at the landward end. Leave pier centers and fishing access clear.
 - **Market.** Give each shop one readable feature. Use the Tengu mask for fans, display shield for armor, spinning wheel in the workshop and cauldron at the herbalist. Use the low counters in the covered recesses. Vary what sits behind them.
-- **Palace and shrine.** Keep the main axis open. Frame significant turns with stone lanterns or a pair of trees. Use scrolls and cushions inside. Preserve the shrine as the sole initial altar.
-- **Homes and tea house.** Start with a low table and two cushions. Vary the rooms with a small hearth, bookcase or writing space. Give the public kitchen a reachable range.
+- **Palace and shrine.** Keep the main axis open. Frame significant turns with stone lanterns or a pair of trees. Use scrolls and cushions inside. Use the royal futon only in the castle.
+- **Homes and tea house.** Start with a low table and two cushions. Choose a scroll shelf for a study and a floor futon for a bedroom. Leave room around the cooking pit in the public kitchen.
 - **Outskirts.** Step bamboo heights up toward the forest. Break up pond edges with reeds and lotus. Keep unusual flora clustered in meaningful places so it can become gatherable later.
 - **Before saving.** Check approaches to both sliding door leaves, the bridge, stalls and services. Inspect with roofs on and off. Preserve the palace gate and both shrine access routes.
 
@@ -38,15 +43,15 @@ Use the specific IDs here even if another entry has the same model.
 | ID | Object | Tiles | Movement | Status | Use |
 |---|---|---|---|---|---|
 | 1357 | Support tall | 1 × 1 | Solid | Used | Match the two front posts at the fish stall. Keep the entrance end clear. |
-| 22 | Barrel | 1 × 1 | Solid | Suggested | Empty barrels beside the storehouse, behind the fishmonger and on cargo landings. |
+| 22 | Barrel | 1 × 1 | Solid | Approved | Empty barrels beside the storehouse, behind the fishmonger and on cargo landings. |
 | 1402 | Sake barrel | 1 × 1 | Solid | Regional | Straw-wrapped sake barrels at the tea house, shrine offerings and port. Mix sparingly with 22. |
-| 55 | Sacks | 1 × 1 | Solid | Suggested | Sacks under eaves, at the produce stand or against a storehouse wall. |
-| 54 | Cart | 2 × 3 | Solid | Suggested | One farm cart in a loading yard. Leave the road and turning space clear. |
-| 454 | Rowboat | 2 × 2 | Solid | Suggested | Moored boat beside a pier. Set on water clear of the landing and check the waterline. |
-| 21 | Support | 1 × 1 | Solid | Suggested | Timber support on a level quay. Prefer 1357 for the market awnings. |
-| 1356 | Support short | 1 × 1 | Solid | Suggested | Short piling at the low end of a dock. Check exposed height against the deck. |
-| 45 | Railing | 1 × 1 | Solid | Suggested | Short timber rail beside a drop. Occupies the tile, unlike the bamboo fence. |
-| 8 | Logs | 1 × 1 | Solid | Suggested | Fuel behind the forge, kitchen or woodshed. |
+| 55 | Sacks | 1 × 1 | Solid | Approved | Sacks under eaves, at the produce stand or against a storehouse wall. |
+| 54 | Cart | 2 × 3 | Solid | Approved | One farm cart in a loading yard. Leave the road and turning space clear. |
+| 454 | Rowboat | 2 × 2 | Solid | Approved | Moored boat beside a pier. Set on water clear of the landing and check the waterline. |
+| 21 | Support | 1 × 1 | Solid | Approved | Timber support on a level quay. Prefer 1357 for the market awnings. |
+| 1356 | Support short | 1 × 1 | Solid | Approved | Short piling at the low end of a dock. Check exposed height against the deck. |
+| 45 | Railing | 1 × 1 | Solid | Approved | Short timber rail beside a drop. Occupies the tile, unlike the bamboo fence. |
+| 8 | Logs | 1 × 1 | Solid | Approved | Fuel behind the forge, kitchen or woodshed. |
 | — | Display shelf | 1 × 1 | TBD | Pending | Single low return at the end of a stall or beside the clothier. |
 | — | Long display shelf | 2 × 1 | TBD | Pending | Two-tile counter for folded cloth, produce or shop displays. |
 | — | Fresh fish display | 2 × 1 | TBD | Pending | Two-tile sloping tray between the existing posts. Display fish do not imply stock. |
@@ -58,20 +63,20 @@ Use the specific IDs here even if another entry has the same model.
 
 | ID | Object | Tiles | Movement | Status | Use |
 |---|---|---|---|---|---|
-| 145 | Shield | 1 × 1 | Open | Suggested | Display shield on the armorer’s wall or inside the guardhouse. |
+| 145 | Shield | 1 × 1 | Open | Approved | Display shield on the armorer’s wall or inside the guardhouse. |
 | 31 | Target | 1 × 1 | Solid | Check | Archery target at the bow shop. Practice is listed but the examine text says coming soon. |
 | 49 | Dummy | 1 × 1 | Solid | Check | Sword shop or guard yard. Hit awards early Attack XP up to level 7. Use one deliberately. |
-| 89 | Sign | 1 × 1 | Open | Suggested | General store sign. |
-| 139 | Sign | 1 × 1 | Open | Suggested | Bank sign for the public entrance. Its examine text names the Bank of RuneScape. |
-| 91 | Sign | 1 × 1 | Open | Suggested | Clothier sign. Choose the robe shop or textile seller to avoid duplicate signs. |
-| 189 | Sign | 1 × 1 | Open | Suggested | Fishing supplies sign for the rod seller. |
-| 190 | Sign | 1 × 1 | Open | Suggested | Jeweler’s sign if the shop stays. |
-| 250 | Sign | 1 × 1 | Open | Suggested | Two-handed sword shop sign. |
-| 251 | Sign | 1 × 1 | Open | Suggested | Herbalist sign for the apothecary. |
-| 257 | Cauldron | 1 × 1 | Solid | Suggested | Green-filled cauldron for the apothecary. Leave out of food preparation areas. |
-| 273 | Table | 2 × 1 | Solid | Suggested | Sturdy worktable for paper, gems or the workshop. |
-| 278 | Stool | 1 × 1 | Solid | Suggested | Three-legged workshop stool. Leave one clear side to approach the worktable. |
-| 47 | Bookcase | 1 × 2 | Solid | Suggested | Bookcase for paper, scroll or fan shops and the palace study. |
+| 89 | Sign | 1 × 1 | Open | Approved | General store sign. |
+| 139 | Sign | 1 × 1 | Open | Approved | Bank sign for the public entrance. Its examine text names the Bank of RuneScape. |
+| 91 | Sign | 1 × 1 | Open | Approved | Clothier sign. Choose the robe shop or textile seller to avoid duplicate signs. |
+| 189 | Sign | 1 × 1 | Open | Approved | Fishing supplies sign for the rod seller. |
+| 190 | Sign | 1 × 1 | Open | Approved | Jeweler’s sign if the shop stays. |
+| 250 | Sign | 1 × 1 | Open | Approved | Two-handed sword shop sign. |
+| 251 | Sign | 1 × 1 | Open | Approved | Herbalist sign for the apothecary. |
+| 257 | Cauldron | 1 × 1 | Solid | Approved | Green-filled cauldron for the apothecary. Leave out of food preparation areas. |
+| 273 | Table | 2 × 1 | Solid | Approved | Sturdy worktable for paper, gems or the workshop. |
+| 278 | Stool | 1 × 1 | Solid | Approved | Three-legged workshop stool. Leave one clear side to approach the worktable. |
+| — | Scroll shelf | 2 × 1 | TBD | Review | Face the open side into a study, paper shop or fan shop. |
 
 ## Homes and tea house
 
@@ -81,15 +86,13 @@ Use the specific IDs here even if another entry has the same model.
 | 1398 | Indigo floor cushion | 1 × 1 | Open | Regional | Indigo seating for homes or tea rooms. |
 | 1399 | Crimson floor cushion | 1 × 1 | Open | Used | Crimson seating for the hall or an inner room. |
 | 1400 | Jade floor cushion | 1 × 1 | Open | Regional | Jade seating beside a garden or on a veranda. |
-| 1401 | Sunken hearth | 2 × 2 | Solid | Regional | Central hearth with hanging pot. Decorative for now. Reserve a separate range for cooking. |
-| 3 | Table | 1 × 1 | Solid | Suggested | Small square side table for a back room. |
-| 7 | Chair | 1 × 1 | Solid | Suggested | Plain wooden chair at a desk or worktable. |
-| 23 | Bench | 2 × 1 | Solid | Suggested | Long wooden bench outside a tea house, near a landing or along a garden path. |
-| 279 | Bench | 1 × 1 | Solid | Suggested | Short wall bench for a narrow porch or waiting area. |
-| 281 | Table | 1 × 1 | Solid | Suggested | Round side table for an inn or small corner. |
-| 25 | Candles | 1 × 1 | Solid | Suggested | Freestanding candlestick for a quiet interior. Keep clear of foot traffic. |
-| 15 | Bed | 2 × 2 | Solid | Check | Simple two-tile-wide bed for sleeping rooms. Has a Rest command. |
-| 14 | Bed | 2 × 3 | Solid | Check | Larger red bed for palace quarters. Has a Rest command. |
+| 3 | Table | 1 × 1 | Solid | Approved | Small square side table for a back room. |
+| 7 | Chair | 1 × 1 | Solid | Approved | Plain wooden chair at a desk or worktable. |
+| 23 | Bench | 2 × 1 | Solid | Approved | Long wooden bench outside a tea house, near a landing or along a garden path. |
+| 279 | Bench | 1 × 1 | Solid | Approved | Short wall bench for a narrow porch or waiting area. |
+| 281 | Table | 1 × 1 | Solid | Approved | Round side table for an inn or small corner. |
+| 25 | Candles | 1 × 1 | Solid | Approved | Freestanding candlestick for a quiet interior. Keep clear of foot traffic. |
+| — | Floor futon | 1 × 2 | TBD | Review | Single indigo quilt and pillow for homes and guest rooms. |
 
 ## Palace and shrine
 
@@ -106,9 +109,9 @@ Use the specific IDs here even if another entry has the same model.
 | 1391 | Indigo clan banner | 1 × 1 | Solid | Regional | Indigo clan banner at a compound or patrol entrance. Keep allegiance open. |
 | 1392 | Crimson clan banner | 1 × 1 | Solid | Used | Crimson banner at formal approaches. Match the shrine pair where appropriate. |
 | 1393 | Jade clan banner | 1 × 1 | Solid | Regional | Jade banner for a distinct compound. Keep allegiance open. |
-| 1056 | Urn | 1 × 1 | Solid | Suggested | Blue ornamental urn in an alcove, reception room or formal garden. |
-| 10 | Throne | 1 × 1 | Solid | Suggested | One high seat for the palace audience hall if needed. |
-| 1419 | Kami altar | 1 × 1 | Solid | Reserved | Keep the existing Kami altar as the single starting shrine. No duplicate in the city. |
+| 1056 | Urn | 1 × 1 | Solid | Approved | Blue ornamental urn in an alcove, reception room or formal garden. |
+| 10 | Throne | 1 × 1 | Solid | Approved | One high seat for the palace audience hall if needed. |
+| — | Royal futon | 2 × 2 | TBD | Review | Reserve the crimson quilt with the gold crest for castle sleeping quarters. |
 
 ## Gardens and riverbanks
 
@@ -125,10 +128,10 @@ Use the specific IDs here even if another entry has the same model.
 | 1387 | White bell flowers | 1 × 1 | Open | Used | White bell flowers along shaded paths. |
 | 1404 | Sacred lotus | 1 × 1 | Open | Regional | Sacred lotus on level pond water. Leave the underlying water collision intact. |
 | 1406 | Sakaki | 1 × 1 | Solid | Used | Sakaki near a shrine boundary or a formal grove. |
-| 36 | Bullrushes | 1 × 1 | Open | Suggested | Reeds on shallow edges. Keep visible fishing spots clear. |
-| 283 | Bush | 1 × 1 | Solid | Suggested | Leafy bush to soften the end of a wall or fill a woodland gap. |
-| 284 | Hedge | 1 × 1 | Solid | Suggested | Trimmed hedge for palace and residential gardens. |
-| 286 | Plant | 1 × 1 | Solid | Suggested | Low leafy plant for shaded corners. It blocks its tile. |
+| 36 | Bullrushes | 1 × 1 | Open | Approved | Reeds on shallow edges. Keep visible fishing spots clear. |
+| 283 | Bush | 1 × 1 | Solid | Approved | Leafy bush to soften the end of a wall or fill a woodland gap. |
+| 284 | Hedge | 1 × 1 | Solid | Approved | Trimmed hedge for palace and residential gardens. |
+| 286 | Plant | 1 × 1 | Solid | Approved | Low leafy plant for shaded corners. It blocks its tile. |
 | 1376 | Curved bridge | 2 × 5 | Deck | Used | Fixed river crossing with level approaches. Keep both lanes open at each end. |
 | 1403 | Waterwheel | 3 × 2 | Solid | Reserved | One static wheel beside a mill building where the waterline fits. No milling action. |
 
@@ -145,17 +148,17 @@ Use the specific IDs here even if another entry has the same model.
 | 1408 | Foxfire blossom | 1 × 1 | Open | Reserved | Foxfire blossoms as a cue near kitsune habitat. |
 | 1409 | Moon bamboo | 1 × 1 | Solid | Reserved | Moon bamboo in a distinct grove beyond ordinary bamboo. |
 | 1410 | Horai jewel tree | 1 × 1 | Solid | Reserved | Horai jewel tree in a secluded garden. Allow canopy clearance on every side. |
-| 208 | Fallen tree | 3 × 2 | Solid | Suggested | Fallen tree across a forest hollow, away from paths. |
-| 1353 | Stone rubble | 1 × 1 | Solid | Suggested | Small stone rubble at a retaining wall or eroded mountain edge. |
-| 1339 | Collapsed wall | 2 × 1 | Solid | Suggested | Collapsed masonry at an abandoned site only. |
-| 1341 | Destroyed barrel | 1 × 1 | Solid | Suggested | Broken barrel at a wreck or disused landing. |
-| 1342 | Fallen pillar | 2 × 1 | Solid | Suggested | Fallen pillar at a ruined compound only. |
+| 208 | Fallen tree | 3 × 2 | Solid | Approved | Fallen tree across a forest hollow, away from paths. |
+| 1353 | Stone rubble | 1 × 1 | Solid | Approved | Small stone rubble at a retaining wall or eroded mountain edge. |
+| 1339 | Collapsed wall | 2 × 1 | Solid | Approved | Collapsed masonry at an abandoned site only. |
+| 1341 | Destroyed barrel | 1 × 1 | Solid | Approved | Broken barrel at a wreck or disused landing. |
+| 1342 | Fallen pillar | 2 × 1 | Solid | Approved | Fallen pillar at a ruined compound only. |
 
 ## Planned services
 
 | ID | Object | Tiles | Movement | Status | Use |
 |---|---|---|---|---|---|
-| 11 | Range | 1 × 2 | Solid | Check | Public kitchen range. Keep the working side reachable. |
+| 1401 | Sunken hearth (cooking pit) | 2 × 2 | Solid | Check | Keep a side open for cooking in the public kitchen. The hanging pot is decorative until cooking is wired. |
 | 48 | Sink | 1 × 2 | Solid | Check | Sink against the kitchen or workshop wall. Check water access. |
 | 2 | Well | 1 × 1 | Solid | Check | Village well if the district needs a water source. |
 | 1277 | Barrel of water | 1 × 1 | Solid | Check | Water barrel near a kitchen or field if water access is intended. |
@@ -178,7 +181,10 @@ Use the specific IDs here even if another entry has the same model.
 | Fight dummy 562 | Different training rewards from 49. Check [Dummy.java](../../../server/plugins/com/openrsc/server/plugins/authentic/misc/Dummy.java). |
 | Fishing crane 453, trawler catch 1106 and rowboat 1242 | [Sea Slug](../../../server/plugins/com/openrsc/server/plugins/authentic/quests/members/SeaSlug.java), Search and Travel respectively. Use 454 for a moored boat. |
 | Flower 188, beehive 294 and rock 1059 | Item interactions in Pirate’s Treasure, Merlin’s Crystal and Digsite. Use regional flowers and rubble 1353. |
-| Bookshelf 67, cart 596 and bushes 960–961 | Search actions. Use 47, 54 and 283. |
+| Bookcase 47 and searchable bookshelf 67 | Use the scroll shelf for document storage. |
+| Beds 14 and 15 | Use floor futons for homes and royal futons for castles. |
+| Range 11 | Use the cooking pit (1401). Check cooking support before opening the kitchen. |
+| Cart 596 and bushes 960–961 | Search actions. Use 54 and 283. |
 | Named shop signs such as 90 and 262 | Examine text identifies a different proprietor. Use the listed generic signs or a regional visual cue. |
 | Cut and picked forms 1411–1418 and 1424–1425 | Reserve for depleted nodes. Plant the growing form. See the [state pairs](../../../dev/myworld/assets/authoring/world/castle-town/README.md#depleted-plants). |
 
@@ -193,7 +199,8 @@ share a scenery anchor with a table.
 Use the [regional building kit](../../../dev/myworld/assets/authoring/world/castle-town/README.md#placement)
 for wall, door, roof and floor IDs. Those use separate editor categories.
 The six pending pieces are from Model Studio recipe `castle-market` at
-`e6bc06c`. Names are working labels until registration.
+`e6bc06c`. The three interior studies use `castle-rooms` at `e3981ac`.
+Names are working labels until registration.
 
 The December 28, 2026 review checked the selected IDs against the saved
 editor catalog and [server definitions](../../../server/conf/server/defs/GameObjectDef.xml).

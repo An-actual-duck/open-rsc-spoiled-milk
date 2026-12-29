@@ -145,7 +145,9 @@ and gameplay are separate from availability in the editor.
 Use the [Eastern island scenery list](eastern-island-scenery.md) for
 district suggestions, editor IDs, footprints and approval status. The
 fish market is the reference for the covered corners. The six approved
-market models still need scenery IDs before placement.
+market models still need scenery IDs before placement. Review the new scroll
+shelf and both futons before integration. Leave bookcases and raised beds
+out of this region. Reserve the royal quilt for the castle.
 
 Extend the shrine path farthest from the mountain toward the city. In the
 [island study](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mountain-shrine-approach)
@@ -256,7 +258,10 @@ remaining details. The designs and placements below are suggestions.
 | Low tables | A broad wooden top on short legs | Homes, inns and meeting rooms |
 | Floor cushions | A separate square cushion with a contrasting edge | Table seating and quiet rooms |
 | Hanging scrolls | A narrow wall hanging with bold brushwork | Homes, halls and temples |
-| Sunken hearth with cooking pot | One floor piece with a recessed fire and suspended pot | Farmhouses, inns and village kitchens |
+| Scroll shelf | Cedar shelves with tied rolls | Studies, paper and fan shops |
+| Floor futon | Indigo quilt and pillow | Homes and guest rooms |
+| Royal futon | Crimson quilt with gold crest and underlay | Castle sleeping quarters only |
+| Cooking pit | Sunken hearth with a suspended pot | Public kitchen, tea house and homes |
 | Sake barrels | Straw wrapping, rope bands and a bold painted mark | Storerooms, market stalls and inns |
 | Waterwheels | Exposed wooden paddles aligned with the waterline | Canal workshops and mountain streams |
 | New flowers | Small, readable clusters that mix with existing ground cover | Garden borders, roadsides and woodland clearings |
@@ -284,8 +289,8 @@ districts apart with roofs and upper floors hidden.
 
 Check tile repeats and corners, door openings from both sides, player
 footing across the bridge, and wall decorations under camera rotation.
-Compare the editor and game at normal zoom. Bamboo harvesting, cooking
-at the hearth and moving scenery remain open.
+Compare the editor and game at normal zoom. Bamboo harvesting, hearth cooking
+and moving scenery still need implementation.
 
 ### Visual references
 
@@ -365,8 +370,10 @@ potions. An XP bonus of roughly 10% per ingredient is under consideration.
 
 Give familiar fish a place in regional recipes alongside the new catches.
 Test a meal made with existing fish and one with a regional catch after
-checking bulk preparation with pizzas and cakes. The sunken hearth and
-cooking pot remain scenery until their role is decided.
+checking bulk preparation with pizzas and cakes. Use the sunken hearth (1401)
+as the public cooking pit in place of a range. It is currently decorative.
+Add range recipes and test access before opening the kitchen. Include it
+in the future pantry system and keep campfires inventory-only.
 
 ## Regional ingredients
 
@@ -562,7 +569,8 @@ or shortcuts may unlock later. The [terrain study](../../../dev/myworld/assets/a
 includes an east-facing [shrine hall and garden](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mountain-shrine-hall).
 Both trails pass through two torii gates. The one-tile Kami altar
 (scenery 1419) faces the entrance at **1255, 175, 0**. It can be
-examined. Implement the Blessing interaction separately.
+examined. Keep this model unique to this one shrine, even if more shrines
+open later. Implement the Blessing interaction separately.
 
 **Suggested first interaction.** Use a monster offering or stack of blank
 scrolls on the shrine altar to see matching [recipes](#paper-and-offerings).
