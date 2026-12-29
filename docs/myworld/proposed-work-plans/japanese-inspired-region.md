@@ -130,6 +130,11 @@ periods of Japanese architecture.
 The [placement guide](../../../dev/myworld/assets/authoring/world/castle-town/README.md)
 lists editor IDs, collision and direction rules. The building kit includes
 two bamboo mat orientations, red clay roof 6 and paper boundaries 229–232.
+[Capital materials](../../../dev/myworld/assets/authoring/world/castle-town/README.md#capital-materials)
+add charcoal ceramic roof 7 for homes and workshops, woven bamboo awning
+8 for the five display corners and cedar shingle roof 9 for the port.
+Keep cobblestone outdoors. Use grey stone and brick for shop floors and
+woven mats for homes, palace rooms and the tea house.
 Scenery 1376–1403 covers the first 28 models, 1404–1410 the seven regional
 plants and 1411–1418 the eight custom depleted forms. The Kami altar is
 1419. The [crop models](#regional-ingredients) occupy 1420–1425. Placement

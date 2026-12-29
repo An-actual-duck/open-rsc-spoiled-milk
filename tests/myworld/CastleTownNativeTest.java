@@ -130,10 +130,14 @@ public final class CastleTownNativeTest {
                 require(icon.getWidth() == 48 && icon.getHeight() == 32, "crop canvas " + id);
             }
         }
-        for(int t=85;t<=91;t++) require(EntityHandler.getTextureDef(t)!=null,"texture "+t);
+        for(int t=85;t<=94;t++) require(EntityHandler.getTextureDef(t)!=null,"texture "+t);
         for(int d=229;d<=232;d++) require(EntityHandler.getDoorDef(d).getModelVar2()==88+d-229,"wall "+d);
         require(EntityHandler.getTileDef(82).getColour()==85 && EntityHandler.getTileDef(83).getColour()==86,"mats");
         require(EntityHandler.getElevationDef(6).getUnknown2()==87,"clay");
+        for(int i=0;i<3;i++) {
+            require(EntityHandler.getElevationDef(7+i).getUnknown2()==92+i,"capital roof "+i);
+            require(EntityHandler.getTextureDef(92+i).getNativeSpriteId()==4137+i,"capital sprite "+i);
+        }
         for(int dir=0;dir<8;dir+=2) crossing(dir);
         out.println("PASS castle town native definitions, all meshes, bridge path, picking, height, rails and removal");
     }

@@ -337,7 +337,7 @@ public class EntityHandler {
 		tiles.add(new TileDef(68, 3, 1));
 		// CLERIC WELL FLOORS END
 		tiles.add(new TileDef(73, 2, 0)); // Floor overlay 29: cobblestone
-		tiles.add(new TileDef(74, 2, 0)); // Floor overlay 30: wide planks
+		tiles.add(new TileDef(74, 2, 0)); // Floor overlay 30: brick
 		// Ice floor shades, each available as a walkable and a blocked surface.
 		tiles.add(new TileDef(-32768, 6, 0)); // #F8F8F8
 		tiles.add(new TileDef(-32768, 6, 1));
@@ -498,7 +498,9 @@ public class EntityHandler {
 		textures.add(new TextureDef("paper-door", "", 4134)); // 89
 		textures.add(new TextureDef("paper-door-left", "", 4135)); // 90
 		textures.add(new TextureDef("paper-door-right", "", 4136)); // 91
-
+		textures.add(new TextureDef("charcoal-tile-roof", "", 4137)); // 92
+		textures.add(new TextureDef("woven-bamboo-awning", "", 4138)); // 93
+		textures.add(new TextureDef("cedar-shingles", "", 4139)); // 94
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {
 			loadCustomTextureDefinitions();
