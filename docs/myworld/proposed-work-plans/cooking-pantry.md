@@ -94,8 +94,9 @@ measure that improvement before deciding how large an XP bonus to keep.
 - Should a range ever combine pantry and carried supplies? A simple first
   version could use one clearly selected source per batch.
 - Which special ranges qualify? Review quest and tutorial exceptions.
-  Decide whether the new sunken hearth and pot can act as a range. Keep
-  ordinary campfires inventory-only.
+  The eastern island public kitchen will use the sunken hearth (1401) as
+  its cooking pit. Add range cooking and pantry access there. Decide whether
+  other hearth placements qualify. Keep ordinary campfires inventory-only.
 
 ## Existing recipes to test
 

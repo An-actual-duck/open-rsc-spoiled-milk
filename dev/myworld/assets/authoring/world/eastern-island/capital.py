@@ -194,7 +194,7 @@ lots = [
         7,
         "W",
         "service",
-        "Public cooking range. Reserve direct street access independent of the tea house.",
+        "Public cooking pit. Reserve direct street access independent of the tea house.",
     ),
     (
         "Forge",
