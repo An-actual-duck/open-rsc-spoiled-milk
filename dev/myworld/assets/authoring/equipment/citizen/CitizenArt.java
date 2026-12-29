@@ -5,8 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.imageio.ImageIO;
 
-/** Directional idles. Native size. Grey is the Classic equipment dye, other inks are fixed. */
-final class CitizenArt {
+/** Directional idle and walk art. Native size. Grey is the Classic equipment dye, other inks are fixed. */
+class CitizenArt {
     static final String[] PIECES = {"kosode", "wrap", "sandals"};
     static final String[] NAMES = {"Indigo", "Madder", "Willow", "Walnut"};
     static final int[] CLOTH = {0x5988ae, 0xb25b49, 0x6e9877, 0xa47e5e};
@@ -19,12 +19,12 @@ final class CitizenArt {
         0x1e1b20,0x34313b,0x484551, 0x4a2b1b,0x82502f,0xb87c3f,0xdba658,0xedca8a,
         0x685f57,0x9f9480,0xd0c4a9,0xf7ebce,0x5a1003
     };
-    private final BufferedImage pixels = new BufferedImage(64,102,BufferedImage.TYPE_INT_ARGB);
+    final BufferedImage pixels = new BufferedImage(64,102,BufferedImage.TYPE_INT_ARGB);
     private final int obi;
 
     CitizenArt(int obi) { this.obi=obi; }
 
-    private void dot(int x,int y,char c) {
+    void dot(int x,int y,char c) {
         if(c=='.') return;
         int i="ABCDE".indexOf(c);
         int rgb=i<0?RGB[INK.indexOf(c)]:shade(obi,new int[]{75,120,166,213,255}[i]);
@@ -33,17 +33,17 @@ final class CitizenArt {
     private static int shade(int rgb,int lum) {
         return ((rgb>>16)*lum/255<<16) | (((rgb>>8)&255)*lum/255<<8) | ((rgb&255)*lum/255);
     }
-    private void stamp(int x,int y,String... rows) {
+    void stamp(int x,int y,String... rows) {
         for(String line:rows){
             for(int i=0;i<line.length();i++)dot(x+i,y,line.charAt(i));
             y++;
         }
     }
-    private void row(int y,int l,int r,String ink) {
+    void row(int y,int l,int r,String ink) {
         for(int x=l;x<=r;x++)dot(x,y,ink.charAt((x-l)*ink.length()/(r-l+1)));
     }
     // Scanlines with key points at changes in the cut of the fabric.
-    private void panel(String shades,int... key) {
+    void panel(String shades,int... key) {
         for(int i=3;i<key.length;i+=3){
             int h=key[i]-key[i-3];
             for(int j=0;j<=h;j++){
@@ -137,7 +137,7 @@ final class CitizenArt {
 
     // The sash is on the wearer's left, slightly forward of the hip.
     // Paint asymmetric details before Classic flips the reverse sheets.
-    private void belt(int l,int r) {
+    void belt(int l,int r) {
         row(48,l,r,"1234666665555444332100");
         row(49,l,r,"AABCCCCCCCCCCCCCCCBAAA");
         row(50,l,r,"ACDEEEEEEEEEEEDDDDCCBA");
@@ -334,9 +334,9 @@ final class CitizenArt {
         }
     }
 
-    static final int[] IDLE = {0,3,6,9,12,24,21,18};
+    static final int[] BASE = {0,3,6,9,12,24,21,18};
 
-    private void draw(int frame, int part) {
+    void draw(int frame, int part) {
         int d=frame>=18?(frame-15)/3:frame/3;
         boolean reverse=frame>=18;
         if(d==0){
@@ -356,9 +356,10 @@ final class CitizenArt {
             if(c>0 && p>0)continue;
             Path folder=out.resolve(p==0?"kosode-"+NAMES[c]:PIECES[p]);
             Files.createDirectories(folder);
-            for(int frame:IDLE){
+            for(int base:BASE)for(int phase=0;phase<3;phase++){
+                int frame=base+phase;
                 if(frame>=18 && p==2)continue;
-                CitizenArt art=new CitizenArt(OBI[c]);
+                CitizenArt art=phase==0 ? new CitizenArt(OBI[c]) : new CitizenWalk(OBI[c]);
                 art.draw(frame,p);
                 ImageIO.write(art.pixels,"png",folder.resolve(String.format(java.util.Locale.ROOT,"%02d.png",frame)).toFile());
             }

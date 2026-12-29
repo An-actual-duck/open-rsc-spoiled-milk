@@ -1,15 +1,15 @@
 # Eastern island citizen fitting
 
-All eight idle views for review. Use the same clothing on a Classic humanoid NPC
+Idle and walking poses for all eight views. Use the same clothing on a Classic humanoid NPC
 and a player. Each piece has a transparent native 64 × 102 frame at offset
-(0, 0). The fitting uses temporary appearance IDs only. Walking, combat and
+(0, 0). The fitting uses temporary appearance IDs only. Combat and
 game item registration remain open.
 
 | Appearance slot | Frame | Coverage |
 | --- | --- | --- |
-| 6 | kosode-*/00.png | Crossed lapels, short sleeves, tied obi |
-| 7 | wrap/00.png | Lower wrap and dark gaiters |
-| 9 | sandals/00.png | Tabi and woven sandals |
+| 6 | kosode-*/NN.png | Crossed lapels, short sleeves, tied obi |
+| 7 | wrap/NN.png | Lower wrap and dark gaiters |
+| 9 | sandals/NN.png | Tabi and woven sandals |
 
 The hair, head, neck equipment, gloves and weapon slots stay free. The
 wrap closes left over right. Keep that overlap and the side knot on the
@@ -23,16 +23,24 @@ from a second palette at export. Each variant shares the same cut. The
 wrap and sandals are shared across all dyes. The fitting harness adapts the existing
 samurai fitting at 1b8182e44 and compares the two actual client draw paths
 for all eight directions, eight combinations, both bodies, four dyes and
-five skin tones. Do not register these partial sets for gameplay.
+five skin tones for each of the three poses. Do not register these
+partial sets for gameplay.
 
 Use frames 00, 03, 06, 09 and 12 for front through back. Set hasF on the
 top and wrap to use 18, 21 and 24 before mirroring the left views. The
 reversed lapels, wrap fold and tied end keep their anatomical placement.
-Sandals mirror the standard five views. Keep the hand cutouts clear when
-extending the short sleeves to moving frames.
+Sandals mirror the standard five views.
 
-Use index.html for side-by-side fittings and directions-3x.png for the
-complete clockwise lineup in all four colors. The left views in the
+CitizenWalk supplies the two extra poses per heading. Add 1 to the base
+for the passing pose and 2 for the opposite contact. The Classic renderer
+plays 0 → 1 → 2 → 1 while walking and uses 0 while stationary. Retain
+the original offsets even in the side view where the two feet overlap.
+The top has openings for both player builds wherever the wrist crosses
+the sash. The wrap ends above the sandal straps because slot 7 draws over
+slot 9. The fitting checks all 7,680 combinations plus the fourth beat.
+
+Use index.html for side-by-side playback and frame inspection.
+The three directions-3x sheets show clockwise lineups in all four colors. The left views in the
 viewer come directly from the client, including the reverse slots.
 
 From the worker root with the usual desktop client dependencies installed,

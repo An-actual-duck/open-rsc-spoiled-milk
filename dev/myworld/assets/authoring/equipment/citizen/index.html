@@ -13,6 +13,7 @@ small,footer{font:13px monospace;text-transform:uppercase;letter-spacing:.1em;co
 section{justify-content:flex-start;margin:1.3rem 0}
 label,button,select{cursor:pointer}label{white-space:nowrap}
 button,select{background:#26332e;padding:.46em .7em;color:inherit;font:inherit;border:1px solid #707566;border-radius:4px}
+button[aria-pressed="true"]{background:#e8c57d;color:#18201f}
 button:hover,select:hover{border-color:#e8c57d}
 input{accent-color:#deb56e}
 main{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#27342e}
@@ -25,7 +26,7 @@ footer{margin-top:1.6rem}
 @media(max-width:760px){main{grid-template-columns:1fr 1fr}}
 </style>
 <header><div><small>Eastern island &nbsp; / &nbsp; Common dress</small><h1>Citizen fitting</h1></div>
-<small>Directional idles &nbsp; · &nbsp; 64 × 102</small></header>
+<small>Walking cycle &nbsp; · &nbsp; 64 × 102</small></header>
 <section>
 <label><input type="checkbox" checked value="1"> Wrap top &amp; sash</label>
 <label><input type="checkbox" checked value="2"> Lower wrap</label>
@@ -37,6 +38,16 @@ footer{margin-top:1.6rem}
 <button id="reset">Reset</button>
 </section>
 <main></main>
+<section>
+<button id="toggle">Pause</button>
+<button data-phase="0">0 · Idle</button>
+<button data-phase="1">1 · Passing</button>
+<button data-phase="2">2 · Opposite step</button>
+<select id="speed" aria-label="Playback speed">
+<option value="280">Slow</option><option value="160" selected>Normal</option><option value="110">Fast</option>
+</select>
+<small id="status">Loading fittings…</small>
+</section>
 <footer><span>Enlarged above · Native scale below</span><span>Classic player renderer</span></footer>
 <script>
 const pieces=[...document.querySelectorAll('input[value]')];
@@ -48,8 +59,21 @@ const figures=Array.from({length:5},()=>{
  document.querySelector('main').append(f);
  return f;
 });
-const src=new Image();
+const toggle=document.querySelector('#toggle'),speed=document.querySelector('#speed');
+const frames=[...document.querySelectorAll('[data-phase]')], statusLabel=document.querySelector('#status');
+const sequence=[0,1,2,1];
+let beat=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches, timer;
+const sheets=['','step1-','step2-'].map(prefix=>{
+ const img=new Image();
+ img.src=prefix+'direction-fits.png';
+ return img;
+});
 function render(){
+ const phase=sequence[beat],src=sheets[phase];
+ if(!src.naturalWidth)return;
+ toggle.textContent=playing?'Pause':'Play';
+ frames.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(phase===i)));
+ statusLabel.textContent=playing?'0 → 1 → 2 → 1':'Paused on frame '+phase;
  const mask=pieces.reduce((n,c)=>c.checked?n+Number(c.value):n,0);
  const row=((dye.selectedIndex*2+Number(body.value))*5+Number(skin.value))*102;
  const names=mirror.checked?['Front','Front left','Left','Rear left','Back']:['Front','Front right','Right','Rear right','Back'];
@@ -63,13 +87,22 @@ function render(){
   }
  });
 }
+function update(){
+ clearInterval(timer);
+ render();
+ if(playing)timer=setInterval(()=>{beat=(beat+1)%sequence.length;render()},Number(speed.value));
+}
+toggle.onclick=()=>{playing=!playing;update()};
+frames.forEach((button,i)=>button.onclick=()=>{playing=false;beat=i;update()});
 document.querySelector('#reset').onclick=()=>{
+ beat=0;playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;speed.value='160';
  for(const c of pieces)c.checked=true;
  mirror.checked=false;
- skin.value='1';body.value='0';dye.selectedIndex=0;render();
+ skin.value='1';body.value='0';dye.selectedIndex=0;update();
 };
-document.addEventListener('change',render);
-src.onload=render;
-src.src="direction-fits.png";
+document.addEventListener('change',update);
+Promise.all(sheets.map(sheet=>sheet.decode())).then(update).catch(()=>{
+ statusLabel.textContent='Missing walk preview images';
+});
 </script>
 </html>

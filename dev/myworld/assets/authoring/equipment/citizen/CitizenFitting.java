@@ -105,7 +105,8 @@ public final class CitizenFitting {
             String folder=i==0?"kosode-"+CitizenArt.NAMES[dye]:CitizenArt.PIECES[i];
             boolean reverse=i!=2;
             Entry entry=new Entry(key,Entry.TYPE.PLAYER_EQUIPPABLE_HASCOMBAT,LAYERS[i],reverse?27:18);
-            for(int n:CitizenArt.IDLE){
+            for(int base:CitizenArt.BASE)for(int phase=0;phase<3;phase++){
+                int n=base+phase;
                 if(!reverse && n>=18)continue;
                 Path path=dir.resolve(folder).resolve(String.format(Locale.ROOT,"%02d.png",n));
                 Frame frame=loader.loadExternalEquipmentFrame(path.toFile(),0,0);
@@ -126,11 +127,34 @@ public final class CitizenFitting {
     static boolean same(BufferedImage a,BufferedImage b) {return Arrays.equals(pixels(a),pixels(b));}
     void run(Path dest) throws Exception {
         CitizenArt.export(dest);
+        int total=0;
+        for(int dye=0;dye<CitizenArt.NAMES.length;dye++) {
+            register(dest,dye);
+            System.arraycopy(gear,0,palettes[dye],0,gear.length);
+        }
+        for(int phase=0;phase<3;phase++)total+=fit(dest,phase);
+        // Verify the engine returns through the passing pose on the fourth beat.
+        for(int d=0;d<8;d++){
+            actor.direction=ORSCharacterDirection.values()[d];
+            dress(7);
+            actor.stepFrame=6;
+            BufferedImage passing=capture(false);
+            actor.stepFrame=18;
+            if(!same(passing,capture(false))||!same(passing,capture(true)))
+                throw new AssertionError("Walk cadence changed in direction "+d);
+        }
+        System.out.println("Verified "+total+" player/NPC pairs, piece visibility, coverage and unequip.");
+    }
+
+    final int[][] palettes=new int[CitizenArt.NAMES.length][3];
+
+    int fit(Path dest,int phase) throws Exception {
+        actor.stepFrame=phase*6;
         int cases=0;
         BufferedImage atlas=new BufferedImage(8*8*W,4*2*5*H,BufferedImage.TYPE_INT_ARGB);
         BufferedImage lineup=new BufferedImage(W*8,H*4,BufferedImage.TYPE_INT_ARGB);
         for(int dye=0;dye<CitizenArt.NAMES.length;dye++) {
-            register(dest,dye);
+            System.arraycopy(palettes[dye],0,gear,0,gear.length);
             for(int d=0;d<8;d++) {
                 actor.direction=ORSCharacterDirection.values()[d];
                 for(int body=0;body<2;body++)for(int skin=0;skin<5;skin++){
@@ -153,17 +177,23 @@ public final class CitizenFitting {
                             lineup.getRaster().setRect(d*W,dye*H,player.getRaster());
                         cases++;
                     }
+                    // A skin change isolates exposed fingers from the trousers and belt.
+                    dress(0);
+                    actor.colourSkin=(skin+1)%5;
+                    BufferedImage otherSkin=capture(false);
+                    actor.colourSkin=skin;
+                    dress(7);
+                    int dir=Math.min(d,8-d);
                     for(int y=0;y<H;y++)for(int x=0;x<W;x++){
-                        int dir=Math.min(d,8-d);
-                        int u=d>4?63-x:x;
-                        boolean exposed=y<24 || (y>=53 && y<=63 && (
-                            dir==0 && (u<=19 || u>=44) ||
-                            dir==1 && (u<=21 || u>=44) ||
-                            dir==2 && (u>=27 && u<=31 && y<=60 || u>=38 && y==53) ||
-                            dir==3 && u>=42 ||
-                            dir==4 && (u<=19 || u>=44)));
-                        if(exposed && fits[0].getRGB(x,y)!=0 && fits[0].getRGB(x,y)!=fits[7].getRGB(x,y))
-                            throw new AssertionError("Covered head or hand "+d+" at "+u+","+y);
+                        int u=d>4?W-1-x:x;
+                        boolean arm=dir==0||dir==4 ? (phase==0 ? u<=19||u>=44 : u<=20||u>=43) :
+                            dir==1 ? u<=22||u>=43||y>=60&&u<29 :
+                            dir==2 ? (phase==0 ? u>=27&&u<=31 :
+                                 phase==1 ? u>=32&&u<=37 : u>=35&&u<=39) :
+                            u>=45||u<=19;
+                        boolean hand=y>=53 && y<=63 && arm && fits[0].getRGB(x,y)!=otherSkin.getRGB(x,y);
+                        if((y<24 || hand) && fits[0].getRGB(x,y)!=0 && fits[0].getRGB(x,y)!=fits[7].getRGB(x,y))
+                            throw new AssertionError("Covered head or hand "+phase+"/"+d+"/"+body+" at "+u+","+y);
                     }
                     int legs=actor.layerAnimation[2];
                     actor.layerAnimation[2]=0;
@@ -172,7 +202,7 @@ public final class CitizenFitting {
                     if(!same(fits[7],noPants)) {
                         StringBuilder msg=new StringBuilder();
                         for(int y=0;y<H;y++)for(int x=0;x<W;x++)if(noPants.getRGB(x,y)!=fits[7].getRGB(x,y))msg.append(" "+x+","+y);
-                        throw new AssertionError("Boot visible "+d+" body "+body+msg);
+                        throw new AssertionError("Boot visible "+phase+"/"+d+" body "+body+msg);
                     }
                     actor.colourTop=10;
                     actor.colourBottom=2;
@@ -180,7 +210,7 @@ public final class CitizenFitting {
                     if(!same(fits[7],changed)){
                         StringBuilder msg=new StringBuilder();
                         for(int y=0;y<H;y++)for(int x=0;x<W;x++)if(changed.getRGB(x,y)!=fits[7].getRGB(x,y))msg.append(" "+x+","+y);
-                        throw new AssertionError("Base visible "+d+" body "+body+msg);
+                        throw new AssertionError("Base visible "+phase+"/"+d+" body "+body+msg);
                     }
                     actor.colourTop=6;
                     actor.colourBottom=13;
@@ -189,8 +219,9 @@ public final class CitizenFitting {
                 }
             }
         }
-        ImageIO.write(atlas,"png",dest.resolve("direction-fits.png").toFile());
-        ImageIO.write(lineup,"png",dest.resolve("directions.png").toFile());
+        String prefix=phase==0?"":"step"+phase+"-";
+        ImageIO.write(atlas,"png",dest.resolve(prefix+"direction-fits.png").toFile());
+        ImageIO.write(lineup,"png",dest.resolve(prefix+"directions.png").toFile());
         BufferedImage enlarged=new BufferedImage(8*W*3,H*12,BufferedImage.TYPE_INT_RGB);
         java.awt.Graphics2D g=enlarged.createGraphics();
         g.setColor(new java.awt.Color(0x495750));
@@ -198,8 +229,8 @@ public final class CitizenFitting {
         g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         g.drawImage(lineup,0,0,8*W*3,H*12,null);
         g.dispose();
-        ImageIO.write(enlarged,"png",dest.resolve("directions-3x.png").toFile());
-        System.out.println("Verified "+cases+" idle player/NPC pairs, piece visibility, coverage and unequip.");
+        ImageIO.write(enlarged,"png",dest.resolve(prefix+"directions-3x.png").toFile());
+        return cases;
     }
     public static void main(String[] args) {
         try {
