@@ -180,7 +180,9 @@ The 28 single-story shells use paper walls and sliding panels. Keep red
 clay over the palace and most shops. Homes, the forge and workshop use
 charcoal ceramic tiles. Cedar shingles distinguish the fish market, rod
 seller and storehouse. The five open display corners have woven bamboo
-awnings over wooden decking. Smart Edge bamboo mats with a continuous weave cover the
+awnings over cobblestone. Run a brick path the full depth of each recess
+at the door end. Keep the opposite edge free for a display that turns
+the corner. Smart Edge bamboo mats with a continuous weave cover the
 palace, homes and tea house. Shops use plain grey stone with brick accents
 at the bank, armorer, fish market and sword shop. Use brick in workrooms,
 the storehouse and public kitchen. See the [material IDs](../castle-town/README.md#capital-materials). Leave the counters, furnishings, merchants, trees, wall art and

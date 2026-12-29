@@ -7,7 +7,7 @@ import capital as c
 import terrain as t
 
 # Stored floor and roof values are one higher than their editor definition IDs.
-WOOD, DECK, COBBLE, SMART_MAT = 3, 4, 29, 101
+DECK, COBBLE, SMART_MAT = 4, 29, 101
 PAPER, CLAY, CHARCOAL, BAMBOO, CEDAR = 230, 7, 8, 9, 10
 GREY, BRICK = 5, 30
 SINGLE, LEFT, RIGHT = 230, 231, 232
@@ -118,8 +118,10 @@ def build(save):
             public.update(recess)
             side = "N" if bay["north"] else "S"
             if bay["display"]:
+                # The counter can fill the outer edge without blocking the
+                # brick aisle between the street side and the recessed door.
                 for at in recess:
-                    tile(*at)[2] = WOOD
+                    tile(*at)[2] = BRICK if at[0] == outside[0] else COBBLE
                 # One row of open eaves over the future counter, supported
                 # by the wall behind it. Keep the rest of the corner open.
                 for at in cells(bay["display"]):
