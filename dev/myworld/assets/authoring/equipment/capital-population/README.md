@@ -41,8 +41,8 @@ authoring layers in all 30 poses.
 ## Samurai
 
 The `guard/` export reproduces the approved samurai layers. Use slots 5–9
-and the existing two-handed sword in slot 4. Lacquer tints are
-#B54A3D for market patrols, #E23928 for gate guards and #961B2E for the
+and the existing two-handed sword in slot 4. Lacquer darkens with rank, from
+#FF7766 for market patrols, #DB3024 for gate guards to #880F22 for the
 palace. All three ranks use the steel two-handed sword (281).
 Katsuro's fan helmet stays exclusive to the captain.
 

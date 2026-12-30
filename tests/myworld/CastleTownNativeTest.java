@@ -127,11 +127,11 @@ public final class CastleTownNativeTest {
             RSModel mesh=models[def.modelID];
             require(mesh!=null && mesh.vertHead>10 && mesh.faceHead>10, "mesh "+id);
         }
-        // Items rest on the boards or crate rim, below the raised lid braces.
+        // Open crates recess the item below the 44-unit rim. Closed crates support it on the lid.
         require(EntityHandler.getObjectDef(SceneryId.JP_TABLE.id()).getGroundItemVar()==49, "low table top");
         require(EntityHandler.getObjectDef(SceneryId.JP_SHELF.id()).getGroundItemVar()==60, "shelf top");
         require(EntityHandler.getObjectDef(SceneryId.JP_LONG_SHELF.id()).getGroundItemVar()==60, "long shelf top");
-        require(EntityHandler.getObjectDef(SceneryId.JP_OPEN_CRATE.id()).getGroundItemVar()==44, "open crate rim");
+        require(EntityHandler.getObjectDef(SceneryId.JP_OPEN_CRATE.id()).getGroundItemVar()==24, "inside open crate");
         require(EntityHandler.getObjectDef(SceneryId.JP_SMALL_CRATE.id()).getGroundItemVar()==48, "crate lid");
         furnishing(SceneryId.JP_SHELF, 1426, "sm_jp_shelf", 1, 1, 192, 144, models);
         furnishing(SceneryId.JP_LONG_SHELF, 1427, "sm_jp_long_shelf", 2, 1, 192, 144, models);

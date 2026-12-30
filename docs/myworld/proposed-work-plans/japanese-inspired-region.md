@@ -83,16 +83,17 @@ indoors. Eight more walk short stretches around the market, workshops and
 tea house. Their routes avoid shop counters, doorways and samurai patrols.
 NPC IDs 914–921 pair the male and female outfits in palette order.
 
-The three samurai ranks use red lacquer to match the crimson banners,
-the forked helmet and a steel two-handed sword. They defend themselves
+All three ranks wear red lacquer to match the crimson banners. The red
+darkens with rank. Each wears a forked helmet and carries a steel two-handed
+sword. They defend themselves
 in melee when attacked. The sentries do not inherit the Paladin’s spells.
 Katsuro retains his own helmet.
 
 | Rank | NPC ID | Count | Reference | Level | HP | Melee Power | Defense (melee/ranged/magic) | Lacquer |
 |---|---:|---:|---|---:|---:|---:|---|---|
-| Samurai Patrolman | 911 | 8 | Knight (322) | 60 | 56 | 62 | 63/38/13 | Brick |
-| Samurai Sentry | 912 | 6 | Paladin (323) | 75 | 61 | 91 | 60/47/20 | Vermilion |
-| Palace Samurai | 913 | 4 | Hero (324) | 87 | 83 | 92 | 84/67/29 | Crimson |
+| Samurai Patrolman | 911 | 8 | Knight (322) | 60 | 56 | 62 | 63/38/13 | Light red |
+| Samurai Sentry | 912 | 6 | Paladin (323) | 75 | 61 | 91 | 60/47/20 | Scarlet |
+| Palace Samurai | 913 | 4 | Hero (324) | 87 | 83 | 92 | 84/67/29 | Dark crimson |
 
 Three patrolmen cover the central market crossing. Five more roam the
 west market, palace road, north market, east market and workshop street.

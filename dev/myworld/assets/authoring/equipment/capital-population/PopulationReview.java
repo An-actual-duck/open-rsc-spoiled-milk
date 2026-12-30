@@ -12,7 +12,7 @@ import orsc.graphics.two.SpriteArchive.Frame;
 
 public final class PopulationReview {
     private static final int[] SLOTS={6,7,9};
-    private static final int[] REDS={0xb54a3d,0xe23928,0x961b2e};
+    private static final int[] REDS={0xff7766,0xdb3024,0x880f22};
     private static final int W=144;
     private static final int H=102;
 
