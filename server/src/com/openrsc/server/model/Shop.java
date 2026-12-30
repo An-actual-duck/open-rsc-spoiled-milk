@@ -18,6 +18,7 @@ import java.util.Map;
 public final class Shop {
 
 	private final boolean general;
+	private boolean resellUnstockedItems = true;
 	private final int respawnRate, buyModifier, sellModifier, priceModifier;
 	private final Item[] items;
 	private Map<Integer, String> displayCategories = Collections.emptyMap();
@@ -40,6 +41,7 @@ public final class Shop {
 
 	public Shop(Shop oldShop, String name, int... ids) {
 		this.general = oldShop.general;
+		this.resellUnstockedItems = oldShop.resellUnstockedItems;
 		this.respawnRate = oldShop.respawnRate;
 		this.buyModifier = oldShop.buyModifier;
 		this.sellModifier = oldShop.sellModifier;
@@ -117,7 +119,16 @@ public final class Shop {
 		}
 	}
 
+	/** Keep zero-stock entries available as sale quotes, never as a supply of goods. */
+	public Shop withoutUnstockedResale() {
+		resellUnstockedItems = false;
+		return this;
+	}
+
 	public void addShopItem(Item item) {
+		if (!resellUnstockedItems && getStock(item.getCatalogId()) == 0) {
+			return;
+		}
 		boolean has = false;
 		synchronized (shopItems) {
 			for (Item i : shopItems) {
