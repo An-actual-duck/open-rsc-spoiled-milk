@@ -76,6 +76,7 @@ Use **Commoner** for both male and female citizens. Match Man (ID 11)
 at level 9 with 7 HP, 11 melee Power and 8/0/0 melee, ranged and magic
 Defense. Use the unarmed attack. Vary the basic robe, sash, hair and skin.
 The four base palettes are Indigo, Madder, Willow and Walnut.
+Choose the kosode by body type as described under [humanoid fittings](#humanoid-fittings).
 
 Give all regular guards red lacquer to match the crimson banners. Use
 the approved samurai armor, forked helmet and two-handed sword. The
@@ -204,7 +205,8 @@ shops and docks open to players without palace access.
 
 The Eastern island editor project has ten fixed, noncombat merchants on
 level 0. Each uses the approved shopkeeper outfit with a headband, jacket,
-apron and sandals. Talk for a greeting or use Trade to open the shop.
+apron and sandals. Sayo, Kinu, Hana and Ume wear the fitted jacket in
+their existing colors. Talk for a greeting or use Trade to open the shop.
 The island placements remain in the authoring project pending world integration.
 
 | Merchant | ID | X, Y | Shop and initial stock |
@@ -661,6 +663,12 @@ NPC projectile choices include darts and throwing knives but lack shuriken.
 Verify the thrown projectile, damage and timing separately from the held art.
 
 ### Humanoid fittings
+
+Use the [cloth fits](../../../dev/myworld/assets/authoring/equipment/cloth-fits/README.md)
+for Commoners, shopkeepers, formal and royal dress, ninja and Sokutai.
+Choose the slot 6 pattern to match the underlying body. The hair, dye,
+other outfit pieces and held items stay independent. Keep one shared
+samurai armor fit.
 
 The [regional equipment plan](#regional-equipment) uses the ninja and
 Sokutai fittings for player gear. Samurai gear availability and all

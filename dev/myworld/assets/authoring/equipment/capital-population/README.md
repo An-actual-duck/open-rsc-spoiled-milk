@@ -11,8 +11,9 @@ male and female Commoners in four dyes and guards in three reds.
 
 ## Commoner
 
-Use the same three removable pieces on both body types. Slot 6 takes a
-kosode with one of the four fixed obi colors. Slot 7 takes the wrap in
+Use three removable pieces on both body types. Slot 6 takes the standard
+kosode on body1 and the matching [fitted kosode](../cloth-fits/README.md)
+from `commoner/female/` on fbody1. Both have four fixed obi colors. Slot 7 takes the wrap in
 the same cloth dye. Slot 9 takes the sandals. Keep both hands free for
 the ordinary unarmed attack. Use native frame bounds and zero offsets.
 

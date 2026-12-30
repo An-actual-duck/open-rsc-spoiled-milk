@@ -10,7 +10,7 @@ git archive 1b8182e44be9b61e6f3d8094ea4c6b9a7e093105:"$src/samurai" SamuraiFitti
 classes="$out/classes"
 cp="$classes:PC_Client/lib/*:PC_Client/lib/lwjgl/*:Client_Base/src"
 find Client_Base/src PC_Client/src -name '*.java' > "$classes/sources"
-javac -proc:none -encoding UTF-8 -cp "$cp" -d "$classes" @"$classes/sources" "$out/source"/*.java "$src/capital-population"/*.java
+javac -proc:none -encoding UTF-8 -cp "$cp" -d "$classes" @"$classes/sources" "$out/source"/*.java "$src/capital-population"/*.java "$src/cloth-fits/ClothFit.java"
 ln -sfn "$PWD/runtime-contract" "$classes/map-runtime"
 java -Djava.awt.headless=true -Xmx1400m -Dbases=true -cp "$cp" orsc.SamuraiFitting "$out/guard"
 node "$out/source/armor.mjs" "$out/guard"

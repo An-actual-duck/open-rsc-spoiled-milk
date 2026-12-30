@@ -27554,6 +27554,7 @@ public final class mudclient implements Runnable {
 		loadExternalMainHandEquipmentSprite("shears", getExternalEquipmentNumberedFolder("shears"), new int[15], new int[15]);
 		loadFullCanvasEquipment("merchantheadband", "merchant-headband", orsc.graphics.two.SpriteArchive.Frame.LAYER.HEAD_WITH_SKIN, 18);
 		loadFullCanvasEquipment("merchantjacket", "merchant-jacket", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("merchantjacketfemale", "merchant-jacket-female", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
 		loadFullCanvasEquipment("merchantapron", "merchant-apron", orsc.graphics.two.SpriteArchive.Frame.LAYER.LEGS_WITH_SKIN, 18);
 		loadFullCanvasEquipment("merchantsandals", "merchant-sandals", orsc.graphics.two.SpriteArchive.Frame.LAYER.BOOTS, 18);
 		loadDirectionalThrownSprite(ShurikenAppearances.FAMILY, "held-shuriken");
