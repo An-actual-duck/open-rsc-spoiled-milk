@@ -877,7 +877,10 @@ public enum NpcId {
 	KINU(907),
 	HANA(908),
 	UME(909),
-	JIRO(910);
+	JIRO(910),
+	SAMURAI_PATROLMAN(911),
+	SAMURAI_SENTRY(912),
+	PALACE_SAMURAI(913);
 
 	private int npcId;
 

@@ -268,6 +268,7 @@ public final class EntityHandler {
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/SlayerTutorNpcDefs.json");
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/WoodcuttingGuildNpcDefs.json");
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/CapitalMerchantNpcDefs.json");
+			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/CapitalSamuraiNpcDefs.json");
 		}
 		//loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/NpcDefsExpansion.json");
 		patchNpcs();

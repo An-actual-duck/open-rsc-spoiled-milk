@@ -16602,6 +16602,129 @@
       "name": "Jiro",
       "policy": "noncombat_compatibility",
       "reason": "Non-combat eastern capital merchant."
+    },
+    {
+      "id": 911,
+      "name": "Samurai Patrolman",
+      "policy": "canonical",
+      "power": {
+        "melee": 62,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 63,
+        "ranged": 38,
+        "magic": 13
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.armoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 912,
+      "name": "Samurai Sentry",
+      "policy": "canonical",
+      "power": {
+        "melee": 91,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 60,
+        "ranged": 47,
+        "magic": 20
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.armoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 913,
+      "name": "Palace Samurai",
+      "policy": "canonical",
+      "power": {
+        "melee": 92,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 84,
+        "ranged": 67,
+        "magic": 29
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.armoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
     }
   ]
 }

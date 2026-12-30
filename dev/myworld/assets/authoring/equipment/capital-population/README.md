@@ -32,14 +32,15 @@ foot positions. Enable combat on all three pieces. The fitting checks
 30 poses, four palettes, two bodies, five skin tones and eight equipment
 combinations against both the player and NPC renderers.
 
-## Guard
+## Samurai
 
 The `guard/` export reproduces the approved samurai layers. Use slots 5–9
-and the existing two-handed sword in slot 4. Draft lacquer tints are
+and the existing two-handed sword in slot 4. Lacquer tints are
 #B54A3D for market patrols, #E23928 for gate guards and #961B2E for the
-palace. The reference sword is steel. The weapon metal is still open.
+palace. All three ranks use the steel two-handed sword (281).
 Katsuro's fan helmet stays exclusive to the captain.
 
-These are offline fittings. All appearance indices are local to the
-preview process. Register the individual layers when adding the NPCs.
-Never ship the combined comparison sheet as an NPC sprite.
+The five armor layers use appearances 1397–1401, 1402–1406 and 1407–1411
+in order of rank. The review compares the runtime pieces against the
+pinned master on all 30 poses per rank. Commoner IDs remain local to
+the preview. Never ship the combined sheet as an NPC sprite.

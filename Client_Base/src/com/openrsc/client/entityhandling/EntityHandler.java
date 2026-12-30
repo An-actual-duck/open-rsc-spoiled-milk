@@ -7374,6 +7374,21 @@ public class EntityHandler {
 			0x6E5950, 0xCD714C, 0x4A3635, 0xEACBA7);
 		addCapitalMerchant(910, "Jiro", "Runs the general store.", 5, 1, 1380,
 			0x50412F, 0x6BA6BE, 0x344886, 0xDFB986);
+		addCapitalSamurai(911, "Samurai Patrolman", "He keeps a watchful eye on the market.",
+			59, 62, 56, 63, 1397, 0xB54A3D, 0xDFB986);
+		addCapitalSamurai(912, "Samurai Sentry", "He watches those entering the city.",
+			88, 91, 61, 60, 1402, 0xE23928, 0xD89B62);
+		addCapitalSamurai(913, "Palace Samurai", "A hand-picked protector of the palace.",
+			89, 92, 83, 84, 1407, 0x961B2E, 0xEACBA7);
+	}
+
+	private static void addCapitalSamurai(int id, String name, String description, int attack, int strength,
+		int hits, int defense, int armor, int lacquer, int skin) {
+		int[] layers = Config.S_WANT_CUSTOM_SPRITES
+			? new int[]{0, 1, 2, -1, 281, armor, armor + 1, armor + 2, armor + 3, armor + 4, -1, -1}
+			: new int[]{0, 1, 2, -1, 281, -1, -1, -1, -1, -1, -1, -1};
+		setCustomNpcDefinition(id, new NPCDef(name, description, "", attack, strength, hits, defense, true,
+			layers, 0x291A14, lacquer, 0x332833, skin, 145, 220, 6, 6, 5, id));
 	}
 
 	private static void addCapitalMerchant(int id, String name, String description, int head, int body,
@@ -8616,7 +8631,19 @@ public class EntityHandler {
 			animations.add(new AnimationDef("merchantjacketfemale", "equipment", 0xCD714C, 0, true, true, 0));
 			animations.add(new AnimationDef("merchantjacketfemale", "equipment", 0x83A861, 0, true, true, 0));
 			animations.add(new AnimationDef("merchantjacketfemale", "equipment", 0xE5BE85, 0, true, true, 0));
+			if (animations.size() != 1397) throw new IllegalStateException("Samurai appearance IDs moved");
+			addSamuraiArmor(0xB54A3D);
+			addSamuraiArmor(0xE23928);
+			addSamuraiArmor(0x961B2E);
 		}
+	}
+
+	private static void addSamuraiArmor(int lacquer) {
+		animations.add(new AnimationDef("samuraikabuto", "equipment", lacquer, 0, true, false, 0));
+		animations.add(new AnimationDef("samuraicuirass", "equipment", lacquer, 0, true, false, 0));
+		animations.add(new AnimationDef("samuraitassets", "equipment", lacquer, 0, true, false, 0));
+		animations.add(new AnimationDef("samuraibracers", "equipment", lacquer, 0, true, false, 0));
+		animations.add(new AnimationDef("samuraigreaves", "equipment", lacquer, 0, true, false, 0));
 	}
 
 	private static void addMerchantOutfit(int band, int jacket, int apron) {
