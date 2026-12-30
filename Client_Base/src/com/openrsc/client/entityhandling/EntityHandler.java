@@ -7378,8 +7378,10 @@ public class EntityHandler {
 
 	private static void addCapitalMerchant(int id, String name, String description, int head, int body,
 		int outfit, int hair, int top, int bottom, int skin) {
+		// Body 4 is fbody1. The four alternate jackets follow the existing outfit order.
+		int jacket = body == 4 ? 1393 + (outfit - 1380) / 3 : outfit + 1;
 		int[] layers = Config.S_WANT_CUSTOM_SPRITES
-			? new int[]{head, body, 2, -1, -1, outfit, outfit + 1, outfit + 2, -1, 1392, -1, -1}
+			? new int[]{head, body, 2, -1, -1, outfit, jacket, outfit + 2, -1, 1392, -1, -1}
 			: new int[]{head, body, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 		setCustomNpcDefinition(id, new NPCDef(name, description, "Trade", 1, 1, 10, 1, false,
 			layers, hair, top, bottom, skin, 145, 200, 6, 6, 5, id));
@@ -8609,6 +8611,11 @@ public class EntityHandler {
 			addMerchantOutfit(0xFFEFCB, 0x83A861, 0x265951);
 			addMerchantOutfit(0xF8DDA9, 0xE5BE85, 0x943D3B);
 			animations.add(new AnimationDef("merchantsandals", "equipment", 0xFFFFFF, 0, true, false, 0));
+			// Preserve the existing appearance indices, including the shared sandals.
+			animations.add(new AnimationDef("merchantjacketfemale", "equipment", 0x6BA6BE, 0, true, true, 0));
+			animations.add(new AnimationDef("merchantjacketfemale", "equipment", 0xCD714C, 0, true, true, 0));
+			animations.add(new AnimationDef("merchantjacketfemale", "equipment", 0x83A861, 0, true, true, 0));
+			animations.add(new AnimationDef("merchantjacketfemale", "equipment", 0xE5BE85, 0, true, true, 0));
 		}
 	}
 

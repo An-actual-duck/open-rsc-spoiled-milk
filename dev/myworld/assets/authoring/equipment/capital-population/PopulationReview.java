@@ -14,11 +14,16 @@ public final class PopulationReview {
     private static final int W=144;
     private static final int H=102;
 
-    private static int[] register(ShopkeeperFitting f,Path dir,int dye,boolean guard) {
-        int[] ids=new int[guard?5:3];
+    private static int[] register(ShopkeeperFitting f,Path dir,int dye,boolean guard,int[] shared) {
+        int[] ids=shared==null?new int[guard?5:3]:shared.clone();
         for(int i=0;i<ids.length;i++){
             String key=guard?"redguard"+SamuraiFitting.PARTS[i]+dye:"commoner"+CitizenArt.PIECES[i]+dye;
             String folder=guard?SamuraiFitting.PARTS[i]:i==0?"kosode-"+CitizenArt.NAMES[dye]:CitizenArt.PIECES[i];
+            if(shared!=null){
+                if(i!=0)continue;
+                key+="female";
+                folder="female/"+folder;
+            }
             boolean reverse=!guard&&i!=2;
             Entry entry=new Entry(key,Entry.TYPE.PLAYER_EQUIPPABLE_HASCOMBAT,
                 guard?SamuraiFitting.LAYERS[i]:ShopkeeperFitting.LAYERS[i+1],reverse?27:18);
@@ -38,8 +43,9 @@ public final class PopulationReview {
         return ids;
     }
 
-    private static void verify(ShopkeeperFitting f,int[] ids,int width,String tag)throws Exception{
+    private static void verify(ShopkeeperFitting f,int[][] gear,int width,String tag)throws Exception{
         for(int body=0;body<2;body++)for(int skin=0;skin<5;skin++){
+            int[] ids=gear[body];
             f.base(body,skin);
             BufferedImage[] poses=new BufferedImage[8];
             for(int mask=0;mask<8;mask++){
@@ -67,13 +73,16 @@ public final class PopulationReview {
         // Each strip holds eight headings and the two combat sides, three frames per group.
         BufferedImage npc=new BufferedImage(30*W,11*H,BufferedImage.TYPE_INT_ARGB);
         for(int dye=0;dye<4;dye++){
-            int[] ids=register(f,clothes,dye,false);
+            Path top=clothes.resolve("kosode-"+CitizenArt.NAMES[dye]);
+            ClothFit.export(top,clothes.resolve("female").resolve(top.getFileName()),0);
+            int[] standard=register(f,clothes,dye,false,null);
+            int[][] ids={standard,register(f,clothes,dye,false,standard)};
             for(int d=0;d<10;d++)for(int phase=0;phase<3;phase++){
                 f.pose(d,phase);
                 for(int body=0;body<2;body++){
                     f.base(body,new int[]{1,0,3,2}[dye]);
                     f.actor.colourHair=new int[]{3,2,1,5}[dye];
-                    for(int j=0;j<3;j++)f.actor.layerAnimation[SLOTS[j]]=ids[j];
+                    for(int j=0;j<3;j++)f.actor.layerAnimation[SLOTS[j]]=ids[body][j];
                     npc.getRaster().setRect((3*d+phase)*W,(dye*2+body)*H,f.capture(true,W).getRaster());
                 }
                 if(!Boolean.getBoolean("quick"))
@@ -83,7 +92,7 @@ public final class PopulationReview {
         int sword=281;
         if(!"2hander".equals(f.defs.get(sword).getName()))throw new AssertionError("Steel sword moved");
         for(int rank=0;rank<3;rank++){
-            int[] gear=register(f,out.resolve("guard"),rank,true);
+            int[] gear=register(f,out.resolve("guard"),rank,true,null);
             for(int d=0;d<10;d++)for(int phase=0;phase<3;phase++){
                 f.pose(d,phase);
                 f.base(0,1);

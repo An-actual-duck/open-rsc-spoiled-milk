@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eastern capital · Clothing fits</title>
+<style>
+:root{color-scheme:dark;--gold:#f3c579;--paper:#fff4df;--line:#3c504c}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1280px;padding:28px 24px;background:#16201f;color:var(--paper);font:15px system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer{justify-content:space-between}
+small{font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:var(--gold)}
+h1{font:normal 34px Georgia,serif;margin:6px 0 10px}h2{font-size:16px;font-weight:500;margin:0}
+button,select{background:#20302d;color:inherit;border:1px solid #455955;border-radius:6px;padding:9px 13px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}button[aria-pressed=true]{color:#241c15;background:var(--gold);border-color:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
+#clothes{margin:13px 0;border-bottom:1px solid var(--line);padding-bottom:15px}
+#models{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+figure{margin:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#273734}
+figure.active{border-color:var(--gold)}.active figcaption{color:var(--gold)}
+figcaption{text-align:center;padding:10px 0;font-size:14px}
+canvas{display:block;image-rendering:pixelated;width:100%;background:#48574f}
+footer{margin:14px 0 18px;font-size:14px;color:#d4deda}
+#angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#angles canvas{background:#394943}
+@media(max-width:780px){#models{grid-template-columns:repeat(2,1fr)}#angles{grid-template-columns:1fr}body{padding:12px}}
+</style>
+<header><div><small>Eastern capital &nbsp; / &nbsp; Classic equipment</small><h1>Clothing fits</h1></div>
+<nav id="motions" aria-label="Motion"><button>Stand</button><button>Walk</button><button>Melee</button>
+<select id="dir" aria-label="Direction"></select><button id="play">Play</button><button id="step">Next frame</button></nav></header>
+<nav id="clothes" aria-label="Outfit"></nav>
+<section id="models"></section>
+<footer><h2>Original and fitted tops on the female model</h2><span id="info"></span></footer>
+<section id="angles"></section>
+<script>
+const $=id=>document.getElementById(id),atlas=new Image(),dir=$('dir');
+const names=['Front','Front right','Right','Rear right','Back','Rear left','Left','Front left','Attack right','Attack left'];
+const outfits=['Commoner','Shopkeeper','Formal','Royal','Ninja','Sokutai'];
+let garment=0,mode=0,view=1,beat=0,playing=false;
+function panel(id,label,w,h,focus){
+ const card=document.createElement('figure'),image=document.createElement('canvas'),caption=document.createElement('figcaption');
+ image.width=w;image.height=h;caption.textContent=label;
+ if(focus)card.className='active';
+ card.append(image,caption);$(id).append(card);return image.getContext('2d');
+}
+const models=['Female base','Original fit','Female fit','Male fit'].map((text,i)=>panel('models',text,96,102,i===2));
+const angles=names.slice(0,3).map(text=>panel('angles',text,108,50));
+function paint(ctx,row,heading,frame,srcX,srcY,w,h,x){
+ ctx.clearRect(x,0,w,h);
+ ctx.drawImage(atlas,(heading*3+frame)*144+srcX,(garment*4+row)*102+srcY,w,h,x,0,w,h);
+}
+function render(){
+ const d=Number(dir.value),frame=mode===1?[0,1,0,2][beat]:beat;
+ if(!atlas.naturalWidth)return;
+ models.forEach((ctx,i)=>paint(ctx,i,d,frame,24,0,96,102,0));
+ angles.forEach((ctx,i)=>{
+  for(let j=0;j<2;j++)paint(ctx,1+j,i,mode===1?frame:0,45,12,54,50,54*j);
+ });
+ $('info').textContent=outfits[garment]+' · '+names[d]+' · Frame '+frame;
+ $('play').textContent=playing?'Pause':'Play';
+ $('step').disabled=$('play').disabled=mode===0;
+ [...$('clothes').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===garment));
+ document.querySelectorAll('#motions button:nth-child(-n+3)').forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
+}
+function choose(m){
+ mode=m;beat=0;playing=m!==0;dir.replaceChildren();
+ names.forEach((label,i)=>{if((i>=8)===(m===2))dir.add(new Option(label,i))});
+ dir.value=m===2?(view>4?9:8):view;
+ render();
+}
+outfits.forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;
+ b.onclick=()=>{garment=i;render()};$('clothes').append(b);
+});
+for(let i=0;i<3;i++)$('motions').children[i].onclick=()=>choose(i);
+function advance(){beat=(beat+1)%(mode===1?4:3);render()}
+dir.onchange=()=>{if(mode!==2)view=+dir.value;render()};
+$('play').onclick=()=>{playing=!playing;render()};
+$('step').onclick=()=>{playing=false;advance()};
+atlas.onload=()=>choose(0);atlas.src='poses.png';
+setInterval(()=>{if(playing)advance()},220);
+</script>
+</html>
