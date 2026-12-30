@@ -2,17 +2,17 @@
 
 **Updated December 30, 2026.** The capital's roads, buildings, scenery,
 pickups and population are in place for this pass. Lay out the rest of
-the island before writing quests. Start with the trade routes and the
-Ninjas' approach to them. Fit both villages, encounters and resources
-around those journeys.
+the island before writing quests. Enclose the capital first. Mark the
+outside tunnel approach and the paths toward both villages before filling
+the woods and placing encounters.
 Names, exact locations, ranks and levels remain adjustable.
 
 | Area | Current state | Next decision |
 |---|---|---|
-| [Factions and story](#factions-and-story) | Samurai–Ninja conflict drives the main story. The Mystics introduce the Kirin summon. | Reserve locations for the raids, the clan's home and the Kirin encounter |
+| [Factions and story](#factions-and-story) | Samurai–Ninja conflict drives the main story. The Mystics introduce the Kirin summon. | Show infiltration through the city layout and fixed NPC placements |
 | [Island layout](#island-layout) | [32,108 land tiles](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) in a separate editor project, with the capital and mountain shrine in place | Sketch both clan towns and reserve roads, habitats and entrances |
-| [Capital and scenery](#scenery-and-the-capital) | Current layout and population complete in the editor | Find a way underground that preserves the existing streets and occupants |
-| [Dungeons](#underground-areas) | Mountain cave and city underground planned | Check both ends of each entrance and leave room for high-tier resources |
+| [Capital and scenery](#scenery-and-the-capital) | Current layout and population complete in the editor | Keep the three approaches open and reserve an alley for the tunnel |
+| [Dungeons](#underground-areas) | Mountain cave and city underground planned, including a passage under the wall | Check both ends of each entrance and leave room for high-tier resources |
 | [Tanuki village](#tanuki) | Hidden community on its own plane, reached with a quest reward | Reserve a woodland entrance and a safe return point |
 | [Regional equipment](#regional-equipment) | Fans, turtle shell armor, Mystic robes and clan garb planned | Choose crafting methods, tiers and clan rewards |
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
@@ -49,9 +49,16 @@ and the Ninjas drives the region's story.
    remaining clan members depend on them.
 3. The player's goal shifts to brokering peace between the two sides.
 
-Leave the commission, evidence, peace terms and outcome for quest design.
-Night describes the raids in the story. Whether players ever need to wait
-for a particular time of day remains open.
+**Show the raids through the map.** The nighttime raids belong to the
+story. There are no scheduled attacks, moving caravans, merchants walking
+trade routes or time-of-day requirements. The player can discover how
+the Ninjas get past the sentries by following physical clues.
+
+Reserve a few back alleys for generic low-level Ninjas at fixed locations.
+Consider a tunnel from outside the city to one of these alleys, with a
+worn dirt path leading to its outer entrance. Together these give the
+raids a plausible explanation. Leave NPC counts, hostility, tunnel
+endpoints, quest steps and peace terms for later.
 
 ### The Mystics and the Kirin
 
@@ -68,11 +75,20 @@ nature of the bounty and the steps to earn it open.
 
 ## Island layout
 
-Plan the routes a player can walk from the port, the west bridge and the
-north gate. Keep the capital and both public approaches to the Kami shrine
-intact. Plot the two clan towns together so a player can reach either
-without crossing the other clan's training grounds. Reserve the dungeon
-entrances and the Tanuki tree before filling the woods.
+### Capital walls
+
+The [editor perimeter](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#capital-perimeter)
+uses tall stone walls with openings for the north road (four tiles),
+west road (three tiles) and port road (three tiles). Each opening is a walkable
+gap with no door, gate object or interaction. Keep the paired crimson
+banners and Samurai Sentries on the outside of all three openings.
+Close the eastern side completely, including the end of the market road.
+Any concealed passage should run below the wall.
+
+Preserve the buildings, streets, port, court and both public approaches
+to the Kami shrine. Reach either village without crossing the other's
+training grounds. Reserve the dungeon entrances and the Tanuki tree
+before filling the woods.
 
 ### Three settlements and their banners
 
@@ -86,15 +102,15 @@ before changing terrain.
 | Settlement | Banner and scenery ID | Starting site | Layout |
 |---|---|---|---|
 | Samurai capital | Crimson 1392 | 85 × 60 around (1234, 285) | Keep existing city placements and red samurai ranks. |
-| [Ninja town](#mountain-village--ranged) | Indigo 1391 | Western mountain village, 23 × 21 around (1333, 194) | The farthest available town site. Let the approach pass a lookout before it opens onto homes, stores and a training yard. |
+| [Ninja town](#mountain-village--ranged) | Indigo 1391 | Western mountain village, 23 × 21 around (1333, 194) | Keep the most distant available town site. A lookout watches the path to homes, stores and a training yard. |
 | [Mystic town](#mystic-town--magic) | Jade 1393 | Eastern temple terrace, 10 × 13 around (1212, 176) | A secluded study hall above a small group of homes and a meditation garden. Test the southern shelf for extra room. |
 
 Give the Ninjas the available settlement site farthest from the capital.
 In the current study, the western mountain plot fits. Its centre is 143
 steps from the nearer of the west and north gates, compared with 99 for
 the Mystic terrace. Both estimates use only cardinal moves on the terrain
-study with planned roads and the middle bridge, before woodland scenery. Recheck travel
-after placing trees and paths.
+study with planned roads and the middle bridge, before woodland scenery.
+Recheck travel after placing trees and paths.
 
 The shrine climb took part of the old temple plot. The remaining flat
 ground continues south in a narrow strip around X 1206–1210, Y 183–188.
@@ -107,21 +123,20 @@ Keep the paddy fields near (1319, 279) and the fishing site near
 The west road uses the middle bridge. Test routes around the lake before
 deciding whether either reserved river crossing needs a bridge.
 
-### Routes to sketch first
+### Dirt paths and landmarks
 
-These are map proposals. Test them together on the island overview before
-committing to buildings or quest scenes.
+Use dirt paths to guide the player between landmarks. Vary their width
+and let them break up in the woods. Sketch these together before placing
+dense vegetation.
 
-- **Trade and raids.** Trace goods from the port through the market and
-  out over the west bridge toward the paddies and fishing settlement.
-  Look for a bend where the road skirts woodland. A short stretch out
-  of sight of the sentries could serve as a raid site.
-- **Ninja approach.** Trace a second path from that bend through cover
-  toward the western village. Keep the village out of sight from the
-  road. Include ordinary homes and a communal store where the player
-  could see who depends on the supplies. Leave space for the defenders
-  away from the homes.
-- **Mystic approach.** Try a quiet spur off the eastern lakeside route.
+- **City passage.** Branch a faint track off an existing road and let it
+  disappear behind cover near the outer entrance. Keep the exit in a back
+  alley away from the three sentry posts. Reserve space on both sides
+  when planning the city underground.
+- **Ninja village.** Give the distant western settlement a trail through
+  woodland. Hide the homes from the main road and keep defenders away
+  from the communal supplies.
+- **Mystic village.** Try a quiet spur off the eastern lakeside route.
   Keep through traffic on the public trail. Reserve a secluded place
   beyond the village for the Kirin encounter, clear of hostile patrols
   and distinct from the Tanuki entrance.
@@ -158,8 +173,9 @@ Plan two distinct dungeons for stronger enemies and higher-tier gathering.
 - **Mountain cave.** Find a rock face off the mountain trail, with a clear
   landing inside. Allow side chambers for combat and deeper resource pockets.
   Keep both shrine approaches open.
-- **Beneath the capital.** Look for an entrance from a service yard or
-  existing back lane. Let players reach it without palace access. Leave
+- **Beneath the capital.** Plan the [Ninja passage](#dirt-paths-and-landmarks)
+  from outside the walls to a back lane. Decide whether it connects to
+  the harder dungeon. Keep the route independent of palace access. Leave
   the market counters, item spawns, guard posts and doorways intact.
 
 Mark both surface entrances, their underground arrivals and the return
@@ -238,9 +254,9 @@ Katsuro retains his own helmet.
 
 Three patrolmen cover the central market crossing. Five more roam the
 west market, palace road, north market, east market and workshop street.
-Sentries stand in pairs inside the crimson banners at the port, west
-road and north road. Two Palace Samurai flank the steps and two flank
-the inside of the courtyard entrance. Keep the middle lanes open.
+Sentries stand between the crimson banners, outside the [city walls](#capital-walls)
+at the port, west road and north road. Two Palace Samurai flank the steps
+and two flank the inside of the courtyard entrance. Keep the middle lanes open.
 
 The [level 0 placement list](../../../dev/myworld/assets/authoring/world/eastern-island/capital-samurai.tsv)
 records starting tiles and inclusive roaming bounds for the authoring
@@ -1100,10 +1116,13 @@ behavior from an easy mistake.
       palace, homes and port in the editor study. Include all 14 shop sites.
 - [x] Furnish and populate the capital with merchants, Commoners,
       samurai and the imperial court. Preserve the latest editor placements.
+- [x] Enclose the [capital](#capital-walls) with three open roads, sentries
+      outside and a fully closed eastern wall in the editor study.
 - [ ] Draw a single [island layout](#island-layout) with both clan towns,
       public routes, forest clearings, two dungeon entrances and the village tree.
-- [ ] Trace the [merchant road and concealed Ninja approach](#routes-to-sketch-first)
-      together. Check sightlines from the road and the distance to the village.
+- [ ] Sketch [dirt paths](#dirt-paths-and-landmarks) to both villages and
+      the outer entrance of the proposed city passage. Reserve the inside
+      exit and a few alley locations for low-level Ninjas.
 - [ ] Test the Mystic terrace and the Kirin approach. Check both walks from
       the capital, the lake circuit and both shrine approaches before decorating.
 - [ ] Mark resource access and patrol limits, then lay out both dungeons
