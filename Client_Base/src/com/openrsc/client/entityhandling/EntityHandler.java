@@ -7354,6 +7354,35 @@ public class EntityHandler {
 			"Woodcutter Elitist", "Tends Mr. McGrubor's private Ice Crystal Tree farm.", "",
 			1, 1, 10, 1, false, new int[]{6, 1, 2, -1, 109, -1, 45, -1, -1, -1, -1, -1},
 			0xD2D8DB, 0x25594D, 0x423229, 0xD89B62, 145, 200, 6, 6, 5, 900));
+		addCapitalMerchant(901, "Genji", "Buys the catch brought in at the docks.", 6, 1, 1380,
+			0x4C392B, 0x6BA6BE, 0x344886, 0xB88561);
+		addCapitalMerchant(902, "Taro", "Keeps a selection of fishing rods by the quay.", 0, 1, 1386,
+			0x291A14, 0x83A861, 0x265951, 0xDFB986);
+		addCapitalMerchant(903, "Isamu", "Deals in swords that take two hands to lift.", 7, 1, 1383,
+			0x3C231B, 0xCD714C, 0x4A3635, 0xD89B62);
+		addCapitalMerchant(904, "Akira", "Sells longbows and arrows to the city archers.", 5, 1, 1386,
+			0x211A19, 0x83A861, 0x265951, 0xEACBA7);
+		addCapitalMerchant(905, "Sayo", "A merchant specialising in fighting fans.", 3, 4, 1389,
+			0x211920, 0xE5BE85, 0x943D3B, 0xEACBA7);
+		addCapitalMerchant(906, "Goro", "An armourer who works with Kappa shells.", 6, 1, 1389,
+			0x787168, 0xE5BE85, 0x943D3B, 0xB88561);
+		addCapitalMerchant(907, "Kinu", "A clothier specialising in Mystic robes.", 3, 4, 1380,
+			0x51301E, 0x6BA6BE, 0x344886, 0xDFB986);
+		addCapitalMerchant(908, "Hana", "Tends the fresh produce stall.", 3, 4, 1386,
+			0x372319, 0x83A861, 0x265951, 0xD89B62);
+		addCapitalMerchant(909, "Ume", "Keeps the tea hot and the bread fresh.", 3, 4, 1383,
+			0x6E5950, 0xCD714C, 0x4A3635, 0xEACBA7);
+		addCapitalMerchant(910, "Jiro", "Runs the general store.", 5, 1, 1380,
+			0x50412F, 0x6BA6BE, 0x344886, 0xDFB986);
+	}
+
+	private static void addCapitalMerchant(int id, String name, String description, int head, int body,
+		int outfit, int hair, int top, int bottom, int skin) {
+		int[] layers = Config.S_WANT_CUSTOM_SPRITES
+			? new int[]{head, body, 2, -1, -1, outfit, outfit + 1, outfit + 2, -1, 1392, -1, -1}
+			: new int[]{head, body, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+		setCustomNpcDefinition(id, new NPCDef(name, description, "Trade", 1, 1, 10, 1, false,
+			layers, hair, top, bottom, skin, 145, 200, 6, 6, 5, id));
 	}
 
 	/** Applies a presentation-only My World NPC rename without changing its combat definition. */
@@ -8572,6 +8601,21 @@ public class EntityHandler {
 			animations.add(new AnimationDef("longbow", "equipment", 0x72D6FA, 0, false, false, 0)); // appearance 1260
 		}
 		ClueArmourDefinitions.appendAnimations(animations);
+		if (Config.S_WANT_CUSTOM_SPRITES) {
+			if (animations.size() != 1380) throw new IllegalStateException("Merchant appearance IDs moved");
+			// Each outfit uses three dyed pieces and the same sandals.
+			addMerchantOutfit(0xFFF1C8, 0x6BA6BE, 0x344886);
+			addMerchantOutfit(0xFFE3B4, 0xCD714C, 0x4A3635);
+			addMerchantOutfit(0xFFEFCB, 0x83A861, 0x265951);
+			addMerchantOutfit(0xF8DDA9, 0xE5BE85, 0x943D3B);
+			animations.add(new AnimationDef("merchantsandals", "equipment", 0xFFFFFF, 0, true, false, 0));
+		}
+	}
+
+	private static void addMerchantOutfit(int band, int jacket, int apron) {
+		animations.add(new AnimationDef("merchantheadband", "equipment", band, 0, true, false, 0));
+		animations.add(new AnimationDef("merchantjacket", "equipment", jacket, 0, true, true, 0));
+		animations.add(new AnimationDef("merchantapron", "equipment", apron, 0, true, false, 0));
 	}
 
 	private static void verifyAnimationDefinition(int appearanceId, String expectedName, int expectedColour) {

@@ -27552,6 +27552,10 @@ public final class mudclient implements Runnable {
 		loadExternalMainHandEquipmentSprite("fishingpole", getExternalEquipmentNumberedFolder("fishing-pole"));
 		// Shears candidate is already registered on full 64x102 native canvases.
 		loadExternalMainHandEquipmentSprite("shears", getExternalEquipmentNumberedFolder("shears"), new int[15], new int[15]);
+		loadFullCanvasEquipment("merchantheadband", "merchant-headband", orsc.graphics.two.SpriteArchive.Frame.LAYER.HEAD_WITH_SKIN, 18);
+		loadFullCanvasEquipment("merchantjacket", "merchant-jacket", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("merchantapron", "merchant-apron", orsc.graphics.two.SpriteArchive.Frame.LAYER.LEGS_WITH_SKIN, 18);
+		loadFullCanvasEquipment("merchantsandals", "merchant-sandals", orsc.graphics.two.SpriteArchive.Frame.LAYER.BOOTS, 18);
 		loadDirectionalThrownSprite(ShurikenAppearances.FAMILY, "held-shuriken");
 		loadDirectionalThrownSprite("heldthrowingknife", "held-throwing-knife");
 		loadDirectionalThrownSprite("heldthrowingdart", "held-throwing-dart");
@@ -27580,12 +27584,17 @@ public final class mudclient implements Runnable {
 
 	/** Three profile attacks sit between the standard and separately registered reverse walk headings. */
 	private void loadDirectionalThrownSprite(String family, String assetFolder) {
+		loadFullCanvasEquipment(family, assetFolder, orsc.graphics.two.SpriteArchive.Frame.LAYER.MAIN_HAND, ShurikenAppearances.FRAME_COUNT);
+	}
+
+	private void loadFullCanvasEquipment(String family, String assetFolder,
+			orsc.graphics.two.SpriteArchive.Frame.LAYER layer, int frameCount) {
 		File folder = getExternalEquipmentNumberedFolder(assetFolder);
 		Map<String, orsc.graphics.two.SpriteArchive.Entry> equipment = getSurface().spriteTree.get("equipment");
 		if (equipment == null || !externalAssetLoader.assetDirectoryExists(folder)) return;
 		orsc.graphics.two.SpriteArchive.Entry entry = new orsc.graphics.two.SpriteArchive.Entry(family,
 			orsc.graphics.two.SpriteArchive.Entry.TYPE.PLAYER_EQUIPPABLE_HASCOMBAT,
-			orsc.graphics.two.SpriteArchive.Frame.LAYER.MAIN_HAND, ShurikenAppearances.FRAME_COUNT);
+			layer, frameCount);
 		for (int i = 0; i < entry.getFrames().length; i++) {
 			File file = new File(folder, String.format(Locale.ENGLISH, "%02d.png", i));
 			orsc.graphics.two.SpriteArchive.Frame frame = externalAssetLoader.loadExternalEquipmentFrame(file, 0, 0);

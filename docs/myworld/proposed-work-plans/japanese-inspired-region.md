@@ -161,17 +161,23 @@ road to the waterfront through the market, with a guarded turn toward
 the palace and quieter side streets for homes. Keep the route between
 shops and docks open to players without palace access.
 
-Reserve seven core businesses. Nearby stalls can share a building.
+The Eastern island editor project has ten fixed, noncombat merchants on
+level 0. Each uses the approved shopkeeper outfit with a headband, jacket,
+apron and sandals. Talk for a greeting or use Trade to open the shop.
+The island placements remain in the authoring project pending world integration.
 
-| Business | What players can do | Suggested location |
-|---|---|---|
-| Fish market | Sell their catch. Every fish the merchant buys starts at zero stock and has no automatic supply. | On the quay beside the fishing spots |
-| Fishing rod seller | Buy fishing rods. | Beside the fish market |
-| Two-handed sword shop | Buy two-handed swords like those carried by the city guards. | On the palace approach |
-| Ranged shop | Buy longbows and arrows. | Near the sword shop |
-| Fan shop | Buy the weapon required to cast ninja scrolls. Reserve the shop while the crafting process is open. | Where the shrine road enters the market |
-| Turtle shell armorer | Buy armor made from Kappa shells and metal. | Near the sword shop |
-| Clothier | Buy Mystic robes in the approved Sokutai style. | Near the fan shop |
+| Merchant | ID | X, Y | Shop and initial stock |
+|---|---:|---|---|
+| Genji | 901 | 1238, 309 | Fish market. Buys 16 kinds of raw fish and sells none. |
+| Taro | 902 | 1224, 310 | Six fishing rods through maple. No bait. |
+| Isamu | 903 | 1267, 288 | Two-handed swords from tin through mithril. |
+| Akira | 904 | 1242, 286 | Normal, oak and willow longbows plus tin through mithril arrows. |
+| Sayo | 905 | 1223, 262 | Fighting fans. Empty until the weapons are ready. |
+| Goro | 906 | 1253, 286 | Kappa shell armor. Empty until the armor is ready. |
+| Kinu | 907 | 1224, 288 | Mystic robes. Empty until the Sokutai gear is ready. |
+| Hana | 908 | 1226, 299 | Cabbages, onions and potatoes. Buys additional fruit and vegetables. |
+| Ume | 909 | 1211, 301 | Tea, bread and cooked meat. Buys prepared meals and cooked fish. |
+| Jiro | 910 | 1268, 302 | General store with containers, rope and basic tools. |
 
 **Market frontages.** Mix rectangular buildings with L-shaped shops.
 Give the fish buyer a covered 5 × 3 corner facing the port steps. Show
@@ -202,10 +208,12 @@ forge, workshop, public kitchen, cargo shed and palace compound alongside
 the businesses. If the streets feel crowded, defer the jeweler until gems
 have a regional use and fold textile supplies into the clothier.
 
-**Open.** Choose prices, stock tiers, which fish and preparation states the
-buyer accepts, and whether other players can buy back catches sold there.
-Test that the fish market has no stock before the first sale and generates
-no fish as time passes.
+Genji, Hana, Ume and Jiro only resell goods they normally stock.
+The [shop definitions](../../../server/plugins/com/openrsc/server/plugins/custom/myworld/npcs/CapitalMerchants.java)
+list the accepted goods, prices as percentages of base value, quantities
+and restock intervals. Future regional fish and recipes need entries in
+the appropriate buyer lists. Paper, herbs, textiles and gems still have
+space in the market for later use.
 
 ### Regional equipment
 
