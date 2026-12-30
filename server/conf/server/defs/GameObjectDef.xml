@@ -15251,9 +15251,9 @@
     <objectModel>sm_jp_drying_rack</objectModel>
   </GameObjectDef>
   <GameObjectDef>
-    <name>Open crate</name><description>An empty slatted crate.</description>
+    <name>Open crate</name><description>A slatted wooden crate.</description>
     <command1>WalkTo</command1><command2>Examine</command2>
-    <type>1</type><width>1</width><height>1</height><groundItemVar>44</groundItemVar>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>24</groundItemVar>
     <objectModel>sm_jp_open_crate</objectModel>
   </GameObjectDef>
   <GameObjectDef>

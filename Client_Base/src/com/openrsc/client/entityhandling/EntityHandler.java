@@ -7375,11 +7375,11 @@ public class EntityHandler {
 		addCapitalMerchant(910, "Jiro", "Runs the general store.", 5, 1, 1380,
 			0x50412F, 0x6BA6BE, 0x344886, 0xDFB986);
 		addCapitalSamurai(911, "Samurai Patrolman", "He keeps a watchful eye on the market.",
-			59, 62, 56, 63, 1397, 0xB54A3D, 0xDFB986);
+			59, 62, 56, 63, 1397, 0xFF7766, 0xDFB986);
 		addCapitalSamurai(912, "Samurai Sentry", "He watches those entering the city.",
-			88, 91, 61, 60, 1402, 0xE23928, 0xD89B62);
+			88, 91, 61, 60, 1402, 0xDB3024, 0xD89B62);
 		addCapitalSamurai(913, "Palace Samurai", "A hand-picked protector of the palace.",
-			89, 92, 83, 84, 1407, 0x961B2E, 0xEACBA7);
+			89, 92, 83, 84, 1407, 0x880F22, 0xEACBA7);
 		addCapitalCommoner(914, 0, 1, 1412, 0x392921, 0x5988AE, 0xEACBA7);
 		addCapitalCommoner(915, 3, 4, 1412, 0x211C22, 0x5988AE, 0xD89B62);
 		addCapitalCommoner(916, 6, 1, 1416, 0x31211D, 0xB25B49, 0xB97A50);
@@ -8649,9 +8649,9 @@ public class EntityHandler {
 			animations.add(new AnimationDef("merchantjacketfemale", "equipment", 0x83A861, 0, true, true, 0));
 			animations.add(new AnimationDef("merchantjacketfemale", "equipment", 0xE5BE85, 0, true, true, 0));
 			if (animations.size() != 1397) throw new IllegalStateException("Samurai appearance IDs moved");
-			addSamuraiArmor(0xB54A3D);
-			addSamuraiArmor(0xE23928);
-			addSamuraiArmor(0x961B2E);
+			addSamuraiArmor(0xFF7766);
+			addSamuraiArmor(0xDB3024);
+			addSamuraiArmor(0x880F22);
 			if (animations.size() != 1412) throw new IllegalStateException("Commoner appearance IDs moved");
 			addCommonerRobes("commonerindigo", 0x5988AE);
 			addCommonerRobes("commonermadder", 0xB25B49);
@@ -10890,7 +10890,7 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Long display shelf", "Goods can be laid out along the broad wooden top.", "WalkTo", "Examine", 1, 2, 1, 60, "sm_jp_long_shelf", ++i));
 		objects.add(new GameObjectDef("Fresh fish display", "The catch of the day, laid out in neat rows.", "WalkTo", "Examine", 1, 2, 1, 0, "sm_jp_fish_display", ++i));
 		objects.add(new GameObjectDef("Fish drying rack", "Fish hang here to dry in the sea breeze.", "WalkTo", "Examine", 1, 1, 1, 0, "sm_jp_drying_rack", ++i));
-		objects.add(new GameObjectDef("Open crate", "An empty slatted crate.", "WalkTo", "Examine", 1, 1, 1, 44, "sm_jp_open_crate", ++i));
+		objects.add(new GameObjectDef("Open crate", "A slatted wooden crate.", "WalkTo", "Examine", 1, 1, 1, 24, "sm_jp_open_crate", ++i));
 		objects.add(new GameObjectDef("Small crate", "A small wooden crate nailed shut.", "WalkTo", "Examine", 1, 1, 1, 48, "sm_jp_small_crate", ++i));
 		objects.add(new GameObjectDef("Scroll shelf", "Rolls of parchment bound with coloured silk.", "WalkTo", "Examine", 1, 2, 1, 0, "sm_jp_scroll_shelf", ++i));
 		objects.add(new GameObjectDef("Floor futon", "A soft pillow and a neatly folded indigo quilt.", "WalkTo", "Examine", 1, 1, 2, 0, "sm_jp_floor_futon", ++i));
