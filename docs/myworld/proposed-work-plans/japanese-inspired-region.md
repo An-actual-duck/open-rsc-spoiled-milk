@@ -2,12 +2,14 @@
 
 **Updated December 30, 2026.** The capital's roads, buildings, scenery,
 pickups and population are in place for this pass. Lay out the rest of
-the island before writing quests. Start with the two clan towns and
-their routes, then fit encounters and resources around those journeys.
+the island before writing quests. Start with the trade routes and the
+Ninjas' approach to them. Fit both villages, encounters and resources
+around those journeys.
 Names, exact locations, ranks and levels remain adjustable.
 
 | Area | Current state | Next decision |
 |---|---|---|
+| [Factions and story](#factions-and-story) | Samurai–Ninja conflict drives the main story. The Mystics introduce the Kirin summon. | Reserve locations for the raids, the clan's home and the Kirin encounter |
 | [Island layout](#island-layout) | [32,108 land tiles](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) in a separate editor project, with the capital and mountain shrine in place | Sketch both clan towns and reserve roads, habitats and entrances |
 | [Capital and scenery](#scenery-and-the-capital) | Current layout and population complete in the editor | Find a way underground that preserves the existing streets and occupants |
 | [Dungeons](#underground-areas) | Mountain cave and city underground planned | Check both ends of each entrance and leave room for high-tier resources |
@@ -26,6 +28,43 @@ capital has NPC definitions and editor placements. Creature animation
 packages alone do not establish live spawns or combat behavior. Keep the
 study separate from the game until eastern coordinates, routing and
 Wilderness PvP checks are resolved.
+
+## Factions and story
+
+### The capital and the Ninjas
+
+Control of the major ports made the ruling faction wealthy and powerful.
+As the capital grew, the Ninja clan lost influence. Most members left
+to live in the new capital. Those who stayed behind rely on stealth to
+take supplies from wealthy merchants and feed people in need. The city
+considers them outlaws. Show the cost to the merchants and the hardship
+in the village so players can understand both sides.
+
+**Main quest line under consideration.** The conflict between the samurai
+and the Ninjas drives the region's story.
+
+1. Merchants report nighttime raids. The player is tasked with taking
+   down the raiders.
+2. The player discovers where the stolen goods go and learns why the
+   remaining clan members depend on them.
+3. The player's goal shifts to brokering peace between the two sides.
+
+Leave the commission, evidence, peace terms and outcome for quest design.
+Night describes the raids in the story. Whether players ever need to wait
+for a particular time of day remains open.
+
+### The Mystics and the Kirin
+
+The Mystics are friendly toward the capital and neutral in the conflict.
+Both sides respect their command of the arcane. They live in a small,
+isolated village and pursue knowledge through study and enlightenment.
+Give their village a quiet approach and room for contemplation.
+
+Important NPCs around the island can offer side quests alongside the
+main story. One of the Mystics sends the player to seek the Kirin for
+its bounty. This side quest introduces and unlocks the
+[Kirin support summon](#kirin-support-summon). Leave the giver, the
+nature of the bounty and the steps to earn it open.
 
 ## Island layout
 
@@ -47,8 +86,15 @@ before changing terrain.
 | Settlement | Banner and scenery ID | Starting site | Layout |
 |---|---|---|---|
 | Samurai capital | Crimson 1392 | 85 × 60 around (1234, 285) | Keep existing city placements and red samurai ranks. |
-| [Ninja town](#mountain-village--ranged) | Indigo 1391 | Western mountain village, 23 × 21 around (1333, 194) | Homes and a training yard near the path, with woodland patrols and a guarded compound deeper in. |
-| [Mystic town](#mystic-town--magic) | Jade 1393 | Eastern temple terrace, 10 × 13 around (1212, 176) | Use the upper plot for a clan hall and test a lane down to homes and a practice court on the southern shelf. |
+| [Ninja town](#mountain-village--ranged) | Indigo 1391 | Western mountain village, 23 × 21 around (1333, 194) | The farthest available town site. Let the approach pass a lookout before it opens onto homes, stores and a training yard. |
+| [Mystic town](#mystic-town--magic) | Jade 1393 | Eastern temple terrace, 10 × 13 around (1212, 176) | A secluded study hall above a small group of homes and a meditation garden. Test the southern shelf for extra room. |
+
+Give the Ninjas the available settlement site farthest from the capital.
+In the current study, the western mountain plot fits. Its centre is 143
+steps from the nearer of the west and north gates, compared with 99 for
+the Mystic terrace. Both estimates use only cardinal moves on the terrain
+study with planned roads and the middle bridge, before woodland scenery. Recheck travel
+after placing trees and paths.
 
 The shrine climb took part of the old temple plot. The remaining flat
 ground continues south in a narrow strip around X 1206–1210, Y 183–188.
@@ -60,6 +106,25 @@ Keep the paddy fields near (1319, 279) and the fishing site near
 (1325, 321) available for food gathering. They need no additional clan.
 The west road uses the middle bridge. Test routes around the lake before
 deciding whether either reserved river crossing needs a bridge.
+
+### Routes to sketch first
+
+These are map proposals. Test them together on the island overview before
+committing to buildings or quest scenes.
+
+- **Trade and raids.** Trace goods from the port through the market and
+  out over the west bridge toward the paddies and fishing settlement.
+  Look for a bend where the road skirts woodland. A short stretch out
+  of sight of the sentries could serve as a raid site.
+- **Ninja approach.** Trace a second path from that bend through cover
+  toward the western village. Keep the village out of sight from the
+  road. Include ordinary homes and a communal store where the player
+  could see who depends on the supplies. Leave space for the defenders
+  away from the homes.
+- **Mystic approach.** Try a quiet spur off the eastern lakeside route.
+  Keep through traffic on the public trail. Reserve a secluded place
+  beyond the village for the Kirin encounter, clear of hostile patrols
+  and distinct from the Tanuki entrance.
 
 ### Forests and encounter areas
 
@@ -77,7 +142,7 @@ exact levels and resource requirements remain open.
 | Ground | Encounters to try | Space to preserve |
 |---|---|---|
 | River bends and shallows | Kappa in shallows, Spiked and River Kappa in separate pockets | Keep fishing banks open and River Kappa pulls clear of bridges. |
-| Bamboo woods and cherry clearings | Lower Ninja ranks on the woodland fringe, Mystics near their own town | Ordinary trees, common flowers and harvestables reachable from public paths. |
+| Bamboo woods and cherry clearings | Ninja patrols near their concealed trail, optional Mystic training off the public path | Ordinary trees, common flowers and harvestables reachable from public paths. |
 | Sheltered grove off a trail | Nine-tailed Kitsune | Room for foxfire and copies, separate from the peaceful Tanuki entrance. |
 | Ridge and high passes | Karasu Tengu, Daitengu and Raijū in separate areas | Allow room for wind knockback and lightning chains without blocking the shrine hike. |
 | Rough foothills and cave depths | Red Oni outside, stronger Blue Oni deeper in | Mark the change in difficulty before the first group can engage. |
@@ -106,11 +171,11 @@ The hidden village has its own plane, independent of both dungeons.
 
 | Design | Intended role | What remains to decide |
 |---|---|---|
-| [Ninja](#mountain-village--ranged) | Ranged patrols, darts through shuriken | Rank colors, projectile timing and any special throws |
+| [Ninja](#mountain-village--ranged) | Outlaw clan, ranged patrols with darts through shuriken | Rank colors, projectile timing and any special throws |
 | [Commoner](#samurai-city--melee) | Male and female citizens in dyed robes, using Man stats | Pickpocketing and drops |
 | [Samurai](#samurai-city--melee) | Three ranks wielding steel two-handed swords | Loot and Thieving |
 | [Imperial court](#imperial-court) | Eight named palace characters, including the ruler and guard commander | Quest assignments and dialogue |
-| [Mystic](#mystic-town--magic) | Magic users of the second clan | Spells and casting gestures |
+| [Mystic](#mystic-town--magic) | Neutral scholars friendly to the city | Spells and casting gestures |
 | [Kappa](#kappa-family) | Claw and single-target Sumo Strike | Stun behavior |
 | [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
 | [River Kappa](#kappa-family) | Claw and magic pull | Water hand travel and pull limits |
@@ -118,7 +183,7 @@ The hidden village has its own plane, independent of both dungeons.
 | [Karasu Tengu](#karasu-tengu) | Rising draw cut and three-hit cross slash | Range and strike allocation |
 | [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
-| [Kirin](#kirin-support-summon) | Gathering support and faster recovery | Eligible nodes, rates and unlock |
+| [Kirin](#kirin-support-summon) | Support summon unlocked through a Mystic side quest | Bounty, eligible nodes and rates |
 | [Raijū](#raijū) | Melee bite and Thunder Claw with up to four lightning jumps | Trigger chance, jump range and damage |
 | [Tanuki](#tanuki) | Non-hostile NPC with completed idle and walk animations | Entrance design and unique quest reward |
 | [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only, shelved for now | Individual roles and abilities |
@@ -211,10 +276,10 @@ The NPC definitions and equipment are ready for the island map export.
 
 ### Mountain village · ranged
 
-A smaller clan settlement has training grounds, roaming woodland patrols and
-a guarded inner compound. Players first encounter darts and eventually face
-throwing stars. Consider poison, smoke or multi-target throws for selected
-high ranks once the basic attack works.
+The [Ninja settlement](#the-capital-and-the-ninjas) has training grounds,
+roaming woodland patrols and a guarded inner compound. Players first
+encounter darts and eventually face throwing stars. Consider poison, smoke
+or multi-target throws for selected high ranks once the basic attack works.
 
 | Level | Working name | Weapon or role |
 |---:|---|---|
@@ -232,14 +297,15 @@ Use the neutral charcoal outfit to test rank colors on the headband and sash.
 
 ### Mystic town · magic
 
-Call the magic users **Mystics**. Give their clan its own settlement and
-use the wide-sleeved Sokutai robes to distinguish them at a distance.
-The ranks and spell choices below are provisional.
+Use the wide-sleeved Sokutai robes to distinguish the **Mystics** at a
+distance. Keep access to the [Kirin quest giver](#the-mystics-and-the-kirin)
+peaceful. If the combat ranks are used, consider voluntary practice bouts
+away from the homes. Ranks, spell choices and combat rules are provisional.
 
 | Level | Working name | Element |
 |---:|---|---|
 | 38 | Mystic Apprentice | Air |
-| 61 | Mystic Ninja | Fire |
+| 61 | Mystic (rank open) | Fire |
 | 78 | Mystic Adept | Thunder |
 | 91 | Mystic Warrior | Ice |
 | 99 | Mystic Master | Multiple elements |
@@ -919,7 +985,8 @@ is approved. The spawning and combat rules are planned work.
 ### Kirin support summon
 
 The Kirin should help its summoner both while gathering and in combat.
-A quest is a possible way to earn its trust and unlock the summon.
+Unlock it through the [Mystics' side quest](#the-mystics-and-the-kirin)
+to seek the Kirin's bounty.
 
 - **Gathering.** When the player gathers a resource successfully, the Kirin
   can preserve the node. The player keeps the normal yield and the node
@@ -929,7 +996,7 @@ A quest is a possible way to earn its trust and unlock the summon.
 
 When designing the mechanics, decide which resources qualify, whether node
 preservation is guaranteed or chance-based, and how much faster each effect
-clears. Keep the quest and balance values open until then.
+clears. Keep individual quest steps and balance values open until then.
 
 The [Kirin artwork](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#kirin-standing-directions)
 includes five standing poses and walk cycles. No offensive attack is planned.
@@ -1035,8 +1102,10 @@ behavior from an easy mistake.
       samurai and the imperial court. Preserve the latest editor placements.
 - [ ] Draw a single [island layout](#island-layout) with both clan towns,
       public routes, forest clearings, two dungeon entrances and the village tree.
-- [ ] Test the Mystic town footprint first. Check both walks from the
-      capital, the lake circuit and both shrine approaches before decorating.
+- [ ] Trace the [merchant road and concealed Ninja approach](#routes-to-sketch-first)
+      together. Check sightlines from the road and the distance to the village.
+- [ ] Test the Mystic terrace and the Kirin approach. Check both walks from
+      the capital, the lake circuit and both shrine approaches before decorating.
 - [ ] Mark resource access and patrol limits, then lay out both dungeons
       and the separate Tanuki plane. Check exits before writing quests.
 - [ ] Check the fish buyer at zero stock and after a player sale. Review
