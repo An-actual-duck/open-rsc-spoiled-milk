@@ -30,7 +30,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject data = new JSONObject(new String(Files.readAllBytes(
                 Paths.get("conf/server/defs/NpcCombatMyWorld.json")), StandardCharsets.UTF_8));
             NpcCombatCatalog catalog = h.server().getNpcCombatCatalog();
-            check(catalog.canonicalCount() == 282, "282 canonical definitions");
+            check(catalog.canonicalCount() == 290, "290 canonical definitions");
             for (int i = 0; i < data.getJSONArray("npcs").length(); i++) {
                 JSONObject row = data.getJSONArray("npcs").getJSONObject(i);
                 Npc n = new Npc(h.world(), i, 440, 440, 5);
@@ -60,6 +60,19 @@ public final class CanonicalNpcCombatFixture {
                     "Attackable samurai tier " + rank);
                 check(combat.genericDispatch && combat.styles().size() == 1 && combat.uses(CombatStyle.MELEE),
                     "Melee-only samurai tier " + rank);
+            }
+            Npc man = new Npc(h.world(), 11, 440, 440, 5);
+            NpcCombatDefinition reference = CanonicalNpcCombat.definition(man);
+            for (int id = NpcId.COMMONER_INDIGO_MALE.id(); id <= NpcId.COMMONER_WALNUT_FEMALE.id(); id++) {
+                Npc resident = new Npc(h.world(), id, 440, 440, 5);
+                NpcCombatDefinition combat = CanonicalNpcCombat.definition(resident);
+                check(resident.getDef().combatLevel == man.getDef().combatLevel && resident.getDef().attackable
+                    && resident.getDef().hits == man.getDef().hits && combat.name.equals("Commoner")
+                    && combat.genericDispatch && combat.styles().equals(reference.styles()), "Commoner " + id);
+                for (CombatStyle style : new CombatStyle[]{CombatStyle.MELEE, CombatStyle.RANGED, CombatStyle.MAGIC}) {
+                    check(combat.power(style) == reference.power(style) && combat.defense(style) == reference.defense(style),
+                        "Commoner stats " + id + " " + style);
+                }
             }
             rejects(h, data, r -> r.getJSONObject("power").remove("magic"));
             rejects(h, data, r -> r.getJSONObject("defense").put("melee", -1));

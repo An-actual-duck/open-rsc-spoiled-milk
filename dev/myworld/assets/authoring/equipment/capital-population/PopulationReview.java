@@ -83,9 +83,17 @@ public final class PopulationReview {
                 f.pose(d,phase);
                 for(int body=0;body<2;body++){
                     f.base(body,new int[]{1,0,3,2}[dye]);
+                    NPCDef resident=EntityHandler.getNpcDef(914+2*dye+body);
+                    if(!resident.isAttackable() || resident.getSprite(1)!=(body==0?1:4))
+                        throw new AssertionError("Commoner body "+dye+"/"+body);
+                    f.actor.layerAnimation[0]=resident.getSprite(0)+1;
                     f.actor.colourHair=new int[]{3,2,1,5}[dye];
                     for(int j=0;j<3;j++)f.actor.layerAnimation[SLOTS[j]]=ids[body][j];
-                    npc.getRaster().setRect((3*d+phase)*W,(dye*2+body)*H,f.capture(true,W).getRaster());
+                    BufferedImage expected=f.capture(true,W);
+                    for(int p=0;p<12;p++)f.actor.layerAnimation[p]=resident.getSprite(p)+1;
+                    BufferedImage actual=f.capture(true,W);
+                    ShopkeeperFitting.compare(expected,actual,"Commoner runtime fit "+dye+"/"+body+"/"+d+"/"+phase);
+                    npc.getRaster().setRect((3*d+phase)*W,(dye*2+body)*H,actual.getRaster());
                 }
                 if(!Boolean.getBoolean("quick"))
                     verify(f,ids,d<8?64:W,"heading "+d+" phase "+phase+" dye "+dye);
@@ -127,7 +135,7 @@ public final class PopulationReview {
             }
         }
         ShopkeeperFitting.save(sample,out,"combat",2);
-        if(!Boolean.getBoolean("quick"))System.out.println("PASS 9600 Commoner player/NPC pairs and 90 registered samurai poses");
+        if(!Boolean.getBoolean("quick"))System.out.println("PASS 9600 Commoner player/NPC pairs, 240 registered Commoner poses and 90 registered samurai poses");
     }
     public static void main(String[] args){
         try{run(Paths.get(args[0]));}

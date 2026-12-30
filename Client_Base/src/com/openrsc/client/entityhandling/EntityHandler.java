@@ -7380,6 +7380,23 @@ public class EntityHandler {
 			88, 91, 61, 60, 1402, 0xE23928, 0xD89B62);
 		addCapitalSamurai(913, "Palace Samurai", "A hand-picked protector of the palace.",
 			89, 92, 83, 84, 1407, 0x961B2E, 0xEACBA7);
+		addCapitalCommoner(914, 0, 1, 1412, 0x392921, 0x5988AE, 0xEACBA7);
+		addCapitalCommoner(915, 3, 4, 1412, 0x211C22, 0x5988AE, 0xD89B62);
+		addCapitalCommoner(916, 6, 1, 1416, 0x31211D, 0xB25B49, 0xB97A50);
+		addCapitalCommoner(917, 3, 4, 1416, 0x59382A, 0xB25B49, 0xEACBA7);
+		addCapitalCommoner(918, 5, 1, 1420, 0x6D6258, 0x6E9877, 0xD89B62);
+		addCapitalCommoner(919, 3, 4, 1420, 0x422C25, 0x6E9877, 0xF1C299);
+		addCapitalCommoner(920, 7, 1, 1424, 0x211C22, 0xA47E5E, 0xF1C299);
+		addCapitalCommoner(921, 3, 4, 1424, 0x85736B, 0xA47E5E, 0xB97A50);
+	}
+
+	private static void addCapitalCommoner(int id, int head, int body, int outfit, int hair, int cloth, int skin) {
+		int kosode = body == 4 ? outfit + 1 : outfit;
+		int[] layers = Config.S_WANT_CUSTOM_SPRITES
+			? new int[]{head, body, 2, -1, -1, -1, kosode, outfit + 2, -1, outfit + 3, -1, -1}
+			: new int[]{head, body, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+		setCustomNpcDefinition(id, new NPCDef("Commoner", "A local going about their day.", "", 11, 11, 7, 8, true,
+			layers, hair, cloth, 0x493D38, skin, 145, 220, 6, 6, 5, id));
 	}
 
 	private static void addCapitalSamurai(int id, String name, String description, int attack, int strength,
@@ -8635,7 +8652,19 @@ public class EntityHandler {
 			addSamuraiArmor(0xB54A3D);
 			addSamuraiArmor(0xE23928);
 			addSamuraiArmor(0x961B2E);
+			if (animations.size() != 1412) throw new IllegalStateException("Commoner appearance IDs moved");
+			addCommonerRobes("commonerindigo", 0x5988AE);
+			addCommonerRobes("commonermadder", 0xB25B49);
+			addCommonerRobes("commonerwillow", 0x6E9877);
+			addCommonerRobes("commonerwalnut", 0xA47E5E);
 		}
+	}
+
+	private static void addCommonerRobes(String kosode, int cloth) {
+		animations.add(new AnimationDef(kosode, "equipment", cloth, 0, true, true, 0));
+		animations.add(new AnimationDef(kosode + "female", "equipment", cloth, 0, true, true, 0));
+		animations.add(new AnimationDef("commonerwrap", "equipment", cloth, 0, true, true, 0));
+		animations.add(new AnimationDef("commonersandals", "equipment", cloth, 0, true, false, 0));
 	}
 
 	private static void addSamuraiArmor(int lacquer) {

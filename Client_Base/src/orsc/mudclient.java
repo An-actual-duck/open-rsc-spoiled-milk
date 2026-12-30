@@ -27562,6 +27562,16 @@ public final class mudclient implements Runnable {
 		loadFullCanvasEquipment("samuraitassets", "samurai-tassets", orsc.graphics.two.SpriteArchive.Frame.LAYER.LEGS_WITH_SKIN, 18);
 		loadFullCanvasEquipment("samuraibracers", "samurai-bracers", orsc.graphics.two.SpriteArchive.Frame.LAYER.GLOVES, 18);
 		loadFullCanvasEquipment("samuraigreaves", "samurai-greaves", orsc.graphics.two.SpriteArchive.Frame.LAYER.BOOTS, 18);
+		loadFullCanvasEquipment("commonerindigo", "commoner-indigo", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("commonerindigofemale", "commoner-indigo-female", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("commonermadder", "commoner-madder", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("commonermadderfemale", "commoner-madder-female", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("commonerwillow", "commoner-willow", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("commonerwillowfemale", "commoner-willow-female", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("commonerwalnut", "commoner-walnut", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("commonerwalnutfemale", "commoner-walnut-female", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("commonerwrap", "commoner-wrap", orsc.graphics.two.SpriteArchive.Frame.LAYER.LEGS_WITH_SKIN, 27);
+		loadFullCanvasEquipment("commonersandals", "commoner-sandals", orsc.graphics.two.SpriteArchive.Frame.LAYER.BOOTS, 18);
 		loadDirectionalThrownSprite(ShurikenAppearances.FAMILY, "held-shuriken");
 		loadDirectionalThrownSprite("heldthrowingknife", "held-throwing-knife");
 		loadDirectionalThrownSprite("heldthrowingdart", "held-throwing-dart");
