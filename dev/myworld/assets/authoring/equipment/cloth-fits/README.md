@@ -36,6 +36,6 @@ Sokutai sleeves as separate pieces.
 
 The four merchant jackets use appearances 1393–1396 in the same dye
 order as the original jackets. The client and server both select these
-on the four female merchants. The other fittings remain art for future
-NPC and equipment registration. The Commoner preview builds the fitted
-kosode directly from the same master.
+on the four female merchants. The [capital population](../capital-population/README.md) uses the fitted
+kosode for Commoners and fitted royal and formal tops for court NPCs.
+Ninja and Sokutai fittings remain available for future registration.

@@ -7388,6 +7388,35 @@ public class EntityHandler {
 		addCapitalCommoner(919, 3, 4, 1420, 0x422C25, 0x6E9877, 0xF1C299);
 		addCapitalCommoner(920, 7, 1, 1424, 0x211C22, 0xA47E5E, 0xF1C299);
 		addCapitalCommoner(921, 3, 4, 1424, 0x85736B, 0xA47E5E, 0xB97A50);
+		addImperialCourtMember(922, "Emperor Harunobu", "The ruler of the island.",
+			6, 1, 1428, 0x382826, 0xD74748, 0xBB333A, 0xEACBA7);
+		addImperialCourtMember(923, "Empress Kaede", "The empress has a keen eye for detail.",
+			3, 4, 1432, 0x251B23, 0xFFF4D5, 0xEED9AC, 0xF1C299);
+		addImperialCourtMember(924, "Prince Akihiko", "The heir to the throne. He keeps glancing towards the gates.",
+			0, 1, 1436, 0x302023, 0x405B92, 0x283E72, 0xD89B62);
+		addImperialCourtMember(925, "Lord Masanori", "The imperial chancellor. A stickler for protocol.",
+			7, 1, 1440, 0x736B64, 0x724D8B, 0x523465, 0xD89B62);
+		addImperialCourtMember(926, "Lady Ayame", "A diplomat of the imperial court.",
+			3, 4, 1444, 0x492A26, 0xFFB9C9, 0xE68DA4, 0xEACBA7);
+		addImperialCourtMember(927, "Fumiko", "The imperial scribe and keeper of the court records.",
+			3, 4, 1448, 0x70645A, 0x8BAA85, 0x678965, 0xB97A50);
+		addImperialCourtMember(928, "Natsume", "The spiritual adviser to the court and liaison to the Kami shrine.",
+			3, 4, 1452, 0x1F1B25, 0xFFFDF1, 0xC13133, 0xF1C299);
+		// Katsuro wears the palace kit with his own fan crest. The sword is decorative.
+		int[] captain = Config.S_WANT_CUSTOM_SPRITES
+			? new int[]{0, 1, 2, -1, 281, 1456, 1408, 1409, 1410, 1411, -1, -1}
+			: new int[]{0, 1, 2, -1, 281, -1, -1, -1, -1, -1, -1, -1};
+		setCustomNpcDefinition(929, new NPCDef("Captain Katsuro", "Commander of the palace samurai.", "",
+			1, 1, 10, 1, false, captain, 0x291A14, 0x880F22, 0x332833, 0xD89B62, 145, 220, 6, 6, 5, 929));
+	}
+
+	private static void addImperialCourtMember(int id, String name, String description, int head, int body,
+		int dress, int hair, int top, int wrap, int skin) {
+		int[] layers = Config.S_WANT_CUSTOM_SPRITES
+			? new int[]{head, body, 2, -1, -1, dress, dress + 1, dress + 2, -1, dress + 3, -1, -1}
+			: new int[]{head, body, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+		setCustomNpcDefinition(id, new NPCDef(name, description, "", 1, 1, 10, 1, false,
+			layers, hair, top, wrap, skin, 145, 200, 6, 6, 5, id));
 	}
 
 	private static void addCapitalCommoner(int id, int head, int body, int outfit, int hair, int cloth, int skin) {
@@ -8657,7 +8686,23 @@ public class EntityHandler {
 			addCommonerRobes("commonermadder", 0xB25B49);
 			addCommonerRobes("commonerwillow", 0x6E9877);
 			addCommonerRobes("commonerwalnut", 0xA47E5E);
+			if (animations.size() != 1428) throw new IllegalStateException("Imperial court appearance IDs moved");
+			addCourtDress("courtroyal", "courtroyaltop", 0xFFDC8B, 0xD74748, 0xBB333A, 0x633046);
+			addCourtDress("courtroyal", "courtroyalfitted", 0xFFDE85, 0xFFF4D5, 0xEED9AC, 0x98373B);
+			addCourtDress("courtroyal", "courtroyaltop", 0xFFDC8B, 0x405B92, 0x283E72, 0x4F2845);
+			addCourtDress("courtformal", "courtformaltop", 0xFFCF98, 0x724D8B, 0x523465, 0x642F43);
+			addCourtDress("courtformal", "courtformalfitted", 0xFFE0AD, 0xFFB9C9, 0xE68DA4, 0x91574B);
+			addCourtDress("courtformal", "courtformalfitted", 0xFFCF98, 0x8BAA85, 0x678965, 0x794337);
+			addCourtDress("courtformal", "courtformalfitted", 0xDF3730, 0xFFFDF1, 0xC13133, 0x862327);
+			animations.add(new AnimationDef("katsurokabuto", "equipment", 0x880F22, 0, true, false, 0));
 		}
+	}
+
+	private static void addCourtDress(String family, String jacket, int ornament, int cloth, int wrap, int sandals) {
+		animations.add(new AnimationDef(family + "ornament", "equipment", ornament, 0, true, false, 0));
+		animations.add(new AnimationDef(jacket, "equipment", cloth, 0, true, true, 0));
+		animations.add(new AnimationDef(family + "wrap", "equipment", wrap, 0, true, true, 0));
+		animations.add(new AnimationDef(family + "sandals", "equipment", sandals, 0, true, false, 0));
 	}
 
 	private static void addCommonerRobes(String kosode, int cloth) {

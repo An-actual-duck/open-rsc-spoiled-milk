@@ -49,3 +49,19 @@ Katsuro's fan helmet stays exclusive to the captain.
 The five armor layers use appearances 1397–1401, 1402–1406 and 1407–1411
 in order of rank. The review compares the runtime pieces against the
 pinned master on all 30 poses per rank. Never ship the combined sheet as an NPC sprite.
+
+## Imperial court
+
+The client renders the registered court in `output/art/capital-population/court.png`.
+The top row shows Harunobu, Kaede, Akihiko and Masanori. The bottom row
+shows Ayame, Fumiko, Natsume and Katsuro. The test covers eight headings
+and four walk steps for each NPC, including the repeated passing pose.
+
+Appearances 1428–1455 use one group of four for each of NPCs 922–928.
+The ornament, top, wrap and sandals occupy slots 5, 6, 7 and 9. The
+[cloth fitting build](../cloth-fits/README.md) supplies the formal and
+royal layers from the approved city formal revision. Use the fitted top
+for Kaede, Ayame, Fumiko and Natsume. Keep native transparent padding.
+Katsuro (929) uses [helmet 1456](../palace-captain/README.md), the Palace
+Samurai armor from slot 6 down and the existing two-handed sword. The
+weapon is decorative. All eight are noncombat NPCs.
