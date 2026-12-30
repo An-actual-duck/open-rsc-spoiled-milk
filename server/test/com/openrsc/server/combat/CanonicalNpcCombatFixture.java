@@ -30,7 +30,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject data = new JSONObject(new String(Files.readAllBytes(
                 Paths.get("conf/server/defs/NpcCombatMyWorld.json")), StandardCharsets.UTF_8));
             NpcCombatCatalog catalog = h.server().getNpcCombatCatalog();
-            check(catalog.canonicalCount() == 279, "279 canonical definitions");
+            check(catalog.canonicalCount() == 282, "282 canonical definitions");
             for (int i = 0; i < data.getJSONArray("npcs").length(); i++) {
                 JSONObject row = data.getJSONArray("npcs").getJSONObject(i);
                 Npc n = new Npc(h.world(), i, 440, 440, 5);
@@ -50,6 +50,16 @@ public final class CanonicalNpcCombatFixture {
                     check(profile.usesMagicProjectiles() == d.uses(CombatStyle.MAGIC)
                         && profile.usesRangedProjectiles() == d.uses(CombatStyle.RANGED), "dispatch " + i);
                 }
+            }
+            NpcId[] samurai = {NpcId.SAMURAI_PATROLMAN, NpcId.SAMURAI_SENTRY, NpcId.PALACE_SAMURAI};
+            int[] levels = {60, 75, 87};
+            for (int rank = 0; rank < samurai.length; rank++) {
+                Npc guard = new Npc(h.world(), samurai[rank].id(), 440, 440, 5);
+                NpcCombatDefinition combat = CanonicalNpcCombat.definition(guard);
+                check(guard.getDef().combatLevel == levels[rank] && guard.getDef().attackable,
+                    "Attackable samurai tier " + rank);
+                check(combat.genericDispatch && combat.styles().size() == 1 && combat.uses(CombatStyle.MELEE),
+                    "Melee-only samurai tier " + rank);
             }
             rejects(h, data, r -> r.getJSONObject("power").remove("magic"));
             rejects(h, data, r -> r.getJSONObject("defense").put("melee", -1));

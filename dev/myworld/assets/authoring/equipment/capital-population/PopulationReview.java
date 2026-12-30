@@ -1,5 +1,7 @@
 package orsc;
 
+import com.openrsc.client.entityhandling.EntityHandler;
+import com.openrsc.client.entityhandling.defs.NPCDef;
 import com.openrsc.client.entityhandling.defs.extras.AnimationDef;
 import java.awt.image.BufferedImage;
 import java.nio.file.*;
@@ -93,13 +95,25 @@ public final class PopulationReview {
         if(!"2hander".equals(f.defs.get(sword).getName()))throw new AssertionError("Steel sword moved");
         for(int rank=0;rank<3;rank++){
             int[] gear=register(f,out.resolve("guard"),rank,true,null);
+            NPCDef samurai=EntityHandler.getNpcDef(911+rank);
+            if(!samurai.isAttackable()||samurai.getSprite(4)!=sword||
+                samurai.getAtt()+samurai.getStr()+samurai.getHits()+samurai.getDef()!=4*new int[]{60,75,87}[rank])
+                throw new AssertionError("Samurai combat definition "+rank);
+            for(int p=0;p<5;p++){
+                AnimationDef armor=f.defs.get(samurai.getSprite(5+p));
+                if(!armor.getName().equals("samurai"+SamuraiFitting.PARTS[p])||armor.getCharColour()!=REDS[rank])
+                    throw new AssertionError("Samurai armor "+rank+" slot "+p);
+            }
             for(int d=0;d<10;d++)for(int phase=0;phase<3;phase++){
                 f.pose(d,phase);
                 f.base(0,1);
                 f.actor.layerAnimation[4]=sword+1;
                 System.arraycopy(gear,0,f.actor.layerAnimation,5,gear.length);
                 BufferedImage image=f.capture(true,W);
-                if(d>=8)ShopkeeperFitting.compare(image,f.capture(false,W),"Guard attack fit");
+                if(d>=8)ShopkeeperFitting.compare(image,f.capture(false,W),"Samurai attack fit");
+                // Match the registered game pieces against the approved masters.
+                for(int p=0;p<12;p++)f.actor.layerAnimation[p]=samurai.getSprite(p)+1;
+                ShopkeeperFitting.compare(image,f.capture(true,W),"Samurai runtime fit "+rank+"/"+d+"/"+phase);
                 npc.getRaster().setRect((3*d+phase)*W,(8+rank)*H,image.getRaster());
             }
         }
@@ -113,7 +127,7 @@ public final class PopulationReview {
             }
         }
         ShopkeeperFitting.save(sample,out,"combat",2);
-        if(!Boolean.getBoolean("quick"))System.out.println("PASS 9600 Commoner player/NPC pairs and three guard palettes");
+        if(!Boolean.getBoolean("quick"))System.out.println("PASS 9600 Commoner player/NPC pairs and 90 registered samurai poses");
     }
     public static void main(String[] args){
         try{run(Paths.get(args[0]));}

@@ -32,7 +32,7 @@ need implementation and testing. Items marked **Open** remain undecided.
 |---|---|---|
 | [Ninja](#mountain-village--ranged) | Ranged patrols, darts through shuriken | Rank colors, projectile timing and any special throws |
 | [Commoner](#samurai-city--melee) | Male and female citizens in dyed robes, using Man stats | Pickpocketing, drops, population and roaming bounds |
-| [Samurai](#samurai-city--melee) | City defenders, including two-handed guards | Final ranks, weapons and attack speed |
+| [Samurai](#samurai-city--melee) | Three ranks wielding steel two-handed swords | Loot and Thieving |
 | [Imperial court](#imperial-court) | Eight named palace characters, including the ruler and guard commander | Dialogue, duties, encounters and final placement |
 | [Temple caster](#rival-temple-clan--magic) | Rival magical faction | Spells and casting gestures |
 | [Kappa](#kappa-family) | Claw and single-target Sumo Strike | Stun behavior |
@@ -69,7 +69,7 @@ the other two groups can change as their roles take shape.
 ### Samurai city · melee
 
 Populate the capital with the [ten merchants](#capital-market), Commoners
-and three tiers of melee guards first. The merchants are already in the
+and three ranks of melee samurai first. The merchants and 18 samurai are in the
 island study. Leave the [imperial court](#imperial-court) for a later pass.
 
 Use **Commoner** for both male and female citizens. Match Man (ID 11)
@@ -78,23 +78,29 @@ Defense. Use the unarmed attack. Vary the basic robe, sash, hair and skin.
 The four base palettes are Indigo, Madder, Willow and Walnut.
 Choose the kosode by body type as described under [humanoid fittings](#humanoid-fittings).
 
-Give all regular guards red lacquer to match the crimson banners. Use
-the approved samurai armor, forked helmet and two-handed sword. The
-reference NPCs set the difficulty. Keep the guards melee-only, including
-the second tier whose reference Paladin also casts magic.
+The three samurai ranks use red lacquer to match the crimson banners,
+the forked helmet and a steel two-handed sword. They defend themselves
+in melee when attacked. The sentries do not inherit the Paladin’s spells.
+Katsuro retains his own helmet.
 
-| Working name | Area | Reference | Proposed level | Red lacquer |
-|---|---|---|---:|---|
-| Market Guard | Around the market square | Knight (322), level 56 | 60 | Brick |
-| Gate Guard | Road entrances, particularly the banner pairs | Paladin (323), level 71 | 75 | Vermilion |
-| Palace Guard | Palace courtyard | Hero (324), level 83 | 87 | Crimson |
+| Rank | NPC ID | Count | Reference | Level | HP | Melee Power | Defense (melee/ranged/magic) | Lacquer |
+|---|---:|---:|---|---:|---:|---:|---|---|
+| Samurai Patrolman | 911 | 8 | Knight (322) | 60 | 56 | 62 | 63/38/13 | Brick |
+| Samurai Sentry | 912 | 6 | Paladin (323) | 75 | 61 | 91 | 60/47/20 | Vermilion |
+| Palace Samurai | 913 | 4 | Hero (324) | 87 | 83 | 92 | 84/67/29 | Crimson |
 
-The three tiers supersede the earlier five-rank city proposal. Exact
-levels, rank names and dye values await review. The Shogun remains a
-possible later boss. The [population fitting](../../../dev/myworld/assets/authoring/equipment/capital-population/README.md)
-covers the commoner and guard equipment, including melee. Runtime
-registration, NPC definitions, loot, Thieving decisions and placements
-remain pending. Keep gates, shop approaches and pickups accessible.
+Three patrolmen cover the central market crossing. Five more roam the
+west market, palace road, north market, east market and workshop street.
+Sentries stand in pairs inside the crimson banners at the port, west
+road and north road. Two Palace Samurai flank the steps and two flank
+the inside of the courtyard entrance. Keep the middle lanes open.
+
+The [level 0 placement list](../../../dev/myworld/assets/authoring/world/eastern-island/capital-samurai.tsv)
+records starting tiles and inclusive roaming bounds for the authoring
+project. Placements go into the game with the island map export.
+The [population fitting](../../../dev/myworld/assets/authoring/equipment/capital-population/README.md)
+covers the Commoner and samurai equipment, including melee.
+Commoner registration, loot and Thieving decisions remain pending.
 
 ### Imperial court
 
