@@ -292,14 +292,47 @@ final class CityArt {
                 put(x,y,c);
             }
         }
-        if(!ROYAL){
-            int flower=byView(left+6,left+6,left+7,right-7,right-7,left+7);
-            int h=byView(78-rise,78-rise,78-rise,78+rise,78+rise,78-rise);
-            int dir=d==3||d==4?-1:1;
-            for(int k=0;k<9;k++)put(flower+dir*(k/2),h-k,'c');
+        if(!ROYAL)embroidery(left,r,right,rise,length);
+    }
+
+    // Only the front of the wearer's right panel is embroidered. Keep
+    // the far panel plain when the left profile turns towards the camera.
+    private void embroidery(int left,int hip,int right,int rise,int length){
+        if(d==3||d==4)return;
+        if(d==0||(d==1&&!reverse)){
+            int flower=left+(d==0?6:9),h=78-rise;
+            for(int k=0;k<9;k++)put(flower+k/2,h-k,'c');
             blossom(flower,h);
-            blossom(flower+dir*4,h-8);
-            stamp(flower+dir*2-1,h-5,".k.","ijj",".i.");
+            blossom(flower+4,h-8);
+            stamp(flower+1,h-5,".k.","ijj",".i.");
+            return;
+        }
+
+        // The lower blossom turns around the front edge. Draw only the
+        // exposed petals inside the moving silhouette, one row at a time.
+        // Both combat facings share a single mirrored sheet. Show just
+        // the tips at the front fold, as in the far-side walking profile.
+        String[] petals;
+        if(d==5||reverse&&d==2){
+            petals=new String[]{".","i","j",".",".",".","i",".",".","j","k","i","."};
+        }else if(d==1){
+            petals=new String[]{
+                "....k.","..jki.","...id.","..jkj.","...i..","....c.",
+                "....k.","...jij","....i.","....c.",".....k","....ji",
+                ".....d","....jk",".....i"
+            };
+        }else{
+            petals=new String[]{
+                "...i","..jk","...d","..ij","...c","..jk","...i","..c.",
+                "..k.",".jki","..id",".jkj","..i."
+            };
+        }
+        int top=68+rise;
+        for(int i=0;i<petals.length;i++){
+            int y=top+i;
+            int edge=tween(hip,right,y-60,length-60);
+            String row=petals[i];
+            stamp(edge-row.length(),y,row);
         }
     }
     private void combatSandals() {

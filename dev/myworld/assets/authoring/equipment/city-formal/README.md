@@ -7,8 +7,13 @@ It allocates no permanent item, appearance or NPC IDs.
 ## Construction and motion
 
 Both sets have four independently removable pieces. Upper-class dress has a
-low hair ornament with a pin, ivory crossover collar, wide tied obi, blossom
-sprays on a long wrap and sandals. Royal dress has an upright gilt crest,
+low hair ornament with a pin, ivory crossover collar, wide tied obi, a long
+wrap and sandals. The blossom spray sits on the front of the wearer’s
+right leg. Only a few petals show in right profile. The left profile
+and shared combat sheet show just the tips along the leading fold.
+Both rear angles have a plain wrap. The upper back has a separate flower.
+
+Royal dress has an upright gilt crest,
 layered red and gold edging, a sun emblem, a split outer robe over a dark
 underlayer and lacquered sandals. The shoulders slope into fitted sleeves
 that end near the wrists, leaving the oversized suspended sleeves and tall
