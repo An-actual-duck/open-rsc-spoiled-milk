@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City clothing · Classic equipment fitting</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:3vh 3vw;max-width:1410px;background:#19201f;color:#f7eed8;font:16px system-ui}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+header{padding-bottom:1.15rem;border-bottom:1px solid #5b625c}
+h1{font:normal 2.5rem Georgia;margin:.1em 0}
+small,footer{font:13px monospace;text-transform:uppercase;letter-spacing:.09em;color:#cdbf9b}
+section{justify-content:flex-start;margin:1.25rem 0}
+label,button,select{cursor:pointer}label{white-space:nowrap}
+button,select{background:#26332e;padding:.46em .7em;color:inherit;font:inherit;border:1px solid #707566;border-radius:4px}
+button[aria-pressed="true"]{background:#e8c57d;color:#18201f}
+button:hover,select:hover{border-color:#e8c57d}
+input{accent-color:#deb56e}
+main{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#27342e}
+main.fight{grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0;text-align:center}
+canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto;margin:auto}
+.stage{background:#495750;padding:10px 0 20px;overflow:hidden}
+figcaption{font:1.25em Georgia;padding:.8em 0 .4em}
+.native{margin-bottom:1em}
+footer{margin-top:1.2rem}
+nav{display:flex;gap:8px}
+#status{margin-left:auto}
+@media(max-width:780px){main{grid-template-columns:repeat(2,minmax(0,1fr))}#status{margin-left:0}}
+</style>
+<header>
+<div><small>Eastern island &nbsp; / &nbsp; Palace district</small><h1>City formalwear</h1></div>
+<nav><button id="walk" aria-pressed="true">Walk</button><button id="fight" aria-pressed="false">Combat</button></nav>
+</header>
+<section>
+<select id="rank" aria-label="Outfit"><option>Upper class</option><option>Royal</option></select>
+<label><input type="checkbox" checked value="1"> Headpiece</label>
+<label><input type="checkbox" checked value="2"> Robe &amp; obi</label>
+<label><input type="checkbox" checked value="4"> Lower wrap</label>
+<label><input type="checkbox" checked value="8"> Sandals</label>
+<select id="dye" aria-label="Dye"><option>Plum</option><option>Jade</option><option>Iris</option><option>Persimmon</option></select>
+<select id="body" aria-label="Body"><option>Male</option><option>Female</option></select>
+<select id="skin" aria-label="Skin tone"><option>Tone 1</option><option selected>Tone 2</option><option>Tone 3</option><option>Tone 4</option><option>Tone 5</option></select>
+<label><input id="mirror" type="checkbox"> Show left views</label>
+<button id="reset">Reset</button>
+</section>
+<main></main>
+<section>
+<button id="toggle">Pause</button>
+<button data-phase="0">0 · Idle</button>
+<button data-phase="1">1 · Passing</button>
+<button data-phase="2">2 · Opposite step</button>
+<select id="speed" aria-label="Playback speed">
+<option value="280">Slow</option><option value="160" selected>Normal</option><option value="110">Fast</option>
+</select>
+<small id="status">Loading fittings…</small>
+</section>
+<footer><span>Enlarged above · Native scale below</span><span>Classic player renderer</span></footer>
+<script>
+const el=id=>document.getElementById(id);
+const pieces=[...document.querySelectorAll('input[value]')];
+const buttons=[...document.querySelectorAll('[data-phase]')];
+const main=document.querySelector('main');
+const playDefault=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let beat=0, playing=playDefault, combat=false, sheets=[], timer, request=0;
+const sequence=()=>combat?[0,0,1,2,1,0]:[0,1,2,1];
+function setup(){
+ main.classList.toggle('fight',combat);
+ main.replaceChildren();
+ el('mirror').parentElement.hidden=combat;
+ el('fight').setAttribute('aria-pressed',String(combat));
+ el('walk').setAttribute('aria-pressed',String(!combat));
+ const names=combat?['Guard','Windup','Strike']:['Idle','Passing','Opposite step'];
+ buttons.forEach((button,i)=>button.textContent=i+' · '+names[i]);
+ const w=combat?124:64;
+ for(let i=0;i<(combat?2:5);i++){
+  const figure=document.createElement('figure');
+  figure.innerHTML='<div class="stage"><canvas width="'+w+'" height="102" style="width:'+4*w+'px"></canvas></div><figcaption></figcaption><canvas class="native" width="'+w+'" height="102"></canvas>';
+  main.append(figure);
+ }
+}
+function render(){
+ if(!sheets.length)return;
+ const phase=sequence()[beat],src=sheets[combat?0:phase];
+ el('toggle').textContent=playing?'Pause':'Play';
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(phase===i)));
+ el('status').textContent=playing?(combat?'Standard combat poses':'0 → 1 → 2 → 1'):'Paused on frame '+phase;
+ const mask=pieces.reduce((n,c)=>c.checked?n+Number(c.value):n,0);
+ const row=((el('body').selectedIndex*5+el('skin').selectedIndex)*4+(mask>>2))*102;
+ const left=el('mirror').checked;
+ const names=combat?['Facing right','Facing left']:left?['Front','Front left','Left','Rear left','Back']:['Front','Front right','Right','Rear right','Back'];
+ Array.from(main.children).forEach((f,i)=>{
+  const d=combat?i*3+phase:left?(8-i)%8:i;
+  f.querySelector('figcaption').textContent=names[i];
+  for(const canvas of f.querySelectorAll('canvas')){
+   const ctx=canvas.getContext('2d'),w=canvas.width;
+   ctx.clearRect(0,0,w,102);
+   ctx.drawImage(src,(4*d+mask%4)*w,row,w,102,0,0,w,102);
+  }
+ });
+}
+function update(){
+ clearInterval(timer);
+ render();
+ if(playing&&sheets.length)timer=setInterval(()=>{beat=(beat+1)%sequence().length;render()},Number(el('speed').value));
+}
+async function load(){
+ const royal=el('rank').selectedIndex===1;
+ const names=royal?['Gold','Crimson','Violet','Lapis']:['Plum','Jade','Iris','Persimmon'];
+ Array.from(el('dye').options).forEach((o,i)=>o.textContent=names[i]);
+ clearInterval(timer);
+ const serial=++request;
+ sheets=[];
+ el('status').textContent='Loading fittings…';
+ try {
+  const data=await Promise.all((combat?[3]:[0,1,2]).map(async phase=>{
+   const img=new Image();
+   img.src=(royal?'royal/':'formal/')+'fits-'+el('dye').selectedIndex+'-'+phase+'.png';
+   await img.decode();
+   return img;
+  }));
+  if(serial!==request)return;
+  sheets=data;
+  update();
+ } catch(e){if(serial===request)el('status').textContent='Missing fitting images'}
+}
+function changeMode(fight){
+ combat=fight;beat=0;setup();load();
+}
+el('walk').onclick=()=>changeMode(false);
+el('fight').onclick=()=>changeMode(true);
+el('toggle').onclick=()=>{playing=!playing;update()};
+buttons.forEach((b,i)=>b.onclick=()=>{playing=false;beat=sequence().indexOf(i);update()});
+el('reset').onclick=()=>{
+ playing=playDefault;el('speed').value='160';
+ pieces.forEach(c=>c.checked=true);el('mirror').checked=false;
+ el('skin').selectedIndex=1;el('body').selectedIndex=0;el('dye').selectedIndex=0;
+ changeMode(false);
+};
+document.addEventListener('change',e=>(e.target===el('dye')||e.target===el('rank'))?load():update());
+changeMode(false);
+</script>
+</html>
