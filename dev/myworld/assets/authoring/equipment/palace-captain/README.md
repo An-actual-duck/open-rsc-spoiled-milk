@@ -12,7 +12,7 @@ Use the **kabuto** layer in slot 5, with the original humanoid head below it.
 Keep the regular sword in slot 4 and the approved samurai cuirass, tassets,
 bracers and greaves in slots 6–9. The gray plate pixels use the same primary
 tint as the guard. The gold, plume and red mask keep their own colors.
-This fitting assigns no NPC, appearance or item IDs.
+The court registration uses appearance 1456 for Captain Katsuro (NPC 929).
 
 The output folder is `output/art/palace-captain/captain/kabuto/`.
 Keep transparent padding and zero offsets. Frames 00–14 are five groups

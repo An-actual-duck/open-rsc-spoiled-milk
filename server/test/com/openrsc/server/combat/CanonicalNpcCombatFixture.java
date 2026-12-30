@@ -74,6 +74,14 @@ public final class CanonicalNpcCombatFixture {
                         "Commoner stats " + id + " " + style);
                 }
             }
+            NpcId[] court = {NpcId.EMPEROR_HARUNOBU, NpcId.EMPRESS_KAEDE, NpcId.PRINCE_AKIHIKO,
+                NpcId.LORD_MASANORI, NpcId.LADY_AYAME, NpcId.FUMIKO, NpcId.NATSUME, NpcId.CAPTAIN_KATSURO};
+            for (NpcId member : court) {
+                Npc npc = new Npc(h.world(), member.id(), 440, 440, 5);
+                check(npc.getDef().getName().equalsIgnoreCase(member.name().replace('_', ' ')), "Court name " + member);
+                check(npc.getDef().combatLevel == 0 && !npc.getDef().attackable && !npc.getDef().aggressive,
+                    "Noncombat court member " + member);
+            }
             rejects(h, data, r -> r.getJSONObject("power").remove("magic"));
             rejects(h, data, r -> r.getJSONObject("defense").put("melee", -1));
             rejects(h, data, r -> r.getJSONObject("defense").put("melee", Integer.MAX_VALUE));

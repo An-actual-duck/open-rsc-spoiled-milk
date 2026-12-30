@@ -33,7 +33,7 @@ need implementation and testing. Items marked **Open** remain undecided.
 | [Ninja](#mountain-village--ranged) | Ranged patrols, darts through shuriken | Rank colors, projectile timing and any special throws |
 | [Commoner](#samurai-city--melee) | Male and female citizens in dyed robes, using Man stats | Pickpocketing and drops |
 | [Samurai](#samurai-city--melee) | Three ranks wielding steel two-handed swords | Loot and Thieving |
-| [Imperial court](#imperial-court) | Eight named palace characters, including the ruler and guard commander | Dialogue, duties, encounters and final placement |
+| [Imperial court](#imperial-court) | Eight named palace characters, including the ruler and guard commander | Quest assignments and dialogue |
 | [Temple caster](#rival-temple-clan--magic) | Rival magical faction | Spells and casting gestures |
 | [Kappa](#kappa-family) | Claw and single-target Sumo Strike | Stun behavior |
 | [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
@@ -69,7 +69,7 @@ the other two groups can change as their roles take shape.
 ### Samurai city · melee
 
 The island study has [ten merchants](#capital-market), 14 Commoners
-and 18 samurai in three ranks. Leave the [imperial court](#imperial-court) for a later pass.
+and 18 samurai in three ranks, plus eight members of the [imperial court](#imperial-court).
 
 Use **Commoner** for both male and female citizens. Match Man (ID 11)
 at level 9 with 7 HP, 11 melee Power and 8/0/0 melee, ranged and magic
@@ -112,26 +112,26 @@ Commoner loot and Thieving decisions remain pending.
 
 Emperor Harunobu rules the capital. Keep the Shogun available as a possible
 boss. Captain Katsuro commands the palace guard and is a named individual,
-separate from any repeatable samurai rank. His position alone does not set
-his combat level or make him an enemy.
+separate from any repeatable samurai rank. Like the rest of the court, he has no combat level and cannot be attacked.
 
-| Character | Role and personality | Clothing |
-|---|---|---|
-| Emperor Harunobu | Dignified but approachable. Occasionally drops the formalities when talking to an adventurer. | Crimson and gold royal robes |
-| Empress Kaede | The emperor’s consort. Politically astute and quick to notice what a visitor leaves unsaid. | Ivory and gold royal robes |
-| Prince Akihiko | Restless heir who wants to hear about adventures and have a few of his own. | Navy and gold royal robes |
-| Lord Masanori | Chancellor and chief adviser. Distrusts outsiders and insists on court protocol. | Dark purple formal wear |
-| Lady Ayame | Diplomat. Friendly and better informed than she lets on. | Pale pink formal wear |
-| Fumiko | Imperial scribe and historian. Can turn a simple question into a long history lesson. | Muted green formal wear |
-| Natsume | Calm, mysterious spiritual adviser and liaison to the Kami shrine. Knows the region’s supernatural creatures. | White and red formal wear |
-| Captain Katsuro | Stern, honorable commander of the palace guard. Unimpressed by boasts. | Samurai armor and two-handed sword with a unique captain’s helmet |
+| Character | NPC ID | Location (level 0) | Role and personality | Clothing |
+|---|---:|---|---|---|
+| Emperor Harunobu | 922 | Throne (1258, 262) | Dignified but approachable. Occasionally drops the formalities when talking to an adventurer. | Crimson and gold royal robes |
+| Empress Kaede | 923 | Beside the throne (1256, 262) | The emperor’s consort. Politically astute and quick to notice what a visitor leaves unsaid. | Ivory and gold royal robes |
+| Prince Akihiko | 924 | Courtyard near the west wing (1265, 269) | Restless heir who wants to hear about adventures and have a few of his own. | Navy and gold royal robes |
+| Lord Masanori | 925 | Audience hall (1261, 264) | Chancellor and chief adviser. Distrusts outsiders and insists on court protocol. | Dark purple formal wear |
+| Lady Ayame | 926 | Reception table (1264, 262) | Diplomat. Friendly and better informed than she lets on. | Pale pink formal wear |
+| Fumiko | 927 | East archive (1246, 271) | Imperial scribe and historian. Can turn a simple question into a long history lesson. | Muted green formal wear |
+| Natsume | 928 | East side of the hall (1253, 263) | Calm, mysterious spiritual adviser and liaison to the Kami shrine. Knows the region’s supernatural creatures. | White and red formal wear |
+| Captain Katsuro | 929 | Outside the guard quarters (1264, 272) | Stern, honorable commander of the palace guard. Unimpressed by boasts. | Samurai armor and two-handed sword with a unique captain’s helmet |
 
 Reuse the [formal and royal outfits](https://github.com/An-actual-duck/open-rsc-spoiled-milk/tree/51d8d155f7d748425b64913d1f0ad690a4b9b177/dev/myworld/assets/authoring/equipment/city-formal)
 with the clothing colors above. Keep Natsume in formal wear so the Sokutai
 silhouette stays distinctive for magic users. Give only Katsuro the
 [captain’s helmet](../../../dev/myworld/assets/authoring/equipment/palace-captain/README.md)
-in slot 5. Ordinary guards retain their forked crests. The roster and roles
-are approved. Leave NPC IDs, placements, dialogue and any quests for later.
+in slot 5. Ordinary guards retain their forked crests. The [eight fixed placements](../../../dev/myworld/assets/authoring/world/eastern-island/imperial-court.tsv)
+are in the island study. Keep quest logic and dialogue for the quest pass.
+The NPC definitions and equipment are ready for the island map export.
 
 ### Mountain village · ranged
 

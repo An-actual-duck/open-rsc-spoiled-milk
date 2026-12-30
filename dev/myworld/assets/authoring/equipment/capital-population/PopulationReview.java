@@ -68,6 +68,41 @@ public final class PopulationReview {
         }
     }
 
+    // Render the actual registered NPCs, including their own hair, skin and clothing palette.
+    private static void reviewCourt(ShopkeeperFitting f,Path out)throws Exception{
+        BufferedImage court=new BufferedImage(4*80,2*110,BufferedImage.TYPE_INT_ARGB);
+        for(int i=0;i<8;i++){
+            int id=922+i;
+            NPCDef member=EntityHandler.getNpcDef(id);
+            if(member.isAttackable()||!member.getCommand1().isEmpty())
+                throw new AssertionError("Unexpected court action "+id);
+            String family=i<3?"courtroyal":"courtformal";
+            String head=i==7?"katsurokabuto":family+"ornament";
+            String top=i==7?"samuraicuirass":family+(member.getSprite(1)==4?"fitted":"top");
+            if(!head.equals(f.defs.get(member.getSprite(5)).getName())
+                ||!top.equals(f.defs.get(member.getSprite(6)).getName())
+                ||member.getSprite(4)!=(i==7?281:-1))
+                throw new AssertionError("Court outfit "+id);
+            f.actor.npcId=id;
+            for(int d=0;d<8;d++)for(int phase=0;phase<4;phase++){
+                f.pose(d,phase);
+                java.util.Arrays.fill(f.surface.pixelData,ShopkeeperFitting.BG);
+                int m=ShopkeeperFitting.MARGIN;
+                f.client.drawNPC(0,m,m,64,H,0,20,100);
+                int visible=0;
+                for(int y=0;y<H;y++)for(int x=0;x<64;x++){
+                    int pixel=f.surface.pixelData[(y+m)*ShopkeeperFitting.STRIDE+x+m];
+                    if(pixel==ShopkeeperFitting.BG)continue;
+                    visible++;
+                    if(d==0&&phase==0)court.setRGB(80*(i%4)+x+8,110*(i/4)+y+4,0xff000000|pixel);
+                }
+                if(visible<700)throw new AssertionError("Incomplete court pose "+id+"/"+d+"/"+phase);
+            }
+        }
+        ShopkeeperFitting.save(court,out,"court",3);
+        System.out.println("PASS 256 registered imperial court views");
+    }
+
     private static void run(Path out)throws Exception{
         Path root=Paths.get("").toAbsolutePath(), clothes=out.resolve("commoner");
         ShopkeeperFitting f=new ShopkeeperFitting(root);
@@ -135,6 +170,7 @@ public final class PopulationReview {
             }
         }
         ShopkeeperFitting.save(sample,out,"combat",2);
+        reviewCourt(f,out);
         if(!Boolean.getBoolean("quick"))System.out.println("PASS 9600 Commoner player/NPC pairs, 240 registered Commoner poses and 90 registered samurai poses");
     }
     public static void main(String[] args){

@@ -17053,6 +17053,54 @@
         ]
       },
       "specialAttacks": []
+    },
+    {
+      "id": 922,
+      "name": "Emperor Harunobu",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat member of the imperial court."
+    },
+    {
+      "id": 923,
+      "name": "Empress Kaede",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat member of the imperial court."
+    },
+    {
+      "id": 924,
+      "name": "Prince Akihiko",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat member of the imperial court."
+    },
+    {
+      "id": 925,
+      "name": "Lord Masanori",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat member of the imperial court."
+    },
+    {
+      "id": 926,
+      "name": "Lady Ayame",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat member of the imperial court."
+    },
+    {
+      "id": 927,
+      "name": "Fumiko",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat member of the imperial court."
+    },
+    {
+      "id": 928,
+      "name": "Natsume",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat member of the imperial court."
+    },
+    {
+      "id": 929,
+      "name": "Captain Katsuro",
+      "policy": "noncombat_compatibility",
+      "reason": "Non-combat member of the imperial court."
     }
   ]
 }

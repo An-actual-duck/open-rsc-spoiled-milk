@@ -27572,6 +27572,17 @@ public final class mudclient implements Runnable {
 		loadFullCanvasEquipment("commonerwalnutfemale", "commoner-walnut-female", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
 		loadFullCanvasEquipment("commonerwrap", "commoner-wrap", orsc.graphics.two.SpriteArchive.Frame.LAYER.LEGS_WITH_SKIN, 27);
 		loadFullCanvasEquipment("commonersandals", "commoner-sandals", orsc.graphics.two.SpriteArchive.Frame.LAYER.BOOTS, 18);
+		loadFullCanvasEquipment("courtroyalornament", "court-royal-ornament", orsc.graphics.two.SpriteArchive.Frame.LAYER.HEAD_WITH_SKIN, 18);
+		loadFullCanvasEquipment("courtroyaltop", "court-royal-top", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("courtroyalfitted", "court-royal-fitted", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("courtroyalwrap", "court-royal-wrap", orsc.graphics.two.SpriteArchive.Frame.LAYER.LEGS_WITH_SKIN, 27);
+		loadFullCanvasEquipment("courtroyalsandals", "court-royal-sandals", orsc.graphics.two.SpriteArchive.Frame.LAYER.BOOTS, 18);
+		loadFullCanvasEquipment("courtformalornament", "court-formal-ornament", orsc.graphics.two.SpriteArchive.Frame.LAYER.HEAD_WITH_SKIN, 18);
+		loadFullCanvasEquipment("courtformaltop", "court-formal-top", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("courtformalfitted", "court-formal-fitted", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("courtformalwrap", "court-formal-wrap", orsc.graphics.two.SpriteArchive.Frame.LAYER.LEGS_WITH_SKIN, 27);
+		loadFullCanvasEquipment("courtformalsandals", "court-formal-sandals", orsc.graphics.two.SpriteArchive.Frame.LAYER.BOOTS, 18);
+		loadFullCanvasEquipment("katsurokabuto", "katsuro-kabuto", orsc.graphics.two.SpriteArchive.Frame.LAYER.HEAD_WITH_SKIN, 18);
 		loadDirectionalThrownSprite(ShurikenAppearances.FAMILY, "held-shuriken");
 		loadDirectionalThrownSprite("heldthrowingknife", "held-throwing-knife");
 		loadDirectionalThrownSprite("heldthrowingdart", "held-throwing-dart");
