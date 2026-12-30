@@ -45,13 +45,20 @@ function draw(slot) {
   if(angle===1)tuft(cx-3,4,12,14+shift);
   if(angle===2)tuft(cx-3,3,attack?[9,12,16][phase]:16,18+(attack?[0,-3,2][phase]:shift));
   function fan(pivot,left,right,reverse){
+    // At rear three-quarter the upper rim crosses the crown, while the
+    // visor and most of the hinge disappear behind the helmet bowl.
+    const rearRim=[[-4,11],[-5,12],[-5,14],[-5,15],[-4,15],[-3,15],
+      [-2,14],[-1,14],[0,13],[1,12],[2,11],[3,9],[4,7]];
     const arc=[.24,.49,.67,.80,.94,1,.94,.8,.67,.54,.42,.30,.20];
     for(let y=1;y<=arc.length;y++){
-      const a=pivot-Math.round(arc[y-1]*left),b=pivot+Math.round(arc[y-1]*right);
+      const a=angle===3?cx+rearRim[y-1][0]:pivot-Math.round(arc[y-1]*left);
+      const b=angle===3?cx+rearRim[y-1][1]:pivot+Math.round(arc[y-1]*right);
       row(y,a,b,x=>{
         const dx=(x-pivot)/(x<pivot?left:right);
         const ray=Math.atan2(dx*12,15-y)*4.6;
         const fold=Math.abs(ray-Math.round(ray));
+        // Keep a shadow immediately behind the near brass finial.
+        if(angle===3 && y<=4 && x>=cx-3 && x<=cx+4)return 'a';
         if(x===a||x===b||y===13)return 'a';
         if(y===1||y===2&&Math.abs(dx)>.2||y<=6&&(x-a<3||b-x<3))return reverse?'c':'e';
         if(fold<.08)return reverse?'a':'b';
@@ -61,7 +68,7 @@ function draw(slot) {
     }
   }
   if(angle===4)fan(cx,16,15,true);
-  if(angle===3)mark(cx+9,2,['..bcba','.bccbba','bccbcba','cbbcbba','cbbcbba','bbcbba','abcbba','.abba','.aba','.aa']);
+  if(angle===3)fan(cx+5,10,10,true);
   for(let body=0;body<2;body++){
     const base=join(root,'standard','ref',attack?'attack':phase?'step'+phase:'',(attack?phase:angle)+'-'+body+'-0.txt');
     const pixels=readFileSync(base,'utf8').replaceAll('\n','');
