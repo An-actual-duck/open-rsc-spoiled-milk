@@ -1,30 +1,106 @@
 # Japanese-inspired region expansion plan
 
-**Updated December 29, 2026.** This is the shared plan for the region. The
-outline remains flexible. The region name, location, access, ranks, levels
-and roster can all change as the map takes shape.
-
-Build a castle town, mountain village and temple grounds where players can
-train, gather ingredients, fish and cook. The original combat goal is still
-important. Give players reasons to visit the same places outside combat too.
+**Updated December 30, 2026.** The capital's roads, buildings, scenery,
+pickups and population are in place for this pass. Lay out the rest of
+the island before writing quests. Start with the two clan towns and
+their routes, then fit encounters and resources around those journeys.
+Names, exact locations, ranks and levels remain adjustable.
 
 | Area | Current state | Next decision |
 |---|---|---|
-| [Island terrain](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) | Separate 32,108-tile editor study with an 85 × 60 capital, five other plots including the mountain shrine, and three crossing sites | Resolve eastern map bounds and PvP before integration |
-| [Capital and scenery](#scenery-and-the-capital) | [Capital shells and roads](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#capital-shells) in the editor study | Review entrances and sightlines before furnishing shops |
+| [Island layout](#island-layout) | [32,108 land tiles](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) in a separate editor project, with the capital and mountain shrine in place | Sketch both clan towns and reserve roads, habitats and entrances |
+| [Capital and scenery](#scenery-and-the-capital) | Current layout and population complete in the editor | Find a way underground that preserves the existing streets and occupants |
+| [Dungeons](#underground-areas) | Mountain cave and city underground planned | Check both ends of each entrance and leave room for high-tier resources |
+| [Tanuki village](#tanuki) | Hidden community on its own plane, reached with a quest reward | Reserve a woodland entrance and a safe return point |
 | [Regional equipment](#regional-equipment) | Fans, turtle shell armor, Mystic robes and clan garb planned | Choose crafting methods, tiers and clan rewards |
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
 | [Fishing](#fishing-locations) | Existing rod and location system available | Place multiple spots and assign catches to rod tiers |
 | [Cooking](#cooking-and-meals) | [Seven ingredients](#regional-ingredients) selected and [pantry design](cooking-pantry.md) proposed | Decide storage access, meal benefits and XP |
 | [Herblaw bombs](#herblaw-bombs) | Proposed throwable potions with area effects | Choose a damage bomb and a status bomb to test |
 | [Ninja scrolls](#ninja-scrolls) | Stackable Magic attacks cast with a fan and made from [log papers and monster offerings](#paper-and-offerings) | Choose the first technique, recipe and batch size |
-| [Kami shrines](#kami-shrines-and-blessing) | Proposed regional Blessing stations | Choose the shrine interaction and recipe access |
+| [Kami shrines](#kami-shrines-and-blessing) | One altar placed at the mountain shrine | Choose the shrine interaction and recipe access |
 | [NPCs](#npc-index) | Base outfits and selected creature animation sets approved in the art branches | Choose encounters and implement gameplay |
 
-The NPC notes consolidate the December art reviews through revision
-`2f55d9e0c`. Artwork approval covers poses and animation intent. NPC
-definitions, combat logic, traveling effects, rewards and placements still
-need implementation and testing. Items marked **Open** remain undecided.
+The folklore art notes cover reviews through revision `2f55d9e0c`. The
+capital has NPC definitions and editor placements. Creature animation
+packages alone do not establish live spawns or combat behavior. Keep the
+study separate from the game until eastern coordinates, routing and
+Wilderness PvP checks are resolved.
+
+## Island layout
+
+Plan the routes a player can walk from the port, the west bridge and the
+north gate. Keep the capital and both public approaches to the Kami shrine
+intact. Plot the two clan towns together so a player can reach either
+without crossing the other clan's training grounds. Reserve the dungeon
+entrances and the Tanuki tree before filling the woods.
+
+### Three settlements and their banners
+
+The capital holds the crimson banner. Give the Ninjas and Mystics one
+small town and a different banner each. **Indigo for Ninjas and jade for
+Mystics are proposed assignments.** The coordinates below refer to the
+[terrain study](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#coordinate-convention)
+on level 0, where X decreases to the east. Verify against the latest save
+before changing terrain.
+
+| Settlement | Banner and scenery ID | Starting site | Layout |
+|---|---|---|---|
+| Samurai capital | Crimson 1392 | 85 × 60 around (1234, 285) | Keep existing city placements and red samurai ranks. |
+| [Ninja town](#mountain-village--ranged) | Indigo 1391 | Western mountain village, 23 × 21 around (1333, 194) | Homes and a training yard near the path, with woodland patrols and a guarded compound deeper in. |
+| [Mystic town](#mystic-town--magic) | Jade 1393 | Eastern temple terrace, 10 × 13 around (1212, 176) | Use the upper plot for a clan hall and test a lane down to homes and a practice court on the southern shelf. |
+
+The shrine climb took part of the old temple plot. The remaining flat
+ground continues south in a narrow strip around X 1206–1210, Y 183–188.
+Try a two-level settlement with modest grading if the houses need more
+space. Keep the cliff beside the switchbacks and check that the new path
+cannot bypass the climb. Reserve the Kami altar for the mountain shrine.
+
+Keep the paddy fields near (1319, 279) and the fishing site near
+(1325, 321) available for food gathering. They need no additional clan.
+The west road uses the middle bridge. Test routes around the lake before
+deciding whether either reserved river crossing needs a bridge.
+
+### Forests and encounter areas
+
+Mix familiar trees and harvestables with [regional plants](#regional-plants),
+bamboo stands and flowering cherry trees. Keep low- and mid-tier gathering
+on the surface. Leave gaps between stands for paths and enough reachable
+tiles beside each resource. Use the lower-level members of the new roster
+in the wider landscape. Give harder groups recognizable territory with
+room to fight and retreat. Adjust slopes and clearings where needed for
+patrols, sightlines and access.
+
+These habitat suggestions guide the map pass. Spawn counts, aggression,
+exact levels and resource requirements remain open.
+
+| Ground | Encounters to try | Space to preserve |
+|---|---|---|
+| River bends and shallows | Kappa in shallows, Spiked and River Kappa in separate pockets | Keep fishing banks open and River Kappa pulls clear of bridges. |
+| Bamboo woods and cherry clearings | Lower Ninja ranks on the woodland fringe, Mystics near their own town | Ordinary trees, common flowers and harvestables reachable from public paths. |
+| Sheltered grove off a trail | Nine-tailed Kitsune | Room for foxfire and copies, separate from the peaceful Tanuki entrance. |
+| Ridge and high passes | Karasu Tengu, Daitengu and Raijū in separate areas | Allow room for wind knockback and lightning chains without blocking the shrine hike. |
+| Rough foothills and cave depths | Red Oni outside, stronger Blue Oni deeper in | Mark the change in difficulty before the first group can engage. |
+
+Reserve repeatable hunting areas for the **81–100** range in the harder
+parts of the island. Keep the Kirin's support summon role separate from
+hostile spawns. The shelved creatures need no territory yet.
+
+### Underground areas
+
+Plan two distinct dungeons for stronger enemies and higher-tier gathering.
+
+- **Mountain cave.** Find a rock face off the mountain trail, with a clear
+  landing inside. Allow side chambers for combat and deeper resource pockets.
+  Keep both shrine approaches open.
+- **Beneath the capital.** Look for an entrance from a service yard or
+  existing back lane. Let players reach it without palace access. Leave
+  the market counters, item spawns, guard posts and doorways intact.
+
+Mark both surface entrances, their underground arrivals and the return
+tiles together. Keep arrivals out of immediate combat and check a player
+can leave without a quest item. Decide later whether the dungeons connect.
+The hidden village has its own plane, independent of both dungeons.
 
 ## NPC index
 
@@ -34,7 +110,7 @@ need implementation and testing. Items marked **Open** remain undecided.
 | [Commoner](#samurai-city--melee) | Male and female citizens in dyed robes, using Man stats | Pickpocketing and drops |
 | [Samurai](#samurai-city--melee) | Three ranks wielding steel two-handed swords | Loot and Thieving |
 | [Imperial court](#imperial-court) | Eight named palace characters, including the ruler and guard commander | Quest assignments and dialogue |
-| [Temple caster](#rival-temple-clan--magic) | Rival magical faction | Spells and casting gestures |
+| [Mystic](#mystic-town--magic) | Magic users of the second clan | Spells and casting gestures |
 | [Kappa](#kappa-family) | Claw and single-target Sumo Strike | Stun behavior |
 | [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
 | [River Kappa](#kappa-family) | Claw and magic pull | Water hand travel and pull limits |
@@ -44,7 +120,7 @@ need implementation and testing. Items marked **Open** remain undecided.
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
 | [Kirin](#kirin-support-summon) | Gathering support and faster recovery | Eligible nodes, rates and unlock |
 | [Raijū](#raijū) | Melee bite and Thunder Claw with up to four lightning jumps | Trigger chance, jump range and damage |
-| [Tanuki](#tanuki) | Non-hostile NPC with completed idle and walk animations | Hidden community, summon or rare encounter |
+| [Tanuki](#tanuki) | Non-hostile NPC with completed idle and walk animations | Entrance design and unique quest reward |
 | [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only, shelved for now | Individual roles and abilities |
 
 ## Combat goal
@@ -62,9 +138,9 @@ separately from one-off quest fights and bosses when reviewing coverage.
 
 ## Player experience and proposed roster
 
-Plan around five regular tiers per faction. Optional bosses sit outside
-those five. The ranged ninja ranks are the most developed. Names for
-the other two groups can change as their roles take shape.
+The capital uses three samurai ranks. The five-rank Ninja and Mystic
+tables below are earlier proposals. Use them to estimate the space needed
+for patrols and training areas. Settle the final ranks later.
 
 ### Samurai city · melee
 
@@ -154,11 +230,11 @@ The two Senior variants acknowledge the idea of a more experienced peer
 tunic with sash, trousers, forearm wraps and boots independently wearable.
 Use the neutral charcoal outfit to test rank colors on the headband and sash.
 
-### Rival temple clan · magic
+### Mystic town · magic
 
-A secluded temple gives the second ninja clan its own territory and fighting
-style. Distinguish the casters by their outfits as well as their spells, so
-players can recognize the threat before the first cast.
+Call the magic users **Mystics**. Give their clan its own settlement and
+use the wide-sleeved Sokutai robes to distinguish them at a distance.
+The ranks and spell choices below are provisional.
 
 | Level | Working name | Element |
 |---:|---|---|
@@ -168,18 +244,18 @@ players can recognize the threat before the first cast.
 | 91 | Mystic Warrior | Ice |
 | 99 | Mystic Master | Multiple elements |
 
-The draft adds two regular opponents per style in the target band. Ranged
-gets 82 and 93, melee gets 89 and 95, and magic gets 91 and 99. Preserve
-that variety as the roster changes. Consider repeatable Slayer tasks for
-groups with enough accessible spawns to support them.
+The Palace Samurai is now level 87. The original melee targets of 89 and
+95 remain useful for gaps in the roster. Proposed Ninja levels 82 and 93
+and Mystic levels 91 and 99 would add repeatable encounters to the target
+band. Consider Slayer tasks where enough spawns are accessible.
 
 ## Scenery and the capital
 
-Build the capital around the samurai city, on the scale of Varrock or
-Falador. Keep the name, layout and district sizes open. Aim for Classic's
-medieval fantasy feel with timber framing, woven fibers, plaster, clay,
-stone and hand-forged fittings. The setting can borrow from different
-periods of Japanese architecture.
+The furnished capital is the regional hub on the scale of Varrock or
+Falador. Keep Classic’s medieval fantasy feel and draw on different periods
+of Japanese architecture. Use the city as a visual reference for both towns.
+Reuse its timber framing, woven fibers, plaster, clay, stone and hand-forged
+fittings. Keep the clan towns smaller and give each a distinctive approach.
 
 The [placement guide](../../../dev/myworld/assets/authoring/world/castle-town/README.md)
 lists editor IDs, collision and direction rules. The building kit includes
@@ -202,18 +278,10 @@ fish market is the reference for the covered corners. Use approved market props
 1426–1431, scroll shelf 1432, floor futon 1433 and royal futon 1434. Leave bookcases and raised beds
 out of this region. Reserve the royal quilt for the castle.
 
-Extend the shrine path farthest from the mountain toward the city. In the
-[island study](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mountain-shrine-approach)
-that is the eastern lakeside approach at **1217, 208** on layer 0. Preserve
-the other approach and the shared climb. Use the latest editor save with
-the adjusted sake barrel when work on the city begins.
-
-The **85 × 60** plain at X 1192–1276, Y 255–314 overlooks the southern bay.
-Reserve space for a **palace**, **market**, **residential district** and
-**port**. Start with the market. A suggested layout connects the shrine
-road to the waterfront through the market, with a guarded turn toward
-the palace and quieter side streets for homes. Keep the route between
-shops and docks open to players without palace access.
+Preserve the city route toward the eastern lakeside approach at
+**1217, 208** and the shared climb. The **85 × 60** plain at X 1192–1276,
+Y 255–314 contains the palace, market, homes and port. Keep shops and
+docks reachable without palace access.
 
 The Eastern island editor project has ten fixed, noncombat merchants on
 level 0. Each uses the approved shopkeeper outfit with a headband, jacket,
@@ -660,9 +728,9 @@ samurai and temple caster base outfits. All three use the Classic humanoid
 body and modular equipment layers. Keep the approved silhouettes when
 adding rank details or recolors.
 
-**Temple caster follow-up.** This NPC fights with magic. The listed elements
-are suggestions. Once the spells are chosen, review which casts need their
-own animations. The current attack loop demonstrates how the sleeves and
+**Mystic follow-up.** The approved temple caster outfit belongs to the
+Mystics. The listed elements are suggestions. Once the spells are chosen,
+review which casts need their own animations. The current attack loop demonstrates how the sleeves and
 hands fit the standard combat poses. Preserve the deep drape and consistent
 hand size when animating the cast.
 
@@ -904,15 +972,25 @@ is complete with standing and walking poses in all directions. It needs
 no attacks. Keep its upright stance, round belly, tucked paws, leaf cap
 and curled, ringed tail.
 
-**Open.** Choose its role as the region develops. Possibilities include
+**Hidden village.** Give the Tanuki a home on a separate plane like the
+fairies. Reserve a quiet clearing off a woodland route and a corresponding
+arrival and return point inside the village. Leave room for homes and a
+common clearing. Keep the community non-hostile. An additional summon or
+gift encounter can wait.
 
-- A hidden Tanuki community that players discover through a quest, much
-  like the fairies.
-- A summon with abilities chosen as the region develops.
-- A rare encounter in the region where a Tanuki appears and gives the
-  player a gift.
+**Proposed entrance.** Make a distinctive old hollow tree with a **Chop**
+action. The first attempt brings out a Tanuki before the axe lands. It
+begs the player to spare its home and explains that visitors only need
+a particular item to come inside. This starts the quest. The tree stays
+intact and gives no logs. On completion, award the unique item for repeat
+entry. Keep the way back usable even if the player loses the item. Leave
+the quest steps, dialogue, item recovery and final prop design for later.
 
-The encounter trigger, gift, summon abilities and locations remain undecided.
+**Reward idea.** A leaf matching the cap on the existing sprite could
+reveal a doorway among the roots. Some stories give a shapeshifting Tanuki
+a leaf to place on its forehead, as described in
+[The transformations of tanuki-san](https://doi.org/10.1890/154-9295-10.4.224).
+The concealed doorway and visitor's leaf are game ideas.
 
 ## Front poses awaiting gameplay design
 
@@ -953,8 +1031,14 @@ behavior from an easy mistake.
 - [x] Register the Kami altar and place it in the mountain shrine study.
 - [x] Build roads and shells for the [capital market](#capital-market),
       palace, homes and port in the editor study. Include all 14 shop sites.
-- [ ] Review the empty buildings before decorating. Check the route from
-      the eastern shrine path to the port and each counter after furnishing.
+- [x] Furnish and populate the capital with merchants, Commoners,
+      samurai and the imperial court. Preserve the latest editor placements.
+- [ ] Draw a single [island layout](#island-layout) with both clan towns,
+      public routes, forest clearings, two dungeon entrances and the village tree.
+- [ ] Test the Mystic town footprint first. Check both walks from the
+      capital, the lake circuit and both shrine approaches before decorating.
+- [ ] Mark resource access and patrol limits, then lay out both dungeons
+      and the separate Tanuki plane. Check exits before writing quests.
 - [ ] Check the fish buyer at zero stock and after a player sale. Review
       fan access, armor and robe recipes, and clan rewards before setting
       shop inventories.
@@ -976,7 +1060,7 @@ behavior from an easy mistake.
 - [ ] Test one single-target NPC throw from wind-up through impact. Reuse the
       outfit with a simpler rank marker and darts to check how much work a
       second rank needs.
-- [ ] Choose the temple caster's spells, then add any needed casting animations
+- [ ] Choose the Mystics' spells, then add any needed casting animations
       and check the release timing against the spell effects.
 - [ ] Compare all three silhouettes together before producing further ranks.
 - [ ] Plan routes, group sizes, attacks, drops and Slayer eligibility around
