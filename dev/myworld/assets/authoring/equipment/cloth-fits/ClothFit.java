@@ -110,6 +110,28 @@ final class ClothFit {
         if((image.getRGB(x,y)>>>24)==0)image.setRGB(x,y,0xff000000|ramp[1]*0x010101);
     }
 
+    // The formal robe sets the contour for both side views. Keep each
+    // fabric's own contrast, including the wider, ink-edged Sokutai.
+    private static final String[] ROBE_EDGE={
+        "432","542","5432","5432","4432","4332","3322","322"
+    };
+    private static final String[] TUNIC_EDGE={
+        "321","321","3321","3321","3321","3221","2211","211"
+    };
+    private static final String[] SOKUTAI_EDGE={
+        "5540","6540","66540","66540","65540","65540","55440","54430"
+    };
+
+    private void sideProfile(){
+        String[] edge=style==4?TUNIC_EDGE:style==5?SOKUTAI_EDGE:ROBE_EDGE;
+        for(int row=0;row<edge.length;row++){
+            for(int col=0;col<edge[row].length();col++){
+                int dye=ramp[edge[row].charAt(col)-'0'];
+                image.setRGB(37+col,33+row,0xff000000|dye*0x010101);
+            }
+        }
+    }
+
     private void render(int index){
         int frame=index>=18?index-15:index;
         int phase=frame%3;
@@ -117,16 +139,8 @@ final class ClothFit {
             case 0: fold(24,34,FRONT,45);break;
             case 1: fold(28,34,OBLIQUE,45);break;
             case 2:
-                // The court collars stop just short of the female base in profile.
-                if(style==2||style==3){
-                    closeEdge(38,33);
-                    for(int y=34;y<=35;y++){
-                        closeEdge(38,y);
-                        closeEdge(39,y);
-                    }
-                }
-                if(style!=5)profile(39,36,40);
                 fold(32,34,PROFILE,45);
+                sideProfile();
                 break;
             case 5:
                 if(style==4&&phase==0){
