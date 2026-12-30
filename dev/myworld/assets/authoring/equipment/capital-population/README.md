@@ -32,6 +32,12 @@ foot positions. Enable combat on all three pieces. The fitting checks
 30 poses, four palettes, two bodies, five skin tones and eight equipment
 combinations against both the player and NPC renderers.
 
+The eight Commoner definitions (914–921) follow the dye order above, with
+the male and female versions paired. Appearances 1412–1427 repeat the
+same four slots per dye in order of kosode, fitted kosode, wrap and
+sandals. The review compares each registered outfit against the matching
+authoring layers in all 30 poses.
+
 ## Samurai
 
 The `guard/` export reproduces the approved samurai layers. Use slots 5–9
@@ -42,5 +48,4 @@ Katsuro's fan helmet stays exclusive to the captain.
 
 The five armor layers use appearances 1397–1401, 1402–1406 and 1407–1411
 in order of rank. The review compares the runtime pieces against the
-pinned master on all 30 poses per rank. Commoner IDs remain local to
-the preview. Never ship the combined sheet as an NPC sprite.
+pinned master on all 30 poses per rank. Never ship the combined sheet as an NPC sprite.

@@ -16725,6 +16725,334 @@
         ]
       },
       "specialAttacks": []
+    },
+    {
+      "id": 914,
+      "name": "Commoner",
+      "policy": "canonical",
+      "power": {
+        "melee": 11,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 8,
+        "ranged": 0,
+        "magic": 0
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 915,
+      "name": "Commoner",
+      "policy": "canonical",
+      "power": {
+        "melee": 11,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 8,
+        "ranged": 0,
+        "magic": 0
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 916,
+      "name": "Commoner",
+      "policy": "canonical",
+      "power": {
+        "melee": 11,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 8,
+        "ranged": 0,
+        "magic": 0
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 917,
+      "name": "Commoner",
+      "policy": "canonical",
+      "power": {
+        "melee": 11,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 8,
+        "ranged": 0,
+        "magic": 0
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 918,
+      "name": "Commoner",
+      "policy": "canonical",
+      "power": {
+        "melee": 11,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 8,
+        "ranged": 0,
+        "magic": 0
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 919,
+      "name": "Commoner",
+      "policy": "canonical",
+      "power": {
+        "melee": 11,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 8,
+        "ranged": 0,
+        "magic": 0
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 920,
+      "name": "Commoner",
+      "policy": "canonical",
+      "power": {
+        "melee": 11,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 8,
+        "ranged": 0,
+        "magic": 0
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 921,
+      "name": "Commoner",
+      "policy": "canonical",
+      "power": {
+        "melee": 11,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 8,
+        "ranged": 0,
+        "magic": 0
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
     }
   ]
 }

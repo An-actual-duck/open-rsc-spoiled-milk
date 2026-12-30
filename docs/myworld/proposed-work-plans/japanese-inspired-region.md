@@ -31,7 +31,7 @@ need implementation and testing. Items marked **Open** remain undecided.
 | Design | Intended role | What remains to decide |
 |---|---|---|
 | [Ninja](#mountain-village--ranged) | Ranged patrols, darts through shuriken | Rank colors, projectile timing and any special throws |
-| [Commoner](#samurai-city--melee) | Male and female citizens in dyed robes, using Man stats | Pickpocketing, drops, population and roaming bounds |
+| [Commoner](#samurai-city--melee) | Male and female citizens in dyed robes, using Man stats | Pickpocketing and drops |
 | [Samurai](#samurai-city--melee) | Three ranks wielding steel two-handed swords | Loot and Thieving |
 | [Imperial court](#imperial-court) | Eight named palace characters, including the ruler and guard commander | Dialogue, duties, encounters and final placement |
 | [Temple caster](#rival-temple-clan--magic) | Rival magical faction | Spells and casting gestures |
@@ -68,15 +68,20 @@ the other two groups can change as their roles take shape.
 
 ### Samurai city · melee
 
-Populate the capital with the [ten merchants](#capital-market), Commoners
-and three ranks of melee samurai first. The merchants and 18 samurai are in the
-island study. Leave the [imperial court](#imperial-court) for a later pass.
+The island study has [ten merchants](#capital-market), 14 Commoners
+and 18 samurai in three ranks. Leave the [imperial court](#imperial-court) for a later pass.
 
 Use **Commoner** for both male and female citizens. Match Man (ID 11)
 at level 9 with 7 HP, 11 melee Power and 8/0/0 melee, ranged and magic
 Defense. Use the unarmed attack. Vary the basic robe, sash, hair and skin.
 The four base palettes are Indigo, Madder, Willow and Walnut.
 Choose the kosode by body type as described under [humanoid fittings](#humanoid-fittings).
+
+The [Commoner roster](../../../dev/myworld/assets/authoring/world/eastern-island/capital-commoners.tsv)
+has one resident in each of the six homes. Each can move along three tiles
+indoors. Eight more walk short stretches around the market, workshops and
+tea house. Their routes avoid shop counters, doorways and samurai patrols.
+NPC IDs 914–921 pair the male and female outfits in palette order.
 
 The three samurai ranks use red lacquer to match the crimson banners,
 the forked helmet and a steel two-handed sword. They defend themselves
@@ -100,7 +105,7 @@ records starting tiles and inclusive roaming bounds for the authoring
 project. Placements go into the game with the island map export.
 The [population fitting](../../../dev/myworld/assets/authoring/equipment/capital-population/README.md)
 covers the Commoner and samurai equipment, including melee.
-Commoner registration, loot and Thieving decisions remain pending.
+Commoner loot and Thieving decisions remain pending.
 
 ### Imperial court
 
