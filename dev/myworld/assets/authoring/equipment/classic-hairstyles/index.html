@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classic hairstyles · Spoiled Milk</title>
+<style>
+*{box-sizing:border-box}body{background:#151a1b;color:#f0eadd;margin:0;font:15px system-ui,sans-serif}
+main{max-width:1190px;margin:auto;padding:26px 20px 50px}
+header,.tools,.buttons,.swatches,.card,footer{display:flex;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between;gap:12px}h1{font:32px Georgia,serif;margin:4px 0 14px}
+small,label{color:#c6c9bd;font-size:13px}small{letter-spacing:.13em;text-transform:uppercase;color:#e2ba74}
+.tools{border-block:1px solid #414946;padding:14px 0;gap:12px 21px}
+label{display:grid;gap:5px}.buttons,.swatches{gap:6px}
+select,button{font:inherit;color:inherit;background:#262e2e;border:1px solid #4d5552;border-radius:4px;padding:7px 10px;cursor:pointer}
+select{color:#fbf8ee;font-size:15px}button:hover,select:hover{border-color:#e8bc70}
+button:focus-visible,select:focus-visible{outline:2px solid #ffe9ac;outline-offset:3px}
+button[aria-pressed=true]{color:#ffdc98;border-color:#dcae64;background:#493c28}
+.swatches button{width:24px;height:24px;padding:0;border:1px solid #b2aa9060;border-radius:50%}
+.swatches [aria-pressed=true]{outline:2px solid #f6d289;outline-offset:2px}
+#cards,.compare{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.card{display:flex;justify-content:center;padding:0 0 12px;overflow:hidden;background:#242c2c;position:relative}
+.card[aria-pressed=true]{background:#342f26}
+canvas{image-rendering:pixelated;background:#495750;display:block}
+.frame{background:#495750;width:100%;display:flex;justify-content:center;margin-bottom:10px;overflow:hidden}
+canvas{max-width:100%;height:auto}h2{font:22px Georgia,serif;margin:24px 0 8px}
+footer{color:#c6c9bd;font-size:14px}
+.compare{grid-template-columns:repeat(5,1fr);text-align:center;color:#dbdfd3;font-size:14px}
+.compare .frame{margin-bottom:6px}#status{color:#ffd596}
+@media(max-width:850px){#cards{grid-template-columns:repeat(2,1fr)}.compare{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:550px){main{padding:18px 10px}.compare{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header>
+<div><small>Spoiled Milk &nbsp; / &nbsp; Player appearance</small><h1>Classic hairstyles</h1></div>
+<div class="buttons" id="motion"><button>Idle</button><button>Walk</button><button>Combat</button><button id="next" title="Pause and advance one frame">Step ›</button></div>
+</header>
+<div class="tools">
+<label>View<select id="dir"><option>Front</option><option>Front right</option><option>Right</option><option>Rear right</option><option>Back</option><option>Rear left</option><option>Left</option><option>Front left</option></select></label>
+<label>Body<select id="body"><option>Mixed</option><option>Female</option><option>Male</option></select></label>
+<label>Headgear<select id="helmet"><option>Bare</option><option>Medium helm</option><option>Full helm</option><option>Samurai</option></select></label>
+<label>Scale<select id="scale"><option>Detail</option><option>Full figure</option><option>Native</option></select></label>
+<div><label>Hair colour</label><div style="height:37px" id="dyes" class="swatches"></div></div>
+<div><label>Skin tone</label><div style="height:37px" id="skin" class="swatches"></div></div>
+</div>
+<div id="cards"></div>
+<footer><span>Select a style to compare its helmet fit below.</span><span id="status" role="status"></span></footer>
+<h2 id="heading"></h2><div class="compare" id="helmets"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const names=['Bob','Twin braids','Loose waves','Low tie','Tapered crop','Tight curls','Side part','Trimmed beard']
+const controls=['body','helmet','dir','scale'].map($)
+const figures=[],cache=new Map(),sequence=[0,1,2,1]
+let selected=1,mode=0,tick=0,paused=false,dye=0,tone=0
+function mark(el,active){el.setAttribute('aria-pressed',String(active))}
+function chooseStyle(i){
+  selected=i
+  for(let j=0;j<8;j++)mark(figures[j].parentElement.parentElement,j===i)
+  $('heading').textContent=names[i]+' · Helmet fit'
+  draw()
+}
+function addCard(name,index,grid){
+  const cell=document.createElement(index<8?'button':'div')
+  const frame=document.createElement('div'), canvas=document.createElement('canvas')
+  frame.className='frame'
+  frame.append(canvas)
+  cell.append(frame,document.createTextNode(name))
+  if(index<8){cell.className='card';cell.onclick=()=>chooseStyle(index)}
+  $(grid).append(cell)
+  figures.push(canvas)
+}
+names.forEach((n,i)=>addCard(n,i,'cards'))
+;['Bare','Medium helm','Full helm','Samurai','Original Classic head'].forEach((n,i)=>addCard(n,i+8,'helmets'))
+function swatches(id,colors,labels,change){
+  colors.forEach((color,i)=>{
+    const b=document.createElement('button')
+    b.title=labels[i];b.setAttribute('aria-label',labels[i]);b.style.background='#'+color
+    mark(b,i===0)
+    b.onclick=()=>{for(const c of $(id).children)mark(c,c===b); change(i); draw()}
+    $(id).append(b)
+  })
+}
+swatches('dyes',['ffc030','ffa040','805030','604020','303030','ff6020','ff4000','ffffff','00ff00','00ffff'],
+ ['Gold','Honey','Chestnut','Brown','Black','Copper','Red','White','Green','Cyan'],i=>dye=i)
+swatches('skin',['ecded0','ccb366','b38c40','997326','906020'],[1,2,3,4,5].map(i=>'Skin '+i),i=>tone=i)
+function source(b,h){
+  const key=[b,tone,dye,h].join('-')
+  if(!cache.has(key)){
+    const img=new Image()
+    if(cache.size>=16)cache.delete(cache.keys().next().value)
+    cache.set(key,img)
+    img.onload=draw
+    img.onerror=()=>{$('status').textContent='Missing sprite sheet '+key}
+    img.src='atlas/'+key+'.png'
+  }
+  return cache.get(key)
+}
+function draw(){
+  const [body,hat,dir,scale]=controls.map(el=>el.selectedIndex)
+  const d=mode===2?(dir>=5?9:8):dir,k=sequence[tick]
+  const width=d<8?64:144, x=d<8?(d*3+k)*64:1536+((d-8)*3+k)*144
+  let loading=false
+  figures.forEach((canvas,i)=>{
+    const style=i<8?i:selected, b=body===0?Number(style<4):Number(body===1)
+    const image=source(b,i<8?hat:i===12?0:i-8)
+    const detail=scale===0, w=detail?(d<8?40:64):width, h=detail?41:102
+    const zoom=detail?(i<8?5:4):scale===1?2:1
+    if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h}
+    canvas.style.width=w*zoom+'px'
+    const ctx=canvas.getContext('2d')
+    ctx.clearRect(0,0,w,h)
+    if(!image.naturalWidth){loading=true;return}
+    ctx.imageSmoothingEnabled=false
+    ctx.drawImage(image,x+(width-w)/2,(i===12?8:style)*102,w,h,0,0,w,h)
+  })
+  $('status').textContent=loading?'Loading…':(mode===2?(d===8?'Combat · right':'Combat · left'):$('dir').value)+'  /  Frame '+k
+}
+controls.forEach(el=>el.onchange=draw)
+const play=Array.from($('motion').children).slice(0,3)
+function setMode(i){
+  mode=i;tick=0;paused=false
+  play.forEach((b,n)=>mark(b,n===mode))
+  draw()
+}
+play.forEach((b,i)=>b.onclick=()=>setMode(i))
+$('next').onclick=()=>{
+  if(mode===0)setMode(1)
+  paused=true;tick=(tick+1)%4;draw()
+}
+setInterval(()=>{if(mode && !paused && !document.hidden){tick=(tick+1)%4;draw()}},160)
+chooseStyle(selected)
+setMode(0)
+</script>
+</html>
