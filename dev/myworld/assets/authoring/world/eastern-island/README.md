@@ -161,6 +161,41 @@ elevation units per tile) and the harbor descent (up to 16). Recheck
 collision, approach grades, interiors and counter access in the editor and
 game after construction. Shop policies are in the [market plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#capital-market).
 
+## Capital perimeter
+
+The furnished editor study uses 284 Classic stone Highwall segments
+(boundary 7, stored value 8). The north and west sections turn inward
+one tile behind the crimson banners and Samurai Sentries. The port wall
+runs straight across the southern edge, one full tile clear of the fish
+market awning. A wall sharing its corner would raise the roof. The two
+port sentries moved from Y 314 to 315 with their fixed roam bounds.
+The [sentry roster](capital-samurai.tsv) contains their current positions.
+
+| Opening | Unobstructed tiles | Width |
+|---|---|---|
+| North | North edges at X 1231–1234, Y 256 | 4 |
+| West | East edges at X 1276, Y 280–282 | 3 |
+| Port | North edges at X 1232–1234, Y 315 | 3 |
+
+All three openings are gaps in the wall with no door objects. The east
+wall follows the east edges at X 1192, Y 255–314 without a break.
+The [proposed tunnel](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#dirt-paths-and-landmarks)
+is separate, below the surface.
+
+To reconstruct the wall tiles only, run the following from Core against
+the **furnished, pre-wall** project. Use the latest editor save for
+ongoing work. This command only prints the patch.
+
+```bash
+python3 -B dev/myworld/assets/authoring/world/eastern-island/capital_walls.py "$checkpoint"
+```
+
+Check the seven expected original values in each row before applying
+the replacement values. The 281 tile rows include three corners that
+carry both wall directions. Move the two port sentries in the same
+undoable edit. Verify that closing the three openings for a path test
+isolates the city, then check the open approaches and roof geometry.
+
 ## Capital shells
 
 The first construction pass uses the full layout on layer 0. It keeps
