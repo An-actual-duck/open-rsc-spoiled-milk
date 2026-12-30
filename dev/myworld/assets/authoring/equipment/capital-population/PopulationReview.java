@@ -1,0 +1,114 @@
+package orsc;
+
+import com.openrsc.client.entityhandling.defs.extras.AnimationDef;
+import java.awt.image.BufferedImage;
+import java.nio.file.*;
+import java.util.Locale;
+import javax.imageio.ImageIO;
+import orsc.graphics.two.SpriteArchive.Entry;
+import orsc.graphics.two.SpriteArchive.Frame;
+
+public final class PopulationReview {
+    private static final int[] SLOTS={6,7,9};
+    private static final int[] REDS={0xb54a3d,0xe23928,0x961b2e};
+    private static final int W=144;
+    private static final int H=102;
+
+    private static int[] register(ShopkeeperFitting f,Path dir,int dye,boolean guard) {
+        int[] ids=new int[guard?5:3];
+        for(int i=0;i<ids.length;i++){
+            String key=guard?"redguard"+SamuraiFitting.PARTS[i]+dye:"commoner"+CitizenArt.PIECES[i]+dye;
+            String folder=guard?SamuraiFitting.PARTS[i]:i==0?"kosode-"+CitizenArt.NAMES[dye]:CitizenArt.PIECES[i];
+            boolean reverse=!guard&&i!=2;
+            Entry entry=new Entry(key,Entry.TYPE.PLAYER_EQUIPPABLE_HASCOMBAT,
+                guard?SamuraiFitting.LAYERS[i]:ShopkeeperFitting.LAYERS[i+1],reverse?27:18);
+            for(int n=0;n<entry.getFrames().length;n++){
+                int width=n>=15&&n<=17?84:64;
+                Path path=dir.resolve(folder).resolve(String.format(Locale.ROOT,"%02d.png",n));
+                Frame frame=f.loader.loadExternalEquipmentFrame(path.toFile(),0,0);
+                if(frame==null||frame.getWidth()!=width||frame.getHeight()!=H)throw new IllegalStateException(path.toString());
+                frame.changeBoundWidth(width);
+                frame.getSprite().setSomething(width,H);
+                entry.getFrames()[n]=frame;
+            }
+            f.surface.spriteTree.get("equipment").put(key,entry);
+            f.defs.add(new AnimationDef(key,"equipment",guard?REDS[dye]:CitizenArt.CLOTH[dye],0,0,true,reverse,0));
+            ids[i]=f.defs.size();
+        }
+        return ids;
+    }
+
+    private static void verify(ShopkeeperFitting f,int[] ids,int width,String tag)throws Exception{
+        for(int body=0;body<2;body++)for(int skin=0;skin<5;skin++){
+            f.base(body,skin);
+            BufferedImage[] poses=new BufferedImage[8];
+            for(int mask=0;mask<8;mask++){
+                for(int j=0;j<3;j++)f.actor.layerAnimation[SLOTS[j]]=(mask&(1<<j))==0?0:ids[j];
+                BufferedImage a=poses[mask]=f.capture(false,width);
+                ShopkeeperFitting.compare(a,f.capture(true,width),"NPC mismatch "+tag);
+                for(int bit=1;bit<8;bit*=2)
+                    if((mask&bit)!=0&&ShopkeeperFitting.same(a,poses[mask^bit]))
+                        throw new AssertionError("Invisible slot "+bit+" "+tag);
+            }
+            f.actor.colourTop=10;
+            f.actor.colourBottom=2;
+            ShopkeeperFitting.compare(poses[7],f.capture(false,width),"Base clothing "+tag+" body "+body);
+            f.actor.layerAnimation[2]=0;
+            ShopkeeperFitting.compare(poses[7],f.capture(false,width),"Legs "+tag+" body "+body);
+            f.base(body,skin);
+            ShopkeeperFitting.compare(poses[0],f.capture(false,width),"Restore "+tag);
+        }
+    }
+
+    private static void run(Path out)throws Exception{
+        Path root=Paths.get("").toAbsolutePath(), clothes=out.resolve("commoner");
+        ShopkeeperFitting f=new ShopkeeperFitting(root);
+        CommonerCombat.export(f,clothes);
+        // Each strip holds eight headings and the two combat sides, three frames per group.
+        BufferedImage npc=new BufferedImage(30*W,11*H,BufferedImage.TYPE_INT_ARGB);
+        for(int dye=0;dye<4;dye++){
+            int[] ids=register(f,clothes,dye,false);
+            for(int d=0;d<10;d++)for(int phase=0;phase<3;phase++){
+                f.pose(d,phase);
+                for(int body=0;body<2;body++){
+                    f.base(body,new int[]{1,0,3,2}[dye]);
+                    f.actor.colourHair=new int[]{3,2,1,5}[dye];
+                    for(int j=0;j<3;j++)f.actor.layerAnimation[SLOTS[j]]=ids[j];
+                    npc.getRaster().setRect((3*d+phase)*W,(dye*2+body)*H,f.capture(true,W).getRaster());
+                }
+                if(!Boolean.getBoolean("quick"))
+                    verify(f,ids,d<8?64:W,"heading "+d+" phase "+phase+" dye "+dye);
+            }
+        }
+        int sword=281;
+        if(!"2hander".equals(f.defs.get(sword).getName()))throw new AssertionError("Steel sword moved");
+        for(int rank=0;rank<3;rank++){
+            int[] gear=register(f,out.resolve("guard"),rank,true);
+            for(int d=0;d<10;d++)for(int phase=0;phase<3;phase++){
+                f.pose(d,phase);
+                f.base(0,1);
+                f.actor.layerAnimation[4]=sword+1;
+                System.arraycopy(gear,0,f.actor.layerAnimation,5,gear.length);
+                BufferedImage image=f.capture(true,W);
+                if(d>=8)ShopkeeperFitting.compare(image,f.capture(false,W),"Guard attack fit");
+                npc.getRaster().setRect((3*d+phase)*W,(8+rank)*H,image.getRaster());
+            }
+        }
+        ImageIO.write(npc,"png",out.resolve("poses.png").toFile());
+        BufferedImage sample=new BufferedImage(4*W,H*3,BufferedImage.TYPE_INT_ARGB);
+        for(int row=0;row<3;row++){
+            int y=new int[]{0,3,9}[row]*H;
+            for(int col=0;col<4;col++){
+                int x=(col==0?6:23+col)*W;
+                sample.getRaster().setRect(col*W,row*H,npc.getSubimage(x,y,W,H).getRaster());
+            }
+        }
+        ShopkeeperFitting.save(sample,out,"combat",2);
+        if(!Boolean.getBoolean("quick"))System.out.println("PASS 9600 Commoner player/NPC pairs and three guard palettes");
+    }
+    public static void main(String[] args){
+        try{run(Paths.get(args[0]));}
+        catch(Throwable t){t.printStackTrace();System.exit(1);}
+        System.exit(0);
+    }
+}

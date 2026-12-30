@@ -31,6 +31,7 @@ need implementation and testing. Items marked **Open** remain undecided.
 | Design | Intended role | What remains to decide |
 |---|---|---|
 | [Ninja](#mountain-village--ranged) | Ranged patrols, darts through shuriken | Rank colors, projectile timing and any special throws |
+| [Commoner](#samurai-city--melee) | Male and female citizens in dyed robes, using Man stats | Pickpocketing, drops, population and roaming bounds |
 | [Samurai](#samurai-city--melee) | City defenders, including two-handed guards | Final ranks, weapons and attack speed |
 | [Imperial court](#imperial-court) | Eight named palace characters, including the ruler and guard commander | Dialogue, duties, encounters and final placement |
 | [Temple caster](#rival-temple-clan--magic) | Rival magical faction | Spells and casting gestures |
@@ -67,18 +68,32 @@ the other two groups can change as their roles take shape.
 
 ### Samurai city · melee
 
-A fortified city grows more heavily defended toward the castle. Two-handed
-swords give the city guards a recognizable silhouette. Senior samurai could
-pair strong melee defenses with slow, heavy swings.
+Populate the capital with the [ten merchants](#capital-market), Commoners
+and three tiers of melee guards first. The merchants are already in the
+island study. Leave the [imperial court](#imperial-court) for a later pass.
 
-| Level | Working name | Weapon or role |
-|---:|---|---|
-| 34 | Ashigaru | Spear |
-| 57 | Samurai | Katana |
-| 74 | Samurai Guard | Two-handed sword at city entrances |
-| 89 | Samurai Captain | Two-handed sword |
-| 95 | Elite Samurai | Ornate two-handed sword in the inner grounds |
-| 115+ | Shogun | Possible boss with a unique weapon |
+Use **Commoner** for both male and female citizens. Match Man (ID 11)
+at level 9 with 7 HP, 11 melee Power and 8/0/0 melee, ranged and magic
+Defense. Use the unarmed attack. Vary the basic robe, sash, hair and skin.
+The four base palettes are Indigo, Madder, Willow and Walnut.
+
+Give all regular guards red lacquer to match the crimson banners. Use
+the approved samurai armor, forked helmet and two-handed sword. The
+reference NPCs set the difficulty. Keep the guards melee-only, including
+the second tier whose reference Paladin also casts magic.
+
+| Working name | Area | Reference | Proposed level | Red lacquer |
+|---|---|---|---:|---|
+| Market Guard | Around the market square | Knight (322), level 56 | 60 | Brick |
+| Gate Guard | Road entrances, particularly the banner pairs | Paladin (323), level 71 | 75 | Vermilion |
+| Palace Guard | Palace courtyard | Hero (324), level 83 | 87 | Crimson |
+
+The three tiers supersede the earlier five-rank city proposal. Exact
+levels, rank names and dye values await review. The Shogun remains a
+possible later boss. The [population fitting](../../../dev/myworld/assets/authoring/equipment/capital-population/README.md)
+covers the commoner and guard equipment, including melee. Runtime
+registration, NPC definitions, loot, Thieving decisions and placements
+remain pending. Keep gates, shop approaches and pickups accessible.
 
 ### Imperial court
 
