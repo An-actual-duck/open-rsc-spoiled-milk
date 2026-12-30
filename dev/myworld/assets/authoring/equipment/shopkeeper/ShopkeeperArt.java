@@ -217,23 +217,73 @@ final class ShopkeeperArt {
         }
     }
 
+    private void trouserLeg(int left,int right,int y,int knee){
+        // Keep both edges of the lighting ramp even on a foreshortened leg.
+        if(y>=80){
+            while(left<=right&&!fit.legs[y*w+left])left++;
+            while(right>=left&&!fit.legs[y*w+right])right--;
+        }
+        int row=y-knee;
+        String ramp=row<0?"lnppqqqppnnml":row<2?"mnpppnnml":row==2?"lmnnmll":
+            row<7?"mppppnnml":"mppppppnml";
+        for(int x=left;x<=right;x++){
+            int shade=tween(0,ramp.length()-1,x-left,Math.max(1,right-left));
+            put(x,y,ramp.charAt(shade));
+        }
+    }
     private void trousers(){
-        // Follow each leg individually. Loose work trousers taper just
-        // below the knee, then tuck into close-fitting dark gaiters.
-        for(int y=56;y<94;y++){
-            for(int x=0;x<w;){
-                if(!fit.legs[y*w+x]){x++;continue;}
-                int l=x;
-                while(x<w&&fit.legs[y*w+x])x++;
-                int r=x-1;
-                if(y>=84)continue;
-                int extra=y<=60?0:y<77?2:y<80?1:0;
-                int left=Math.max(0,l-extra),right=Math.min(w-1,r+extra);
-                String ramp=y>=80?"mppppnnll":y==79?"lmnnmll":"lnppqqqppnnml";
-                if(r-l>=15)ramp="lnppqqppnmlmnpppnnml";
-                if(y==77||y==78)ramp="mnpppnnml";
-                band(left,y,right,ramp);
+        for(int y=56;y<91;y++){
+            int l=0,r=w-1;
+            while(l<w&&!fit.legs[y*w+l])l++;
+            if(l==w)continue;
+            while(!fit.legs[y*w+r])r--;
+            if(y<=60){
+                band(l,y,r,"lmnml");
+                continue;
             }
+            // Start flush under the jacket, ease out over the thigh and
+            // tuck back in at the knee. Preserve the fitted ankle outline.
+            if(d==2||d==5){
+                if(y<80){
+                    int hip=d==2?23:beat(8,12,16);
+                    int knee=d==2?beat(21,23,24):hip-2;
+                    l=Math.min(l,tween(hip,knee,Math.max(0,y-66),12));
+                }
+                // In profile the two knees overlap. Separate the calves
+                // only where the stride exposes space between them.
+                int end=l;
+                while(end<r&&(y<80||fit.legs[y*w+end+1]))end++;
+                trouserLeg(l,end,y,77);
+                if(end<r)trouserLeg(end+1,r,y,77);
+                continue;
+            }
+            // The native silhouette can be continuous down to the ankles.
+            // Trace both folds from the hip even before a gap opens up.
+            int split,gap=0;
+            if(d==0||d==4){
+                if(y<80){
+                    int t=Math.min(y-61,13);
+                    int tuck=y>=78?1:0;
+                    l=Math.min(l,tween(21,beat(19,19,20),t,13)+tuck);
+                    r=Math.max(r,tween(42,beat(43,44,44),t,13)-tuck);
+                }
+                gap=y<71?0:y<75?1:y<79?2:beat(3,4,3);
+                split=beat(30,30,31);
+            }else if(d==3){
+                if(y<78)l=Math.min(l,beat(y<70?20:19,20,y<68?20:21));
+                split=tween(30,beat(30,30,28),Math.min(y-61,16),16);
+                if(phase==0)gap=y<73?0:y<78?1:2;
+            }else{
+                if(y<78)l=Math.min(l,beat(y<69?22:23,22,21));
+                split=tween(32,beat(34,32,31),Math.min(y-61,16),16);
+                if(phase==2)gap=y<72?0:y<78?1:3;
+            }
+            int end=split-(gap+1)/2,start=end+1+gap;
+            while(end<split&&fit.legs[y*w+end+1])end++;
+            while(start>split+1&&fit.legs[y*w+start-1])start--;
+            // Stagger the bindings in the rear diagonal as the legs pass.
+            trouserLeg(l,end,y,d==3?beat(77,76,78):77);
+            trouserLeg(start,r,y,d==3?beat(77,78,76):77);
         }
     }
     private void apron(){
@@ -250,7 +300,7 @@ final class ShopkeeperArt {
         // cords on the back. The cloth follows the leading knee as it lifts.
         if(d==4)return;
         int left=byView(22,25,32,40,0,beat(16,20,24));
-        int right=byView(41,43,38,42,0,beat(22,26,30));
+        int right=byView(41,42,37,41,0,beat(22,25,29));
         int hemL=byView(beat(19,21,23),beat(25,24,24),beat(34,31,32),beat(42,39,37),0,beat(23,24,25));
         int hemR=byView(beat(40,42,44),beat(43,44,46),beat(43,39,40),beat(44,42,40),0,beat(31,32,33));
         int end=byView(81,80,79,77,0,78);
