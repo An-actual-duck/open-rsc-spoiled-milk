@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captain Katsuro · Helmet fitting</title>
+<style>
+*{box-sizing:border-box}body{background:#191c1c;color:#f8efdc;margin:0;font:15px system-ui}main{max-width:1040px;margin:3vh auto;padding:20px}header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}h1{font:36px Georgia;margin:5px 0 12px}small{letter-spacing:.15em;color:#dfb979}button,select{font:inherit;background:#303533;border:1px solid #5d655e;color:inherit;padding:8px 12px;border-radius:4px;cursor:pointer}button:hover,select:hover{border-color:#eed18e}button[aria-pressed=true]{background:#e5be7c;color:#1a201a}article{display:grid;grid-template-columns:1fr 1fr;background:#7f8b7d;margin:12px 0;overflow:hidden}figure{margin:0;text-align:center;min-width:0;overflow:hidden}figure+figure{border-left:1px solid #9aa596}figcaption{padding:10px;background:#343c39;color:#f4e9d0;letter-spacing:.04em}img{image-rendering:pixelated}figure img{display:block;margin:auto;max-height:53vh;max-width:100%;object-fit:contain}#angles{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:14px}#angles button{padding:0;background:#707c71;overflow:hidden;min-width:0;border-width:2px}#angles img{width:100%;max-width:105px}#angles button[aria-pressed=true]{border-color:#ffdd99;background:#9aa594}footer{margin-top:12px;color:#e0d4bb}#view{flex:1;text-align:center}p{color:#c9c5bc;margin-top:6px}@media(max-width:600px){main{padding:8px}button{font-size:13px}h1{font-size:30px}#angles{gap:1px}}
+</style>
+<main>
+<small>IMPERIAL COURT &nbsp; / &nbsp; HELMET FITTING</small>
+<header><h1>Captain Katsuro</h1><nav><button>Stand</button><button>Walk</button><button>Attack</button><select id="zoom" aria-label="Zoom"><option>1×</option><option>2×</option><option>3×</option><option selected>4×</option><option>5×</option></select></nav></header>
+<article><figure><figcaption>Palace guard</figcaption><img alt="Guard"></figure><figure><figcaption>Captain Katsuro</figcaption><img alt="Katsuro"></figure></article>
+<footer><button id="turnL" aria-label="Turn left">◀</button><button id="turnR" aria-label="Turn right">▶</button><span id="view"></span><button id="play">Play</button><button id="next">Next frame</button></footer>
+<div id="angles"></div>
+<p>Select a direction below the comparison. During an attack, use the arrows to switch sides.</p>
+</main>
+<script>
+const names=['Front','Front right','Right','Rear right','Back','Rear left','Left','Front left','Attack right','Attack left'];
+const actors=document.querySelectorAll('figure img'), modes=document.querySelectorAll('nav button');
+const get=id=>document.getElementById(id),angles=get('angles'),play=get('play');
+let dir=0,mode=0,step=0,running=false,mirror=false;
+const path=(who,d,n)=>who+'/view-'+d+'-'+n+'.png';
+function draw(){
+ const d=mode===2?8+Number(mirror):dir, frame=mode===1?[0,1,0,2][step]:step;
+ actors.forEach((img,i)=>{img.src=path(i?'captain':'standard',d,frame);img.width=(d>=8?144:96)*parseInt(get('zoom').value)});
+ modes.forEach((b,j)=>b.setAttribute('aria-pressed',j===mode));
+ [...angles.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===d));
+ play.disabled=mode===0;get('next').disabled=mode===0;
+ play.textContent=running?'Pause':'Play';
+ get('view').textContent=names[d]+(mode?' · Frame '+(frame+1):'');
+}
+function change(m){mode=m;running=m>0;step=0;mirror=dir>4;draw()}
+for(let i=0;i<8;i++){
+ const b=document.createElement('button');b.title=names[i];b.innerHTML='<img alt="'+names[i]+'" src="'+path('captain',i,0)+'">';
+ b.onclick=()=>{dir=i;if(mode===2)change(0);else draw()};angles.append(b);
+}
+function turn(n){if(mode===2)mirror=!mirror;else dir=(dir+n+8)%8;draw()}
+function advance(){step=(step+1)%(mode===2?3:4);draw()}
+modes.forEach((b,i)=>b.onclick=()=>change(i));
+get('turnL').onclick=()=>turn(-1);get('turnR').onclick=()=>turn(1);
+get('zoom').onchange=draw;play.onclick=()=>{running=!running;draw()};get('next').onclick=()=>{running=false;advance()};
+setInterval(()=>{if(running)advance()},200);draw();
+</script></html>
