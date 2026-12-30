@@ -110,6 +110,18 @@ final class ClothFit {
         if((image.getRGB(x,y)>>>24)==0)image.setRGB(x,y,0xff000000|ramp[1]*0x010101);
     }
 
+    // Formal silk in profile. Ease the collar into the high point at rows
+    // 35-39. Keep the highlight inside the outline and turn it under the fold.
+    private void formalProfile(){
+        String[] edge={"432","542","5432","5432","4432","4332","3322","322"};
+        for(int row=0;row<edge.length;row++){
+            for(int col=0;col<edge[row].length();col++){
+                int dye=ramp[edge[row].charAt(col)-'0'];
+                image.setRGB(37+col,33+row,0xff000000|dye*0x010101);
+            }
+        }
+    }
+
     private void render(int index){
         int frame=index>=18?index-15:index;
         int phase=frame%3;
@@ -127,6 +139,7 @@ final class ClothFit {
                 }
                 if(style!=5)profile(39,36,40);
                 fold(32,34,PROFILE,45);
+                if(style==2)formalProfile();
                 break;
             case 5:
                 if(style==4&&phase==0){
