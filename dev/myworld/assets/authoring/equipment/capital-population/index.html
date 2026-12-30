@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eastern capital · Commoners and guards</title>
+<style>
+*{box-sizing:border-box}body{margin:2vh auto;padding:0 20px;max-width:1180px;background:#182120;color:#fff3d9;font:15px system-ui}small{color:#e6b874;letter-spacing:.14em}h1{font:32px Georgia;margin:4px 0 14px}header,nav,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}button,select{cursor:pointer;color:inherit;padding:.5em .8em;font:inherit;background:#283732;border:1px solid #63736c;border-radius:4px}button:hover{border-color:#f3d8a0}button[aria-pressed=true]{background:#f3ce87;color:#242b24}section{display:grid;gap:6px;grid-template-columns:repeat(4,1fr);margin-top:15px}figure{text-align:center;background:#35423d;margin:0;min-width:0;overflow:hidden}figcaption{padding:6px}canvas{display:block;width:100%;image-rendering:pixelated;background:#7e897e}#guards{grid-template-columns:repeat(3,1fr)}footer{margin-top:12px}#readout{margin-left:auto}p{color:#bdcfc3}button:disabled{opacity:.55}
+</style>
+<small>PALACE DISTRICT &nbsp; / &nbsp; MARKET STREETS</small>
+<header><h1>Commoners and guards</h1><nav><button>Stand</button><button>Walk</button><button>Attack</button>
+<select id="dir" aria-label="View"></select><button id="toggle">Pause</button><button id="next">Next frame</button></nav></header>
+<section id="guards"></section><section id="people"></section>
+<footer><span>Proposed colors and levels · Commoners share the level 9 Man’s stats.</span><span id="readout"></span></footer>
+<script>
+const names=['Front','Front right','Right','Rear right','Back','Rear left','Left','Front left','Attack right','Attack left'];
+const labels=['Indigo','Madder','Willow','Walnut'],rows=[],atlas=new Image(),get=id=>document.getElementById(id),dir=get('dir'),modes=document.querySelectorAll('nav button');
+for(const i of [8,9,10,0,2,4,6,1,3,5,7]){
+ const card=document.createElement('figure');
+ const title=i<8?labels[Math.floor(i/2)]+' · '+(i%2?'Female':'Male'):['Market guard · 60','Gate guard · 75','Palace guard · 87'][i-8];
+ card.innerHTML='<canvas width="144" height="102"></canvas><figcaption>'+title+'</figcaption>';
+ get(i>=8?'guards':'people').append(card);rows.push([i,card.firstChild.getContext('2d')]);
+}
+let mode=2,view=0,beat=0,play=true;
+function draw(){
+ const step=mode==1?[0,1,0,2][beat]:beat,d=+dir.value;
+ if(atlas.naturalWidth)for(const [i,ctx] of rows){
+   ctx.clearRect(0,0,144,102);ctx.drawImage(atlas,(d*3+step)*144,i*102,144,102,0,0,144,102);
+ }
+ for(let n=0;n<3;n++)modes[n].setAttribute('aria-pressed',n===mode);
+ get('toggle').textContent=play?'Pause':'Play';
+ get('toggle').disabled=get('next').disabled=mode===0;
+ get('readout').textContent=names[d]+' · '+(step+1);
+}
+function start(m){
+ mode=m;beat=0;play=m!==0;dir.innerHTML='';
+ names.forEach((name,i)=>{if((i>=8)===(mode===2))dir.add(new Option(name,i))});
+ dir.value=mode===2?(view>4?9:8):view;draw();
+}
+function advance(){beat=(beat+1)%(mode===1?4:3);draw()}
+for(let n=0;n<3;n++)modes[n].onclick=()=>start(n);
+dir.onchange=()=>{if(mode!==2)view=+dir.value;draw()};
+get('next').onclick=()=>{play=false;advance()};get('toggle').onclick=()=>{play=!play;draw()};
+atlas.onload=()=>start(2);atlas.src='poses.png';setInterval(()=>{if(play&&atlas.naturalWidth)advance()},210);
+</script></html>

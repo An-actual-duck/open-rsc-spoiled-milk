@@ -1,0 +1,44 @@
+# Capital population fitting
+
+[Population plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#samurai-city--melee)
+
+Run `bash dev/myworld/assets/authoring/equipment/capital-population/build.sh`
+from the Core root with the normal client dependencies, Java, Node.js and
+FFmpeg. The build reads the pinned citizen, shopkeeper and samurai art
+revisions from local Git objects. Fetch their branches first in a shallow
+clone. Open `output/art/capital-population/index.html` to compare the
+male and female Commoners in four dyes and guards in three reds.
+
+## Commoner
+
+Use the same three removable pieces on both body types. Slot 6 takes a
+kosode with one of the four fixed obi colors. Slot 7 takes the wrap in
+the same cloth dye. Slot 9 takes the sandals. Keep both hands free for
+the ordinary unarmed attack. Use native frame bounds and zero offsets.
+
+| Robe | Primary tint | Obi |
+|---|---|---|
+| Indigo | #5988AE | #C18B47 |
+| Madder | #B25B49 | #547778 |
+| Willow | #6E9877 | #A45940 |
+| Walnut | #A47E5E | #506687 |
+
+The `commoner/` export has four kosode folders, one wrap and one sandal
+set. Preserve frames 00–14 and the kosode and wrap reverse frames 18–26
+from the approved citizen art. The new melee poses occupy 15–17 on the
+84 × 102 attack canvas. They follow the Classic shoulder, forearm and
+foot positions. Enable combat on all three pieces. The fitting checks
+30 poses, four palettes, two bodies, five skin tones and eight equipment
+combinations against both the player and NPC renderers.
+
+## Guard
+
+The `guard/` export reproduces the approved samurai layers. Use slots 5–9
+and the existing two-handed sword in slot 4. Draft lacquer tints are
+#B54A3D for market patrols, #E23928 for gate guards and #961B2E for the
+palace. The reference sword is steel. The weapon metal is still open.
+Katsuro's fan helmet stays exclusive to the captain.
+
+These are offline fittings. All appearance indices are local to the
+preview process. Register the individual layers when adding the NPCs.
+Never ship the combined comparison sheet as an NPC sprite.
