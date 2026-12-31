@@ -294,9 +294,16 @@ The NPC definitions and equipment are ready for the island map export.
 
 The [Ninja settlement](#the-capital-and-the-ninjas) in the editor study
 centres on (1333, 194, 0). Four homes share a storehouse and an outdoor
-cooking fire. Two indigo banners flank the hall inside the fenced court.
+cooking fire. The lookout and storehouse have packed dirt floors. Each
+home has a dirt entry that gives way to woven mats farther inside. Keep
+these thresholds uneven to reflect the clan’s limited means. The hall
+retains a full mat floor. Two indigo banners flank its fenced court.
 Keep the two target lanes clear of through traffic. The lookout has an
 open front facing the bend. The trail leaves the paddy fields untouched.
+
+Keep the new southwest shore approach open for fishing. The bank near
+(1364, 212, 0) needs space to stand beside the water. Leave the way down
+clear when adding trees, harvestables and patrols.
 
 Reserve (1327, 202) for the lookout and (1335, 191) and (1330, 191)
 for sentries inside the compound. The settlement has no Ninja spawns
@@ -352,8 +359,12 @@ two bamboo mat orientations, red clay roof 6 and paper boundaries 229–232.
 [Capital materials](../../../dev/myworld/assets/authoring/world/castle-town/README.md#capital-materials)
 add charcoal ceramic roof 7 for homes and workshops, woven bamboo awning
 8 for the five display corners and cedar shingle roof 9 for the port.
-Keep cobblestone outdoors. Use grey stone and brick for shop floors and
-woven mats for homes, palace rooms and the tea house.
+Use stone, brick and packed dirt for new floors across the island. Keep
+cobblestone outdoors and use grey stone or brick in shops. Retain woven
+bamboo mats in living spaces, palace rooms and the tea house. Avoid wood
+planks for building floors, including the ordinary and bridge variants.
+The existing port piers use raised decks over water intentionally.
+
 Scenery 1376–1403 covers the first 28 models, 1404–1410 the seven regional
 plants and 1411–1418 the eight custom depleted forms. The Kami altar is
 1419. The [crop models](#regional-ingredients) occupy 1420–1425. Placement
