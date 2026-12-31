@@ -7420,6 +7420,21 @@ public class EntityHandler {
 			6, 1, 1464, 0xD7D2C8, 0xB97A50);
 		addNamedNinja(935, "Master Kaori", "Second in command. She knows every way in and out of the capital.", "",
 			3, 4, 1464, 0x291B24, 0xEACBA7);
+		addMystic(936, "Apprentice Mystic", "A student of wind and lightning. His sleeves crackle with static.",
+			59, 62, 56, 63, 0, 1465, 0x51342B, 0xA2E1CB, 0xEACBA7);
+		addMystic(937, "Learned Mystic", "A scholar of earth and water. There are acid burns on his cuffs.",
+			88, 91, 61, 60, 0, 1470, 0x251B23, 0x42B693, 0xB97A50);
+		addMystic(938, "Enlightened Mystic", "An elder who can call down fire, frost and lightning.",
+			89, 92, 83, 84, 6, 1475, 0xDAD6C8, 0x226760, 0xD89B62);
+	}
+
+	private static void addMystic(int id, String name, String description, int attack, int strength,
+		int hits, int defense, int head, int robe, int hair, int silk, int skin) {
+		int[] layers = Config.S_WANT_CUSTOM_SPRITES
+			? new int[]{head, 1, 2, -1, -1, robe, robe+1, robe+2, robe+3, robe+4, -1, -1}
+			: new int[]{head, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+		setCustomNpcDefinition(id, new NPCDef(name, description, "", attack, strength, hits, defense, true,
+			layers, hair, silk, 0xEEE2CD, skin, 145, 220, 6, 6, 5, id));
 	}
 
 	// Named clan members keep their rank sash and leave their face uncovered.
@@ -8736,7 +8751,19 @@ public class EntityHandler {
 			animations.add(new AnimationDef("ninjatunic", "equipment", 0x657AFF, 0, true, true, 0));
 			animations.add(new AnimationDef("ninjatunic", "equipment", 0x46E873, 0, true, true, 0));
 			animations.add(new AnimationDef("ninjatunic", "equipment", 0xF73B49, 0, true, true, 0));
+			if (animations.size() != 1465) throw new IllegalStateException("Mystic appearance IDs moved");
+			addMysticRobes(0xA2E1CB);
+			addMysticRobes(0x42B693);
+			addMysticRobes(0x226760);
 		}
+	}
+
+	private static void addMysticRobes(int silk) {
+		animations.add(new AnimationDef("templecap", "equipment", silk, 0, true, false, 0));
+		animations.add(new AnimationDef("templerobe", "equipment", silk, 0, true, false, 0));
+		animations.add(new AnimationDef("templehakama", "equipment", silk, 0, true, false, 0));
+		animations.add(new AnimationDef("templesleeves", "equipment", silk, 0, true, false, 0));
+		animations.add(new AnimationDef("templeshoes", "equipment", silk, 0, true, false, 0));
 	}
 
 	private static void addCourtDress(String family, String jacket, int ornament, int cloth, int wrap, int sandals) {

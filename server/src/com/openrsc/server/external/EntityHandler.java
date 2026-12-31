@@ -272,6 +272,7 @@ public final class EntityHandler {
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/CapitalCommonerNpcDefs.json");
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/ImperialCourtNpcDefs.json");
 			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/NinjaNpcDefs.json");
+			loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/MysticNpcDefs.json");
 		}
 		//loadNpcs(getServer().getConfig().CONFIG_DIR + "/defs/NpcDefsExpansion.json");
 		patchNpcs();

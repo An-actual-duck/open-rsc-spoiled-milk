@@ -17245,6 +17245,145 @@
       "name": "Master Kaori",
       "policy": "noncombat_compatibility",
       "reason": "Noncombat member of the Ninja clan leadership."
+    },
+    {
+      "id": 936,
+      "name": "Apprentice Mystic",
+      "policy": "canonical",
+      "power": {
+        "melee": 0,
+        "ranged": 0,
+        "magic": 62
+      },
+      "defense": {
+        "melee": 38,
+        "ranged": 13,
+        "magic": 63
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "magic",
+      "styles": [
+        "magic"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "magic": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [
+        "air",
+        "thunder"
+      ],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.casters"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "magic": [
+          "delivery.projectile",
+          "element.air",
+          "element.thunder",
+          "style.magic"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 937,
+      "name": "Learned Mystic",
+      "policy": "canonical",
+      "power": {
+        "melee": 0,
+        "ranged": 0,
+        "magic": 91
+      },
+      "defense": {
+        "melee": 47,
+        "ranged": 20,
+        "magic": 60
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "magic",
+      "styles": [
+        "magic"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "magic": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [
+        "earth",
+        "water",
+        "acid"
+      ],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.casters"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "magic": [
+          "delivery.projectile",
+          "element.acid",
+          "element.earth",
+          "element.water",
+          "style.magic"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 938,
+      "name": "Enlightened Mystic",
+      "policy": "canonical",
+      "power": {
+        "melee": 0,
+        "ranged": 0,
+        "magic": 92
+      },
+      "defense": {
+        "melee": 67,
+        "ranged": 29,
+        "magic": 84
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "magic",
+      "styles": [
+        "magic"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "magic": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [
+        "fire",
+        "ice",
+        "thunder"
+      ],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "family.casters"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "magic": [
+          "delivery.projectile",
+          "element.fire",
+          "element.ice",
+          "element.thunder",
+          "style.magic"
+        ]
+      },
+      "specialAttacks": []
     }
   ]
 }

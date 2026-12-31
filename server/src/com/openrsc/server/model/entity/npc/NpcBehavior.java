@@ -7,6 +7,7 @@ import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.npccombat.FrostSpecter;
+import com.openrsc.server.content.npccombat.MysticSpells;
 import com.openrsc.server.content.npccombat.MysticBlueDragon;
 import com.openrsc.server.content.Devotion;
 import com.openrsc.server.content.Summoning;
@@ -671,6 +672,13 @@ public class NpcBehavior {
 				return true;
 			}
 			final NpcMagicAttack magicAttack = profile.selectMagicAttack();
+			final ProjectileLaunchSpecification spell = MysticSpells.launch(npc, target, magicAttack.getElement(), attack);
+			if (spell != null) {
+				npc.setKillType(KillType.MAGIC);
+				npc.getWorld().getServer().getGameEventHandler().add(
+					new ProjectileEvent(npc.getWorld(), npc, target, spell));
+				return true;
+			}
       com.openrsc.server.model.combat.AttackRoll roll =
           attack.isSuppressed()
               ? com.openrsc.server.model.combat.AttackRoll.normal(0)

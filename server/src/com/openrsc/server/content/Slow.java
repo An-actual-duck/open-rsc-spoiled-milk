@@ -30,7 +30,6 @@ public final class Slow {
   private static final class State {
     final CombatParticipantSnapshot lifetime;
     int power, cap;
-    java.util.UUID iceCaster;
     CombatParticipantSnapshot iceLife;
     long nextDecay;
     GameTickEvent decay;
@@ -71,7 +70,6 @@ public final class Slow {
       // At most sixteen pulses can matter; bound multiplication even after a large clock jump.
       state.power -= (int) Math.min(state.power, Math.min(pulses, CAP_THREE) * DECAY_POWER);
       if (state.power < POWER_PER_TIER) {
-        state.iceCaster = null;
         state.iceLife = null;
       }
       if (state.power == 0) discard(mob, state);
@@ -259,27 +257,26 @@ public final class Slow {
     return deadline == null || !deadline.lifetime.matches(mob) || tick(mob) >= deadline.due;
   }
 
-  static void ice(Player source, Mob target, int rank) {
+  static void ice(Mob source, Mob target, int rank) {
     apply(target, CAP_ONE - power(target), CAP_ONE);
     if (rank != 3 || tier(target) == 0) return;
     State state = state(target);
     if (state == null || state.power < POWER_PER_TIER) return;
     // One roll per victim, credited to the last Ice Crystal caster.
-    state.iceCaster = source.getUUID();
     state.iceLife = CombatParticipantSnapshot.capture(source);
   }
 
   /** A dying actor has zero HP, so normal live-state queries would discard the mark. */
   public static void onDeath(Mob target) {
     State state = target.getAttribute(KEY, null);
-    if (state == null || state.iceCaster == null || !state.lifetime.matches(target)) return;
-    Player caster = target.getWorld().getPlayerByUUID(state.iceCaster);
-    state.iceCaster = null;
+    if (state == null || state.iceLife == null || !state.lifetime.matches(target)) return;
+    Mob caster = state.iceLife.resolve();
+    state.iceLife = null;
     long elapsed = tick(target) - state.nextDecay;
     long power = state.power - (elapsed < 0 ? 0 : (1 + elapsed / DECAY_TICKS) * DECAY_POWER);
     int protection = target instanceof Player ? ThawingPotion.tier(ThawingPotion.item((Player)target)) : 0;
     if (power / POWER_PER_TIER > protection && !MysticDragonArmor.worn(target)
-        && state.iceLife.matches(caster)) ElementalImpact.shatter(caster,target);
+        && caster != null) ElementalImpact.shatter(caster,target);
   }
 
   public static void apply(final Mob mob, int amount, int sourceCap) {

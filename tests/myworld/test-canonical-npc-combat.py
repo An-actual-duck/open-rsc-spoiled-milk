@@ -54,7 +54,7 @@ def main():
         'layered_native_terrain_manifest_sha256: ' + hashlib.sha256((package / 'manifest.json').read_bytes()).hexdigest(), config.read_text()))
     classes = run / 'classes'
     classes.mkdir()
-    sources = ['CurrentCombatHarness', 'MutableGameClock', 'SeededGameRandom', 'CanonicalNpcCombatFixture']
+    sources = ['CurrentCombatHarness', 'MutableGameClock', 'SeededGameRandom', 'MysticSpellFixture', 'CanonicalNpcCombatFixture']
     cp = f'{ROOT}/server/core.jar:{ROOT}/server/lib/*'
     subprocess.run(['javac', '-source', '8', '-target', '8', '-cp', cp, '-d', str(classes)] +
         [str(ROOT / f'server/test/com/openrsc/server/combat/{name}.java') for name in sources], check=True)

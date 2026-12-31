@@ -17,7 +17,12 @@ def fail(message: str) -> None:
 
 def main() -> None:
     formula = COMBAT_FORMULA.read_text(encoding="utf-8")
-    if "applyMitigationRoll(source, victim, cappedAttackMax, defenseMax, directAttack)" not in formula:
+    if not re.search(
+        r"int cappedAttackMax = Math\.max\(1, \(int\) Math\.ceil\(attackMax \* maxHitPercent\)\);"
+        r"\s*final int resolvedMaximum = cappedAttackMax;\s*AttackRoll roll =[^;]*?"
+        r"applyMitigationRoll\(source, victim, resolvedMaximum, defenseMax, directAttack\)",
+        formula,
+    ):
         fail("capped magic spells should roll directly against cappedAttackMax")
     if re.search(r"Math\.min\s*\(\s*offenseRoll\s*,\s*damageCap\s*\)", formula):
         fail("capped magic spells should not roll high and clamp high rolls into the cap")
@@ -36,7 +41,7 @@ def main() -> None:
     )
     handler_required = (
         "final double ibanDamageCapPercent = SpellClassification.getSpellDamageCapPercent(spellEnum);",
-        "CombatFormula.calculateMagicDamage(getPlayer(), affectedMob, 15, ibanDamageCapPercent)",
+        "CombatFormula.rollMagicDamage(getPlayer(), affectedMob, 15, ibanDamageCapPercent)",
         "SpellClassification.getSpellDamageCapPercent(Spells.IBAN_BLAST)",
     )
     for needle in classification_required:

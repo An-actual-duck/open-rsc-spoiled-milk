@@ -101,7 +101,7 @@ public final class ElderGreenDragonArmorEffect {
 			&& target.getSkills().getLevel(Skill.HITS.id()) > 0;
 	}
 
-	static void pulse(Player owner, Player wearer, Mob target, int damage) {
+	static void pulse(Mob owner, Player wearer, Mob target, int damage) {
 		// Snapshot around the burning enemy before a lethal pulse can remove it.
 		int blast = 0;
 		List<? extends Mob> neighbors = Collections.emptyList();
@@ -114,7 +114,8 @@ public final class ElderGreenDragonArmorEffect {
 					: CombatEffectUtil.findPlayerOwnedPvpSplashTargets(wearer, (Player) target, 1);
 			}
 		}
-		inflictOwnedDamage(owner, target, damage,
+		if (owner instanceof Npc) Burn.npcPulse((Npc)owner, (Player)target, damage);
+		else inflictOwnedDamage((Player)owner, target, damage,
 			SecondaryEffectPolicy.ELDER_GREEN_DRAGON_ARMOR_BURN);
 		if (blast > 0) {
 			inflictTrueDamage(wearer, target, blast);

@@ -189,7 +189,7 @@ The hidden village has its own plane, independent of both dungeons.
 | [Commoner](#samurai-city--melee) | Male and female citizens in dyed robes, using Man stats | Pickpocketing and drops |
 | [Samurai](#samurai-city--melee) | Three ranks wielding steel two-handed swords | Loot and Thieving |
 | [Imperial court](#imperial-court) | Eight named palace characters, including the ruler and guard commander | Quest assignments and dialogue |
-| [Mystic](#mystic-study--magic) | Neutral scholars friendly to the city | Spells and casting gestures |
+| [Mystic](#mystic-study--magic) | Neutral scholars friendly to the city | Study layout, placements and eventual fans |
 | [Kappa](#kappa-family) | Claw and single-target Sumo Strike | Stun behavior |
 | [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
 | [River Kappa](#kappa-family) | Claw and magic pull | Water hand travel and pull limits |
@@ -217,9 +217,8 @@ separately from one-off quest fights and bosses when reviewing coverage.
 
 ## Player experience and proposed roster
 
-The three Ninja ranks match the three city samurai ranks in combat level,
-health and primary power. The Mystics also have three ranks. Their levels
-remain open.
+Samurai, Ninjas and Mystics match in combat level, health and primary
+power at each rank. They specialize in melee, ranged and magic respectively.
 
 The Palace Samurai is level 87. Keep the earlier melee targets of 89 and
 95 and ranged targets of 82 and 93 in mind when filling remaining gaps.
@@ -409,9 +408,22 @@ in magical study. Mystics of any rank can appear away from the hall.
 | 2 | Learned Mystic | A scholar skilled in applying magical theory. |
 | 3 | Enlightened Mystic | A teacher who understands the deeper principles of magic. |
 
-Levels, spells and combat rules remain open. Air, fire, thunder,
-ice and combinations of elements are options for the three ranks. If
-practice bouts are added, keep them voluntary and away from the quarters.
+The three ranks are ready for placement. They retaliate when attacked.
+At distances of one to five tiles they cast one spell at a time, with equal
+odds among their own spells. Magic is their strongest defense and ranged
+their weakest. The defense column lists melee, ranged and magic in order.
+
+| Mystic | NPC ID | Level | HP | Magic power | Defense | Spellbook |
+|---|---|---|---|---|---|---|
+| Apprentice | 936 | 60 | 56 | 62 | 38 / 13 / 63 | Wind Slash (Air II), Thunder Ball (Thunder I) |
+| Learned | 937 | 75 | 61 | 91 | 47 / 20 / 60 | Earth Burst (Earth III), Water Burst (Water II), Acid Splash (Acid II) |
+| Enlightened | 938 | 87 | 83 | 92 | 67 / 29 / 84 | Fire Pillar (Fire IV), Ice Crystal (Ice III), Thunder Strike (Thunder III) |
+
+[Mystic spell selection](../../../server/src/com/openrsc/server/content/npccombat/MysticSpells.java)
+uses the player spellbook's damage caps, projectiles, hit effects and
+elemental rules. Nearby players can be caught in splash damage, lightning
+jumps, Burn, Slow and shattering ice. Nearby villagers are safe. Keep
+practice bouts voluntary and away from the quarters.
 
 ## Scenery and the capital
 
@@ -896,11 +908,11 @@ samurai and temple caster base outfits. All three use the Classic humanoid
 body and modular equipment layers. Keep the approved silhouettes when
 adding rank details or recolors.
 
-**Mystic follow-up.** The approved temple caster outfit belongs to the
-Mystics. The listed elements are suggestions. Once the spells are chosen,
-review which casts need their own animations. The current attack loop demonstrates how the sleeves and
-hands fit the standard combat poses. Preserve the deep drape and consistent
-hand size when animating the cast.
+**[Mystic robes](../../../dev/myworld/assets/authoring/equipment/mystic-ranks/README.md).**
+The approved Sokutai layers progress from mint to jade to deep jade.
+All ranks cast empty-handed using the ordinary humanoid strike poses.
+When fans are ready, fit them to those poses and check the hand position
+and projectile timing.
 
 Existing [shuriken](../../../dev/myworld/assets/authoring/equipment/held-shuriken/README.md),
 [darts and knives](../../../dev/myworld/assets/authoring/equipment/thrown-weapons/README.md)
@@ -1235,8 +1247,8 @@ behavior from an easy mistake.
 - [ ] Test one single-target NPC throw from wind-up through impact. Reuse the
       outfit with a simpler rank marker and darts to check how much work a
       second rank needs.
-- [ ] Choose the Mystics' spells, then add any needed casting animations
-      and check the release timing against the spell effects.
+- [x] Build three Mystic ranks using the player spellbook and standard strike.
+- [ ] Place the Mystics and check release timing in game. Revisit fans later.
 - [ ] Compare all three silhouettes together before producing further ranks.
 - [ ] Plan routes, group sizes, attacks, drops and Slayer eligibility around
       actual training spots. Expand the approved ranks and place them.
