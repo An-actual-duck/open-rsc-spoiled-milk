@@ -312,7 +312,7 @@ yet. Add woodland patrols when setting encounter boundaries.
 |---|---:|---:|---:|---:|---|---|---|
 | Ninja Scout | 930 | 60 | 56 | 62 | 13/63/38 | Darts | White |
 | Ninja Raider | 931 | 75 | 61 | 91 | 20/60/47 | Throwing knives | Indigo |
-| Ninja Shadow | 932 | 87 | 83 | 92 | 29/84/67 | Shuriken | Gold |
+| Ninja Shadow | 932 | 87 | 83 | 92 | 29/84/67 | Shuriken | Green |
 
 All three defend themselves with single-target throws up to five tiles
 away, including at point-blank range. They share the same dark hood,
