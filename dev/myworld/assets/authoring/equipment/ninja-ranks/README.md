@@ -10,7 +10,7 @@ use 18 frames each. The standard combat frames occupy 15–17.
 
 Slot 4 uses the existing held dart (1240), knife (1229) or shuriken (1214).
 The hood, trousers, wraps and boots share IDs 1457–1460. Slot 6 selects
-tunic 1461, 1462 or 1463 for white, indigo or gold. All IDs here are
+tunic 1461, 1462 or 1463 for white, indigo or green. All IDs here are
 zero-based NPC animation indices. Player equipment remains independent.
 
 Run `bash dev/myworld/assets/authoring/equipment/ninja-ranks/build.sh`

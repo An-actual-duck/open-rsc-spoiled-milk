@@ -17,8 +17,8 @@ const names=['Front','Front right','Right','Rear right','Back','Rear left','Left
 names.forEach((v,i)=>select.add(new Option(v,i)));
 const layers=['Scout','Raider','Shadow'].map((rank,i)=>{
  const article=document.createElement('article');
- article.style.setProperty('--belt',['#eee','#9aaaff','#f5c548'][i]);
- article.innerHTML='<canvas width="144" height="102"></canvas><h2>Ninja '+rank+'</h2><strong>'+['White','Indigo','Gold'][i]+' belt</strong><p>Level '+[60,75,87][i]+' · '+['Darts','Throwing knives','Shuriken'][i]+'</p><small>NPC '+(930+i)+'</small>';
+ article.style.setProperty('--belt',['#eee','#9aaaff','#62ea8b'][i]);
+ article.innerHTML='<canvas width="144" height="102"></canvas><h2>Ninja '+rank+'</h2><strong>'+['White','Indigo','Green'][i]+' belt</strong><p>Level '+[60,75,87][i]+' · '+['Darts','Throwing knives','Shuriken'][i]+'</p><small>NPC '+(930+i)+'</small>';
  document.querySelector('main').append(article);
  return article.querySelector('canvas').getContext('2d');
 });

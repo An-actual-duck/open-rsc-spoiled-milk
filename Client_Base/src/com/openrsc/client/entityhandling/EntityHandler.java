@@ -8718,7 +8718,7 @@ public class EntityHandler {
 			// The NPC tunic only uses its tint channel for the belt and knot.
 			animations.add(new AnimationDef("ninjatunic", "equipment", 0xFFFFFF, 0, true, true, 0));
 			animations.add(new AnimationDef("ninjatunic", "equipment", 0x657AFF, 0, true, true, 0));
-			animations.add(new AnimationDef("ninjatunic", "equipment", 0xFFBE32, 0, true, true, 0));
+			animations.add(new AnimationDef("ninjatunic", "equipment", 0x46E873, 0, true, true, 0));
 		}
 	}
 
