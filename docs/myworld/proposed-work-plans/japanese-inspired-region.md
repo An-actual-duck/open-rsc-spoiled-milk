@@ -1,15 +1,15 @@
 # Japanese-inspired region expansion plan
 
 **Updated December 31, 2026.** The walled capital, mountain shrine and
-Ninja village are in the editor study. Lay out the Mystic Arts Institute, its
-approach and the outer entrance to the city tunnel before filling the
+Ninja village and Mystic Arts Institute are in the editor study. Plan
+the outer entrance to the city tunnel before filling the
 woods, placing encounters and writing quests.
 Names, exact locations, ranks and levels remain adjustable.
 
 | Area | Current state | Next decision |
 |---|---|---|
 | [Factions and story](#factions-and-story) | Samurai–Ninja conflict drives the main story. The Mystics introduce the Kirin summon. | Show infiltration through the city layout and fixed NPC placements |
-| [Island layout](#island-layout) | [32,108 land tiles](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) in a separate editor project, with the capital and mountain shrine in place | Review the western lakeshore proposal and reserve habitats and entrances |
+| [Island layout](#island-layout) | [32,108 land tiles](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) in a separate editor project, with the capital and mountain shrine in place | Place the Mystics and reserve habitats and entrances |
 | [Capital and scenery](#scenery-and-the-capital) | Current layout and population complete in the editor | Keep the three approaches open and reserve an alley for the tunnel |
 | [Dungeons](#underground-areas) | Mountain cave and city underground planned, including a passage under the wall | Check both ends of each entrance and leave room for high-tier resources |
 | [Tanuki village](#tanuki) | Hidden community on its own plane, reached with a quest reward | Reserve a woodland entrance and a safe return point |
@@ -101,7 +101,7 @@ before changing terrain.
 |---|---|---|---|
 | Samurai capital | Crimson 1392 | 85 × 60 around (1234, 285) | Keep existing city placements and red samurai ranks. |
 | [Ninja town](#mountain-village--ranged) | Indigo 1391 | Western mountain village, 23 × 21 around (1333, 194) | Keep the most distant available town site. A lookout watches the path to homes, a storehouse and a training yard. |
-| [Mystic Arts Institute](#mystic-arts-institute--magic) | Jade 1393 | Proposed library court at (1276, 233) on the western shelf | Scroll library, two residences and a path to the western shrine approach. |
+| [Mystic Arts Institute](#mystic-arts-institute--magic) | Jade 1393 | Library court at (1276, 233) on the western shelf | Scroll library, two residences and a path to the western shrine approach. |
 
 Keep the Ninja settlement in the west, away from the capital. The
 original temple terrace at (1212, 176) sits above the city approach to
@@ -127,9 +127,9 @@ dense vegetation.
 - **Ninja village.** The editor trail leaves the west bridge at (1291, 278)
   and winds uphill to the lookout at the southeast bend. Retain the
   bamboo screen and keep defenders away from the communal supplies.
-- **Mystic Arts Institute.** Run a worn dirt path from the library court
-  along the western lakeshore. Join the cobbles at (1257, 202). Give
-  the cave its own short spur. Keep the Institute forecourt public, with
+- **Mystic Arts Institute.** The dirt path from the library court follows
+  the western lakeshore to the cobbles at (1257, 202). A short spur
+  marks the future cave entrance. Keep the Institute forecourt public, with
   the dormitories off the route. Leave room for a peaceful Kirin encounter
   away from the dungeon entrance, patrols and the Tanuki tree.
 
@@ -386,18 +386,18 @@ their dialogue and quest roles for the story pass.
 
 ### Mystic Arts Institute · magic
 
-**[Proposed site, December 31](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mystic-arts-institute-proposal).**
+**[Editor layout, December 31](../../../dev/myworld/assets/authoring/world/eastern-island/README.md#mystic-arts-institute).**
 The Institute serves the role of the Wizards’ Tower. Its heart is a
-south-facing library above a small court. Place four two-tile scroll
-shelves along the north wall. Two low tables and floor cushions flank
-a clear middle aisle. Hang jade banners beside the court. Two small
-residences with floor futons face uphill toward the library. Level the
-building pads separately to retain the slope. Use stone for the approaches
-and woven bamboo inside.
+south-facing library above a small court. Four two-tile scroll shelves
+line the north wall. Two low tables and floor cushions flank
+a clear middle aisle. Jade banners flank the court. Two small
+residences with floor futons face uphill toward the library. The court
+slopes down from height 76 to 52. Stone paths link the entrances and
+woven bamboo covers the interiors.
 
-Leave two tiles between the library’s east wall and the uphill path.
+Two open tiles separate the library’s east wall from the uphill path.
 The court is 50 cardinal steps from the existing western trailhead.
-The path passes the mountain cave on its way uphill. The capital already
+The path passes the planned mountain cave on its way uphill. The capital already
 connects to the eastern approach. The two trails meet at (1217, 190),
 below the shared climb. This lets the Mystics visit the shrine without
 creating a shortcut past the switchbacks.
@@ -1228,7 +1228,7 @@ behavior from an easy mistake.
       public routes, forest clearings, two dungeon entrances and the village tree.
 - [x] Build the Ninja settlement and western trail in the editor study.
 - [x] Survey the Mystic Arts Institute, western shrine path and cave spur.
-- [ ] Grade the library and residences, then test the [dirt path](#dirt-paths-and-landmarks).
+- [x] Grade the library and residences, then test the [dirt path](#dirt-paths-and-landmarks).
 - [ ] Sketch the outer entrance of the proposed city passage. Reserve the
       inside exit and a few alley locations for low-level Ninjas.
 - [ ] Test the Institute and the Kirin approach. Check both walks from

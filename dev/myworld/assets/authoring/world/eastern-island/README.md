@@ -1,10 +1,10 @@
 # Eastern island terrain study
 
 This is a movable surface design for the [regional plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md).
-The mountain shrine and capital occupy two of six level plots. The
-middle river crossing carries the west road. Four plots and two
-crossings remain reserved. Spawns, travel links and gameplay rules
-remain separate work.
+The mountain shrine, capital and Ninja settlement occupy three of the
+six original plots. The Mystic Arts Institute stands on the western
+lakeshore. The middle river crossing carries the west road. Three
+plots and two crossings remain reserved.
 
 ## Geography
 
@@ -265,36 +265,47 @@ to check all plot corners, water edges, crossing widths, relative area,
 latitude and four-neighbour connectivity. This measures terrain before
 scenery collision. Recheck paths after placing the town and other props.
 
-## Mystic Arts Institute proposal
+## Mystic Arts Institute
 
-The December 31 survey uses the save ending `66a4edf6`, including the
-Ninja storehouse pickups. The following is a plan only. The original
-temple terrace stays available east of the switchbacks.
+The editor checkpoint ending `c15fde6d` opens at the library court at
+**1276, 233, 0**. The Institute sits on two
+terraces southwest of the original proposal. The former temple plot
+east of the shrine switchbacks stays open. The [regional plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#mystic-arts-institute--magic)
+covers the ranks, placements and future cave.
 
-| Proposed footprint | Inclusive X | Inclusive Y | Corner heights before grading |
-|---|---|---|---|
-| Library, 8 × 5 | 1273–1280 | 228–232 | 51–94 |
-| West residence, 4 × 4 | 1279–1282 | 236–239 | 31–60 |
-| East residence, 4 × 4 | 1271–1274 | 236–239 | 40–61 |
+| Building | Inclusive X | Inclusive Y | Original corner heights | Floor height |
+|---|---|---|---|---|
+| Library, 8 × 5 | 1273–1280 | 228–232 | 51–94 | 76 |
+| West residence, 4 × 4 | 1279–1282 | 236–239 | 31–60 | 52 |
+| East residence, 4 × 4 | 1271–1274 | 236–239 | 40–61 | 52 |
 
-The [regional plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#mystic-arts-institute--magic)
-covers furnishings and population. The revised site is three tiles west
-and five south of the first proposal. Allow two rows along each wall.
-Keep the trail at X 1270 beside the library, leaving X 1271–1272 open.
-Ease the rise through Y 227–233 when grading the east end of the court.
-Leave the road from the capital to the shrine untouched. Reserve a dry
-return tile at (1261, 210) beside the proposed cave.
+Four scroll shelves face south over two reading tables. The double doors
+lead to the stone walk between the jade banners. Both residences open
+north toward the library. Keep the 30-tile perimeter and the two clear
+columns at X 1271–1272 beside the uphill path open. The path climbs to
+the existing cobbles at (1257, 202). A spur leaves the main path at
+(1259, 210) and stops on the future return tile at (1261, 210).
+The rock face at (1262, 210) remains intact.
 
-To check another save, point `PROJECT` at its directory. The script
-reads the level 0 tiles, checks the proposed pads, paths, banners and
-placement anchors and traces the existing cobble overlays. It writes
-`index.html` and `institute.svg` outside the save. Check scenery collision,
-doorways, wall edges and final grades after building.
+To reproduce the layout from the December 31 **pre-build** save ending
+`66a4edf6`, set `PROJECT` to that directory. The first command below the
+variable assignments draws the plan over the original terrain. The second
+generates a patch with the same expected tile values and placement format
+as the Ninja settlement. Both read the save without modifying it.
 
 ```
-out=$(python3 scripts/workspace-layout.py path reviews mystic-institute --mkdir)
-python3 -B dev/myworld/assets/authoring/world/eastern-island/institute.py "$PROJECT" "$out"
+out=$(python3 scripts/workspace-layout.py path reviews institute-build --mkdir)
+a=dev/myworld/assets/authoring/world/eastern-island
+python3 -B "$a/institute.py" "$PROJECT" "$out/plan"
+python3 -B "$a/institute_build.py" "$PROJECT" "$out/patch.tsv"
 ```
+
+Apply the patch once as a single level-zero edit. Verify 72 roof tiles,
+24 scenery objects and four sliding door panels. The checks cover the
+free interior tiles with doors open and the entire perimeter, path,
+thresholds and spur with the doors closed. The court descends eight
+height units per tile. The dirt path spans at most 12 units across
+the four corners of any one tile.
 
 ## Ninja settlement
 
