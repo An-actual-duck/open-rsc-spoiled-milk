@@ -330,6 +330,20 @@ copper and bronze, 75 iron, 50 steel and 25 mithril. The shop carries
 no poisoned weapons or clan clothing. Reserve the hall for clan leadership
 and future assignments.
 
+#### Village supplies
+
+Each level 0 pickup respawns one item every 60 seconds. The two rice
+bundles respawn independently. Leave the display shelf beside Ren clear
+because he occupies its only approach.
+
+| Item | ID | Location | X | Y |
+|---|---:|---|---:|---:|
+| Tin shears | 144 | Storehouse, west crate | 1336 | 195 |
+| Rice | 3648 | Storehouse, open crate by the sacks | 1333 | 194 |
+| Rice | 3648 | Storehouse, east crate | 1332 | 196 |
+| Bowl | 341 | Lower home, low table | 1335 | 203 |
+| Thread | 43 | West home, open crate | 1343 | 189 |
+
 #### Village posts
 
 The level 0 editor study has six Scouts, four Raiders, two Shadows,
