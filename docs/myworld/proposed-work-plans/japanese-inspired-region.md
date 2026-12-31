@@ -330,13 +330,14 @@ copper and bronze, 75 iron, 50 steel and 25 mithril. The shop carries
 no poisoned weapons or clan clothing. Keep the hall free for future
 named characters and assignments.
 
-#### Proposed village posts
+#### Village posts
 
-These are planning coordinates on level 0. The NPCs have definitions
-but no village spawns. Start with five Scouts, three Raiders, two
-Shadows and Ren. Keep Ren beside the display shelf with a clear aisle
-from the door. The two Shadows stand inside the compound, one by each
-banner. Keep the practice pair behind the firing lanes.
+The level 0 editor study has six Scouts, four Raiders, two Shadows
+and Ren. Each starts with a fixed post. The two lookout Scouts flank
+the path into the village, with a clear tile between them. One Scout
+and two Raiders train beside the dummies, leaving both throwing lanes
+open. The Shadows stand inside the compound, one below each banner.
+Ren stands beside the display shelf with a clear aisle from the door.
 
 | Post | NPC | X | Y | Location |
 |---:|---|---:|---:|---|
@@ -351,6 +352,8 @@ banner. Keep the practice pair behind the firing lanes.
 | 9 | Raider | 1329 | 196 | East of the hearth |
 | 10 | Shadow | 1335 | 191 | West banner |
 | 11 | Shadow | 1330 | 191 | East banner |
+| 12 | Raider | 1322 | 192 | East side of the training yard |
+| 13 | Scout | 1329 | 202 | Across the path from post 2 |
 
 Check these positions again if the furnishings change. With all posts
 occupied, leave a clear route to each entrance, both targets, Ren’s
