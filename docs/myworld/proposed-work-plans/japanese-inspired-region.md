@@ -318,7 +318,7 @@ Named characters leave their heads uncovered and keep their rank belt.
 All three defend themselves with single-target throws up to five tiles
 away, including at point-blank range. They share the same dark hood,
 tunic, trousers, wraps and boots. Only the sash and its knot take the
-rank dye. Keep Ninja Master available for a unique character. Patrol
+rank dye. Reserve deep crimson for the two named Masters. Patrol
 aggression, special throws and loot can be decided with the encounters.
 
 #### Shared storehouse
@@ -327,13 +327,13 @@ Ren (933) runs the village’s only shop. He is a hoodless, noncombatant
 Raider with an indigo belt. Talk to him or use Trade for plain darts,
 throwing knives and shuriken. Each weapon starts with 100 each in tin,
 copper and bronze, 75 iron, 50 steel and 25 mithril. The shop carries
-no poisoned weapons or clan clothing. Keep the hall free for future
-named characters and assignments.
+no poisoned weapons or clan clothing. Reserve the hall for clan leadership
+and future assignments.
 
 #### Village posts
 
-The level 0 editor study has six Scouts, four Raiders, two Shadows
-and Ren. Each starts with a fixed post. The two lookout Scouts flank
+The level 0 editor study has six Scouts, four Raiders, two Shadows,
+Ren and the two Masters. Each starts with a fixed post. The two lookout Scouts flank
 the path into the village, with a clear tile between them. One Scout
 and two Raiders train beside the dummies, leaving both throwing lanes
 open. The Shadows stand inside the compound, one below each banner.
@@ -358,6 +358,18 @@ Ren stands beside the display shelf with a clear aisle from the door.
 Check these positions again if the furnishings change. With all posts
 occupied, leave a clear route to each entrance, both targets, Ren’s
 customer tile (1334, 195) and the southwest fishing bank.
+
+#### Clan leadership
+
+Both Masters wear black Ninja garb with a deep crimson sash. They are
+hoodless, unarmed and noncombatant. The title identifies their shared
+rank. Daichi leads the clan and Kaori is his second in command. Reserve
+their dialogue and quest roles for the story pass.
+
+| Name | NPC ID | Clan hall post (level 0) | Appearance |
+|---|---:|---|---|
+| Master Daichi | 934 | Behind the west end of the table (1334, 186) | Silver hair and a long beard |
+| Master Kaori | 935 | East of the table (1330, 187) | Dark shoulder-length hair |
 
 ### Mystic town · magic
 

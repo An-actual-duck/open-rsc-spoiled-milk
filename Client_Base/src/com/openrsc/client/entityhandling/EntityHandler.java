@@ -7414,12 +7414,22 @@ public class EntityHandler {
 			88, 91, 61, 60, 1229, 1462, 0xD89B62);
 		addNinja(932, "Ninja Shadow", "Only the glint of a throwing star gives him away.",
 			89, 92, 83, 84, ShurikenAppearances.TUTOR_ANIMATION, 1463, 0xEACBA7);
-		// Named clan members keep their rank sash and leave their face uncovered.
-		int[] ren = Config.S_WANT_CUSTOM_SPRITES
-			? new int[]{0, 1, 2, -1, -1, -1, 1462, 1458, 1459, 1460, -1, -1}
-			: new int[]{0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
-		setCustomNpcDefinition(933, new NPCDef("Ren", "He keeps the clan supplied with throwing weapons.", "Trade",
-			1, 1, 10, 1, false, ren, 0x302219, 0x302F36, 0x302F36, 0xD89B62, 145, 200, 6, 6, 5, 933));
+		addNamedNinja(933, "Ren", "He keeps the clan supplied with throwing weapons.", "Trade",
+			0, 1, 1462, 0x302219, 0xD89B62);
+		addNamedNinja(934, "Master Daichi", "Leader of the Ninja clan. Even the Shadows fall silent when he speaks.", "",
+			6, 1, 1464, 0xD7D2C8, 0xB97A50);
+		addNamedNinja(935, "Master Kaori", "Second in command. She knows every way in and out of the capital.", "",
+			3, 4, 1464, 0x291B24, 0xEACBA7);
+	}
+
+	// Named clan members keep their rank sash and leave their face uncovered.
+	private static void addNamedNinja(int id, String name, String description, String command,
+		int head, int body, int tunic, int hair, int skin) {
+		int[] layers = Config.S_WANT_CUSTOM_SPRITES
+			? new int[]{head, body, 2, -1, -1, -1, tunic, 1458, 1459, 1460, -1, -1}
+			: new int[]{head, body, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+		setCustomNpcDefinition(id, new NPCDef(name, description, command, 1, 1, 10, 1, false,
+			layers, hair, 0x302F36, 0x302F36, skin, 145, 200, 6, 6, 5, id));
 	}
 
 	private static void addNinja(int id, String name, String description, int attack, int strength,
@@ -8725,6 +8735,7 @@ public class EntityHandler {
 			animations.add(new AnimationDef("ninjatunic", "equipment", 0xFFFFFF, 0, true, true, 0));
 			animations.add(new AnimationDef("ninjatunic", "equipment", 0x657AFF, 0, true, true, 0));
 			animations.add(new AnimationDef("ninjatunic", "equipment", 0x46E873, 0, true, true, 0));
+			animations.add(new AnimationDef("ninjatunic", "equipment", 0xF73B49, 0, true, true, 0));
 		}
 	}
 

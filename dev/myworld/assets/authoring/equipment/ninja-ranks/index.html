@@ -4,10 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ninja ranks · Eastern island</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;padding:4vh 2vw;max-width:1300px;background:#101917;color:#f0e9d7;font:16px system-ui}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(30px,4vw,52px);margin:6px 0 20px}h2{margin:14px 0 4px}small{letter-spacing:2px;color:#d5b070}main{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:12px;margin:22px 0}article{background:#213430;padding:12px 0 22px;border-top:3px solid var(--belt);min-width:0}canvas{width:100%;image-rendering:pixelated;background:#556661}button,select{cursor:pointer;font:inherit;color:inherit;background:#233935;padding:8px 15px;border:1px solid #536460;border-radius:4px}button[aria-pressed=true]{color:#14241f;background:#eacd94}nav{display:flex;gap:8px;flex-wrap:wrap}p{margin:5px 0;color:#bdcfc8}strong{color:var(--belt);font-weight:500}
+*{box-sizing:border-box}body{margin:0 auto;padding:4vh 2vw;max-width:1300px;background:#101917;color:#f0e9d7;font:16px system-ui}a{color:#eacd94}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(30px,4vw,52px);margin:6px 0 20px}h2{margin:14px 0 4px}small{letter-spacing:2px;color:#d5b070}main{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:12px;margin:22px 0}article{background:#213430;padding:12px 0 22px;border-top:3px solid var(--belt);min-width:0}canvas{width:100%;image-rendering:pixelated;background:#556661}button,select{cursor:pointer;font:inherit;color:inherit;background:#233935;padding:8px 15px;border:1px solid #536460;border-radius:4px}button[aria-pressed=true]{color:#14241f;background:#eacd94}nav{display:flex;gap:8px;flex-wrap:wrap}p{margin:5px 0;color:#bdcfc8}strong{color:var(--belt);font-weight:500}
 </style>
 <small>EASTERN ISLAND &nbsp; / &nbsp; MOUNTAIN VILLAGE</small>
 <h1>Ninja ranks</h1>
+<p><a href="?masters">Clan Masters</a></p>
 <nav><select aria-label="Facing direction"></select><button>Stand</button><button>Walk</button><button>Throw</button><button>Next frame</button></nav>
 <main></main>
 <p id="state"></p>
@@ -15,10 +16,28 @@
 const poses=new Image(),select=document.querySelector('select'),buttons=document.querySelectorAll('button');
 const names=['Front','Front right','Right','Rear right','Back','Rear left','Left','Front left'];
 names.forEach((v,i)=>select.add(new Option(v,i)));
-const layers=['Scout','Raider','Shadow'].map((rank,i)=>{
+const masters=new URLSearchParams(location.search).has('masters');
+if(masters){
+ document.title='Clan Masters · Eastern island';
+ document.querySelector('h1').textContent='Clan Masters';
+ const link=document.querySelector('a');
+ link.href='index.html';
+ link.textContent='Ninja ranks';
+ buttons[2].hidden=true;
+ document.querySelector('main').style.gridTemplateColumns='repeat(2,minmax(0,420px))';
+}
+const cards=masters?[
+ ['Master Daichi','Deep crimson','Clan leader',934,'#f73b49'],
+ ['Master Kaori','Deep crimson','Second in command',935,'#f73b49']
+]:[
+ ['Ninja Scout','White','Level 60 · Darts',930,'#eee'],
+ ['Ninja Raider','Indigo','Level 75 · Throwing knives',931,'#9aaaff'],
+ ['Ninja Shadow','Green','Level 87 · Shuriken',932,'#62ea8b']
+];
+const layers=cards.map(([name,belt,role,id,color])=>{
  const article=document.createElement('article');
- article.style.setProperty('--belt',['#eee','#9aaaff','#62ea8b'][i]);
- article.innerHTML='<canvas width="144" height="102"></canvas><h2>Ninja '+rank+'</h2><strong>'+['White','Indigo','Green'][i]+' belt</strong><p>Level '+[60,75,87][i]+' · '+['Darts','Throwing knives','Shuriken'][i]+'</p><small>NPC '+(930+i)+'</small>';
+ article.style.setProperty('--belt',color);
+ article.innerHTML='<canvas width="144" height="102"></canvas><h2>'+name+'</h2><strong>'+belt+' belt</strong><p>'+role+'</p><small>NPC '+id+'</small>';
  document.querySelector('main').append(article);
  return article.querySelector('canvas').getContext('2d');
 });
@@ -34,6 +53,6 @@ function render(play){
 }
 buttons.forEach((b,i)=>b.onclick=()=>{if(i<3){mode=i;step=0}else{if(!mode)mode=1;step++}render(i<3)});
 select.onchange=()=>{step=0;render(true)};
-poses.onload=()=>render(false);poses.src='poses.png';
+poses.onload=()=>render(false);poses.src=masters?'masters.png':'poses.png';
 </script>
 </html>

@@ -104,25 +104,38 @@ public final class NinjaRanks {
         ImageIO.write(poses,"png",out.resolve("poses.png").toFile());
         ImageIO.write(front,"png",out.resolve("front.png").toFile());
 
-        org.json.JSONObject merchant=rows.getJSONObject(3);
-        f.actor.npcId=933;
-        NPCDef ren=EntityHandler.getNpcDef(f.actor.npcId);
         NPCDef raider=EntityHandler.getNpcDef(931);
-        if(ren.id!=merchant.getInt("id") || !ren.getName().equals(merchant.getString("name"))
-            || !ren.getDescription().equals(merchant.getString("description"))
-            || !ren.getCommand1().equals("Trade") || ren.isAttackable()
-            || ren.getSprite(4)!=-1 || ren.getSprite(5)!=-1)
-            throw new AssertionError("Storehouse merchant");
-        for(int slot=0;slot<12;slot++) {
-            if(ren.getSprite(slot)!=merchant.getInt("sprites"+(slot+1))
-                || (slot>=6 && ren.getSprite(slot)!=raider.getSprite(slot)))
-                throw new AssertionError("Merchant layer "+slot);
-        }
+        BufferedImage masters=new BufferedImage(2*144,8*3*102,BufferedImage.TYPE_INT_ARGB);
         BufferedImage store=new BufferedImage(3*144,8*102,BufferedImage.TYPE_INT_ARGB);
-        for(int d=0;d<8;d++) for(int phase=0;phase<3;phase++)
-            store.getRaster().setRect(phase*144,d*102,pose(f,d,phase).getRaster());
+        for(int i=0;i<3;i++) {
+            org.json.JSONObject row=rows.getJSONObject(3+i);
+            f.actor.npcId=933+i;
+            NPCDef def=EntityHandler.getNpcDef(f.actor.npcId);
+            String command=i==0?"Trade":"";
+            int tunic=i==0?raider.getSprite(6):1464;
+            if(def.id!=row.getInt("id") || !def.getName().equals(row.getString("name"))
+                || !def.getDescription().equals(row.getString("description"))
+                || !def.getCommand1().equals(command) || !row.getString("command").equals(command)
+                || def.isAttackable() || row.getInt("attackable")!=0 || row.getInt("combatlvl")!=0
+                || def.getHairColour()!=row.getInt("hairColour") || def.getSkinColour()!=row.getInt("skinColour")
+                || def.getSprite(4)!=-1 || def.getSprite(5)!=-1 || def.getSprite(6)!=tunic
+                || !"ninjatunic".equals(f.defs.get(tunic).getName()))
+                throw new AssertionError("Named Ninja "+def.id);
+            for(int slot=0;slot<12;slot++) {
+                if(def.getSprite(slot)!=row.getInt("sprites"+(slot+1))
+                    || (slot>6 && def.getSprite(slot)!=raider.getSprite(slot)))
+                    throw new AssertionError("Named Ninja layer "+def.id+"/"+slot);
+            }
+            for(int d=0;d<8;d++) for(int phase=0;phase<3;phase++) {
+                BufferedImage frame=pose(f,d,phase);
+                if(i==0) store.getRaster().setRect(phase*144,d*102,frame.getRaster());
+                else masters.getRaster().setRect((i-1)*144,(d*3+phase)*102,frame.getRaster());
+                if(d==0 && phase==0) ImageIO.write(frame,"png",out.resolve(def.id+".png").toFile());
+            }
+        }
         ImageIO.write(store,"png",out.resolve("ren.png").toFile());
-        System.out.println("PASS client/server definitions, 90 Ninja poses and 24 merchant poses");
+        ImageIO.write(masters,"png",out.resolve("masters.png").toFile());
+        System.out.println("PASS client/server definitions, 90 combatant poses and 72 named Ninja poses");
     }
 
     private static void run(String[] args) throws Exception {

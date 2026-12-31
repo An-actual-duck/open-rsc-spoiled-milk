@@ -318,5 +318,6 @@ cycle before continuing. The village is editor study content only.
 
 The [village posts](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#village-posts)
 list Ren and the twelve hooded clan members in the furnished editor
-study. Their placements form one undoable edit. Continue from that
+study. The two [Masters](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#clan-leadership)
+occupy the clan hall in a separate undoable edit. Continue from that
 save to retain the hand-painted floors and fishing approach.
