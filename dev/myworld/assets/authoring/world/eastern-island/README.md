@@ -264,3 +264,47 @@ Run `python3 -B dev/myworld/assets/authoring/world/eastern-island/terrain.py`
 to check all plot corners, water edges, crossing widths, relative area,
 latitude and four-neighbour connectivity. This measures terrain before
 scenery collision. Recheck paths after placing the town and other props.
+
+## Ninja settlement
+
+The plan and build share a layout on the western mountain shelf. To reproduce
+them, set `checkpoint` to the furnished and walled island study **before**
+the village edit. Both tools read the original without modifying it.
+
+```bash
+out=$(python3 scripts/workspace-layout.py path reviews ninja-village --mkdir)
+a=dev/myworld/assets/authoring/world/eastern-island
+python3 -B "$a/ninja.py" "$checkpoint" "$out"
+python3 -B "$a/ninja_build.py" "$checkpoint" "$out/village.tsv"
+```
+
+Open `index.html` for the interactive study or `settlement.svg` for the sheet.
+The dotted trail starts at the west end of the capital bridge. It enters
+from the southeast and bends behind a bamboo screen. The inset uses the
+saved terrain. The enlarged plan shows proposed roofs, fences, trees and
+posts with illustrative colors. The hall uses indigo banners.
+
+The sheet covers X 1322–1344, Y 184–204 on level 0 plus adjacent slopes.
+`plan.json` records the map coordinates. Footprints extend east (decreasing
+X) and south (increasing Y) from the northwest tile. Approaches are the
+tiles outside the doors. Fence endpoints follow grid corners.
+
+The check treats roofed footprints, vegetation, suggested sentry posts
+and props as obstacles. It checks access to the homes, store, hearth
+and ridge with the inner court and yard blocked, then checks the hall
+and practice ground with both open. The build checks the painted route with cardinal
+steps, then the door thresholds, reachability of every free room tile,
+firing lanes and access around the hearth. The crate beside the hearth
+moves one tile east to leave the corner accessible.
+
+Apply the TSV as one level-zero edit. Each tile row gives X, Y, the seven
+new values and the seven expected old values. Reject mismatches. Placement
+rows give family, X, Y, definition ID and direction. Add them by family
+with unique IDs. Paper screens replace the wall on a doorway edge. A
+bamboo rail occupies an edge and may anchor on either side of it. Do not
+duplicate the rail where a wall already meets the fence line.
+
+Keep the original save. Checkpoint to a new project and centre the editor
+at (1333, 194, 0). Verify 141 roof tiles, seven door leaves, 207 scenery
+placements and no elevation changes. Confirm a reload and one undo/redo
+cycle before continuing. The village is editor study content only.

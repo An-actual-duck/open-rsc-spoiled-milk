@@ -110,7 +110,7 @@ In the current study, the western mountain plot fits. Its centre is 143
 steps from the nearer of the west and north gates, compared with 99 for
 the Mystic terrace. Both estimates use only cardinal moves on the terrain
 study with planned roads and the middle bridge, before woodland scenery.
-Recheck travel after placing trees and paths.
+Recheck travel after planting the wider forests.
 
 The shrine climb took part of the old temple plot. The remaining flat
 ground continues south in a narrow strip around X 1206–1210, Y 183–188.
@@ -133,9 +133,9 @@ dense vegetation.
   disappear behind cover near the outer entrance. Keep the exit in a back
   alley away from the three sentry posts. Reserve space on both sides
   when planning the city underground.
-- **Ninja village.** Give the distant western settlement a trail through
-  woodland. Hide the homes from the main road and keep defenders away
-  from the communal supplies.
+- **Ninja village.** The editor trail leaves the west bridge at (1291, 278)
+  and winds uphill to the lookout at the southeast bend. Retain the
+  bamboo screen and keep defenders away from the communal supplies.
 - **Mystic village.** Try a quiet spur off the eastern lakeside route.
   Keep through traffic on the public trail. Reserve a secluded place
   beyond the village for the Kirin encounter, clear of hostile patrols
@@ -292,8 +292,15 @@ The NPC definitions and equipment are ready for the island map export.
 
 ### Mountain village · ranged
 
-The [Ninja settlement](#the-capital-and-the-ninjas) has training grounds,
-roaming woodland patrols and a guarded inner compound. Players first
+The [Ninja settlement](#the-capital-and-the-ninjas) in the editor study
+centres on (1333, 194, 0). Four homes share a storehouse and an outdoor
+cooking fire. Two indigo banners flank the hall inside the fenced court.
+Keep the two target lanes clear of through traffic. The lookout has an
+open front facing the bend. The trail leaves the paddy fields untouched.
+
+Reserve (1327, 202) for the lookout and (1335, 191) and (1330, 191)
+for sentries inside the compound. The settlement has no Ninja spawns
+yet. Add woodland patrols when setting encounter boundaries. Players first
 encounter darts and eventually face throwing stars. Consider poison, smoke
 or multi-target throws for selected high ranks once the basic attack works.
 
@@ -1120,8 +1127,9 @@ behavior from an easy mistake.
       outside and a fully closed eastern wall in the editor study.
 - [ ] Draw a single [island layout](#island-layout) with both clan towns,
       public routes, forest clearings, two dungeon entrances and the village tree.
-- [ ] Sketch [dirt paths](#dirt-paths-and-landmarks) to both villages and
-      the outer entrance of the proposed city passage. Reserve the inside
+- [x] Build the Ninja settlement and western trail in the editor study.
+- [ ] Sketch [dirt paths](#dirt-paths-and-landmarks) to the Mystic village
+      and the outer entrance of the proposed city passage. Reserve the inside
       exit and a few alley locations for low-level Ninjas.
 - [ ] Test the Mystic terrace and the Kirin approach. Check both walks from
       the capital, the lake circuit and both shrine approaches before decorating.
