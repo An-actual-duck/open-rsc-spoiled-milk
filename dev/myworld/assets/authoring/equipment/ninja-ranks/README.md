@@ -20,3 +20,8 @@ through the client. Pass `--install` only to regenerate the numbered PNGs.
 The front lineup, all 90 poses and a browser review are written under
 `output/art/ninja-ranks/`. Run `python3 tests/myworld/test-canonical-npc-combat.py`
 after building the server for the projectile and combat checks.
+
+Ren (933) uses the Raider’s indigo tunic and the same boots, wraps and
+trousers. His hair is visible and both hands are empty. The render check
+also writes his eight directions and three poses per direction to
+`ren.png` in the same output directory.

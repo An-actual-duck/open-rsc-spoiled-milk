@@ -7414,6 +7414,12 @@ public class EntityHandler {
 			88, 91, 61, 60, 1229, 1462, 0xD89B62);
 		addNinja(932, "Ninja Shadow", "Only the glint of a throwing star gives him away.",
 			89, 92, 83, 84, ShurikenAppearances.TUTOR_ANIMATION, 1463, 0xEACBA7);
+		// Named clan members keep their rank sash and leave their face uncovered.
+		int[] ren = Config.S_WANT_CUSTOM_SPRITES
+			? new int[]{0, 1, 2, -1, -1, -1, 1462, 1458, 1459, 1460, -1, -1}
+			: new int[]{0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+		setCustomNpcDefinition(933, new NPCDef("Ren", "He keeps the clan supplied with throwing weapons.", "Trade",
+			1, 1, 10, 1, false, ren, 0x302219, 0x302F36, 0x302F36, 0xD89B62, 145, 200, 6, 6, 5, 933));
 	}
 
 	private static void addNinja(int id, String name, String description, int attack, int strength,

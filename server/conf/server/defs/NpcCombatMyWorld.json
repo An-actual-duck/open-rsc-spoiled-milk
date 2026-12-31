@@ -17227,6 +17227,12 @@
         ]
       },
       "specialAttacks": []
+    },
+    {
+      "id": 933,
+      "name": "Ren",
+      "policy": "noncombat_compatibility",
+      "reason": "Noncombat throwing weapon merchant in the Ninja village."
     }
   ]
 }

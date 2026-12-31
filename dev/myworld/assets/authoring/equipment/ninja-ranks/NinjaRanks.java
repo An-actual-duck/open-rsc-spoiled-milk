@@ -103,7 +103,26 @@ public final class NinjaRanks {
         }
         ImageIO.write(poses,"png",out.resolve("poses.png").toFile());
         ImageIO.write(front,"png",out.resolve("front.png").toFile());
-        System.out.println("PASS client/server definitions and 90 rendered Ninja poses");
+
+        org.json.JSONObject merchant=rows.getJSONObject(3);
+        f.actor.npcId=933;
+        NPCDef ren=EntityHandler.getNpcDef(f.actor.npcId);
+        NPCDef raider=EntityHandler.getNpcDef(931);
+        if(ren.id!=merchant.getInt("id") || !ren.getName().equals(merchant.getString("name"))
+            || !ren.getDescription().equals(merchant.getString("description"))
+            || !ren.getCommand1().equals("Trade") || ren.isAttackable()
+            || ren.getSprite(4)!=-1 || ren.getSprite(5)!=-1)
+            throw new AssertionError("Storehouse merchant");
+        for(int slot=0;slot<12;slot++) {
+            if(ren.getSprite(slot)!=merchant.getInt("sprites"+(slot+1))
+                || (slot>=6 && ren.getSprite(slot)!=raider.getSprite(slot)))
+                throw new AssertionError("Merchant layer "+slot);
+        }
+        BufferedImage store=new BufferedImage(3*144,8*102,BufferedImage.TYPE_INT_ARGB);
+        for(int d=0;d<8;d++) for(int phase=0;phase<3;phase++)
+            store.getRaster().setRect(phase*144,d*102,pose(f,d,phase).getRaster());
+        ImageIO.write(store,"png",out.resolve("ren.png").toFile());
+        System.out.println("PASS client/server definitions, 90 Ninja poses and 24 merchant poses");
     }
 
     private static void run(String[] args) throws Exception {
