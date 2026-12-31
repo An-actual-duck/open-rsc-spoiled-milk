@@ -7408,6 +7408,21 @@ public class EntityHandler {
 			: new int[]{0, 1, 2, -1, 281, -1, -1, -1, -1, -1, -1, -1};
 		setCustomNpcDefinition(929, new NPCDef("Captain Katsuro", "Commander of the palace samurai.", "",
 			1, 1, 10, 1, false, captain, 0x291A14, 0x880F22, 0x332833, 0xD89B62, 145, 220, 6, 6, 5, 929));
+		addNinja(930, "Ninja Scout", "He keeps watch from the trees.",
+			59, 62, 56, 63, 1240, 1461, 0xDFB986);
+		addNinja(931, "Ninja Raider", "He has his eye on a merchant's purse.",
+			88, 91, 61, 60, 1229, 1462, 0xD89B62);
+		addNinja(932, "Ninja Shadow", "Only the glint of a throwing star gives him away.",
+			89, 92, 83, 84, ShurikenAppearances.TUTOR_ANIMATION, 1463, 0xEACBA7);
+	}
+
+	private static void addNinja(int id, String name, String description, int attack, int strength,
+		int hits, int defense, int held, int tunic, int skin) {
+		int[] layers = Config.S_WANT_CUSTOM_SPRITES
+			? new int[]{0, 1, 2, -1, held, 1457, tunic, 1458, 1459, 1460, -1, -1}
+			: new int[]{0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+		setCustomNpcDefinition(id, new NPCDef(name, description, "", attack, strength, hits, defense, true,
+			layers, 0x291A14, 0x302F36, 0x302F36, skin, 145, 220, 6, 6, 5, id));
 	}
 
 	private static void addImperialCourtMember(int id, String name, String description, int head, int body,
@@ -8695,6 +8710,15 @@ public class EntityHandler {
 			addCourtDress("courtformal", "courtformalfitted", 0xFFCF98, 0x8BAA85, 0x678965, 0x794337);
 			addCourtDress("courtformal", "courtformalfitted", 0xDF3730, 0xFFFDF1, 0xC13133, 0x862327);
 			animations.add(new AnimationDef("katsurokabuto", "equipment", 0x880F22, 0, true, false, 0));
+			if (animations.size() != 1457) throw new IllegalStateException("Ninja appearance IDs moved");
+			animations.add(new AnimationDef("ninjahood", "equipment", 0xFEFEFE, 0, true, false, 0));
+			animations.add(new AnimationDef("ninjatrousers", "equipment", 0xFEFEFE, 0, true, false, 0));
+			animations.add(new AnimationDef("ninjawraps", "equipment", 0xFEFEFE, 0, true, false, 0));
+			animations.add(new AnimationDef("ninjaboots", "equipment", 0xFEFEFE, 0, true, false, 0));
+			// The NPC tunic only uses its tint channel for the belt and knot.
+			animations.add(new AnimationDef("ninjatunic", "equipment", 0xFFFFFF, 0, true, true, 0));
+			animations.add(new AnimationDef("ninjatunic", "equipment", 0x657AFF, 0, true, true, 0));
+			animations.add(new AnimationDef("ninjatunic", "equipment", 0xFFBE32, 0, true, true, 0));
 		}
 	}
 

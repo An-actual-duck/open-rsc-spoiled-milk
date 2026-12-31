@@ -27583,6 +27583,11 @@ public final class mudclient implements Runnable {
 		loadFullCanvasEquipment("courtformalwrap", "court-formal-wrap", orsc.graphics.two.SpriteArchive.Frame.LAYER.LEGS_WITH_SKIN, 27);
 		loadFullCanvasEquipment("courtformalsandals", "court-formal-sandals", orsc.graphics.two.SpriteArchive.Frame.LAYER.BOOTS, 18);
 		loadFullCanvasEquipment("katsurokabuto", "katsuro-kabuto", orsc.graphics.two.SpriteArchive.Frame.LAYER.HEAD_WITH_SKIN, 18);
+		loadFullCanvasEquipment("ninjahood", "ninja-hood", orsc.graphics.two.SpriteArchive.Frame.LAYER.HEAD_WITH_SKIN, 18);
+		loadFullCanvasEquipment("ninjatunic", "ninja-tunic", orsc.graphics.two.SpriteArchive.Frame.LAYER.BODY_WITH_SKIN, 27);
+		loadFullCanvasEquipment("ninjatrousers", "ninja-trousers", orsc.graphics.two.SpriteArchive.Frame.LAYER.LEGS_WITH_SKIN, 18);
+		loadFullCanvasEquipment("ninjawraps", "ninja-wraps", orsc.graphics.two.SpriteArchive.Frame.LAYER.GLOVES, 18);
+		loadFullCanvasEquipment("ninjaboots", "ninja-boots", orsc.graphics.two.SpriteArchive.Frame.LAYER.BOOTS, 18);
 		loadDirectionalThrownSprite(ShurikenAppearances.FAMILY, "held-shuriken");
 		loadDirectionalThrownSprite("heldthrowingknife", "held-throwing-knife");
 		loadDirectionalThrownSprite("heldthrowingdart", "held-throwing-dart");
