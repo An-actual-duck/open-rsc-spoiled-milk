@@ -101,7 +101,7 @@ before changing terrain.
 |---|---|---|---|
 | Samurai capital | Crimson 1392 | 85 × 60 around (1234, 285) | Keep existing city placements and red samurai ranks. |
 | [Ninja town](#mountain-village--ranged) | Indigo 1391 | Western mountain village, 23 × 21 around (1333, 194) | Keep the most distant available town site. A lookout watches the path to homes, a storehouse and a training yard. |
-| [Mystic Arts Institute](#mystic-arts-institute--magic) | Jade 1393 | Library court at (1276, 233) on the western shelf | Scroll library, two residences and a path to the western shrine approach. |
+| [Mystic Arts Institute](#mystic-arts-institute--magic) | Jade 1393 | Library court at (1276, 233) on the western shelf | Scroll library, two residences, lakeside dining hall and western shrine path. |
 
 Keep the Ninja settlement in the west, away from the capital. The
 original temple terrace at (1212, 176) sits above the city approach to
@@ -394,6 +394,11 @@ a clear middle aisle. Jade banners flank the court. Two small
 residences with floor futons face uphill toward the library. The court
 slopes down from height 76 to 52. Stone paths link the entrances and
 woven bamboo covers the interiors.
+
+The cross path continues east to a shared dining hall. Two low tables
+seat eight on jade cushions. A brick kitchen wing opens off the dining
+room with a sunken hearth at (1267, 237). Include this hearth in the
+future cooking interaction alongside the capital’s public cooking pit.
 
 Two open tiles separate the library’s east wall from the uphill path.
 The court is 50 cardinal steps from the existing western trailhead.
