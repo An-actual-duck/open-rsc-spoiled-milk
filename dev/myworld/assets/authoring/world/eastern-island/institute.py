@@ -8,12 +8,12 @@ from ninja import png_url
 
 # Inclusive bounds, west to east (decreasing editor X), north to south.
 lots = {
-    "Library": (1277, 1270, 223, 227),
-    "West quarters": (1279, 1276, 231, 234),
-    "East quarters": (1271, 1268, 231, 234),
+    "Library": (1280, 1273, 228, 232),
+    "West quarters": (1282, 1279, 236, 239),
+    "East quarters": (1274, 1271, 236, 239),
 }
 gate, landing, shrine = (1233, 256), (1217, 190), (1246, 175)
-court, foot, cave = (1273, 228), (1257, 202), (1262, 210)
+court, foot, cave = (1276, 233), (1257, 202), (1262, 210)
 
 
 def trace(*pts):
@@ -30,7 +30,9 @@ def trace(*pts):
 
 walk = trace(
     court,
-    (1269, 228),
+    (1270, 233),
+    (1270, 227),
+    (1269, 227),
     (1269, 222),
     (1265, 222),
     (1265, 220),
@@ -47,9 +49,9 @@ walk = trace(
 )
 spur = trace((1259, 210), (1261, 210))
 lanes = [
-    trace(court, (1273, 236)),
-    trace((1277, 230), (1273, 230)),
-    trace((1273, 230), (1270, 230)),
+    trace(court, (1276, 241)),
+    trace((1280, 235), (1276, 235)),
+    trace((1276, 235), (1273, 235)),
 ]
 
 
@@ -83,10 +85,20 @@ def survey(project):
     grounds = set().union(*(cells(b) for b in lots.values()))
     path = set(walk + spur).union(*lanes)
     assert len(grounds) == 72 and not path & grounds
-    flags = {(1276, 229), (1271, 229)}
+    flags = {(1279, 234), (1274, 234)}
     assert not flags & (grounds | path)
-    assert not ((path | grounds | {cave} | flags) & occupied)
-    for p in grounds | path | flags:
+    # Keep two rows clear along each face. Only the outer diagonal
+    # corner of the northwest buffer touches the mountain.
+    w, e, n, s = lots["Library"]
+    buffer = (
+        cells((w + 2, e - 2, n, s))
+        | cells((w, e, n - 2, s + 2))
+        | cells((w + 1, e - 1, n - 1, s + 1))
+    ) - cells(lots["Library"])
+    assert not buffer & grounds
+    assert not (cells((e - 1, e - 2, n, s)) & path)
+    assert not ((path | grounds | {cave} | flags | buffer) & occupied)
+    for p in grounds | path | flags | buffer:
         assert t[p][2] == (29 if p == foot else 0) and not any(t[p][3:]), (p, t[p])
     assert t[cave][2] in (60, 255)
     for name, (w, e, n, s) in lots.items():
@@ -230,8 +242,8 @@ def chart(t):
         w, e, n, s = box
         x, y = a(w, n)
         rect(x - 4.5, y - 4.5, (w - e + 1) * 9, (s - n + 1) * 9, "#21665d", white, 1, 2)
-    x, y = a(1281, 218)
-    rect(x - 5, y - 5, 180, 171, "none", jade, 2, 2)
+    x, y = a(1284, 223)
+    rect(x - 4.5, y - 4.5, 180, 171, "none", jade, 2, 2)
     for pos, num, color in [
         (court, 1, jade),
         (cave, 2, amber),
@@ -244,7 +256,7 @@ def chart(t):
     label(753, 366, "Lower landing", gold)
     label(177, 447, "Shore trail", gold)
     label(163, 544, "Cave mouth", amber)
-    label(197, 816, "Mystic Arts Institute", jade)
+    label(161, 858, "Mystic Arts Institute", jade)
     label(607, 919, "Capital north gate", gold)
     txt(460, 538, "L A K E", 16, "#a4c8cb", "middle")
     txt(139, 313, "Mountain", 21, white, "middle", "DejaVu Serif")
@@ -261,8 +273,8 @@ def chart(t):
         16,
         gold,
     )
-    b = terrain(885, 202, 1281, 218, 20, 19, 28)
-    route(b, [p for p in walk if p[1] >= 218], jade, 8)
+    b = terrain(885, 202, 1284, 223, 20, 19, 28)
+    route(b, [p for p in walk if p[1] >= 223], jade, 8)
     for lane in lanes:
         line([b(*pt) for pt in lane], "#e5c28b", 11)
     for idx, (name, box) in enumerate(lots.items()):
@@ -314,13 +326,13 @@ def chart(t):
             )
             label(x + 42, y + 118, "Quarters", white, 14)
     node(b(*court), 1, jade)
-    label(1291, 234, "To cave and shrine", jade)
-    txt(885, 770, "1    Library court    ·    1273, 228", 19, jade)
-    txt(885, 797, "Four scroll shelves, two reading tables and a clear aisle.", 16)
+    label(1015, 235, "To cave and shrine  ↗", jade)
+    txt(885, 770, f"1    Library court    ·    {court[0]}, {court[1]}", 19, jade)
+    txt(885, 797, "Two clear tiles separate the library from the uphill trail.", 16)
     txt(885, 836, "2    Cave mouth    ·    1262, 210", 19, amber)
     txt(885, 863, "Turn into the cliff. Leave the lake trail open to pilgrims.", 16)
     txt(885, 902, "3    West trailhead    ·    1257, 202", 19, gold)
-    txt(885, 929, "The proposed trail reaches the cobbles in 42 steps.", 16)
+    txt(885, 929, f"The proposed trail reaches the cobbles in {len(walk)-1} steps.", 16)
     txt(885, 968, "4    Lower landing    ·    1217, 190", 19, gold)
     txt(885, 995, "Both roads join below the first ascent to the shrine.", 16)
     return "".join(svg) + "</svg>"

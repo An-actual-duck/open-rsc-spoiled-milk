@@ -273,13 +273,15 @@ temple terrace stays available east of the switchbacks.
 
 | Proposed footprint | Inclusive X | Inclusive Y | Corner heights before grading |
 |---|---|---|---|
-| Library, 8 × 5 | 1270–1277 | 223–227 | 77–131 |
-| West residence, 4 × 4 | 1276–1279 | 231–234 | 55–73 |
-| East residence, 4 × 4 | 1268–1271 | 231–234 | 40–64 |
+| Library, 8 × 5 | 1273–1280 | 228–232 | 51–94 |
+| West residence, 4 × 4 | 1279–1282 | 236–239 | 31–60 |
+| East residence, 4 × 4 | 1271–1274 | 236–239 | 40–61 |
 
 The [regional plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#mystic-arts-institute--magic)
-covers furnishings and population. The worn path passes along the east
-side of the hall. Ease the bend at (1269, 228) when grading the court.
+covers furnishings and population. The revised site is three tiles west
+and five south of the first proposal. Allow two rows along each wall.
+Keep the trail at X 1270 beside the library, leaving X 1271–1272 open.
+Ease the rise through Y 227–233 when grading the east end of the court.
 Leave the road from the capital to the shrine untouched. Reserve a dry
 return tile at (1261, 210) beside the proposed cave.
 
