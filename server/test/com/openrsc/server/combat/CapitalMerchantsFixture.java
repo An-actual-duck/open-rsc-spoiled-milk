@@ -53,9 +53,9 @@ public final class CapitalMerchantsFixture {
             Player buyer = customer(h, "markettwo");
             Set<Shop> shops = new HashSet<>();
             NpcId[] owners = {NpcId.GENJI, NpcId.TARO, NpcId.ISAMU, NpcId.AKIRA, NpcId.SAYO,
-                NpcId.GORO, NpcId.KINU, NpcId.HANA, NpcId.UME, NpcId.JIRO};
+                NpcId.GORO, NpcId.KINU, NpcId.HANA, NpcId.UME, NpcId.JIRO, NpcId.REN};
             ItemId[] goods = {null, ItemId.FISHING_ROD, ItemId.TIN_2_HANDED_SWORD, ItemId.LONGBOW,
-                null, null, null, ItemId.CABBAGE, ItemId.BREAD, ItemId.POT};
+                null, null, null, ItemId.CABBAGE, ItemId.BREAD, ItemId.POT, ItemId.TIN_THROWING_DART};
             for (int i = 0; i < owners.length; i++) {
                 NpcId owner = owners[i];
                 Npc npc = h.npc(owner.id(), 441, 446);
@@ -76,6 +76,24 @@ public final class CapitalMerchantsFixture {
                         check(!item.getDef(h.world()).isUntradable(), "Cannot sell " + id);
                         check(shop.getItemSellPrice(seller, id, item.getDef(h.world()).getDefaultPrice(), 1) > 0,
                             "No payment for " + id);
+                    }
+                }
+                if (owner == NpcId.REN) {
+                    check(!npc.getDef().isAttackable() && npc.getDef().getSprite(5) == -1
+                        && npc.getDef().getSprite(6) == 1462, "Hoodless Raider merchant");
+                    String[] metals = {"TIN", "COPPER", "BRONZE", "IRON", "STEEL", "MITHRIL"};
+                    int[] amounts = {100, 100, 100, 75, 50, 25};
+                    check(shop.getShopSize() == 18, "Only plain throwing weapons");
+                    for (String weapon : new String[]{"THROWING_DART", "THROWING_KNIFE", "SHURIKEN"}) {
+                        for (int k = 0; k < metals.length; k++) {
+                            ItemId item = ItemId.valueOf(metals[k] + "_" + weapon);
+                            check(shop.getItemCount(item.id()) == amounts[k], "Stock " + item);
+                            if (item == goods[i]) continue;
+                            trade(buyer, OpcodeIn.SHOP_BUY, item);
+                            check(count(buyer, item) == 1, "Purchase " + item);
+                            shop.restock();
+                            check(shop.getItemCount(item.id()) == amounts[k], "Restock " + item);
+                        }
                     }
                 }
                 if (goods[i] != null) {
@@ -104,8 +122,8 @@ public final class CapitalMerchantsFixture {
             Shop ordinary = new Shop(true, 30000, 100, 60, 1);
             ordinary.addShopItem(new Item(ItemId.RAW_SHARK.id(), 1));
             check(ordinary.getItemCount(ItemId.RAW_SHARK.id()) == 1, "Other stores still resell goods");
-            check(shops.size() == 10 && plugin.getShops(h.world()).length == 10, "All markets registered");
+            check(shops.size() == owners.length && plugin.getShops(h.world()).length == owners.length, "All markets registered");
         }
-        System.out.println("PASS capital merchants");
+        System.out.println("PASS eastern merchants");
     }
 }

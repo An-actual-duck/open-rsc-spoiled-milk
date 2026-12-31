@@ -102,7 +102,7 @@ before changing terrain.
 | Settlement | Banner and scenery ID | Starting site | Layout |
 |---|---|---|---|
 | Samurai capital | Crimson 1392 | 85 × 60 around (1234, 285) | Keep existing city placements and red samurai ranks. |
-| [Ninja town](#mountain-village--ranged) | Indigo 1391 | Western mountain village, 23 × 21 around (1333, 194) | Keep the most distant available town site. A lookout watches the path to homes, stores and a training yard. |
+| [Ninja town](#mountain-village--ranged) | Indigo 1391 | Western mountain village, 23 × 21 around (1333, 194) | Keep the most distant available town site. A lookout watches the path to homes, a storehouse and a training yard. |
 | [Mystic town](#mystic-town--magic) | Jade 1393 | Eastern temple terrace, 10 × 13 around (1212, 176) | A secluded study hall above a small group of homes and a meditation garden. Test the southern shelf for extra room. |
 
 Give the Ninjas the available settlement site farthest from the capital.
@@ -304,9 +304,10 @@ Keep the new southwest shore approach open for fishing. The bank near
 (1364, 212, 0) needs space to stand beside the water. Leave the way down
 clear when adding trees, harvestables and patrols.
 
-Reserve (1327, 202) for a Scout and (1335, 191) and (1330, 191)
-for sentries inside the compound. The settlement has no Ninja spawns
-yet. Add woodland patrols when setting encounter boundaries.
+Everyone in the village belongs to the clan and wears its dark uniform.
+Use hooded Scouts, Raiders and Shadows for ordinary residents, including
+those at home. Leave Commoners and civilian shopkeepers in the capital.
+Named characters leave their heads uncovered and keep their rank belt.
 
 | Rank | NPC ID | Level | HP | Ranged Power | Defense (melee/ranged/magic) | Weapon | Belt |
 |---|---:|---:|---:|---:|---|---|---|
@@ -319,6 +320,41 @@ away, including at point-blank range. They share the same dark hood,
 tunic, trousers, wraps and boots. Only the sash and its knot take the
 rank dye. Keep Ninja Master available for a unique character. Patrol
 aggression, special throws and loot can be decided with the encounters.
+
+#### Shared storehouse
+
+Ren (933) runs the village’s only shop. He is a hoodless, noncombatant
+Raider with an indigo belt. Talk to him or use Trade for plain darts,
+throwing knives and shuriken. Each weapon starts with 100 each in tin,
+copper and bronze, 75 iron, 50 steel and 25 mithril. The shop carries
+no poisoned weapons or clan clothing. Keep the hall free for future
+named characters and assignments.
+
+#### Proposed village posts
+
+These are planning coordinates on level 0. The NPCs have definitions
+but no village spawns. Start with five Scouts, three Raiders, two
+Shadows and Ren. Keep Ren beside the display shelf with a clear aisle
+from the door. The two Shadows stand inside the compound, one by each
+banner. Keep the practice pair behind the firing lanes.
+
+| Post | NPC | X | Y | Location |
+|---:|---|---:|---:|---|
+| 1 | Ren | 1333 | 195 | Storehouse shelf |
+| 2 | Scout | 1327 | 202 | Bend by the lookout |
+| 3 | Scout | 1341 | 188 | West home |
+| 4 | Scout | 1343 | 202 | South home, clear of the narrow passage |
+| 5 | Scout | 1335 | 201 | Lower home |
+| 6 | Scout | 1326 | 192 | Practice line |
+| 7 | Raider | 1341 | 194 | Middle home |
+| 8 | Raider | 1324 | 193 | Training dummies |
+| 9 | Raider | 1329 | 196 | East of the hearth |
+| 10 | Shadow | 1335 | 191 | West banner |
+| 11 | Shadow | 1330 | 191 | East banner |
+
+Check these positions again if the furnishings change. With all posts
+occupied, leave a clear route to each entrance, both targets, Ren’s
+customer tile (1334, 195) and the southwest fishing bank.
 
 ### Mystic town · magic
 

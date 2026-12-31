@@ -315,3 +315,8 @@ Keep the original save. Checkpoint to a new project and centre the editor
 at (1333, 194, 0). Verify 141 roof tiles, seven door leaves, 207 scenery
 placements and no elevation changes. Confirm a reload and one undo/redo
 cycle before continuing. The village is editor study content only.
+
+For the furnished village, see the [proposed village posts](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#proposed-village-posts).
+These are planning notes only. Use the latest hand-edited save for
+population work. The original construction patch predates the changes
+to the floors and the fishing approach.

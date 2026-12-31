@@ -18,7 +18,7 @@ import static com.openrsc.server.constants.ItemId.*;
 import static com.openrsc.server.plugins.Functions.multi;
 import static com.openrsc.server.plugins.Functions.npcsay;
 
-/** Independent markets in the eastern capital. Each instance belongs to one world. */
+/** Independent markets in the eastern capital and the Ninja village. Each instance belongs to one world. */
 public final class CapitalMerchants extends AbstractShop {
 	private final Map<Integer, Shop> shops = new LinkedHashMap<>();
 	private final Map<Integer, String> greetings = new LinkedHashMap<>();
@@ -86,6 +86,15 @@ public final class CapitalMerchants extends AbstractShop {
 				stock(POT, 5), stock(JUG, 5), stock(BUCKET, 5), stock(BOWL, 5), stock(ROPE, 3),
 				stock(KNIFE, 3), stock(TINDERBOX, 3), stock(HAMMER, 3), stock(CHISEL, 3))
 				.withoutUnstockedResale());
+
+		merchant(NpcId.REN, "Darts, knives or shuriken? You'll find the targets just up the path.",
+			new Shop(false, 5000, 100, 80, 1,
+				stock(TIN_THROWING_DART, 100), stock(COPPER_THROWING_DART, 100), stock(BRONZE_THROWING_DART, 100),
+				stock(IRON_THROWING_DART, 75), stock(STEEL_THROWING_DART, 50), stock(MITHRIL_THROWING_DART, 25),
+				stock(TIN_THROWING_KNIFE, 100), stock(COPPER_THROWING_KNIFE, 100), stock(BRONZE_THROWING_KNIFE, 100),
+				stock(IRON_THROWING_KNIFE, 75), stock(STEEL_THROWING_KNIFE, 50), stock(MITHRIL_THROWING_KNIFE, 25),
+				stock(TIN_SHURIKEN, 100), stock(COPPER_SHURIKEN, 100), stock(BRONZE_SHURIKEN, 100),
+				stock(IRON_SHURIKEN, 75), stock(STEEL_SHURIKEN, 50), stock(MITHRIL_SHURIKEN, 25)));
 	}
 
 	private static Shop emptyShop() {
