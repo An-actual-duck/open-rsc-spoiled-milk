@@ -400,17 +400,16 @@ a few in the capital and two at the Kami shrine. Add others wherever
 the story calls for a magic user. Keep a peaceful route to the
 [Kirin quest giver](#the-mystics-and-the-kirin).
 
-Use the wide-sleeved Sokutai robes across all three ranks. Put the
-descriptor before “Mystic” in each name. The working names below reflect
-progress in the same discipline, so any rank can appear away from the hall.
+All three ranks wear wide-sleeved Sokutai robes. Rank reflects progress
+in magical study. Mystics of any rank can appear away from the hall.
 
-| Tier | Proposed name | What the rank conveys |
+| Tier | Rank | What the rank conveys |
 |---|---|---|
-| 1 | Initiate Mystic | A student learning to sense magic. |
-| 2 | Attuned Mystic | A practitioner who can reliably direct it. |
-| 3 | Enlightened Mystic | A teacher who understands the principles behind it. |
+| 1 | Apprentice Mystic | A student learning to sense magic. |
+| 2 | Learned Mystic | A scholar skilled in applying magical theory. |
+| 3 | Enlightened Mystic | A teacher who understands the deeper principles of magic. |
 
-Names, levels, spells and combat rules remain open. Air, fire, thunder,
+Levels, spells and combat rules remain open. Air, fire, thunder,
 ice and combinations of elements are options for the three ranks. If
 practice bouts are added, keep them voluntary and away from the quarters.
 
