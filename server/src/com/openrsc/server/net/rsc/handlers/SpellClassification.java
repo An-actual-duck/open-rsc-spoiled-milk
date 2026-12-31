@@ -12,7 +12,7 @@ import com.openrsc.server.net.rsc.enums.OpcodeIn;
 import java.util.Map.Entry;
 
 /** Stable, side-effect-free classification and presentation metadata for server spells. */
-final class SpellClassification {
+public final class SpellClassification {
 	private SpellClassification() {
 	}
 
@@ -127,7 +127,7 @@ final class SpellClassification {
 			|| spellEnum == Spells.BATTERING_RAM;
 	}
 
-	static int getSpellProjectileVisual(final Spells spellEnum) {
+	public static int getSpellProjectileVisual(final Spells spellEnum) {
 		if (spellEnum == null) {
 			return Projectile.MAGIC;
 		}
@@ -169,7 +169,7 @@ final class SpellClassification {
 		}
 	}
 
-	static int getSpellImpactEffect(final Spells spellEnum) {
+	public static int getSpellImpactEffect(final Spells spellEnum) {
 		if (spellEnum == null) {
 			return 0;
 		}
@@ -215,7 +215,7 @@ final class SpellClassification {
 		}
 	}
 
-	static boolean shouldShowSpellProjectile(final Spells spellEnum, final int impactEffect) {
+	public static boolean shouldShowSpellProjectile(final Spells spellEnum, final int impactEffect) {
 		if (impactEffect <= 0) {
 			return true;
 		}
@@ -281,7 +281,7 @@ final class SpellClassification {
 			|| spellEnum == Spells.CLAW_OF_GUTHIX;
 	}
 
-	static ElementalImpact impact(Spells spell) {
+	public static ElementalImpact impact(Spells spell) {
 		Element element;
 		if (isAirSpell(spell) && spell != Spells.WIND_BOLT_R) element = Element.AIR;
 		else if (isWaterSpell(spell)) element = Element.WATER;
@@ -366,7 +366,7 @@ final class SpellClassification {
 		return false;
 	}
 
-	static double getSpellDamageCapPercent(final Spells spellEnum) {
+	public static double getSpellDamageCapPercent(final Spells spellEnum) {
 		if (spellEnum == null) {
 			return 1.0D;
 		}

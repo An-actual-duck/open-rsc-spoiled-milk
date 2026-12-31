@@ -6,6 +6,12 @@ import com.openrsc.server.event.rsc.DuplicationStrategy;
 import com.openrsc.server.event.rsc.GameTickEvent;
 import com.openrsc.server.model.combat.CombatParticipantSnapshot;
 import com.openrsc.server.model.combat.CombatStyle;
+import com.openrsc.server.model.combat.CombatHarmNature;
+import com.openrsc.server.model.combat.DamageRequest;
+import com.openrsc.server.model.combat.DamageResult;
+import com.openrsc.server.model.entity.KillType;
+import com.openrsc.server.model.entity.npc.Npc;
+import com.openrsc.server.model.entity.update.HitSplat;
 import com.openrsc.server.model.combat.PlayerPvpCombat;
 import com.openrsc.server.model.combat.dot.PeriodicEffectProvenance;
 import com.openrsc.server.model.entity.Mob;
@@ -33,28 +39,38 @@ public final class Burn {
         final Effect effect;
         final int level;
 
-        Contribution(Player player, Effect effect, int level) {
-            this.id = player.getUUID();
-            this.session = CombatParticipantSnapshot.capture(player);
+        final PeriodicEffectProvenance provenance;
+
+        Contribution(Mob source, Effect effect, int level) {
+            this.id = source.getUUID();
+            provenance = source.isPlayer() ? PeriodicEffectProvenance.player(id)
+                : PeriodicEffectProvenance.npc(id, source.getCombatLifecycle());
+            this.session = CombatParticipantSnapshot.capture(source);
             this.effect = effect;
             this.level = level;
         }
 
-        Player resolve(Mob target) {
-            Player source = target.getWorld().getPlayerByUUID(id);
-            return session.matches(source) && eligible(source, target, effect) ? source : null;
+        Mob resolve(Mob target) {
+            Mob source = session.resolve();
+            return eligible(source, target, effect) ? source : null;
         }
     }
 
-    private static boolean eligible(Player source, Mob target, Effect effect) {
-        if (source == null || target == null || source == target || !source.loggedIn()
+    private static boolean eligible(Mob source, Mob target, Effect effect) {
+        if (source == null || target == null || source == target
                 || source.isRemoved() || target.isRemoved() || source.killed || target.killed
                 || source.getLevel(Skill.HITS.id()) <= 0 || target.getLevel(Skill.HITS.id()) <= 0
                 || !source.sharesSpatialDomain(target)) return false;
+        if (source instanceof Npc) {
+            return effect == Effect.SPELL && target instanceof Player && ((Player)target).loggedIn()
+                && !((Npc)source).isRespawning() && !((Player)target).isInvisibleTo(source)
+                && !((Player)target).isInvulnerableTo(source);
+        }
+        if (!((Player)source).loggedIn()) return false;
         if (!(target instanceof Player)) return true;
         CombatStyle style = effect == Effect.SPELL ? CombatStyle.MAGIC
             : effect == Effect.AMMUNITION ? CombatStyle.RANGED : CombatStyle.MELEE;
-        return PlayerPvpCombat.eligible(source, (Player)target, style);
+        return PlayerPvpCombat.eligible((Player)source, (Player)target, style);
     }
 
     /** Latest valid contributor owns damage, strongest sets the base level. */
@@ -67,7 +83,7 @@ public final class Burn {
 
         public int getPulsesRemaining() { return pulses; }
         public PeriodicEffectProvenance getProvenance() {
-            return PeriodicEffectProvenance.player(sources.get(sources.size()-1).id);
+            return sources.get(sources.size()-1).provenance;
         }
 
         private void recalculate(boolean refresh) {
@@ -82,7 +98,7 @@ public final class Burn {
             for (int i=sources.size()-1; i>=0; i--) {
                 Contribution c = sources.get(i);
                 if (c.effect != Effect.ELDER_ARMOR) continue;
-                Player wearer = c.resolve(target);
+                Player wearer = (Player)c.resolve(target);
                 if (wearer != null && wearer.hasFullElderGreenDragonSet()
                         && (!adjacent || wearer.withinRange(target, 1))) return wearer;
             }
@@ -100,7 +116,7 @@ public final class Burn {
         return state != null && state.targetLife.matches(target) && state.armor(target, false) != null;
     }
 
-    public static void apply(Player source, Mob target, Effect effect, int level) {
+    public static void apply(Mob source, Mob target, Effect effect, int level) {
         if (effect == null || level < 1 || level > MAX_LEVEL)
             throw new IllegalArgumentException("Invalid burn level");
         if (!eligible(source, target, effect)) return;
@@ -167,6 +183,20 @@ public final class Burn {
             (int)((total*tick+999)/1000)));
     }
 
+    static void npcPulse(Npc owner, Player target, int damage) {
+        DamageRequest request = DamageRequest.resolvedLegacy(owner,target,DamageRequest.SourceCategory.DOT,
+                "spell-burn",damage)
+            .periodicProvenance(PeriodicEffectProvenance.npc(owner.getUUID(),owner.getCombatLifecycle()))
+            .style(CombatStyle.MAGIC).harmNature(CombatHarmNature.NONMAGICAL)
+            .hitSplatType(HitSplat.TYPE_BURN).build();
+        DamageResult result = target.getWorld().getServer().getResolvedDamageTransaction().apply(request);
+        ActionSender.sendStat(target,Skill.HITS.id());
+        if (result.isTargetTerminal()) {
+            owner.setKillType(KillType.MAGIC);
+            target.killedBy(owner);
+        }
+    }
+
     private static final class Pulse extends GameTickEvent {
         private final Mob target;
         Pulse(Mob target) {
@@ -183,7 +213,7 @@ public final class Burn {
             boolean changed = state.sources.removeIf(c -> c.resolve(target) == null);
             if (state.sources.isEmpty()) { clear(target); return; }
             if (changed) state.recalculate(false);
-            Player owner = state.sources.get(state.sources.size()-1).resolve(target);
+            Mob owner = state.sources.get(state.sources.size()-1).resolve(target);
             if (owner == null) { clear(target); return; }
             Player wearer = state.armor(target, true);
             target.getUpdateFlags().setCombatEffect(new CombatEffect(target, CombatEffect.BURN_PULSE));

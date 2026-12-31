@@ -48,10 +48,12 @@ public final class Bleed {
     }
 
     /** Shatter rolls once on death. Each shard directly opens a severity III wound. */
-    static boolean iceShard(Player source, Mob target) {
+    static boolean iceShard(Mob source, Mob target) {
         if (!alive(source) || !alive(target) || source==target || !source.sharesSpatialDomain(target)
                 || NonCorporealState.blocks(source,target,CombatHarmNature.NONMAGICAL)
-                || target instanceof Player && !PlayerPvpCombat.eligible(source,(Player)target,CombatStyle.MAGIC))
+                || source instanceof Npc && !(target instanceof Player)
+                || source instanceof Player && target instanceof Player
+                    && !PlayerPvpCombat.eligible((Player)source,(Player)target,CombatStyle.MAGIC))
             return false;
         return applyWound(source,target,3,false,CombatStyle.MAGIC);
     }
@@ -91,6 +93,7 @@ public final class Bleed {
                 existing.remaining=PULSES;existing.style=style;
                 existing.severity=escalating?Math.min(3,existing.severity+1):Math.max(existing.severity,severity);
                 if(source instanceof Player)((Player)source).message("You reopen the wound");
+                else if(!escalating) ((Player)target).message("Ice shards reopen your wound!");
                 else ((Player)target).message("Your Stirge Bite worsens (severity "+existing.severity+").");
                 showWound(target);
                 return true;
@@ -100,6 +103,7 @@ public final class Bleed {
             if(!target.getWorld().getServer().getGameEventHandler().add(wound))return false;
             wounds.bySource.put(source.getUUID(),wound);
             if(source instanceof Player)((Player)source).message(severity==1?"You open up a minor wound":severity==2?"You open up a wound":"You open up a sizable wound");
+            else if(!escalating) ((Player)target).message("Ice shards leave you bleeding!");
             else ((Player)target).message("A Stirge Bite leaves you bleeding!");
             showWound(target);
             return true;
@@ -158,7 +162,7 @@ public final class Bleed {
             return source==sourceSession&&alive(source)&&alive(target)&&source.getCombatLifecycle()==sourceLife
                 &&target.getCombatLifecycle()==targetLife&&source.sharesSpatialDomain(target)
                 &&(!(source instanceof Player)||!(target instanceof Player)||PlayerPvpCombat.eligible((Player)source,(Player)target,style))
-                &&(!(source instanceof Npc)||!(target instanceof Player)||!com.openrsc.server.content.monsterslayer.StirgeCombat.protectedByBugOff((Player)target));
+                &&(!com.openrsc.server.content.monsterslayer.StirgeCombat.isStirge(source)||!(target instanceof Player)||!com.openrsc.server.content.monsterslayer.StirgeCombat.protectedByBugOff((Player)target));
         }
         private void finish() {
             stop();

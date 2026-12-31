@@ -31,7 +31,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject data = new JSONObject(new String(Files.readAllBytes(
                 Paths.get("conf/server/defs/NpcCombatMyWorld.json")), StandardCharsets.UTF_8));
             NpcCombatCatalog catalog = h.server().getNpcCombatCatalog();
-            check(catalog.canonicalCount() == 293, "293 canonical definitions");
+            check(catalog.canonicalCount() == 296, "296 canonical definitions");
             for (int i = 0; i < data.getJSONArray("npcs").length(); i++) {
                 JSONObject row = data.getJSONArray("npcs").getJSONObject(i);
                 Npc n = new Npc(h.world(), i, 440, 440, 5);
@@ -103,6 +103,7 @@ public final class CanonicalNpcCombatFixture {
             alignedMagic(h);
             trueDamage(h);
             ninjaThrows(h, samurai);
+            MysticSpellFixture.verify(h, samurai);
         }
         System.out.println("PASS canonical NPC combat: " + checks + " assertions; catalog coverage/schema, explicit zeros, compatibility, dispatch, weights, shared cadence, alignment");
     }

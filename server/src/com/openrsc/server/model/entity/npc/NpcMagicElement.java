@@ -8,5 +8,6 @@ public enum NpcMagicElement {
 	FIRE,
 	THUNDER,
 	WOOD,
-	ICE
+	ICE,
+	ACID
 }

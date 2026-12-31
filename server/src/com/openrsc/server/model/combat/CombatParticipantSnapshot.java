@@ -12,10 +12,12 @@ public final class CombatParticipantSnapshot {
 	private final long lifecycle;
 	private final Integer playerSessionId;
 	private final World world;
+	private final int npcIndex;
 
 	private CombatParticipantSnapshot(final UUID identity,
 			final long lifecycle, final Integer playerSessionId,
-			final World world) {
+			final World world, final int npcIndex) {
+		this.npcIndex = npcIndex;
 		this.identity = identity;
 		this.lifecycle = lifecycle;
 		this.playerSessionId = playerSessionId;
@@ -30,7 +32,13 @@ public final class CombatParticipantSnapshot {
 			participant.getUUID(), participant.getCombatLifecycle(),
 			participant.isPlayer()
 				? Integer.valueOf(((Player) participant).sessionId) : null,
-			participant.getWorld());
+			participant.getWorld(), participant.getIndex());
+	}
+
+	/** Resolve without retaining an NPC, or giving its replacement credit for an old spell. */
+	public Mob resolve() {
+		Mob candidate = playerSessionId == null ? world.getNpc(npcIndex) : world.getPlayerByUUID(identity);
+		return matches(candidate) ? candidate : null;
 	}
 
 	public boolean matches(final Mob participant) {

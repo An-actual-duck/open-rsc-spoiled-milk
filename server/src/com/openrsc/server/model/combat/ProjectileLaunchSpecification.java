@@ -313,7 +313,8 @@ public final class ProjectileLaunchSpecification {
 		private int splinterProcChancePercent;
 		private ElementalImpact impact;
 		public Builder elementalImpact(ElementalImpact value) {
-			if (value != null && producer != Producer.PLAYER_MAGIC) throw new IllegalArgumentException("Player magic required");
+			if (value != null && producer != Producer.PLAYER_MAGIC && producer != Producer.NPC_MAGIC)
+				throw new IllegalArgumentException("Direct magic required");
 			this.impact = value;
 			return this;
 		}
