@@ -307,6 +307,26 @@ thresholds and spur with the doors closed. The court descends eight
 height units per tile. The dirt path spans at most 12 units across
 the four corners of any one tile.
 
+### Lakeside dining hall
+
+The checkpoint ending `243a75a3` opens on the cross path at **1272, 235, 0**. The
+four-tile extension leads to the west sliding door at (1269, 235).
+Two tables seat eight on jade cushions. The open aisle runs into
+a brick kitchen with a north-facing sunken hearth (1401). Keep both
+approach tiles in front of the hearth clear. The cooking interaction
+is planned separately.
+
+| Section | Inclusive X | Inclusive Y | Height |
+|---|---|---|---|
+| Bamboo dining room | 1264–1268 | 232–235 | 52 |
+| Brick hearth wing | 1267–1268 | 236–238 | 52 |
+
+Run `python3 -B "$a/institute_dining.py" "$PROJECT" "$out/dining.tsv"`
+with the furnished **library** checkpoint ending `c15fde6d` as
+`PROJECT`. Apply once as a separate undoable edit. The combined site
+has 98 roof tiles, 39 objects and five door panels. Check the full
+editor startup view as well as the building footprints.
+
 ## Ninja settlement
 
 Continue from the latest hand-edited island save. The original build below
