@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ninja clan village · Settlement study</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0c1b1b;margin:0;color:#ede7cf;font:15px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;background:#122221;border-bottom:1px solid #446059;z-index:1}
+nav,main{max-width:1450px;margin:auto}
+nav{padding:10px 2%;display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+button,label{cursor:pointer}
+button{padding:6px 14px;border:1px solid #66877d;border-radius:5px;background:#243f3a;color:#fff1cf;font:inherit}
+button:hover{border-color:#ecbd72}
+label{display:flex;align-items:center;gap:.45em}
+input{accent-color:#d8ac6b}
+output{color:#ffdb94;font-variant-numeric:tabular-nums}
+#coord{margin-left:auto}
+main{background:#162928;width:min(100vw,calc((100vh - 118px) * 1.408));min-width:min(100vw,840px)}
+svg{display:block;width:100%;height:auto}
+svg text{user-select:none}
+body.detail main{width:min(100vw,1200px)}
+body.detail svg{aspect-ratio:950/875}
+footer{background:#122221;border-top:1px solid #446059;position:sticky;bottom:0;text-align:center;padding:11px;color:#c4d1bf}
+@media(max-width:800px){#coord{margin:0}nav{gap:7px 12px}footer{font-size:13px}}
+</style>
+<header><nav>
+<button id="zoom">Enlarge village</button>
+<label><input type="checkbox" data-layer="grid">Tile grid</label>
+<label><input type="checkbox" checked data-layer="numbers">Markers</label>
+<label><input type="checkbox" checked data-layer="features">Buildings & trees</label>
+<label><input type="checkbox" checked data-layer="tracks">Paths</label>
+<output id="coord">1333, 194, 0</output>
+</nav></header>
+<main><!--drawing--></main>
+<footer id="info">Hover over a building for its footprint and approach. Click to hold a tile, then click again to release.</footer>
+<script>
+const plans=/*lots*/
+const svg=document.querySelector('svg'),coord=document.getElementById('coord'),info=document.getElementById('info')
+const pointer=document.getElementById('pointer'),zoom=document.getElementById('zoom')
+const help=info.textContent
+let held=false
+function clear(){
+  held=false
+  pointer.setAttribute('visibility','hidden')
+  info.textContent=help
+  coord.textContent='1333, 194, 0'
+}
+function inspect(e){
+  if(held)return
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+  if(p.x<32||p.x>=982||p.y<109||p.y>=984){clear();return}
+  const x=Math.floor((p.x-257)/25),y=Math.floor((p.y-234)/25)
+  pointer.setAttribute('x',257+x*25)
+  pointer.setAttribute('y',234+y*25)
+  pointer.setAttribute('visibility','visible')
+  coord.textContent=[1344-x,184+y,0].join(', ')
+  const building=plans.find(([,a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)
+  if(!building){info.textContent=help;return}
+  const [name,a,b,w,h,[u,v],note]=building
+  info.textContent=name+'  ·  '+w+' × '+h+'  ·  Approach '+(1344-u)+', '+(184+v)+'  ·  '+note
+}
+svg.addEventListener('pointermove',inspect)
+svg.addEventListener('pointerleave',()=>{if(!held)clear()})
+svg.addEventListener('click',e=>{
+  if(held){clear();return}
+  inspect(e)
+  if(pointer.getAttribute('visibility')==='visible'){
+    held=true
+    coord.textContent='Pinned  ·  '+coord.textContent
+  }
+})
+for(const toggle of document.querySelectorAll('input')){
+  const render=()=>document.getElementById(toggle.dataset.layer).setAttribute('visibility',toggle.checked?'visible':'hidden')
+  toggle.onchange=render
+  render()
+}
+zoom.onclick=()=>{
+  clear()
+  const detail=document.body.classList.toggle('detail')
+  svg.setAttribute('viewBox',detail?'32 109 950 875':'0 0 1450 1030')
+  zoom.textContent=detail?'Show whole plan':'Enlarge village'
+}
+</script>
+</html>

@@ -264,3 +264,31 @@ Run `python3 -B dev/myworld/assets/authoring/world/eastern-island/terrain.py`
 to check all plot corners, water edges, crossing widths, relative area,
 latitude and four-neighbour connectivity. This measures terrain before
 scenery collision. Recheck paths after placing the town and other props.
+
+## Ninja settlement proposal
+
+This is a planning overlay on the western mountain plot. The editor save
+remains unchanged. From the repository root, set `checkpoint` to the latest
+furnished island project and run the following before building the village.
+
+```bash
+out=$(python3 scripts/workspace-layout.py path reviews ninja-village --mkdir)
+python3 -B dev/myworld/assets/authoring/world/eastern-island/ninja.py "$checkpoint" "$out"
+```
+
+Open `index.html` for the interactive study or `settlement.svg` for the sheet.
+The dotted trail starts at the west end of the capital bridge. It enters
+from the southeast and bends behind a bamboo screen. The inset uses the
+saved terrain. The enlarged plan shows proposed roofs, fences, trees and
+posts with illustrative colors. Indigo remains a suggested banner.
+
+The sheet covers X 1322–1344, Y 184–204 on level 0 plus adjacent slopes.
+`plan.json` records the map coordinates. Footprints extend east (decreasing
+X) and south (increasing Y) from the northwest tile. Approaches are the
+tiles outside the doors. Fence endpoints follow grid corners.
+
+The check treats roofed footprints, vegetation, suggested sentry posts
+and props as obstacles. It checks access to the homes, store, hearth
+and ridge with the inner court and yard blocked, then checks the hall
+and practice ground with both open. Repeat the checks against actual
+object collision and door placements when building the map.
