@@ -265,6 +265,35 @@ to check all plot corners, water edges, crossing widths, relative area,
 latitude and four-neighbour connectivity. This measures terrain before
 scenery collision. Recheck paths after placing the town and other props.
 
+## Mystic Arts Institute proposal
+
+The December 31 survey uses the save ending `66a4edf6`, including the
+Ninja storehouse pickups. The following is a plan only. The original
+temple terrace stays available east of the switchbacks.
+
+| Proposed footprint | Inclusive X | Inclusive Y | Corner heights before grading |
+|---|---|---|---|
+| Library, 8 × 5 | 1270–1277 | 223–227 | 77–131 |
+| West residence, 4 × 4 | 1276–1279 | 231–234 | 55–73 |
+| East residence, 4 × 4 | 1268–1271 | 231–234 | 40–64 |
+
+The [regional plan](../../../../../../docs/myworld/proposed-work-plans/japanese-inspired-region.md#mystic-arts-institute--magic)
+covers furnishings and population. The worn path passes along the east
+side of the hall. Ease the bend at (1269, 228) when grading the court.
+Leave the road from the capital to the shrine untouched. Reserve a dry
+return tile at (1261, 210) beside the proposed cave.
+
+To check another save, point `PROJECT` at its directory. The script
+reads the level 0 tiles, checks the proposed pads, paths, banners and
+placement anchors and traces the existing cobble overlays. It writes
+`index.html` and `institute.svg` outside the save. Check scenery collision,
+doorways, wall edges and final grades after building.
+
+```
+out=$(python3 scripts/workspace-layout.py path reviews mystic-institute --mkdir)
+python3 -B dev/myworld/assets/authoring/world/eastern-island/institute.py "$PROJECT" "$out"
+```
+
 ## Ninja settlement
 
 Continue from the latest hand-edited island save. The original build below
