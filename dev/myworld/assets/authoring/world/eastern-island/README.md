@@ -267,6 +267,13 @@ scenery collision. Recheck paths after placing the town and other props.
 
 ## Ninja settlement
 
+Continue from the latest hand-edited island save. The original build below
+predates the dirt floors, partial mat floors at the four homes and the
+southwest fishing access. Replaying it would restore bridge decking in
+the lookout and storehouse. Preserve the edited shoreline and use stone,
+brick or dirt for future island construction. Keep the woven mats where
+placed and avoid both plank variants for land flooring.
+
 The plan and build share a layout on the western mountain shelf. To reproduce
 them, set `checkpoint` to the furnished and walled island study **before**
 the village edit. Both tools read the original without modifying it.
