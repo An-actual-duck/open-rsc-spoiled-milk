@@ -900,7 +900,9 @@ public enum NpcId {
 	NINJA_SCOUT(930),
 	NINJA_RAIDER(931),
 	NINJA_SHADOW(932),
-	REN(933);
+	REN(933),
+	MASTER_DAICHI(934),
+	MASTER_KAORI(935);
 
 	private int npcId;
 
