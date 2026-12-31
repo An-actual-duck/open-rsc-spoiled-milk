@@ -11,6 +11,7 @@ import com.openrsc.server.event.rsc.impl.combat.OSRSCombatFormula;
 import com.openrsc.server.model.Point;
 import com.openrsc.server.model.combat.*;
 import com.openrsc.server.model.entity.GroundItem;
+import com.openrsc.server.model.entity.update.Projectile;
 import com.openrsc.server.model.entity.npc.*;
 import com.openrsc.server.model.entity.player.*;
 import com.openrsc.server.model.world.region.Region;
@@ -30,7 +31,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject data = new JSONObject(new String(Files.readAllBytes(
                 Paths.get("conf/server/defs/NpcCombatMyWorld.json")), StandardCharsets.UTF_8));
             NpcCombatCatalog catalog = h.server().getNpcCombatCatalog();
-            check(catalog.canonicalCount() == 290, "290 canonical definitions");
+            check(catalog.canonicalCount() == 293, "293 canonical definitions");
             for (int i = 0; i < data.getJSONArray("npcs").length(); i++) {
                 JSONObject row = data.getJSONArray("npcs").getJSONObject(i);
                 Npc n = new Npc(h.world(), i, 440, 440, 5);
@@ -101,8 +102,46 @@ public final class CanonicalNpcCombatFixture {
             timing(h);
             alignedMagic(h);
             trueDamage(h);
+            ninjaThrows(h, samurai);
         }
         System.out.println("PASS canonical NPC combat: " + checks + " assertions; catalog coverage/schema, explicit zeros, compatibility, dispatch, weights, shared cadence, alignment");
+    }
+    private static void ninjaThrows(CurrentCombatHarness h, NpcId[] samurai) throws Exception {
+        NpcId[] ninjas = {NpcId.NINJA_SCOUT, NpcId.NINJA_RAIDER, NpcId.NINJA_SHADOW};
+        int[] weapons = {Projectile.THROWING_DART, Projectile.THROWING_KNIFE, Projectile.SHURIKEN};
+        h.openCombatProjectileRectangle(454, 466, 452, 460);
+        for (int rank = 0; rank < ninjas.length; rank++) {
+            int y = 453 + rank * 3;
+            Npc ninja = h.npc(ninjas[rank].id(), 455, y);
+            Npc guard = new Npc(h.world(), samurai[rank].id(), 455, y, 5);
+            NpcCombatProfile profile = NpcCombatProfile.resolve(ninja);
+            check(ninja.getDef().combatLevel == guard.getDef().combatLevel && ninja.getDef().attackable
+                && ninja.getDef().hits == guard.getDef().hits, "Ninja matches samurai tier " + rank);
+            check(profile.getStyle() == NpcAttackStyleProfile.PURE_RANGED && ninja.getMagicOffense() == 0
+                && ninja.getMeleeOffense() == 0 && profile.getRangedOffense() == guard.getMeleeOffense(),
+                "Ranged-only ninja power " + rank);
+            check(ninja.getMeleeDefense() == guard.getMagicDefense()
+                && ninja.getRangedDefense() == guard.getMeleeDefense()
+                && ninja.getMagicDefense() == guard.getRangedDefense(), "Ninja defense distribution " + rank);
+            Player p = h.player("ninja test " + rank, 461, y);
+            p.getCache().store("setting_auto_retaliate", false);
+            p.getSkills().setTemporaryLevelAndMaxStat(Skill.HITS.id(), 500, 500, false);
+            check(profile.getProjectileRange() == 5 && !ninja.getBehavior().tryCanonicalProjectileAttack(p),
+                "Out of throwing range " + rank);
+            for (int distance : new int[]{5, 1}) {
+                p.setLocation(Point.location(455 + distance, y));
+                int before = p.getUpdateFlags().getProjectiles().size();
+                check(ninja.getBehavior().tryCanonicalProjectileAttack(p), "Throws at distance " + distance);
+                Projectile shot = p.getUpdateFlags().getProjectile().get();
+                check(shot != null && shot.getCaster() == ninja && shot.getVictim() == p
+                    && shot.getType() == weapons[rank], "Correct projectile for " + ninjas[rank]);
+                check(!CanonicalNpcCombat.ready(ninja) && ninja.getBehavior().tryCanonicalProjectileAttack(p)
+                    && p.getUpdateFlags().getProjectiles().size() == before + 1, "One throw per attack");
+                for (int tick = 0; tick < 4; tick++) h.advanceOneCombatTick();
+            }
+            ninja.remove();
+            h.logout(p);
+        }
     }
     private static void rejects(CurrentCombatHarness h, JSONObject data, java.util.function.Consumer<JSONObject> mutate) {
         JSONObject altered = new JSONObject(data.toString());

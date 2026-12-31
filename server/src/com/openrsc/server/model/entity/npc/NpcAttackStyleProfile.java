@@ -101,7 +101,8 @@ public enum NpcAttackStyleProfile {
         com.openrsc.server.content.npccombat.NpcCombatDefinition d=com.openrsc.server.content.npccombat.CanonicalNpcCombat.definition(npc);
         if(d!=null&&d.genericDispatch){switch(d.rangedVisual){
             case "bolt":return Projectile.BOLT;case "dart":return Projectile.THROWING_DART;
-            case "throwing_knife":return Projectile.THROWING_KNIFE;case "naga_scimitar":return Projectile.NAGA_SCIMITAR;
+            case "throwing_knife":return Projectile.THROWING_KNIFE;case "shuriken":return Projectile.SHURIKEN;
+            case "naga_scimitar":return Projectile.NAGA_SCIMITAR;
             case "acid_drop":return Projectile.ACID_DROP;default:return Projectile.ARROW;}}
 
 		if (com.openrsc.server.content.monsterslayer.NagaCombat.isNaga(npc)) return Projectile.NAGA_SCIMITAR;

@@ -187,7 +187,7 @@ The hidden village has its own plane, independent of both dungeons.
 
 | Design | Intended role | What remains to decide |
 |---|---|---|
-| [Ninja](#mountain-village--ranged) | Outlaw clan, ranged patrols with darts through shuriken | Rank colors, projectile timing and any special throws |
+| [Ninja](#mountain-village--ranged) | Outlaw clan, ranged patrols with darts through shuriken | Patrol bounds, loot and any special throws |
 | [Commoner](#samurai-city--melee) | Male and female citizens in dyed robes, using Man stats | Pickpocketing and drops |
 | [Samurai](#samurai-city--melee) | Three ranks wielding steel two-handed swords | Loot and Thieving |
 | [Imperial court](#imperial-court) | Eight named palace characters, including the ruler and guard commander | Quest assignments and dialogue |
@@ -219,9 +219,8 @@ separately from one-off quest fights and bosses when reviewing coverage.
 
 ## Player experience and proposed roster
 
-The capital uses three samurai ranks. The five-rank Ninja and Mystic
-tables below are earlier proposals. Use them to estimate the space needed
-for patrols and training areas. Settle the final ranks later.
+The three Ninja ranks match the three city samurai ranks in combat level,
+health and primary power. The Mystic roster remains provisional.
 
 ### Samurai city · melee
 
@@ -305,25 +304,21 @@ Keep the new southwest shore approach open for fishing. The bank near
 (1364, 212, 0) needs space to stand beside the water. Leave the way down
 clear when adding trees, harvestables and patrols.
 
-Reserve (1327, 202) for the lookout and (1335, 191) and (1330, 191)
+Reserve (1327, 202) for a Scout and (1335, 191) and (1330, 191)
 for sentries inside the compound. The settlement has no Ninja spawns
-yet. Add woodland patrols when setting encounter boundaries. Players first
-encounter darts and eventually face throwing stars. Consider poison, smoke
-or multi-target throws for selected high ranks once the basic attack works.
+yet. Add woodland patrols when setting encounter boundaries.
 
-| Level | Working name | Weapon or role |
-|---:|---|---|
-| 24 | Ninja Genin | Darts |
-| 46 | Ninja Genin Senior | Darts |
-| 68 | Ninja Chunin | Throwing knives |
-| 82 | Ninja Chunin Senior | Roaming shuriken patrol |
-| 93 | Ninja Jonin | Shuriken specialist |
-| 110+ | Ninja Master | Possible boss with a unique weapon |
+| Rank | NPC ID | Level | HP | Ranged Power | Defense (melee/ranged/magic) | Weapon | Belt |
+|---|---:|---:|---:|---:|---|---|---|
+| Ninja Scout | 930 | 60 | 56 | 62 | 13/63/38 | Darts | White |
+| Ninja Raider | 931 | 75 | 61 | 91 | 20/60/47 | Throwing knives | Indigo |
+| Ninja Shadow | 932 | 87 | 83 | 92 | 29/84/67 | Shuriken | Gold |
 
-The two Senior variants acknowledge the idea of a more experienced peer
-(senpai) within a rank. Ninja Jonin is the working fifth name. Keep the hood,
-tunic with sash, trousers, forearm wraps and boots independently wearable.
-Use the neutral charcoal outfit to test rank colors on the headband and sash.
+All three defend themselves with single-target throws up to five tiles
+away, including at point-blank range. They share the same dark hood,
+tunic, trousers, wraps and boots. Only the sash and its knot take the
+rank dye. Keep Ninja Master available for a unique character. Patrol
+aggression, special throws and loot can be decided with the encounters.
 
 ### Mystic town · magic
 
@@ -838,9 +833,9 @@ Existing [shuriken](../../../dev/myworld/assets/authoring/equipment/held-shurike
 [darts and knives](../../../dev/myworld/assets/authoring/equipment/thrown-weapons/README.md)
 and [two-handed swords](../../../dev/myworld/assets/authoring/equipment/greatsword/README.md)
 provide grip and attack references. Check each weapon on the NPC body. The
-Ranged Tutor demonstrates a held shuriken. At the planning baseline the generic
-NPC projectile choices include darts and throwing knives but lack shuriken.
-Verify the thrown projectile, damage and timing separately from the held art.
+Ranged Tutor demonstrates a held shuriken. The [Ninja outfit check](../../../dev/myworld/assets/authoring/equipment/ninja-ranks/README.md)
+covers all three held weapons. The server combat fixture checks matching
+projectiles, range and cooldowns.
 
 ### Humanoid fittings
 
@@ -858,7 +853,7 @@ reviewed here, including work still on separate branches.
 
 | Directory | Revision | Integration notes |
 |---|---|---|
-| `ninja/` | `dcf914499` | Use the standard humanoid melee poses for the throw. Keep the held shuriken in slot 4 and sync its projectile separately. |
+| `ninja/` | `dcf914499` | Use the standard humanoid melee poses for the throw. Slot 4 holds the rank’s throwing weapon. Slots 5–9 carry the outfit. |
 | `samurai/` | `1b8182e44` | Fit the two-handed sword in slot 4. Keep the armor in slots 5–9. Preserve the red lacing through both step poses. |
 | `temple-caster/` | `d5520677e` | Keep the weapon slots free for the base Sokutai outfit. The wide sleeves hang from the raised arms. |
 

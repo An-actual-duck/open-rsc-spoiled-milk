@@ -17101,6 +17101,132 @@
       "name": "Captain Katsuro",
       "policy": "noncombat_compatibility",
       "reason": "Non-combat member of the imperial court."
+    },
+    {
+      "id": 930,
+      "name": "Ninja Scout",
+      "policy": "canonical",
+      "power": {
+        "melee": 0,
+        "ranged": 62,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 13,
+        "ranged": 63,
+        "magic": 38
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "ranged",
+      "styles": [
+        "ranged"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "ranged": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "dart",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "ranged": [
+          "delivery.projectile",
+          "physical",
+          "style.ranged",
+          "weapon.dart"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 931,
+      "name": "Ninja Raider",
+      "policy": "canonical",
+      "power": {
+        "melee": 0,
+        "ranged": 91,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 20,
+        "ranged": 60,
+        "magic": 47
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "ranged",
+      "styles": [
+        "ranged"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "ranged": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "throwing_knife",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "ranged": [
+          "delivery.projectile",
+          "physical",
+          "style.ranged",
+          "weapon.throwing_knife"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 932,
+      "name": "Ninja Shadow",
+      "policy": "canonical",
+      "power": {
+        "melee": 0,
+        "ranged": 92,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 29,
+        "ranged": 84,
+        "magic": 67
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "ranged",
+      "styles": [
+        "ranged"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "ranged": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "shuriken",
+      "creatureTags": [
+        "family.unarmoured_humanoids"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "ranged": [
+          "delivery.projectile",
+          "physical",
+          "style.ranged",
+          "weapon.shuriken"
+        ]
+      },
+      "specialAttacks": []
     }
   ]
 }

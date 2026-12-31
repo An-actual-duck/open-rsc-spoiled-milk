@@ -25,7 +25,7 @@ lots = [
         3,
         3,
         (17, 16),
-        "Simple shelter beside the bend. A Genin can watch arrivals from here.",
+        "Simple shelter beside the bend. A Ninja Scout can watch arrivals from here.",
     ),
     (
         "Shared store",

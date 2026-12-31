@@ -91,7 +91,7 @@ public final class NpcCombatCatalog {
       require(attacks.keySet().equals(attackKeys),"incomplete attack-tag block");
       for(String key:attackKeys){Set<String> t=tags(attacks.getJSONArray(key));require(t.contains("style."+key),"missing style tag");
         if(key.equals("magic")&&god!=null)require(t.contains("holy")&&t.contains("god."+god.name().toLowerCase(Locale.ROOT)),"missing aligned Magic tags");}
-      String visual=r.getString("rangedVisual");require(Arrays.asList("arrow","bolt","dart","throwing_knife","naga_scimitar","acid_drop").contains(visual),"unknown projectile visual");
+      String visual=r.getString("rangedVisual");require(Arrays.asList("arrow","bolt","dart","throwing_knife","shuriken","naga_scimitar","acid_drop").contains(visual),"unknown projectile visual");
       tags(r.getJSONArray("creatureAffinities"));
       JSONArray specials=r.getJSONArray("specialAttacks");Set<String> specialKeys=new HashSet<>();
       for(int j=0;j<specials.length();j++){
