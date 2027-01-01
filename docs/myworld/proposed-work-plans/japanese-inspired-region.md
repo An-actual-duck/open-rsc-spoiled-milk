@@ -25,7 +25,7 @@ shrine and temple grounds.
 | [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
 | [River Kappa](#kappa-family) | Claw and magic pull | Water hand travel and pull limits |
 | [Red and Blue Oni](#red-and-blue-oni) | Club swing and target-centered ground slam | Stagger and stun durations, damage rounding |
-| [Shuten-dōji](#shuten-dōji) | Boss-centered half-moon attacks and a three-attack sake buff | Damage weighting, critical chance and status balance |
+| [Shuten-dōji](#shuten-dōji) | Boss-centered half-moon attacks, Bleed II and a three-attack sake buff | Boss stats, breath variant and crit balance |
 | [Karasu Tengu](#karasu-tengu) | Rising draw cut and three-hit cross slash | Range and strike allocation |
 | [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
@@ -282,12 +282,19 @@ two tiles of Shuten-dōji. Center the half-moon on **Shuten-dōji** and
 face it toward the chosen player. Its radius stays at two tiles regardless
 of the target’s distance. For example, if he aims at a player two tiles
 east, another player one tile farther east is beyond the attack.
+Use the [Frost Specter crescent](../../../server/src/com/openrsc/server/content/npccombat/FrostSpecter.java)
+as the reference for diagonal headings and the two side edges.
 
 - **[Flail sweep](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/flail-sweep.aseprite)**
-  deals melee damage and can cause **Bleed**. The three poses form one
-  attack. Try resolving it as the ball overtakes the hand on the follow-through.
+  deals melee damage and applies **Bleed II** under the normal wound rules.
+  Require positive damage and either a critical hit or a wound roll of at
+  least 70% of its maximum. A qualifying hit deals another 3–5 damage every
+  three ticks for three pulses. Reopening the wound refreshes its pulses
+  without delaying the next one. Resolve the sweep once, provisionally on
+  the follow-through.
 - **[Fire breath](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/fire-breath.aseprite)**
-  deals fire magic damage and can cause **Burn**. Play **1 → 2 → 3 → 2**
+  deals fire magic damage. The baseline can cause **Burn II**. The alternative
+  below makes the burn the main source of damage. Play **1 → 2 → 3 → 2**
   as one cast. The shrinking flame completes the cast without a second hit.
 - **[Drink](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/sake-buff.aseprite)**
   trades accuracy for luck on his **next three attacks**, in any mix of
@@ -303,10 +310,37 @@ against several players, a fire breath and another sweep. The fourth attack
 should use normal rolls. Check both attacks against the same straight and
 diagonal formations, including players behind the boss and beyond his reach.
 
-**Open** — Tune damage, roll weighting, crit chance, the frequency of Drink,
-and the chances, tiers and durations of Bleed and Burn. Decide whether to
-roll crits per attack or per player. Test how maximum hits interact with
-Bleed before setting the numbers. Knockback remains an earlier idea.
+#### Proposed first balance test
+
+Aim slightly above a regular Black Dragon, below the dragon bosses. Flag
+Shuten-dōji as a boss and give him high defense in all three styles.
+These are test values. The reference rows use the current MyWorld combat
+catalog and NPC definitions.
+
+| Enemy | Level | HP | Melee power | Magic power | Melee def. | Ranged def. | Magic def. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Black Dragon | 200 | 190 | 182 | 163 | 180 | 171 | 190 |
+| Shuten-dōji (proposal) | 210 | 205 | 196 | 48 | 200 | 190 | 200 |
+| King Black Dragon | 245 | 240 | 224 | 201 | 240 | 240 | 240 |
+
+**Alternative breath to test first.** Pair weak direct magic with guaranteed
+**Burn III** on each eligible player caught in the half-moon, including a
+normal zero-damage roll. This replaces the Burn II application. Existing
+NPC formulas give the proposed powers a maximum of 29 melee and 10 direct
+magic damage before mitigation and other modifiers. A full single-source
+Burn III deals 18 damage over 18 ticks, compared with 9 over 12 ticks for
+Burn II. Try at least 18 ticks between breaths so the burn can taper off.
+Repeated applications from Shuten refresh the same fire.
+
+**Implementation check.** The current [normal wound entry point](../../../server/src/com/openrsc/server/content/Bleed.java)
+accepts player attackers only. Add an NPC path that reuses the normal
+qualification and refresh logic and gives an appropriate wound message.
+At an unmodified maximum of 29, check wound rolls of 20 and 21, a damaging
+crit and a fully absorbed hit. Only 21 and the damaging crit should qualify.
+
+**Open** — Choose the breath variant and tune the stats, breath interval,
+Drink frequency, low-roll weighting and crit chance. Decide whether to roll
+crits per attack or per player. Knockback remains an earlier idea.
 A possible rare drop is a very slow, hard-hitting flail that can strike
 several enemies.
 
