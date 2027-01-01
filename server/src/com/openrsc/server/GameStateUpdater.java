@@ -479,8 +479,12 @@ public final class GameStateUpdater {
 			if (mob.getUpdateFlags().hasCombatEffect()) {
 				for (CombatEffect effect : mob.getUpdateFlags().getCombatEffects()) {
 					int facing = effect.getEffectType() - CombatEffect.ATTACK_POSE_BASE;
+					int special = effect.getEffectType() - CombatEffect.SHUTEN_FIRE_BASE;
+					boolean shuten = special >= 0 && special < 16 && com.openrsc.server.content.npccombat.ShutenDoji.matches(mob);
+					if (shuten) facing = special & 7;
 					if (facing < 0 || facing >= 8 || effect.getTarget() != mob || !effect.isVisibleTo(viewer)) continue;
 					actor.attack = facing + 1;
+					if (shuten) actor.heldLayer = 1 + special / 8;
 					if (mob.isPlayer() && Projectile.supportsRangedPoses(viewer.getClientVersion()))
 						actor.heldLayer = effect.getHeldLayer();
 				}

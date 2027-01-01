@@ -163,6 +163,29 @@ public final class SlayerMovementPreviewFixture {
 			Entry entry = loader.loadExternalNpcDirectionSheet(source, preview.animationName(), preview.columnWidths(), 3);
 			require(entry != null && image != null, "Missing " + preview.assetName);
 			entry = preview.withCombatFrames(entry);
+			if (preview == SlayerMovementPreview.SHUTEN_DOJI) {
+				require((Integer) menuLevel.invoke(client, 943) == 210 && entry.getFrames().length == 24
+					&& preview.loadedFrameCount() == 24, "Shuten-doji definition and frames");
+				ORSCharacter shuten = new ORSCharacter();
+				shuten.npcId = 943;
+				for (int action=0; action<3; action++) {
+					int base = new int[]{120,138,146}[action];
+					for (int facing=0; facing<8; facing++) {
+						require(client.receiveAttackPose(shuten, base+facing), "Shuten wire pose");
+						require(shuten.attackDirection(System.currentTimeMillis()) == orsc.enumerations.ORSCharacterDirection.lookup(8+facing),
+							"Shuten pose heading");
+					}
+					require(shuten.shutenFrame(System.currentTimeMillis()) == 15+action*3, "action column");
+					shuten.startShutenPose(3,1000,action);
+					int[] ends = new int[][]{{120,240,360},{240,380,560,700},{200,380,620}}[action];
+					for(int k=0;k<ends.length;k++) {
+						int expected=15+3*action+(k==3?1:k);
+						require(shuten.shutenFrame(999+ends[k])==expected, "Shuten frame timing");
+						require(java.util.Arrays.stream(entry.getFrames()[expected].getPixels()).anyMatch(px->px!=0),"empty pose");
+					}
+					require(shuten.shutenFrame(1000+ends[ends.length-1])==-1,"Shuten attack ends");
+				}
+			}
 			if (preview.npcId >= 940 && preview.npcId <= 942) {
 				int expectedLevel = new int[]{72, 84, 94}[preview.npcId - 940];
 				require((Integer) menuLevel.invoke(client, preview.npcId) == expectedLevel, "cavern combat level");
@@ -270,7 +293,7 @@ public final class SlayerMovementPreviewFixture {
 			}
 			count++;
 		}
-		require(count == 15 && SlayerMovementPreview.forNpc(862) == null, "scope");
-		System.out.println("PASS fifteen previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
+		require(count == 16 && SlayerMovementPreview.forNpc(862) == null, "scope");
+		System.out.println("PASS sixteen previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
 	}
 }

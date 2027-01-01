@@ -17,6 +17,7 @@ public final class ORSCharacter {
 	// continuous visual identity, never for a replacement at the same index.
 	void inheritLowerPose(ORSCharacter old) {
 		attackFacing = old == null ? null : old.attackFacing;
+		shutenAction = old == null ? 0 : old.shutenAction;
 		attackPoseStarted = old == null ? 0 : old.attackPoseStarted;
 		thrownLayer = old == null ? 0 : old.thrownLayer;
 		npcProjectileAttackStartedMillis = old == null ? 0 : old.npcProjectileAttackStartedMillis;
@@ -74,10 +75,27 @@ public final class ORSCharacter {
 	}
 
 	private long attackPoseStarted;
+	private int shutenAction;
+	static final int SHUTEN_FIRE_BASE = 138, SHUTEN_DRINK_BASE = 146;
+
+	void startShutenPose(int facing, long now, int action) {
+		startAttackPose(facing, now);
+		shutenAction = action;
+	}
+
+	// Three drawings per column. The fourth beat of the cast reuses its small flame.
+	int shutenFrame(long now) {
+		long t = now - attackPoseStarted;
+		if (attackFacing == null || t < 0) return -1;
+		if (shutenAction == 1) return t < 240 ? 18 : t < 380 ? 19 : t < 560 ? 20 : t < 700 ? 19 : -1;
+		if (shutenAction == 2) return t < 200 ? 21 : t < 380 ? 22 : t < 620 ? 23 : -1;
+		return t < 360 ? 15 + (int)(t / 120) : -1;
+	}
 	private ORSCharacterDirection attackFacing;
 
 	void startAttackPose(int facing, long now) {
 		thrownLayer = 0;
+		shutenAction = 0;
 		attackFacing = ORSCharacterDirection.lookup(8 + facing);
 		attackPoseStarted = now;
 	}
@@ -102,6 +120,8 @@ public final class ORSCharacter {
 	}
 
 	ORSCharacterDirection attackDirection(long now) {
+		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.SHUTEN_DOJI.npcId)
+			return shutenFrame(now) >= 0 ? attackFacing : direction;
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.MYSTIC_BLUE_DRAGON.npcId)
 			return dragonBreathFrame(now) >= 0 ? attackFacing : direction;
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER.npcId)

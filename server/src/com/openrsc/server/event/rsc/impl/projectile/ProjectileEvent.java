@@ -1,5 +1,6 @@
 package com.openrsc.server.event.rsc.impl.projectile;
 
+import com.openrsc.server.content.npccombat.ShutenDoji;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.content.CorrosiveAura;
 import com.openrsc.server.content.DivineGrace;
@@ -641,6 +642,11 @@ public class ProjectileEvent extends SingleTickEvent {
 			final DamageResult damageResult = opponent.getWorld().getServer()
 				.getResolvedDamageTransaction().apply(damageRequest);
 			Summoning.recordOwnerAttackForSummonAssist(damageResult);
+			if (ShutenDoji.matches(caster) && !phaseBlocked && !damageResult.isAttackSuppressed()
+					&& magicElement == NpcMagicElement.FIRE
+					&& launchSnapshot.getSpecification().getProducer() == ProjectileLaunchSpecification.Producer.NPC_MAGIC) {
+				com.openrsc.server.content.Burn.apply(caster, opponent, com.openrsc.server.content.Burn.Effect.SPELL, 3);
+			}
 			// The bow launch captures the consumed ammo ID even if gear changes in flight.
 			if (caster instanceof Player && type == 2 && !damageResult.isAttackSuppressed()
 					&& damageResult.getActualDamage() > 0 && opponent.getLevel(Skill.HITS.id()) > 0

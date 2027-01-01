@@ -1,5 +1,6 @@
 package com.openrsc.server.content;
 
+import com.openrsc.server.content.npccombat.ShutenDoji;
 import com.openrsc.server.constants.Skill;
 import com.openrsc.server.event.rsc.DuplicationStrategy;
 import com.openrsc.server.event.rsc.GameTickEvent;
@@ -39,6 +40,11 @@ public final class Bleed {
         return primaryHit(source,target,severity,roll,actualDamage,CombatStyle.MELEE);
     }
     public static boolean primaryHit(Mob source,Mob target,int severity,AttackRoll roll,int actualDamage,CombatStyle style) {
+        if (ShutenDoji.matches(source) && target instanceof Player && style == CombatStyle.MELEE) {
+            return qualifies(roll,actualDamage) && alive(source) && alive(target) && source.sharesSpatialDomain(target)
+                && !NonCorporealState.blocks(source,target,CombatHarmNature.NONMAGICAL)
+                && applyWound(source,target,2,false,style);
+        }
         if(!(source instanceof Player)||severity<1||severity>3||!source.getConfig().WANT_MYWORLD
             ||!qualifies(roll,actualDamage)||!alive(source)||!alive(target)||source==target
             ||!source.sharesSpatialDomain(target)
@@ -93,7 +99,8 @@ public final class Bleed {
                 existing.remaining=PULSES;existing.style=style;
                 existing.severity=escalating?Math.min(3,existing.severity+1):Math.max(existing.severity,severity);
                 if(source instanceof Player)((Player)source).message("You reopen the wound");
-                else if(!escalating) ((Player)target).message("Ice shards reopen your wound!");
+                else if(!escalating) ((Player)target).message(ShutenDoji.matches(source)
+                    ? "The flail reopens your wound!" : "Ice shards reopen your wound!");
                 else ((Player)target).message("Your Stirge Bite worsens (severity "+existing.severity+").");
                 showWound(target);
                 return true;
@@ -103,7 +110,8 @@ public final class Bleed {
             if(!target.getWorld().getServer().getGameEventHandler().add(wound))return false;
             wounds.bySource.put(source.getUUID(),wound);
             if(source instanceof Player)((Player)source).message(severity==1?"You open up a minor wound":severity==2?"You open up a wound":"You open up a sizable wound");
-            else if(!escalating) ((Player)target).message("Ice shards leave you bleeding!");
+            else if(!escalating) ((Player)target).message(ShutenDoji.matches(source)
+                    ? "The flail leaves you bleeding!" : "Ice shards leave you bleeding!");
             else ((Player)target).message("A Stirge Bite leaves you bleeding!");
             showWound(target);
             return true;

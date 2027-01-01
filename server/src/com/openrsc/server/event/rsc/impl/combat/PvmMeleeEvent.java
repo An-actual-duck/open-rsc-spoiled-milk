@@ -1,5 +1,6 @@
 package com.openrsc.server.event.rsc.impl.combat;
 
+import com.openrsc.server.content.npccombat.ShutenDoji;
 import com.openrsc.server.constants.Constants;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
@@ -287,8 +288,16 @@ public class PvmMeleeEvent extends GameTickEvent {
 		if (com.openrsc.server.content.monsterslayer.BansheeCombat.isBanshee(attackerMob))
 			com.openrsc.server.content.monsterslayer.BansheeCombat.recordAttack(attackerMob, 2);
 
-    boolean attackSuppressed =
-        com.openrsc.server.model.combat.AttackState.commitAttack(attackerMob, targetMob).isSuppressed();
+		if (ShutenDoji.tryDrink(attackerMob, targetMob)) {
+			com.openrsc.server.content.Slow.Interval interval = getAdjustedMeleePlan(attackerMob, 2);
+			com.openrsc.server.content.Slow.commit(attackerMob, com.openrsc.server.content.Slow.Cadence.MELEE, interval.ticks, interval.tier);
+			com.openrsc.server.content.npccombat.CanonicalNpcCombat.committed(attackerMob, interval.ticks);
+			setDelayTicks(interval.ticks);
+			return;
+		}
+		boolean attackSuppressed =
+			com.openrsc.server.model.combat.AttackState.commitAttack(attackerMob, targetMob).isSuppressed();
+		boolean sake = !attackSuppressed && ShutenDoji.beginAttack(attackerMob, false);
 		if (com.openrsc.server.content.monsterslayer.AbyssalDemonCombat.beforeMelee(
 			attackerMob, targetMob, attackSuppressed,
 			(victim, hit) -> inflictDamage(attackerMob, victim, hit, false))) {
@@ -316,17 +325,17 @@ public class PvmMeleeEvent extends GameTickEvent {
 		int damage;
 		if (attackSuppressed) {
 			damage = 0;
-		} else if (getWorld().getServer().getConfig().OSRS_COMBAT_MELEE) {
+		} else if (getWorld().getServer().getConfig().OSRS_COMBAT_MELEE && !ShutenDoji.matches(attackerMob)) {
 			damage = OSRSCombatFormula.Melee.doMeleeDamage(attackerMob, targetMob);
 		} else {
-      primaryRoll = CombatFormula.rollMeleeDamage(attackerMob, targetMob);
+      primaryRoll = CombatFormula.rollMeleeDamage(attackerMob, targetMob, sake);
       damage = primaryRoll.getDamage();
 		}
 		if (attackerMob.isPlayer()) {
 			damage = applyPlayerMeleeDamageBuff((Player) attackerMob, damage);
 		}
 		if(!com.openrsc.server.model.combat.NonCorporealState.blocks(attackerMob,targetMob,com.openrsc.server.model.combat.CombatHarmNature.NONMAGICAL)) applyWeaponPoison(attackerMob, targetMob, damage);
-		java.util.List<Player> crescent = !attackSuppressed && FrostSpecter.isSpecter(attackerMob)
+		java.util.List<Player> crescent = !attackSuppressed && FrostSpecter.usesCrescent(attackerMob)
 			? FrostSpecter.secondaries((Npc) attackerMob, targetMob, false) : java.util.Collections.emptyList();
     final DamageResult primarySettlement=inflictDamage(
         attackerMob,
@@ -342,7 +351,7 @@ public class PvmMeleeEvent extends GameTickEvent {
             || primarySettlement.isPvpSafetyBlocked())) damage=0;
 		for (Player victim : crescent) {
 			if (attackerMob.isRemoved() || attackerMob.getLevel(Skill.HITS.id()) <= 0) break;
-			com.openrsc.server.model.combat.AttackRoll swing = CombatFormula.rollMeleeDamage(attackerMob, victim);
+			com.openrsc.server.model.combat.AttackRoll swing = CombatFormula.rollMeleeDamage(attackerMob, victim, sake);
 			inflictDamage(attackerMob, victim, swing.getDamage(), false, false, -1, swing);
 		}
 		if (com.openrsc.server.content.monsterslayer.NagaCombat.canOffhand(attackerMob, targetMob, effectsSuppressed)) {
@@ -469,7 +478,7 @@ public class PvmMeleeEvent extends GameTickEvent {
 		if (!Summoning.canSummonAttack(hitter, target)) {
 			return null;
 		}
-		boolean crescentHit = target != targetMob && FrostSpecter.isSpecter(hitter);
+		boolean crescentHit = target != targetMob && FrostSpecter.usesCrescent(hitter);
 		if (!offhand && !crescentHit) hitter.incHitsMade();
 		damage = Summoning.applySummonOutgoingDamage(hitter, damage);
 
@@ -526,7 +535,7 @@ public class PvmMeleeEvent extends GameTickEvent {
                 hitter,
                 target,
                 DamageRequest.SourceCategory.ACTOR,
-                crescentHit ? "frost-specter-crescent" : offhand
+                crescentHit ? (ShutenDoji.matches(hitter) ? "shuten-flail-crescent" : "frost-specter-crescent") : offhand
                     ? (com.openrsc.server.content.monsterslayer.TerrorDogCombat.isTerrorDog(hitter)
                         ? "terror-dog-feeding-frenzy"
                         : "naga-melee-offhand")
@@ -1126,7 +1135,7 @@ public class PvmMeleeEvent extends GameTickEvent {
 
 	private void onDeath(final Mob killed, final Mob killer) {
 		killed.setLastCombatState(CombatState.LOST);
-		boolean secondary = killed != targetMob && FrostSpecter.isSpecter(killer);
+		boolean secondary = killed != targetMob && FrostSpecter.usesCrescent(killer);
 		if (!secondary) killer.setLastCombatState(CombatState.WON);
 		killer.setKillType(KillType.COMBAT);
         Summoning.killCredit(killer).setKillType(KillType.COMBAT);

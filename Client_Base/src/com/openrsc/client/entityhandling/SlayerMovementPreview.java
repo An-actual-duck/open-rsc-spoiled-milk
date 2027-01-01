@@ -16,7 +16,8 @@ public enum SlayerMovementPreview {
     STIRGE(882, "Stirge", "stirge", 210, 210, 210, 210, 210, 210),
 	RED_ONI(940, "Red Oni", "oni-red", 106, 106, 106, 106, 106, 182, 182),
 	RAIJU(941, "Raiju", "raiju", 130, 130, 130, 130, 130, 138, 138),
-	BLUE_ONI(942, "Blue Oni", "oni-blue", 106, 106, 106, 106, 106, 182, 182);
+	BLUE_ONI(942, "Blue Oni", "oni-blue", 106, 106, 106, 106, 106, 182, 182),
+	SHUTEN_DOJI(943, "Shuten-doji", "shuten-doji", 226, 226, 226, 226, 226, 308, 308, 308);
 
 	public final int npcId;
 	public final String displayName;
@@ -33,7 +34,11 @@ public enum SlayerMovementPreview {
 
 	public String animationName() { return "slayer-preview-" + assetName; }
 	public boolean combatEnabled() { return true; }
+	public boolean easternCavern() {
+		return this == RED_ONI || this == BLUE_ONI || this == RAIJU || this == SHUTEN_DOJI;
+	}
 	public int loadedFrameCount() {
+		if (this == SHUTEN_DOJI) return 24;
 		if (this == MYSTIC_BLUE_DRAGON || this == RED_ONI || this == BLUE_ONI || this == RAIJU) return 21;
 		if (this == FROST_SPECTER) return 23;
 		return this == ICE_FIEND || this == NAGA || this == BLOODVELD || this == DARK_BEAST || this == ABYSSAL_DEMON ? 21 : 18;
@@ -51,6 +56,7 @@ public enum SlayerMovementPreview {
 	}
 	public int[] columnWidths() { return columns.clone(); }
 	public int frameHeight() {
+		if (this == SHUTEN_DOJI) return 181;
 		if (this == RED_ONI || this == BLUE_ONI) return 140;
 		if (this == RAIJU) return 99;
 		return this == MYSTIC_BLUE_DRAGON ? 163 : this == FROST_SPECTER ? 130 : this == ICE_FIEND ? 101 : this == STIRGE ? 160 : this == ABYSSAL_DEMON ? 112 : this == BLOODVELD || this == DARK_BEAST ? 110 : 100; }

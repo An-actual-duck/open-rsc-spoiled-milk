@@ -211,6 +211,7 @@ The hidden village has its own plane, independent of both dungeons.
 | [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
 | [River Kappa](#kappa-family) | Claw and magic pull | Water hand travel and pull limits |
 | [Red and Blue Oni](#red-and-blue-oni) | Club swing and target-centered ground slam | Stagger and stun durations, damage rounding |
+| [Shuten-dōji](#shuten-dōji) | Level 210 mountain boss with a flail, fire breath and sake | Arena, drops and playtesting |
 | [Karasu Tengu](#karasu-tengu) | Rising draw cut and three-hit cross slash | Range and strike allocation |
 | [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
@@ -1041,6 +1042,55 @@ only to the Oni to catch an incorrectly centered slam.
 
 **Open** — Exact levels, rounding, status durations and behavior on zero damage.
 
+### Shuten-dōji
+
+The mountain boss is registered as **Shuten-doji (943)**. His
+[combat rules](../../../server/src/com/openrsc/server/content/npccombat/ShutenDoji.java)
+and [sprite sheet](../../../dev/myworld/assets/runtime/sprites/npcs/slayer-monsters/shuten-doji.png)
+are ready for private testing. The [approved masters](https://github.com/An-actual-duck/open-rsc-spoiled-milk/tree/81e124783bfa4ae70875db1f720084b2ce8811a5/dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study)
+contain five three-frame walks and three combat actions.
+[Pack the sheet](../../../dev/myworld/assets/authoring/monsters/eastern-caverns/pack-shuten.lua)
+with the idle frame first in each walk column.
+
+| Enemy | Level | HP | Melee power | Magic power | Melee def. | Ranged def. | Magic def. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Black Dragon | 200 | 190 | 182 | 163 | 180 | 171 | 190 |
+| Shuten-dōji | 210 | 205 | 196 | 48 | 200 | 190 | 200 |
+| King Black Dragon | 245 | 240 | 224 | 201 | 240 | 240 | 240 |
+
+Both attacks target a player within two tiles. Aim the half-moon from
+Shuten toward that player, including both side edges. When he targets
+someone two tiles east, a player three tiles east is safe. Each player
+in the arc rolls separately. The boss uses the same diagonal geometry
+and line of sight checks as the Frost Specter’s scythe.
+
+- **Flail sweep** hits once for up to 29 melee damage before modifiers.
+  Bleed II requires positive damage and either a crit or a wound roll of
+  at least 70% of maximum (21 at a maximum of 29). It deals 3–5 damage
+  every three ticks for three pulses. Reopening a wound refreshes the
+  pulses and preserves the next pulse time.
+- **Fire breath** hits once for up to 10 direct fire magic damage before
+  modifiers. Every eligible player hit receives Burn III, including on
+  a zero roll. A lone burn deals 18 damage over 18 ticks as it falls
+  through III, II and I. Reapplication refreshes the same source.
+  The 1 → 2 → 3 → 2 animation includes a gulp and a receding flame.
+  Neither grants the drink buff or causes another hit.
+- **Drink** takes its own turn and deals no damage. For the next three
+  attacks, a critical hit deals maximum damage and an ordinary hit uses
+  the lower of two rolls. A sweep or cast spends one charge even on zero
+  or against a crowd. Staggered attacks and damage over time spend none.
+
+**Initial tuning.** When both attacks are available, use a 75% sweep
+and 25% breath split. Leave at least 18 ticks between breaths. Alternate
+three sober attacks with a drink and three affected attacks. Roll the
+12.5% sake crit chance separately for each player. The aggressive boss
+has a provisional 75-second respawn. Test solo and in groups before
+finalizing these values.
+
+**Open decisions.** Choose the arena and loot table. A very slow,
+hard-hitting flail that strikes several enemies is a possible rare drop.
+Knockback remains an idea for later testing.
+
 ### Karasu Tengu
 
 Mountain paths are a possible home for both Tengu.
@@ -1222,7 +1272,7 @@ The concealed doorway and visitor's leaf are game ideas.
 
 ## Front poses awaiting gameplay design
 
-These 14 concepts are shelved for now. Keep their
+These 13 concepts are shelved for now. Keep their
 roles open, including whether each is hostile, passive or a summon.
 
 | Current artwork | Creatures | Possible direction |
@@ -1231,7 +1281,7 @@ roles open, including whether each is hostile, passive or a summon.
 | [Small Classic front studies](https://github.com/An-actual-duck/open-rsc-spoiled-milk/blob/2f55d9e0c33e99da77d6e0745452fff8b916b287/dev/myworld/assets/authoring/monsters/folklore/README.md#five-small-animals-at-classic-scale) | Baku, Kamaitachi, Maneki-neko, Nekomata | Open |
 | Original fronts | Yuki-onna, Jorōgumo | Snowy ground and spider territory, respectively |
 | Original fronts | Gashadokuro, Yamata no Orochi | Possible bosses |
-| Original fronts | Kasa-obake, Kodama, Ōmukade, Shuten-dōji, Umibōzu | Open |
+| Original fronts | Kasa-obake, Kodama, Ōmukade, Umibōzu | Open |
 
 The single-tailed Kitsune is an earlier exploration of the nine-tailed
 character. It does not add another planned encounter.

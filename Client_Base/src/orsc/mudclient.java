@@ -2708,6 +2708,7 @@ public final class mudclient implements Runnable {
 	}
 
 	private int getNpcMenuCombatLevel(int npcId) {
+		if (npcId == SlayerMovementPreview.SHUTEN_DOJI.npcId) return 210;
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.TERROR_DOG.npcId) return 75;
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER.npcId) return 80;
 		if (npcId == com.openrsc.client.entityhandling.SlayerMovementPreview.ICE_FIEND.npcId) return 70;
@@ -13113,6 +13114,12 @@ public final class mudclient implements Runnable {
 	}
 
 	boolean receiveAttackPose(ORSCharacter actor, int code) {
+		if (actor != null && actor.npcId == SlayerMovementPreview.SHUTEN_DOJI.npcId
+				&& code >= ORSCharacter.SHUTEN_FIRE_BASE && code < ORSCharacter.SHUTEN_DRINK_BASE + 8) {
+			int action = code >= ORSCharacter.SHUTEN_DRINK_BASE ? 2 : 1;
+			actor.startShutenPose((code - ORSCharacter.SHUTEN_FIRE_BASE) & 7, System.currentTimeMillis(), action);
+			return true;
+		}
 		if (code < 120 || code > 128) return false;
 		attackPosesEnabled = true;
 		if (actor != null && code < 128) actor.startAttackPose(code - 120, System.currentTimeMillis());
@@ -13316,7 +13323,15 @@ public final class mudclient implements Runnable {
 			long projectileElapsed = attackTime - npc.npcProjectileAttackStartedMillis;
 			boolean casting = npc.npcProjectileAttackStartedMillis > 0 && projectileElapsed >= 0 && projectileElapsed < 600;
 			boolean specter = preview == com.openrsc.client.entityhandling.SlayerMovementPreview.FROST_SPECTER;
-			if (preview == SlayerMovementPreview.MYSTIC_BLUE_DRAGON) {
+			if (preview == SlayerMovementPreview.SHUTEN_DOJI) {
+				int pose = npc.shutenFrame(attackTime);
+				if (pose >= 0) {
+					var12 = shouldMirrorCombatSprite(facing);
+					var13 = pose / 3;
+					var11 = 2;
+					var14 = pose;
+				}
+			} else if (preview == SlayerMovementPreview.MYSTIC_BLUE_DRAGON) {
 				int breath = npc.dragonBreathFrame(attackTime);
 				if (casting || breath >= 0) {
 					var12 = isCombatDirection(facing) ? shouldMirrorCombatSprite(facing) : var12;
