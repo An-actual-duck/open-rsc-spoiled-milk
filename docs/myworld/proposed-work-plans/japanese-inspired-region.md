@@ -25,7 +25,7 @@ shrine and temple grounds.
 | [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
 | [River Kappa](#kappa-family) | Claw and magic pull | Water hand travel and pull limits |
 | [Red and Blue Oni](#red-and-blue-oni) | Club swing and target-centered ground slam | Stagger and stun durations, damage rounding |
-| [Shuten-dōji](#shuten-dōji) | Mountain boss with a flail sweep, sake buff and fire breath | Sweep orientation, knockback, buff and fire mechanics |
+| [Shuten-dōji](#shuten-dōji) | Boss-centered half-moon attacks and a three-attack sake buff | Damage weighting, critical chance and status balance |
 | [Karasu Tengu](#karasu-tengu) | Rising draw cut and three-hit cross slash | Range and strike allocation |
 | [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
@@ -273,29 +273,42 @@ only to the Oni to catch an incorrectly centered slam.
 
 ### Shuten-dōji
 
-The [five walking directions](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/walk/README.md)
-are approved. The [flail sweep](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/flail-sweep.aseprite)
-is approved. Combat implementation is still planned.
+The [five walks](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/walk/README.md)
+and [three combat animations](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/README.md)
+are approved. The following mechanics are planned for the mountain boss.
 
-- **Melee.** Sweep a **two-tile half-moon centered on the primary target**.
-  The raised fist sends the ball up on slack links. The arm then leads
-  the taut chain before the weight overtakes the hand in one broad swipe.
-  Treat the three poses as a single attack. Try resolving the hit on the
-  follow-through. The standing pause belongs only to the preview.
-- **Buff.** Drink from the sake gourd to strengthen himself. The
-  [three drinking poses](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/sake-buff.aseprite)
-  share the approved opening of the fire breath, then show a deeper
-  tilt and a swallow. The flail stays still.
-- **Magic.** The [fire breath](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/fire-breath.aseprite)
-  uses **1 → 2 → 3 → 2**. Gulp sake, lean forward to spit fire, expand
-  the blast and repeat the smaller flame to finish. The fourth beat is
-  linked to the second drawing. The whole sequence represents one cast.
+**Shared half-moon.** Both offensive actions can target any player within
+two tiles of Shuten-dōji. Center the half-moon on **Shuten-dōji** and
+face it toward the chosen player. Its radius stays at two tiles regardless
+of the target’s distance. For example, if he aims at a player two tiles
+east, another player one tile farther east is beyond the attack.
 
-Decide which way the half-moon faces, whether the sweep knocks players
-back, and how to time and balance all three actions. Check the primary
-target, a player two tiles away inside the arc, another across its flat
-edge and a player beyond its radius. A possible rare drop is a very slow,
-hard-hitting flail that can strike several enemies.
+- **[Flail sweep](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/flail-sweep.aseprite)**
+  deals melee damage and can cause **Bleed**. The three poses form one
+  attack. Try resolving it as the ball overtakes the hand on the follow-through.
+- **[Fire breath](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/fire-breath.aseprite)**
+  deals fire magic damage and can cause **Burn**. Play **1 → 2 → 3 → 2**
+  as one cast. The shrinking flame completes the cast without a second hit.
+- **[Drink](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/sake-buff.aseprite)**
+  trades accuracy for luck on his **next three attacks**, in any mix of
+  melee and fire magic. Weight ordinary damage rolls heavily toward low
+  values so weak hits and misses are more likely. Each attack also gains
+  a chance to crit. **A critical hit always deals maximum damage** for
+  that attack, overriding the low-roll weighting. The gulp at the beginning
+  of fire breath is visual only. Only the separate Drink action grants the buff.
+
+Count each sweep or cast once, even if it hits several players or rolls zero.
+Bleed and Burn ticks do not consume attacks. Test Drink followed by a sweep
+against several players, a fire breath and another sweep. The fourth attack
+should use normal rolls. Check both attacks against the same straight and
+diagonal formations, including players behind the boss and beyond his reach.
+
+**Open** — Tune damage, roll weighting, crit chance, the frequency of Drink,
+and the chances, tiers and durations of Bleed and Burn. Decide whether to
+roll crits per attack or per player. Test how maximum hits interact with
+Bleed before setting the numbers. Knockback remains an earlier idea.
+A possible rare drop is a very slow, hard-hitting flail that can strike
+several enemies.
 
 ### Karasu Tengu
 

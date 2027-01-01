@@ -1,4 +1,8 @@
-Shuten-dōji • Eastern mountain boss study
+# Shuten-dōji • Eastern mountain boss study
+
+Use the [approved walks](walk/README.md) and [approved combat animations](combat/README.md)
+for the boss. The notes below preserve the earlier design experiments.
+
 Front, facing viewer, upright with both feet planted. The new design is a separate native Aseprite drawing. Preserve the first concept front.aseprite. 226 × 163, root x113, sole y135. Dark swept mane and beard, paired horns, gold crown with central jewel, tusks, red skin, indigo shoulder armor, violet prayer beads, tiger waist wrap, broad bracers. Left of screen is his right fist holding the first link, linked iron weight clear of the ground. Opposite hand holds the cord of the double gourd. Aim for the island Oni's three broad skin tones and Classic demon 0–2 / 3–5 silhouette density. No all-over ink keyline or continuous contours dividing joints. Adjacent walk and mirror mapping 0–4 then 3,2,1 is a reference only. No walk or direction expansion here.
 Explore a horizontal cast from the same right hand. Use a separate wide attack study with the same scale, moving weight around a constant shoulder/hand chain, an anticipation, extension, crossing the viewer, sweep and recovery. Test hand paths and body turn before production. The full game will need side combat. No gameplay changes.
 
