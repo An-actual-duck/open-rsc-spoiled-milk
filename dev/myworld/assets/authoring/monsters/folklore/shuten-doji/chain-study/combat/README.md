@@ -17,4 +17,10 @@ Right-facing combat. Match the approved flail sweep's 308 × 181 px canvas, x154
 3. Drive the head and shoulders farther out. Expand the narrow jet into a broad flame with a hot core and drifting sparks.
 4. Return to the exact second drawing for the shrinking jet, then stop. One cast, three drawings. Preview timing is 240 / 140 / 180 / 140 ms, with a separate 720 ms standing pause only in the demo.
 
-The motion is a proposal for the magic attack. No gameplay timing, damage or targeting is assigned.
+The fire breath animation was approved on January 1, 2027. No gameplay timing, damage or targeting is assigned.
+
+# Shuten-dōji • Sake buff
+
+Right profile. The first cel comes directly from the approved fire breath. The other two are new variations for a quiet gulp. Keep the left hand tight around the neck of the flask and the rim at the lips. Lift the chin, gourd and far elbow as he draws in sake, then close the jaw and let the throat and beads settle. Keep the flail, right arm, stance and feet still throughout.
+
+Three drawings at 200, 180 and 240 ms. Pivot x154 and ground line y153 on the shared 308 × 181 px canvas. Preserve the roughly 130 px figure, hard pixels, gold crown, tusk, purple beads, tiger wrap and iron cuffs. The upright guard between demonstrations is outside the buff animation. No stat changes or gameplay timing are assigned.

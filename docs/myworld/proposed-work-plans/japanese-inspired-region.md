@@ -282,7 +282,10 @@ is approved. Combat implementation is still planned.
   the taut chain before the weight overtakes the hand in one broad swipe.
   Treat the three poses as a single attack. Try resolving the hit on the
   follow-through. The standing pause belongs only to the preview.
-- **Buff.** Drink from the sake gourd to strengthen himself.
+- **Buff.** Drink from the sake gourd to strengthen himself. The
+  [three drinking poses](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/sake-buff.aseprite)
+  share the approved opening of the fire breath, then show a deeper
+  tilt and a swallow. The flail stays still.
 - **Magic.** The [fire breath](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/fire-breath.aseprite)
   uses **1 → 2 → 3 → 2**. Gulp sake, lean forward to spit fire, expand
   the blast and repeat the smaller flame to finish. The fourth beat is
