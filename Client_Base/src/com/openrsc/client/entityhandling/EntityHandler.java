@@ -7250,7 +7250,7 @@ public class EntityHandler {
 		setCustomNpcDefinition(880, new NPCDef("Diamond Dragon", "A dragon slowly turning to diamond from within.", "", 174, 153, 166, 173, true, new int[]{144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, 0,0,0,0,452,326,10,7,70,880));
 		setCustomNpcDefinition(881, new NPCDef("Dragonstone Dragon", "A dragon slowly turning to dragonstone from within.", "", 202, 178, 190, 198, true, new int[]{144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, 0,0,0,0,452,326,10,7,70,881));
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
-			if (preview.easternCavern()) continue;
+			if (preview.easternCavern() || preview.placementOnly()) continue;
 			if (preview == SlayerMovementPreview.MYSTIC_BLUE_DRAGON) {
 				setCustomNpcDefinition(preview.npcId, new NPCDef(preview.displayName,
 					"An ancient dragon wreathed in glacial mist.", "", 270, 260, 260, 250, true,
@@ -7445,6 +7445,30 @@ public class EntityHandler {
 		setCustomNpcDefinition(943, new NPCDef("Shuten-doji", "An Oni lord with a heavy flail and a thirst for sake.", "",
 			196, 196, 205, 200, true, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
 			0, 0, 0, 0, 542, 434, 10, 7, 5, 943));
+		setCustomNpcDefinition(944, new NPCDef("Kappa", "A river dweller with a smooth green shell.", "",
+			1, 1, 1, 1, false, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 328, 309, 10, 7, 5, 944));
+		setCustomNpcDefinition(945, new NPCDef("Spiked Kappa", "Sharp spikes cover its shell.", "",
+			1, 1, 1, 1, false, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 328, 309, 10, 7, 5, 945));
+		setCustomNpcDefinition(946, new NPCDef("River Kappa", "Water trickles from its blue skin.", "",
+			1, 1, 1, 1, false, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 328, 309, 10, 7, 5, 946));
+		setCustomNpcDefinition(947, new NPCDef("Karasu Tengu", "A winged swordsman with a hand on his scabbard.", "",
+			1, 1, 1, 1, false, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 360, 312, 10, 7, 5, 947));
+		setCustomNpcDefinition(948, new NPCDef("Daitengu", "A long-nosed mountain spirit carrying a feather fan.", "",
+			1, 1, 1, 1, false, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 360, 312, 10, 7, 5, 948));
+		setCustomNpcDefinition(949, new NPCDef("Nine-tailed Kitsune", "Nine white tails tipped with red.", "",
+			1, 1, 1, 1, false, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 312, 237, 10, 7, 5, 949));
+		setCustomNpcDefinition(950, new NPCDef("Kirin", "A graceful creature that treads lightly on the earth.", "",
+			1, 1, 1, 1, false, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 201, 230, 10, 7, 5, 950));
+		setCustomNpcDefinition(951, new NPCDef("Tanuki", "A plump little trickster wearing a leaf.", "",
+			1, 1, 1, 1, false, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 252, 237, 10, 7, 5, 951));
 	}
 
 	private static void addMystic(int id, String name, String description, int attack, int strength,
@@ -8662,7 +8686,7 @@ public class EntityHandler {
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
             if(preview == SlayerMovementPreview.STIRGE || preview == SlayerMovementPreview.ICE_FIEND || preview == SlayerMovementPreview.FROST_SPECTER
                 || preview == SlayerMovementPreview.MYSTIC_BLUE_DRAGON
-                || preview.easternCavern()) continue; // Append after all published equipment IDs.
+                || preview.easternCavern() || preview.placementOnly()) continue; // Append after all published equipment IDs.
 			slayerPreviewAnimations.put(preview, animations.size());
 			animations.add(new AnimationDef(preview.animationName(), "npc", 0, 0,
 				preview.combatEnabled(), false, 0));
@@ -8784,6 +8808,12 @@ public class EntityHandler {
 			}
 		}
 		animations.add(new AnimationDef("shutenflail", "equipment", 0, 0, true, false, 0)); // Appearance 1489
+		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
+			if (preview.placementOnly()) {
+				slayerPreviewAnimations.put(preview, animations.size());
+				animations.add(new AnimationDef(preview.animationName(), "npc", 0, 0, false, false, 0));
+			}
+		}
 	}
 
 	private static void addMysticRobes(int silk) {
@@ -11043,6 +11073,9 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Mountain cave entrance", "A dark passage winds into the mountain.", "Enter", "Examine", 1, 1, 1, 0, "sm_ice_cave", ++i));
 		objects.add(new GameObjectDef("Mountain cave exit", "Daylight spills through the opening.", "Exit", "Examine", 1, 1, 1, 0, "sm_ice_cave", ++i));
 		objects.add(new GameObjectDef("Cavern handholds", "The rock is worn smooth where climbers grip it.", "Agility-Climb", "Examine", 0, 1, 1, 0, "climbing_rocks", ++i));
+		objects.add(new GameObjectDef("Cavern handholds (up)", "A well-worn route up the rock face.", "Climb-up", "Examine", 0, 1, 1, 0, "sm_mountain_holds_lower", ++i));
+		objects.add(new GameObjectDef("Cavern handholds (down)", "A line of footholds disappears below the rim.", "Climb-down", "Examine", 0, 1, 1, 0, "sm_cavern_descent", ++i));
+		objects.add(new GameObjectDef("Deep cavern handholds (down)", "Stone grips descend into the depths.", "Climb-down", "Examine", 0, 1, 1, 0, "sm_cavern_deep_descent", ++i));
 	}
 
 	public static void load(boolean loadMembers) {

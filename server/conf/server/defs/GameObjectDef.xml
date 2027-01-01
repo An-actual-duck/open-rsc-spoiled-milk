@@ -15298,4 +15298,22 @@
     <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>climbing_rocks</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Cavern handholds (up)</name><description>A well-worn route up the rock face.</description>
+    <command1>Climb-up</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_mountain_holds_lower</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Cavern handholds (down)</name><description>A line of footholds disappears below the rim.</description>
+    <command1>Climb-down</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_cavern_descent</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Deep cavern handholds (down)</name><description>Stone grips descend into the depths.</description>
+    <command1>Climb-down</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_cavern_deep_descent</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

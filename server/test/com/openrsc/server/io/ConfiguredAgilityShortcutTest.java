@@ -167,9 +167,13 @@ public final class ConfiguredAgilityShortcutTest {
 		AgilityShortcutLanding.requireWalkableTile(at(410,418,-1),terrain); checks++;
 		refuses(()->AgilityShortcutLanding.requireSafe(at(410,418,-1),terrain),"ice cave is a surveyed landing only");
 		AgilityShortcutLanding.requireWalkableTile(at(424,411,0),terrain); checks++;
+		AgilityShortcutLanding.requireWalkableTile(at(1268,171,-12),terrain); checks++;
+		refuses(()->AgilityShortcutLanding.requireSafe(at(1268,171,-12),terrain),"cavern ice needs a surveyed landing");
+		refuses(()->AgilityShortcutLanding.requireWalkableTile(at(1268,171,-11),terrain),"unrelated ice level");
 		refuses(()->AgilityShortcutLanding.requireSafe(START,terrain),"ordinary shortcut floor rules unchanged");
 		terrain.definition.objectType=1;
 		refuses(()->AgilityShortcutLanding.requireWalkableTile(START,terrain),"blocked ice");
+		refuses(()->AgilityShortcutLanding.requireWalkableTile(at(1268,172,-12),terrain),"blocked descent face");
 		terrain.definition.objectType=0; terrain.clear=false;
 		refuses(()->AgilityShortcutLanding.requireWalkableTile(START,terrain),"occupied ice");
 		terrain.clear=true; terrain.definition.unknown=1;
