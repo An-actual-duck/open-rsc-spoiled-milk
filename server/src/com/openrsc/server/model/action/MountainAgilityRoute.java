@@ -12,7 +12,7 @@ import com.openrsc.server.model.world.coordinate.NativeLayeredGameObjectIdentity
 import com.openrsc.server.model.world.coordinate.WorldCoordinate;
 import com.openrsc.server.model.world.coordinate.WorldLocation;
 
-/** Surveyed approaches and landings for the scenery models fitted to this mountain. */
+/** Surveyed approaches and landings for mountain scenery. */
 public final class MountainAgilityRoute {
 	private static final int REQUIRED_LEVEL = 70;
 	private static final int FIRST_MODEL_ID = 1358;
@@ -51,9 +51,19 @@ public final class MountainAgilityRoute {
 	private MountainAgilityRoute() {}
 
 	public static boolean approach(Player player, GameObject object) {
-		if (object.getID() == ENTRANCE.id || object.getID() == EXIT.id) {
-			boolean entering = object.getID() == ENTRANCE.id;
-			approachCave(player, object, entering ? ENTRANCE : EXIT, entering ? EXIT : ENTRANCE);
+		boolean cave = false;
+		for (CaveMouth[] passage : PASSAGES) {
+			if (passage[0].id != object.getID() && passage[1].id != object.getID()) continue;
+			cave = true;
+			for (int side = 0; side < 2; side++) {
+				if (passage[side].matches(object)) {
+					approachCave(player, object, passage[side], passage[1 - side]);
+					return true;
+				}
+			}
+		}
+		if (cave) {
+			player.message("This passage is closed.");
 			return true;
 		}
 		if (object.getID() == SceneryId.TOBOGGAN.id()) {
@@ -94,18 +104,34 @@ public final class MountainAgilityRoute {
 		return true;
 	}
 
-	private static final CaveMouth ENTRANCE = new CaveMouth(SceneryId.ICE_MOUNTAIN_CAVE_ENTRANCE, 412, 420, 0, 4, 421);
-	private static final CaveMouth EXIT = new CaveMouth(SceneryId.ICE_MOUNTAIN_CAVE_EXIT, 410, 419, -1, 0, 418);
+	// Each pair is bidirectional. The northern high trail joins the second floor.
+	private static final CaveMouth[][] PASSAGES = {
+		{new CaveMouth(SceneryId.ICE_MOUNTAIN_CAVE_ENTRANCE, 412, 420, 0, 4),
+		 new CaveMouth(SceneryId.ICE_MOUNTAIN_CAVE_EXIT, 410, 419, -1, 0)},
+		{new CaveMouth(SceneryId.EASTERN_MOUNTAIN_ENTRANCE, 1261, 210, 0, 2),
+		 new CaveMouth(SceneryId.EASTERN_MOUNTAIN_EXIT, 1264, 210, -14, 6)},
+		{new CaveMouth(SceneryId.EASTERN_MOUNTAIN_ENTRANCE, 1288, 146, 0, 0),
+		 new CaveMouth(SceneryId.EASTERN_MOUNTAIN_EXIT, 1288, 149, -13, 4)},
+		{new CaveMouth(SceneryId.EASTERN_MOUNTAIN_ENTRANCE, 1285, 177, 0, 2),
+		 new CaveMouth(SceneryId.EASTERN_MOUNTAIN_EXIT, 1288, 177, -12, 6)}
+	};
 
 	private static final class CaveMouth {
 		final int id, direction;
 		final WorldLocation location, approach;
 
-		CaveMouth(SceneryId scenery, int x, int y, int level, int direction, int approachY) {
+		CaveMouth(SceneryId scenery, int x, int y, int level, int direction) {
 			this.id = scenery.id();
 			this.direction = direction;
 			this.location = WorldLocation.global(new WorldCoordinate(x, y, level));
-			this.approach = WorldLocation.global(new WorldCoordinate(x, approachY, level));
+			// Editor X decreases to the east.
+			switch (direction) {
+				case 0: approach = WorldLocation.global(location.getCoordinate().translate(0, -1, 0)); break;
+				case 2: approach = WorldLocation.global(location.getCoordinate().translate(-1, 0, 0)); break;
+				case 4: approach = WorldLocation.global(location.getCoordinate().translate(0, 1, 0)); break;
+				case 6: approach = WorldLocation.global(location.getCoordinate().translate(1, 0, 0)); break;
+				default: throw new IllegalArgumentException("Cave mouths must face a cardinal direction");
+			}
 		}
 
 		boolean matches(GameObject object) {

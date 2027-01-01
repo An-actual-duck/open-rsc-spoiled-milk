@@ -11019,6 +11019,9 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Scroll shelf", "Rolls of parchment bound with coloured silk.", "WalkTo", "Examine", 1, 2, 1, 0, "sm_jp_scroll_shelf", ++i));
 		objects.add(new GameObjectDef("Floor futon", "A soft pillow and a neatly folded indigo quilt.", "WalkTo", "Examine", 1, 1, 2, 0, "sm_jp_floor_futon", ++i));
 		objects.add(new GameObjectDef("Royal futon", "A golden crest adorns the crimson quilt.", "WalkTo", "Examine", 1, 2, 2, 0, "sm_jp_royal_futon", ++i));
+		objects.add(new GameObjectDef("Mountain cave entrance", "A dark passage winds into the mountain.", "Enter", "Examine", 1, 1, 1, 0, "sm_ice_cave", ++i));
+		objects.add(new GameObjectDef("Mountain cave exit", "Daylight spills through the opening.", "Exit", "Examine", 1, 1, 1, 0, "sm_ice_cave", ++i));
+		objects.add(new GameObjectDef("Cavern handholds", "The rock is worn smooth where climbers grip it.", "Agility-Climb", "Examine", 0, 1, 1, 0, "climbing_rocks", ++i));
 	}
 
 	public static void load(boolean loadMembers) {

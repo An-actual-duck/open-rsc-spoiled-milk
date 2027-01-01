@@ -11,7 +11,7 @@ Names, exact locations, ranks and levels remain adjustable.
 | [Factions and story](#factions-and-story) | Samurai–Ninja conflict drives the main story. The Mystics introduce the Kirin summon. | Show infiltration through the city layout and fixed NPC placements |
 | [Island layout](#island-layout) | [32,108 land tiles](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) in a separate editor project, with the capital and mountain shrine in place | Place the Mystics and reserve habitats and entrances |
 | [Capital and scenery](#scenery-and-the-capital) | Current layout and population complete in the editor | Keep the three approaches open and reserve an alley for the tunnel |
-| [Dungeons](#underground-areas) | Mountain cave and city underground planned, including a passage under the wall | Check both ends of each entrance and leave room for high-tier resources |
+| [Dungeons](#underground-areas) | Three mountain floors and a planned city passage under the wall | Check both ends of each entrance and leave room for high-tier resources |
 | [Tanuki village](#tanuki) | Hidden community on its own plane, reached with a quest reward | Reserve a woodland entrance and a safe return point |
 | [Regional equipment](#regional-equipment) | Fans, turtle shell armor, Mystic robes and clan garb planned | Choose crafting methods, tiers and clan rewards |
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
@@ -162,12 +162,25 @@ hostile spawns. The shelved creatures need no territory yet.
 
 Plan two distinct dungeons for stronger enemies and higher-tier gathering.
 
-- **Mountain cave.** Reserve the east-facing rock at (1262, 210, 0) for
-  the mouth. Branch west from (1259, 210) and leave (1261, 210) clear
-  for entering and returning. Fit the model and level the apron before
-  linking the underground. Give the inner landing a safe buffer, then
-  branch into chambers for the new enemies and deeper gathering pockets
-  for regional resources. Keep hostile spawns off the shrine trail.
+- **Mountain ascent.** Three interior floors lead back to the existing
+  seven Hōrai jewel trees on the surface. Each entrance can be used in
+  both directions. Keep dangerous encounters in side chambers and leave
+  the approaches free. Use level 1 Agility handholds with guaranteed
+  success for both ascents and both return climbs. The northern trail
+  skips M1. Reserve -14 through -12 for these floors in the global map.
+  M1–M3 are design names. The map format still stores integer levels.
+  Use eastern mountain entrance 1435, exit 1436 and handholds 1437.
+  The Watchtower quest owns 998 and must keep its original destination.
+
+  | Floor | Outside mouth on 0 | Inside mouth | First population and resources |
+  |---|---|---|---|
+  | M1 · Lower caverns (-14) | Institute trail (1261, 210) | (1264, 210) | Giant bats and deadly red spiders, silver and Heavenly light mushrooms |
+  | M2 · High pass (-13) | North trail (1288, 146) | (1288, 149) | Shadow spiders and ice warriors, mithril, red spider lilies and Foxfire blossoms |
+  | M3 · Summit (-12) | Jewel grove (1285, 177) | (1288, 177) | Ice giants and Frost Specters, adamantite, crystalline roses and Moon bamboo |
+
+  The new regional plants still need their gathering rules. Revisit
+  encounter pockets when the regional monsters have playable definitions,
+  particularly Red Oni below Blue Oni. Keep the grove on level 0.
 - **Beneath the capital.** Plan the [Ninja passage](#dirt-paths-and-landmarks)
   from outside the walls to a back lane. Decide whether it connects to
   the harder dungeon. Keep the route independent of palace access. Leave
