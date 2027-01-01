@@ -9,3 +9,6 @@ Original drawings in Aseprite via hand-authored Lua. Run from a work directory w
 
 ## Lowered grip front study
 Use front-lowered.aseprite for the revised standalone stance (226 × 163, centre X 113, soles Y 135). The weapon arm hangs down to screen left. The right fist grips the returning length behind the knuckles. The upper link folds over the fist and the exposed chain falls across the fingers to the ball. The owner's markup was a construction guide only. The original raised stance, scripts and exploratory sweep retain the old grip.
+
+## Short flail handle
+The latest standalone front pose is front-flail.aseprite. The right fist closes around a short upright haft with a gold cap above the index finger and a pommel below the little finger. The top eye carries the iron links across the knuckles. Hide the top layer to inspect the grip. The 226 × 163 registration, lowered arm, existing spiked weight, gourd and stance are unchanged. The earlier sweep still uses its original grip.
