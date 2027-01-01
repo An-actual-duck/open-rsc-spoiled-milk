@@ -187,6 +187,7 @@ public class NpcDrops {
 	private void createHiddenUniqueDrops() {
 		// Keep hidden chase drops out of the normal 128-weight NPC tables.
 		if (config.WANT_MYWORLD) {
+			addHiddenUniqueDrop(NpcId.SHUTEN_DOJI.id(), MyWorldItemId.SHUTENS_FLAIL, 1, HiddenUniqueRarity.HIDDEN);
 			addHiddenUniqueDrop(MysticBlueDragon.ID, ItemId.RAW_DRAGON_METAL.id(), 1, 1, BOSS_DRAGON_SCRAP_DENOMINATOR);
 			addHiddenUniqueDrop(com.openrsc.server.content.npccombat.FrostSpecter.ID, ItemId.ICE_SWORD.id(), 1, HiddenUniqueRarity.ULTRA_RARE_UNIQUE);
             // Uncommon independent material rolls; ordinary loot and Stirge glands remain separate.

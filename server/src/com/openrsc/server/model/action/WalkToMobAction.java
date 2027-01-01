@@ -38,6 +38,7 @@ public abstract class WalkToMobAction extends WalkToAction {
 	public boolean shouldExecuteInternal() {
 		boolean myworldCombatAttack = actionType == ActionType.ATTACK && getPlayer().getConfig().WANT_MYWORLD;
 		boolean myworldMeleeAttack = myworldCombatAttack && ignoreProjectileAllowed;
+		if (myworldMeleeAttack && com.openrsc.server.content.ShutenFlail.outerReach(getPlayer(), mob)) return true;
 		boolean projectilePathAttack = actionType == ActionType.ATTACKMAGIC;
 		Point checkedPoint = ((ignoreProjectileAllowed || projectilePathAttack) && !myworldCombatAttack)
 			? getPlayer().getWalkingQueue().getNextMovement()

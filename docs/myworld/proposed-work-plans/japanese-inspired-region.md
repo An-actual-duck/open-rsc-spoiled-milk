@@ -1087,9 +1087,21 @@ three sober attacks with a drink and three affected attacks. Roll the
 has a provisional 75-second respawn. Test solo and in groups before
 finalizing these values.
 
-**Open decisions.** Choose the arena and loot table. A very slow,
-hard-hitting flail that strikes several enemies is a possible rare drop.
-Knockback remains an idea for later testing.
+**Shuten’s flail (3652).** Shuten alone drops this tradeable two-handed
+weapon. The initial independent drop rate is 1 in 512 for full contribution.
+It matches the dragon two-handed sword at 80 Melee and 163 melee offense.
+The baseline swing takes four ticks instead of three. Extra targets do
+not slow it further.
+
+The [player sweep](../../../server/src/com/openrsc/server/content/ShutenFlail.java)
+uses the same radius-two half moon centered on the wielder. Each enemy
+gets a separate melee roll and can suffer Bleed II under normal wound
+rules. Walls block the sweep. Attacking an NPC cannot sweep players.
+In Wilderness PvP, the usual ally and safety restrictions apply.
+The equipped sprite uses the existing greatsword poses.
+
+**Open decisions.** Choose the arena and remaining loot, then playtest
+the flail's drop rate and swing delay. Knockback remains an idea for later testing.
 
 ### Karasu Tengu
 

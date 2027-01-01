@@ -27549,6 +27549,8 @@ public final class mudclient implements Runnable {
 		int[] greatswordOffsets = new int[COMBAT_MAIN_HAND_EQUIPMENT_BOUND_WIDTH.length];
 		loadExternalCombatMainHandEquipmentSprite("2hander", getExternalEquipmentNumberedFolder("greatsword"),
 			greatswordOffsets, greatswordOffsets);
+		loadExternalCombatMainHandEquipmentSprite("shutenflail", getExternalEquipmentNumberedFolder("shuten-flail"),
+			greatswordOffsets, greatswordOffsets);
 		loadExternalLayeredEquipmentSprite("abyssalwhip", getExternalEquipmentNumberedFolder("abyssal-whip"),
 			orsc.graphics.two.SpriteArchive.Frame.LAYER.MAIN_HAND, ABYSSAL_WHIP_OFFSET_X, ABYSSAL_WHIP_OFFSET_Y,
 			ABYSSAL_WHIP_BOUND_WIDTH);

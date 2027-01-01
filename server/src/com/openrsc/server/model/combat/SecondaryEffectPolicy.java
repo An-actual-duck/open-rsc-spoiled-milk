@@ -71,6 +71,8 @@ public enum SecondaryEffectPolicy {
 		"projectile-death-robe-overkill", Family.PLAYER_CHILD),
 	PVM_MELEE_SCYTHE_CLEAVE(
 		"pvm-melee-scythe-cleave", Family.PLAYER_CHILD),
+	PVM_MELEE_FLAIL_SWEEP(
+		"pvm-melee-flail-sweep", Family.PLAYER_CHILD),
 	PLAYER_DEATH_AMULET_BURST(
 		"player-death-amulet-burst", Family.PLAYER_CHILD),
 	PLAYER_DEATH_RING_CHARGE_HIT(

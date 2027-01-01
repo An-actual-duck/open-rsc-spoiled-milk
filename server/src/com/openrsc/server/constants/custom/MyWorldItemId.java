@@ -142,6 +142,7 @@ public final class MyWorldItemId {
 	public static final int SOYBEANS = 3649;
 	public static final int WASABI = 3650;
 	public static final int PERSIMMON = 3651;
+	public static final int SHUTENS_FLAIL = 3652;
     public static final int BUG_OFF=3462, BUG_OFF_TWO=3463, BUG_OFF_ONE=3464, EMPTY_BUG_OFF_CAN=3465, SANGUINARY_GLAND=3466;
     public static final int NAGA_SCALES = 3470;
     public static final int GROUND_NAGA_SCALE = 3471;

@@ -8783,6 +8783,7 @@ public class EntityHandler {
 				animations.add(new AnimationDef(preview.animationName(), "npc", 0, 0, true, false, 0));
 			}
 		}
+		animations.add(new AnimationDef("shutenflail", "equipment", 0, 0, true, false, 0)); // Appearance 1489
 	}
 
 	private static void addMysticRobes(int silk) {
@@ -11141,6 +11142,8 @@ public class EntityHandler {
 			0, -1, "external-png:wasabi@38x28", false, false, 0, 0, false, false, true, 3650));
 		setCustomItemDefinition(3651, new ItemDef("Persimmon", "A plump orange fruit with a leafy cap.", "",
 			0, -1, "external-png:persimmon@25x23", false, false, 0, 0, false, false, true, 3651));
+		setCustomItemDefinition(3652, new ItemDef("Shuten's flail", "A heavy two-handed flail. Sweeps two tiles ahead and can cause Bleed II.", "",
+			360000, -1, "external-png:shuten-flail", false, true, 8216, 0, false, false, true, 3652));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

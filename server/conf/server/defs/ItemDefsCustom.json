@@ -51055,6 +51055,31 @@
       "prayerBonus": 0,
       "basePrice": 0,
       "isNoteable": 1
+    },
+    {
+      "id": 3652,
+      "name": "Shuten's flail",
+      "description": "A heavy two-handed flail. Sweeps two tiles ahead and can cause Bleed II.",
+      "command": "",
+      "isFemaleOnly": 0,
+      "isMembersOnly": 0,
+      "isStackable": 0,
+      "isUntradable": 0,
+      "isWearable": 1,
+      "appearanceID": 1489,
+      "wearableID": 8216,
+      "wearSlot": 4,
+      "requiredLevel": 80,
+      "requiredSkillID": 0,
+      "armourBonus": 0,
+      "weaponAimBonus": 99,
+      "weaponPowerBonus": 99,
+      "magicBonus": 0,
+      "prayerBonus": 0,
+      "basePrice": 360000,
+      "isNoteable": 1,
+      "meleeOffense": 163,
+      "weaponSpeed": 1
     }
   ]
 }

@@ -39,8 +39,17 @@ def main():
         tile = dict(terrain['runs'][0]['tile'])
         tile.update(overlay=3, verticalWall=0, horizontalWall=0, diagonalWall=0)
         terrain['runs'] = [dict(count=48*48, tile=tile)]
+        if sector['level'] == 0:
+            # Flat Wilderness boundary, plus a wall south of the PvM flail test.
+            raw = json.dumps(terrain).encode()
+            (package / 'terrain-border.json').write_bytes(raw)
+            wall = (460 - 432) * 48 + 461 - 432
+            terrain['runs'] = [dict(count=wall, tile=tile), dict(count=1, tile=dict(tile, verticalWall=1)),
+                               dict(count=48*48-wall-1, tile=tile)]
         path.write_text(json.dumps(terrain))
         sector['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest['terrainSectors'].append(dict(worldSpace='global', level=0, sectorX=3, sectorY=8,
+        encoding='rle-layered-sector-v1', path='terrain-border.json', sha256=hashlib.sha256(raw).hexdigest()))
     for placement in manifest['placementSets']:
         path = package / placement['path']
         data = json.loads(path.read_text())
@@ -54,7 +63,7 @@ def main():
         'layered_native_terrain_manifest_sha256: ' + hashlib.sha256((package / 'manifest.json').read_bytes()).hexdigest(), config.read_text()))
     classes = run / 'classes'
     classes.mkdir()
-    sources = ['CurrentCombatHarness', 'MutableGameClock', 'SeededGameRandom', 'MysticSpellFixture', 'ShutenDojiFixture', 'CanonicalNpcCombatFixture']
+    sources = ['CurrentCombatHarness', 'MutableGameClock', 'SeededGameRandom', 'MysticSpellFixture', 'ShutenDojiFixture', 'ShutenFlailFixture', 'CurrentCombatSecondaryEffectPolicyCharacterization', 'CanonicalNpcCombatFixture']
     cp = f'{ROOT}/server/core.jar:{ROOT}/server/lib/*'
     subprocess.run(['javac', '-source', '8', '-target', '8', '-cp', cp, '-d', str(classes)] +
         [str(ROOT / f'server/test/com/openrsc/server/combat/{name}.java') for name in sources], check=True)

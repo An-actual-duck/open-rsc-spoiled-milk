@@ -14,6 +14,7 @@ public final class SlayerMovementPreviewFixture {
 		if (!ok) throw new AssertionError(message);
 	}
 	public static void main(String[] args) throws Exception {
+		Config.S_WANT_CUSTOM_SPRITES = true;
 		EntityHandler.load(true);
 		ORSCharacter ghost=new ORSCharacter();
 		require(ghost.specterGlideFrame(1000,10)==0,"stationary spawn");
@@ -93,6 +94,16 @@ public final class SlayerMovementPreviewFixture {
 				"partial solvent examine");
 		}
 		ClientExternalAssetLoader loader = new ClientExternalAssetLoader(Paths.get(args[0]), SlayerMovementPreviewFixture.class);
+		require(EntityHandler.getItemDef(3652).isWieldable()
+			&& loader.getExternalItemSprite(EntityHandler.getItemDef(3652)) != null, "Shuten flail item icon");
+		require("shutenflail".equals(EntityHandler.getAnimationDef(1488).getName()), "Shuten flail appearance");
+		for (int frame=0; frame<18; frame++) {
+			File source = loader.findFirstFile(new String[]{"dev/myworld/assets/runtime/sprites/equipment/shuten-flail/numbered"},
+				String.format(java.util.Locale.ROOT, "%02d.png", frame));
+			BufferedImage image = loader.readAssetImage(source);
+			require(image != null && image.getWidth()==(frame<15 ? 64 : 84) && image.getHeight()==102
+				&& loader.loadExternalEquipmentFrame(source, 0, 0)!=null, "Shuten flail frame " + frame);
+		}
 		ORSCharacter dragon = new ORSCharacter();
 		dragon.npcId = SlayerMovementPreview.MYSTIC_BLUE_DRAGON.npcId;
 		NPCDef boss = EntityHandler.getNpcDef(dragon.npcId);

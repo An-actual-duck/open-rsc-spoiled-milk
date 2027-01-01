@@ -39,6 +39,7 @@ final class CurrentCombatSecondaryEffectPolicyCharacterization {
 		"pvm-melee-death-robe-overkill",
 		"projectile-death-robe-overkill",
 		"pvm-melee-scythe-cleave",
+		"pvm-melee-flail-sweep",
 		"player-death-amulet-burst",
 		"player-death-ring-charge-hit",
 		"projectile-balrog-magic-splash",
@@ -64,7 +65,7 @@ final class CurrentCombatSecondaryEffectPolicyCharacterization {
 		final Set<String> expected = new LinkedHashSet<String>(
 			Arrays.asList(EXPECTED_STABLE_KEYS));
 
-		assertEquals(43, SecondaryEffectPolicy.currentPolicyCount(),
+		assertEquals(44, SecondaryEffectPolicy.currentPolicyCount(),
 			"current secondary-effect policy count");
 		assertTrue(SecondaryEffectPolicy.currentPolicyCount() > 32,
 			"32 entries cannot be used as a total catalog capacity");
@@ -76,7 +77,7 @@ final class CurrentCombatSecondaryEffectPolicyCharacterization {
 			"auxiliary family count");
 		assertEquals(12, count(SecondaryEffectPolicy.Family.REFLECTION),
 			"reflection family count");
-		assertEquals(12, count(SecondaryEffectPolicy.Family.PLAYER_CHILD),
+		assertEquals(13, count(SecondaryEffectPolicy.Family.PLAYER_CHILD),
 			"player child family count");
 		assertEquals(9, count(SecondaryEffectPolicy.Family.OWNED_CONTENT),
 			"owned content family count");

@@ -106,6 +106,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject duplicate = new JSONObject(data.toString()); duplicate.getJSONArray("npcs").put(duplicate.getJSONArray("npcs").getJSONObject(23));
             expectReject(h, duplicate);
             ShutenDojiFixture.run(h);
+            ShutenFlailFixture.run(h);
             zeroAndCompatibility(h);
             tutorialRat(h);
             meleePresentation(h);
