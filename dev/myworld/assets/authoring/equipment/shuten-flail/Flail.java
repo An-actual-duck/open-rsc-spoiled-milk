@@ -9,12 +9,16 @@ class Flail {
     // Fist exit, upper eye, weight centre. Registration from the greatsword.
     static final int[][] poses = {
         {19,55,18,39,10,65}, {19,55,24,39,11,63}, {18,53,25,38,14,62},
-        {23,57,31,42,40,68}, {25,57,30,41,42,65}, {28,56,28,39,42,62},
-        {34,56,42,41,52,67}, {37,55,42,39,53,64}, {39,55,39,38,51,63},
+        hang(23,57,34,45), hang(25,57,35,44), hang(28,56,37,42),
+        hang(34,56,45,44), hang(37,55,47,42), hang(39,55,48,41),
         {46,55,51,39,53,66}, {51,52,51,35,53,62}, {51,50,46,34,53,60},
         {46,56,39,41,51,65}, {46,55,41,39,52,63}, {45,51,45,34,53,60},
         {17,32,11,17,10,43}, {37,35,46,20,37,10}, {47,41,59,35,74,25}
     };
+    // Keep the weight directly below the eye during the side and front-diagonal carry.
+    static int[] hang(int x, int y, int eyeX, int eyeY) {
+        return new int[]{x, y, eyeX, eyeY, eyeX, eyeY + 27};
+    }
     final BufferedImage image;
     final Graphics2D g;
     static final int DARK=0x211c29, IRON=0x454255, LIT=0x7d8092, EDGE=0xbabecd,
