@@ -25,6 +25,7 @@ shrine and temple grounds.
 | [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
 | [River Kappa](#kappa-family) | Claw and magic pull | Water hand travel and pull limits |
 | [Red and Blue Oni](#red-and-blue-oni) | Club swing and target-centered ground slam | Stagger and stun durations, damage rounding |
+| [Shuten-dōji](#shuten-dōji) | Mountain boss with a flail sweep, sake buff and fire breath | Sweep orientation, knockback, buff and fire mechanics |
 | [Karasu Tengu](#karasu-tengu) | Rising draw cut and three-hit cross slash | Range and strike allocation |
 | [Daitengu](#daitengu) | Hidden kunai and wind cone | Cone width and knockback trial |
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
@@ -270,6 +271,26 @@ only to the Oni to catch an incorrectly centered slam.
 
 **Open** — Exact levels, rounding, status durations and behavior on zero damage.
 
+### Shuten-dōji
+
+The [five walking directions](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/walk/README.md)
+are approved. The [flail sweep](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/flail-sweep.aseprite)
+is ready for art review. Combat is still planned.
+
+- **Melee.** Sweep a **two-tile half-moon centered on the primary target**.
+  The raised fist sends the ball up on slack links. The arm then leads
+  the taut chain before the weight overtakes the hand in one broad swipe.
+  Treat the three poses as a single attack. Try resolving the hit on the
+  follow-through. The standing pause belongs only to the preview.
+- **Buff.** Drink from the sake gourd to strengthen himself.
+- **Magic.** Take a mouthful of sake and spit fire.
+
+Decide which way the half-moon faces, whether the sweep knocks players
+back, and how to time and balance all three actions. Check the primary
+target, a player two tiles away inside the arc, another across its flat
+edge and a player beyond its radius. A possible rare drop is a very slow,
+hard-hitting flail that can strike several enemies.
+
 ### Karasu Tengu
 
 Mountain paths are a possible home for both Tengu.
@@ -440,7 +461,7 @@ The encounter trigger, gift, summon abilities and locations remain undecided.
 
 ## Front poses awaiting gameplay design
 
-These 14 concepts are shelved for now. Keep their
+These 13 concepts are shelved for now. Keep their
 roles open, including whether each is hostile, passive or a summon.
 
 | Current artwork | Creatures | Possible direction |
@@ -449,7 +470,7 @@ roles open, including whether each is hostile, passive or a summon.
 | [Small Classic front studies](../../../dev/myworld/assets/authoring/monsters/folklore/README.md#five-small-animals-at-classic-scale) | Baku, Kamaitachi, Maneki-neko, Nekomata | Open |
 | Original fronts | Yuki-onna, Jorōgumo | Snowy ground and spider territory, respectively |
 | Original fronts | Gashadokuro, Yamata no Orochi | Possible bosses |
-| Original fronts | Kasa-obake, Kodama, Ōmukade, Shuten-dōji, Umibōzu | Open |
+| Original fronts | Kasa-obake, Kodama, Ōmukade, Umibōzu | Open |
 
 The single-tailed Kitsune is an earlier exploration of the nine-tailed
 character. It does not add another planned encounter.

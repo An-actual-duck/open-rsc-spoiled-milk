@@ -1,3 +1,7 @@
+# Shuten-dōji movement
+
+Approved January 1, 2027. The five layered walk files listed in `approved.sha256` are the approved set. Run `sha256sum -c approved.sha256` here to verify them. Each contains the matching standing pose on frame 1. Preserve this set when developing combat.
+
 Shuten-dōji • Front walk study
 
 226 × 163, x113, standing soles y135. Facing viewer only. Step driven in game, 170 ms per beat here. Contacts 0 and 2 pass through the exact front-flail.aseprite on 1. Repeat 0 → 1 → 2 → 1. Compare local Classic demon 0–2 and profile 3–5 in oni-classic-walk and the Red Oni walk for foot depth and torso travel. Keep the Classic clusters, hard alpha and original colors.
