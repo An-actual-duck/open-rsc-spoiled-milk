@@ -163,6 +163,14 @@ public final class SlayerMovementPreviewFixture {
 			Entry entry = loader.loadExternalNpcDirectionSheet(source, preview.animationName(), preview.columnWidths(), 3);
 			require(entry != null && image != null, "Missing " + preview.assetName);
 			entry = preview.withCombatFrames(entry);
+			if (preview.npcId >= 940 && preview.npcId <= 942) {
+				int expectedLevel = new int[]{72, 84, 94}[preview.npcId - 940];
+				require((Integer) menuLevel.invoke(client, preview.npcId) == expectedLevel, "cavern combat level");
+				require(preview.loadedFrameCount() == 21 && entry.getFrames().length == 21, "both attack columns");
+				for (int i = 18; i < 21; i++) {
+					require(java.util.Arrays.stream(entry.getFrames()[i].getPixels()).anyMatch(pixel -> pixel != 0), "empty special");
+				}
+			}
 			if (preview == SlayerMovementPreview.ABYSSAL_DEMON) {
 				require(preview.loadedFrameCount()==21 && preview.frameHeight()==112, "both Abyssal attacks loaded");
 				BufferedImage base=loader.readAssetImage(loader.findFirstFile(new String[]{"dev/myworld/assets/runtime/sprites/npcs/abyssal-spikes"},"approved-base.png"));
@@ -262,7 +270,7 @@ public final class SlayerMovementPreviewFixture {
 			}
 			count++;
 		}
-		require(count == 12 && SlayerMovementPreview.forNpc(862) == null, "scope");
-		System.out.println("PASS twelve previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
+		require(count == 15 && SlayerMovementPreview.forNpc(862) == null, "scope");
+		System.out.println("PASS fifteen previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
 	}
 }
