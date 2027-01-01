@@ -15280,4 +15280,22 @@
     <type>1</type><width>2</width><height>2</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_jp_royal_futon</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Mountain cave entrance</name><description>A dark passage winds into the mountain.</description>
+    <command1>Enter</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_ice_cave</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Mountain cave exit</name><description>Daylight spills through the opening.</description>
+    <command1>Exit</command1><command2>Examine</command2>
+    <type>1</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_ice_cave</objectModel>
+  </GameObjectDef>
+  <GameObjectDef>
+    <name>Cavern handholds</name><description>The rock is worn smooth where climbers grip it.</description>
+    <command1>Agility-Climb</command1><command2>Examine</command2>
+    <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
+    <objectModel>climbing_rocks</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>
