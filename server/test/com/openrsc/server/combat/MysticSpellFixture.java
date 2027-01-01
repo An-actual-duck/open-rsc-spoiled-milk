@@ -35,6 +35,12 @@ final class MysticSpellFixture {
 
     static void verify(CurrentCombatHarness h, NpcId[] samurai) throws Exception {
         h.openCombatProjectileRectangle(454,466,452,460);
+        Npc head = new Npc(h.world(), NpcId.HEADMISTRESS_CHIYO.id(), 440, 440, 0);
+        check(head.getDef().getName().equals("Headmistress Chiyo") && head.getDef().combatLevel == 0
+            && !head.getDef().attackable && !head.getDef().aggressive, "Institute head must remain noncombat");
+        for (NpcMagicElement element : NpcMagicElement.values()) {
+            check(MysticSpells.select(head, element) == null, "Headmistress has no combat spellbook");
+        }
         NpcId[] ids = {NpcId.APPRENTICE_MYSTIC, NpcId.LEARNED_MYSTIC, NpcId.ENLIGHTENED_MYSTIC};
         Spells[][] books = {{Spells.WIND_BOLT, Spells.THUNDER_BALL},
             {Spells.EARTH_BLAST, Spells.WATER_BOLT, Spells.ACID_FROG},

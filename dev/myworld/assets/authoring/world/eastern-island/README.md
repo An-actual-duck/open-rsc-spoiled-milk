@@ -327,6 +327,12 @@ with the furnished **library** checkpoint ending `c15fde6d` as
 has 98 roof tiles, 39 objects and five door panels. Check the full
 editor startup view as well as the building footprints.
 
+The [Institute roster](institute-mystics.tsv) adds seven NPCs to this
+checkpoint. Each row is a placement label, NPC ID, start X/Y, minimum
+X/Y and maximum X/Y, all on level zero. Use the refreshed catalog with
+Headmistress Chiyo (939). Leave the library loop, door thresholds and
+uphill trail outside all roaming areas.
+
 ## Ninja settlement
 
 Continue from the latest hand-edited island save. The original build below
