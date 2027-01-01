@@ -169,19 +169,38 @@ Plan two distinct dungeons for stronger enemies and higher-tier gathering.
   success for both ascents and both return climbs. The northern trail
   skips M1. Reserve -14 through -12 for these floors in the global map.
   M1–M3 are design names. The map format still stores integer levels.
-  Use eastern mountain entrance 1435, exit 1436 and handholds 1437.
+  Use entrance 1435 and exit 1436. Generic handholds 1437 remain available
+  for ordinary floor patches. The four surveyed climbs use the dedicated
+  models below. Moving a pair requires updating MountainAgilityRoute.
+
+  | Climb | Up anchor (1438) | Down anchor, direction 0 | Safe tile on each end |
+  |---|---|---|---|
+  | M1 ↔ M2 | (1299, 185, -14), direction 0 | 1439 at (1299, 185, -13) | (1299, 186, -14) ↔ (1299, 184, -13) |
+  | M2 ↔ M3 | (1268, 173, -13), direction 4 | 1440 at (1268, 172, -12) | (1268, 172, -13) ↔ (1268, 171, -12) |
+
+  Both descent anchors sit on the first blocked tile below the lip.
+  The [rock fitting recipe](../../../dev/myworld/assets/authoring/world/eastern-caverns/descents.py)
+  uses the saved slope heights. The player steps onto dry ground or
+  walkable ice at the rim. Both ends must still exist for a climb.
+
   The Watchtower quest owns 998 and must keep its original destination.
 
-  | Floor | Outside mouth on 0 | Inside mouth | First population and resources |
+  | Floor | Outside mouth on 0 | Inside mouth | Population and resources |
   |---|---|---|---|
   | M1 · Lower caverns (-14) | Institute trail (1261, 210) | (1264, 210) | 3 Red Oni, silver and Heavenly light mushrooms |
-  | M2 · High pass (-13) | North trail (1288, 146) | (1288, 149) | 2 Red Oni and 2 Raiju, mithril, red spider lilies and Foxfire blossoms |
-  | M3 · Summit (-12) | Jewel grove (1285, 177) | (1288, 177) | 2 Raiju and 2 Blue Oni, adamantite, crystalline roses and Moon bamboo |
+  | M2 · High pass (-13) | North trail (1288, 146) | (1288, 149) | 6 Red Oni and 2 Raiju, mithril, red spider lilies and Foxfire blossoms |
+  | M3 · Summit (-12) | Jewel grove (1285, 177) | (1288, 177) | 5 Raiju and 5 Blue Oni, adamantite, crystalline roses and Moon bamboo |
 
   The [cavern roster](../../../dev/myworld/assets/authoring/world/eastern-island/cavern-population.tsv)
-  lists level, X, Y and NPC ID. These eleven spawns replace all eighteen
-  temporary monsters. Keep each within one tile of its post, away from
+  lists level, X, Y and NPC ID. It records the 21 spawns at the time of the climb revision. Keep each within one tile of its post, away from
   handhold landings and entrances. The grove remains on level 0.
+
+  Shuten-doji (943) is ready for boss placement. The [walking sheets](../../../dev/myworld/assets/authoring/monsters/eastern-caverns/pack-island.py)
+  cover Kappa (944), Spiked Kappa (945), River Kappa (946), Karasu Tengu
+  (947), Daitengu (948), Nine-tailed Kitsune (949), Kirin (950) and Tanuki
+  (951). These eight are placeable without combat or drops. Preserve
+  Kirin and Tanuki as non-hostile. The fox has a separate resting fan
+  and a three-pose walk. Special attacks remain in the approved packages.
 
   The first pass uses non-aggressive melee encounters at provisional
   levels 72 (Red Oni, 940), 84 (Raiju, 941) and 94 (Blue Oni, 942).

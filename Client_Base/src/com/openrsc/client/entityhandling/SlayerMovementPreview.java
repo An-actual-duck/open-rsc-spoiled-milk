@@ -17,7 +17,15 @@ public enum SlayerMovementPreview {
 	RED_ONI(940, "Red Oni", "oni-red", 106, 106, 106, 106, 106, 182, 182),
 	RAIJU(941, "Raiju", "raiju", 130, 130, 130, 130, 130, 138, 138),
 	BLUE_ONI(942, "Blue Oni", "oni-blue", 106, 106, 106, 106, 106, 182, 182),
-	SHUTEN_DOJI(943, "Shuten-doji", "shuten-doji", 226, 226, 226, 226, 226, 308, 308, 308);
+	SHUTEN_DOJI(943, "Shuten-doji", "shuten-doji", 226, 226, 226, 226, 226, 308, 308, 308),
+	KAPPA(944, "Kappa", "kappa", 137, 137, 137, 137, 137),
+	SPIKED_KAPPA(945, "Spiked Kappa", "spiked-kappa", 137, 137, 137, 137, 137),
+	RIVER_KAPPA(946, "River Kappa", "river-kappa", 137, 137, 137, 137, 137),
+	KARASU_TENGU(947, "Karasu Tengu", "karasu-tengu", 150, 150, 150, 150, 150),
+	DAITENGU(948, "Daitengu", "daitengu", 150, 150, 150, 150, 150),
+	KITSUNE(949, "Nine-tailed Kitsune", "kyubi-no-kitsune", 130, 130, 130, 130, 130, 130, 130),
+	KIRIN(950, "Kirin", "kirin", 84, 84, 84, 84, 84),
+	TANUKI(951, "Tanuki", "tanuki", 105, 105, 105, 105, 105);
 
 	public final int npcId;
 	public final String displayName;
@@ -33,11 +41,16 @@ public enum SlayerMovementPreview {
 	}
 
 	public String animationName() { return "slayer-preview-" + assetName; }
-	public boolean combatEnabled() { return true; }
+	public boolean placementOnly() {
+		return this == KAPPA || this == SPIKED_KAPPA || this == RIVER_KAPPA
+			|| this == KARASU_TENGU || this == DAITENGU || this == KITSUNE || this == KIRIN || this == TANUKI;
+	}
+	public boolean combatEnabled() { return !placementOnly(); }
 	public boolean easternCavern() {
 		return this == RED_ONI || this == BLUE_ONI || this == RAIJU || this == SHUTEN_DOJI;
 	}
 	public int loadedFrameCount() {
+		if (placementOnly()) return columns.length * 3;
 		if (this == SHUTEN_DOJI) return 24;
 		if (this == MYSTIC_BLUE_DRAGON || this == RED_ONI || this == BLUE_ONI || this == RAIJU) return 21;
 		if (this == FROST_SPECTER) return 23;
@@ -56,6 +69,10 @@ public enum SlayerMovementPreview {
 	}
 	public int[] columnWidths() { return columns.clone(); }
 	public int frameHeight() {
+		if (this == KAPPA || this == SPIKED_KAPPA || this == RIVER_KAPPA) return 129;
+		if (this == DAITENGU || this == KARASU_TENGU) return 130;
+		if (this == KITSUNE || this == TANUKI) return 99;
+		if (this == KIRIN) return 96;
 		if (this == SHUTEN_DOJI) return 181;
 		if (this == RED_ONI || this == BLUE_ONI) return 140;
 		if (this == RAIJU) return 99;
@@ -63,6 +80,13 @@ public enum SlayerMovementPreview {
 	// The boss uses 5.25 world units per native pixel. Keep each actor at one scale across directions.
 	public int cameraWidth() { return this == MYSTIC_BLUE_DRAGON ? 1187 : this == STIRGE ? 315 : columns[0] * 12 / 5; }
 	public int cameraHeight() { return this == MYSTIC_BLUE_DRAGON ? 855 : this == STIRGE ? 240 : frameHeight() * 12 / 5; }
+
+	/** The fox's tails never return to the resting fan between moving steps. */
+	public int kitsuneFrame(int column, int stepFrame, int walkModel, boolean moving) {
+		if (!moving) return column * 3;
+		int phase = Math.max(0, stepFrame) / Math.max(1, walkModel) % 4;
+		return (phase & 1) == 1 ? 15 + column : column * 3 + (phase == 0 ? 1 : 2);
+	}
 
 	public int movementFrame(int stepFrame, int walkModel, boolean moving) {
 		if (!moving) return 0;

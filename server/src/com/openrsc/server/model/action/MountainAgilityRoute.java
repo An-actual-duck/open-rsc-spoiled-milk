@@ -51,6 +51,20 @@ public final class MountainAgilityRoute {
 	private MountainAgilityRoute() {}
 
 	public static boolean approach(Player player, GameObject object) {
+		for (CaveMouth[] pair : CAVERN_CLIMBS) {
+			for (int side = 0; side < 2; side++) {
+				if (pair[side].matches(object)) {
+					approachClimb(player, object, pair[side], pair[1-side]);
+					return true;
+				}
+			}
+		}
+		if (object.getID() == SceneryId.EASTERN_CAVERN_ASCENT.id()
+				|| object.getID() == SceneryId.EASTERN_CAVERN_DESCENT.id()
+				|| object.getID() == SceneryId.EASTERN_CAVERN_DEEP_DESCENT.id()) {
+			player.message("These handholds lead nowhere.");
+			return true;
+		}
 		boolean cave = false;
 		for (CaveMouth[] passage : PASSAGES) {
 			if (passage[0].id != object.getID() && passage[1].id != object.getID()) continue;
@@ -116,16 +130,50 @@ public final class MountainAgilityRoute {
 		 new CaveMouth(SceneryId.EASTERN_MOUNTAIN_EXIT, 1288, 177, -12, 6)}
 	};
 
+	// Direction is the model rotation. The uphill stones face away from the approach.
+	// Use the same clear tile for dismounting and for climbing back.
+	private static final CaveMouth[][] CAVERN_CLIMBS = {
+		{new CaveMouth(SceneryId.EASTERN_CAVERN_ASCENT, 1299, 185, -14, 0, 4),
+		 new CaveMouth(SceneryId.EASTERN_CAVERN_DESCENT, 1299, 185, -13, 0)},
+		{new CaveMouth(SceneryId.EASTERN_CAVERN_ASCENT, 1268, 173, -13, 4, 0),
+		 new CaveMouth(SceneryId.EASTERN_CAVERN_DEEP_DESCENT, 1268, 172, -12, 0)}
+	};
+
+	private static void approachClimb(Player player, GameObject object, CaveMouth from, CaveMouth to) {
+		RegionManager regions = player.getWorld().getRegionManager();
+		NativeLayeredWorldPackage owner = regions.findNativeLayeredWorldPackage(from.location).orElse(null);
+		if (owner == null || !player.sharesSpatialDomain(object)
+			|| regions.findNativeLayeredWorldPackage(player.getWorldLocation()).orElse(null) != owner
+			|| regions.findNativeLayeredWorldPackage(to.location).orElse(null) != owner) return;
+
+		walkTo(player, from.approach, () -> {
+			if (!to.matches(regions.findNativeLayeredScenery(to.location))) {
+				player.message("The other end of the climb is blocked.");
+				return;
+			}
+			AgilityShortcut climb = new AgilityShortcut(AgilityShortcut.Template.CLIMB,
+				1, 100, 100, 1, to.approach, to.approach);
+			ConfiguredAgilityShortcutHandler.begin(player, object, climb, owner,
+				() -> from.matches(object) && from.approach.equals(player.getWorldLocation())
+					&& to.matches(regions.findNativeLayeredScenery(to.location)), true,
+				() -> player.getWorld().getServer().getCombatRandom().nextInt(10000));
+		});
+	}
+
 	private static final class CaveMouth {
 		final int id, direction;
 		final WorldLocation location, approach;
 
 		CaveMouth(SceneryId scenery, int x, int y, int level, int direction) {
+			this(scenery, x, y, level, direction, direction);
+		}
+
+		CaveMouth(SceneryId scenery, int x, int y, int level, int direction, int facing) {
 			this.id = scenery.id();
 			this.direction = direction;
 			this.location = WorldLocation.global(new WorldCoordinate(x, y, level));
 			// Editor X decreases to the east.
-			switch (direction) {
+			switch (facing) {
 				case 0: approach = WorldLocation.global(location.getCoordinate().translate(0, -1, 0)); break;
 				case 2: approach = WorldLocation.global(location.getCoordinate().translate(-1, 0, 0)); break;
 				case 4: approach = WorldLocation.global(location.getCoordinate().translate(0, 1, 0)); break;

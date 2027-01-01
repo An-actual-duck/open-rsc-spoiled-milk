@@ -45,10 +45,11 @@ public final class AgilityShortcutLanding {
 			refuse(location, "void or incomplete floor");
 		if (overlay > 0) {
 			TileDef definition = terrain.definition(overlay - 1);
-			// Type 6 is blended ice. Its walkable and blocked variants share the same visual type.
-			boolean ice = surveyed && (level == 0 || level == -1) && definition != null && definition.getUnknown() == 6;
+			// Only surveyed landings can use blended terrain. Its blocked variants still fail objectType.
+			boolean blended = surveyed && (level == 0 || level == -1 || (level >= -14 && level <= -12))
+				&& definition != null && definition.getUnknown() == 6;
 			if (definition == null || definition.getObjectType() != 0 || definition.getColour() == 12345678
-				|| definition.getUnknown() < 0 || (definition.getUnknown() > 2 && !ice))
+				|| definition.getUnknown() < 0 || (definition.getUnknown() > 2 && !blended))
 				refuse(location, "blocked, invisible, bridge or unsupported floor");
 		}
 		// A diagonal/embedded field crosses the tile; a cardinal edge only borders it.

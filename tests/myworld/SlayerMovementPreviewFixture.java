@@ -296,6 +296,21 @@ public final class SlayerMovementPreviewFixture {
 					require(visible > 0, "empty movement frame");
 				}
 			}
+			if (preview.placementOnly()) {
+				require(entry.getFrames().length == preview.loadedFrameCount(), "island frame count");
+				if (preview == SlayerMovementPreview.KITSUNE) {
+					for (int col=0; col<5; col++) {
+						int[] stride = {3*col+1, 15+col, 3*col+2, 15+col, 3*col+1};
+						for (int beat=0; beat<stride.length; beat++) {
+							int frame = preview.kitsuneFrame(col, beat*10, 10, true);
+							require(frame == stride[beat] && preview.kitsuneFrame(col, beat*10, 10, false) == 3*col, "fox stride");
+							require(java.util.Arrays.stream(entry.getFrames()[frame].getPixels()).anyMatch(px->px!=0), "fox motion");
+						}
+					}
+					count++;
+					continue;
+				}
+			}
 			int[] sequence = preview == SlayerMovementPreview.FROST_SPECTER ? new int[]{1,2,1,2,1,2}
 				: preview == SlayerMovementPreview.GIANT_FROG ? new int[]{0,1,2,0,1,2} : new int[]{0,1,0,2,0,1};
 			for (int phase = 0; phase < sequence.length; phase++) {
@@ -304,7 +319,7 @@ public final class SlayerMovementPreviewFixture {
 			}
 			count++;
 		}
-		require(count == 16 && SlayerMovementPreview.forNpc(862) == null, "scope");
-		System.out.println("PASS sixteen previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
+		require(count == 24 && SlayerMovementPreview.forNpc(862) == null, "scope");
+		System.out.println("PASS 24 previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
 	}
 }

@@ -13316,7 +13316,9 @@ public final class mudclient implements Runnable {
 				var14 = npc.specterGlideFrame(System.currentTimeMillis(), def.getWalkModel()) + var13 * 3;
 			} else if (preview != null && preview.displayName.equals(def.getName())) {
 				boolean moving = (npc.waypointIndexCurrent + 1) % 10 != npc.waypointIndexNext;
-				var14 = preview.movementFrame(npc.stepFrame, def.getWalkModel(), moving) + var13 * 3;
+				var14 = preview == SlayerMovementPreview.KITSUNE
+					? preview.kitsuneFrame(var13, npc.stepFrame, def.getWalkModel(), moving)
+					: preview.movementFrame(npc.stepFrame, def.getWalkModel(), moving) + var13 * 3;
 			}
 			long attackTime = System.currentTimeMillis();
 			ORSCharacterDirection facing = npc.attackDirection(attackTime);

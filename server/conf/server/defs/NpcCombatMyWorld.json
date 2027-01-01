@@ -17583,6 +17583,54 @@
           ]
         }
       ]
+    },
+    {
+      "id": 944,
+      "name": "Kappa",
+      "policy": "noncombat_compatibility",
+      "reason": "Eastern island placement and movement only."
+    },
+    {
+      "id": 945,
+      "name": "Spiked Kappa",
+      "policy": "noncombat_compatibility",
+      "reason": "Eastern island placement and movement only."
+    },
+    {
+      "id": 946,
+      "name": "River Kappa",
+      "policy": "noncombat_compatibility",
+      "reason": "Eastern island placement and movement only."
+    },
+    {
+      "id": 947,
+      "name": "Karasu Tengu",
+      "policy": "noncombat_compatibility",
+      "reason": "Eastern island placement and movement only."
+    },
+    {
+      "id": 948,
+      "name": "Daitengu",
+      "policy": "noncombat_compatibility",
+      "reason": "Eastern island placement and movement only."
+    },
+    {
+      "id": 949,
+      "name": "Nine-tailed Kitsune",
+      "policy": "noncombat_compatibility",
+      "reason": "Eastern island placement and movement only."
+    },
+    {
+      "id": 950,
+      "name": "Kirin",
+      "policy": "noncombat_compatibility",
+      "reason": "Eastern island placement and movement only."
+    },
+    {
+      "id": 951,
+      "name": "Tanuki",
+      "policy": "noncombat_compatibility",
+      "reason": "Eastern island placement and movement only."
     }
   ]
 }
