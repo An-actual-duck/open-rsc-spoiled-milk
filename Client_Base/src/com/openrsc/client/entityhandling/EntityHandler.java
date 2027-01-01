@@ -7426,6 +7426,12 @@ public class EntityHandler {
 			88, 91, 61, 60, 0, 1470, 0x251B23, 0x42B693, 0xB97A50);
 		addMystic(938, "Enlightened Mystic", "An elder who can call down fire, frost and lightning.",
 			89, 92, 83, 84, 6, 1475, 0xDAD6C8, 0x226760, 0xD89B62);
+		int[] chiyo = Config.S_WANT_CUSTOM_SPRITES
+			? new int[]{3, 4, 2, -1, -1, -1, 1480, 1481, 1482, 1483, -1, -1}
+			: new int[]{3, 4, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+		setCustomNpcDefinition(939, new NPCDef("Headmistress Chiyo",
+			"She runs the Mystic Arts Institute. Even the scrolls seem to fall quiet around her.", "",
+			1, 1, 10, 1, false, chiyo, 0xE6E2D7, 0xF6C356, 0xEEE2CD, 0xD89B62, 145, 200, 6, 6, 5, 939));
 	}
 
 	private static void addMystic(int id, String name, String description, int attack, int strength,
@@ -8755,11 +8761,16 @@ public class EntityHandler {
 			addMysticRobes(0xA2E1CB);
 			addMysticRobes(0x42B693);
 			addMysticRobes(0x226760);
+			addMysticClothing(0xF6C356); // Chiyo leaves her silver hair uncovered.
 		}
 	}
 
 	private static void addMysticRobes(int silk) {
 		animations.add(new AnimationDef("templecap", "equipment", silk, 0, true, false, 0));
+		addMysticClothing(silk);
+	}
+
+	private static void addMysticClothing(int silk) {
 		animations.add(new AnimationDef("templerobe", "equipment", silk, 0, true, false, 0));
 		animations.add(new AnimationDef("templehakama", "equipment", silk, 0, true, false, 0));
 		animations.add(new AnimationDef("templesleeves", "equipment", silk, 0, true, false, 0));

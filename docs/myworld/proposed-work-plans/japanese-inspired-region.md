@@ -186,7 +186,7 @@ The hidden village has its own plane, independent of both dungeons.
 | [Commoner](#samurai-city--melee) | Male and female citizens in dyed robes, using Man stats | Pickpocketing and drops |
 | [Samurai](#samurai-city--melee) | Three ranks wielding steel two-handed swords | Loot and Thieving |
 | [Imperial court](#imperial-court) | Eight named palace characters, including the ruler and guard commander | Quest assignments and dialogue |
-| [Mystic](#mystic-arts-institute--magic) | Neutral scholars friendly to the city | Institute placements and eventual fans |
+| [Mystic](#mystic-arts-institute--magic) | Neutral scholars friendly to the city | Headmistress Chiyo, two Institute ranks and eventual fans |
 | [Kappa](#kappa-family) | Claw and single-target Sumo Strike | Stun behavior |
 | [Spiked Kappa](#kappa-family) | Claw and nearby shell slam | Bleed values |
 | [River Kappa](#kappa-family) | Claw and magic pull | Water hand travel and pull limits |
@@ -407,10 +407,24 @@ connects to the eastern approach. The two trails meet at (1217, 190),
 below the shared climb. This lets the Mystics visit the shrine without
 creating a shortcut past the switchbacks.
 
-Keep the population small. Place most Mystics in and around the Institute,
-a few in the capital and two at the Kami shrine. Add others wherever
-the story calls for a magic user. Keep a peaceful route to the
-[Kirin quest giver](#the-mystics-and-the-kirin).
+The [Institute roster](../../../dev/myworld/assets/authoring/world/eastern-island/institute-mystics.tsv)
+has four Apprentice Mystics and two Learned Mystics. Reserve Enlightened
+Mystics for other locations later. Headmistress Chiyo (939) leads the
+Institute. She wears gold Sokutai robes and leaves her silver hair
+uncovered. She has no combat level, attack option or quest script.
+
+| Post | Occupant | Start X, Y |
+|---|---|---|
+| Library, head of the central aisle | Headmistress Chiyo | 1277, 229 |
+| Library, east shelves | Apprentice | 1274, 229 |
+| Library, west table | Learned | 1280, 231 |
+| West lawn, teacher and pupil | Learned and Apprentice | 1283, 231 and 1283, 234 |
+| Between the residences | Apprentice | 1278, 237 |
+| Outside the kitchen | Apprentice | 1270, 237 |
+
+Later, place a few Mystics in the capital and two at the Kami shrine.
+Keep a peaceful route to the [Kirin quest giver](#the-mystics-and-the-kirin).
+The giver is still undecided.
 
 All three ranks wear wide-sleeved Sokutai robes. Rank reflects progress
 in magical study. Mystics of any rank can appear away from the hall.
@@ -421,7 +435,7 @@ in magical study. Mystics of any rank can appear away from the hall.
 | 2 | Learned Mystic | A scholar skilled in applying magical theory. |
 | 3 | Enlightened Mystic | A teacher who understands the deeper principles of magic. |
 
-The three ranks are ready for placement. They retaliate when attacked.
+The three generic ranks retaliate when attacked.
 At distances of one to five tiles they cast one spell at a time, with equal
 odds among their own spells. Magic is their strongest defense and ranged
 their weakest. The defense column lists melee, ranged and magic in order.
@@ -1234,6 +1248,7 @@ behavior from an easy mistake.
 - [x] Build the Ninja settlement and western trail in the editor study.
 - [x] Survey the Mystic Arts Institute, western shrine path and cave spur.
 - [x] Grade the library and residences, then test the [dirt path](#dirt-paths-and-landmarks).
+- [x] Add Headmistress Chiyo, four Apprentices and two Learned Mystics to the Institute.
 - [ ] Sketch the outer entrance of the proposed city passage. Reserve the
       inside exit and a few alley locations for low-level Ninjas.
 - [ ] Test the Institute and the Kirin approach. Check both walks from

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mystic ranks · Eastern island</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;padding:4vh 2vw;max-width:1300px;background:#101917;color:#f0e9d7;font:16px system-ui}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(30px,4vw,52px);margin:6px 0 20px}h2{margin:14px 0 4px}small{letter-spacing:2px;color:#d5b070}main{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:12px;margin:22px 0}article{background:#213430;padding:12px 0 22px;border-top:3px solid var(--jade);min-width:0}canvas{width:100%;image-rendering:pixelated;background:#556661}button,select{cursor:pointer;font:inherit;color:inherit;background:#233935;padding:8px 15px;border:1px solid #536460;border-radius:4px}button[aria-pressed=true]{color:#14241f;background:#eacd94}nav{display:flex;gap:8px;flex-wrap:wrap}p{margin:5px 0;color:#bdcfc8}strong{color:var(--jade);font-weight:500}
+*{box-sizing:border-box}body{margin:0 auto;padding:4vh 2vw;max-width:1300px;background:#101917;color:#f0e9d7;font:16px system-ui}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(30px,4vw,52px);margin:6px 0 20px}h2{margin:14px 0 4px}small{letter-spacing:2px;color:#d5b070}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));text-align:center;gap:12px;margin:22px 0}article{background:#213430;padding:12px 0 22px;border-top:3px solid var(--jade);min-width:0}canvas{width:100%;image-rendering:pixelated;background:#556661}button,select{cursor:pointer;font:inherit;color:inherit;background:#233935;padding:8px 15px;border:1px solid #536460;border-radius:4px}button[aria-pressed=true]{color:#14241f;background:#eacd94}nav{display:flex;gap:8px;flex-wrap:wrap}p{margin:5px 0;color:#bdcfc8}strong{color:var(--jade);font-weight:500}
 </style>
 <small>EASTERN ISLAND &nbsp; / &nbsp; MYSTIC STUDY</small>
 <h1>Mystic ranks</h1>
@@ -18,7 +18,8 @@ names.forEach((v,i)=>select.add(new Option(v,i)));
 const cards=[
  ['Apprentice Mystic','Level 60','Wind Slash · Thunder Ball',936,'#a2e1cb'],
  ['Learned Mystic','Level 75','Earth Burst · Water Burst · Acid Splash',937,'#65d4ad'],
- ['Enlightened Mystic','Level 87','Fire Pillar · Ice Crystal · Thunder Strike',938,'#44a59a']
+ ['Enlightened Mystic','Level 87','Fire Pillar · Ice Crystal · Thunder Strike',938,'#44a59a'],
+ ['Headmistress Chiyo','Institute head','Noncombat',939,'#f6c356']
 ];
 const layers=cards.map(([name,level,role,id,color])=>{
  const article=document.createElement('article');
@@ -32,7 +33,7 @@ function render(play){
  clearTimeout(timer);
  const d=mode===2?(+select.value>4?9:8):+select.value;
  const cycle=[[0],[0,1,2,1],[0,1,2,0]][mode], seq=step%cycle.length, frame=cycle[seq];
- layers.forEach((ctx,i)=>{ctx.clearRect(0,0,144,102);ctx.drawImage(poses,i*144,(d*3+frame)*102,144,102,0,0,144,102)});
+ layers.forEach((ctx,i)=>{ctx.clearRect(0,0,144,102);const row=i===3&&mode===2?0:d*3+frame;ctx.drawImage(poses,i*144,row*102,144,102,0,0,144,102)});
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
  document.getElementById('state').textContent=(names[d]||'Casting profile')+' · Frame '+frame+(mode===2?' · Spell effects appear in game':'');
  if(play&&mode)timer=setTimeout(()=>{step++;render(true)},mode===1?200:[60,160,140,640][seq]);

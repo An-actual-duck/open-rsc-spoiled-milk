@@ -17384,6 +17384,12 @@
         ]
       },
       "specialAttacks": []
+    },
+    {
+      "id": 939,
+      "name": "Headmistress Chiyo",
+      "policy": "noncombat_compatibility",
+      "reason": "Noncombat head of the Mystic Arts Institute."
     }
   ]
 }
