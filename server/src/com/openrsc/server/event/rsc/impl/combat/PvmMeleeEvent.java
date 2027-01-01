@@ -1,5 +1,8 @@
 package com.openrsc.server.event.rsc.impl.combat;
 
+import com.openrsc.server.content.npccombat.ShutenDoji;
+import com.openrsc.server.content.ShutenFlail;
+import com.openrsc.server.model.combat.AttackRoll;
 import com.openrsc.server.constants.Constants;
 import com.openrsc.server.constants.ItemId;
 import com.openrsc.server.constants.NpcId;
@@ -197,7 +200,7 @@ public class PvmMeleeEvent extends GameTickEvent {
 			attackerMob, targetMob, true, false);
 		boolean crowdedSummonAssistReach = Summoning.canSummonUseCrowdedAssistReach(attackerMob, targetMob);
 		if ((!attackerMob.withinRange(targetMob, 1) || !adjacent) && !crowdedSummonAssistReach
-			&& !FrostSpecter.outerReach(attackerMob, targetMob)) {
+			&& !FrostSpecter.outerReach(attackerMob, targetMob) && !ShutenFlail.outerReach(attackerMob, targetMob)) {
 			// Don't force player to walk back if they're hostile and trying to run away
 			if (attackerMob.isPlayer() && attackerMob.isHostile() && !attackerMob.finishedPath()) {
 				setDelayTicks(1);
@@ -287,8 +290,16 @@ public class PvmMeleeEvent extends GameTickEvent {
 		if (com.openrsc.server.content.monsterslayer.BansheeCombat.isBanshee(attackerMob))
 			com.openrsc.server.content.monsterslayer.BansheeCombat.recordAttack(attackerMob, 2);
 
-    boolean attackSuppressed =
-        com.openrsc.server.model.combat.AttackState.commitAttack(attackerMob, targetMob).isSuppressed();
+		if (ShutenDoji.tryDrink(attackerMob, targetMob)) {
+			com.openrsc.server.content.Slow.Interval interval = getAdjustedMeleePlan(attackerMob, 2);
+			com.openrsc.server.content.Slow.commit(attackerMob, com.openrsc.server.content.Slow.Cadence.MELEE, interval.ticks, interval.tier);
+			com.openrsc.server.content.npccombat.CanonicalNpcCombat.committed(attackerMob, interval.ticks);
+			setDelayTicks(interval.ticks);
+			return;
+		}
+		boolean attackSuppressed =
+			com.openrsc.server.model.combat.AttackState.commitAttack(attackerMob, targetMob).isSuppressed();
+		boolean sake = !attackSuppressed && ShutenDoji.beginAttack(attackerMob, false);
 		if (com.openrsc.server.content.monsterslayer.AbyssalDemonCombat.beforeMelee(
 			attackerMob, targetMob, attackSuppressed,
 			(victim, hit) -> inflictDamage(attackerMob, victim, hit, false))) {
@@ -309,25 +320,28 @@ public class PvmMeleeEvent extends GameTickEvent {
 			return;
 		}
 
-        final int committedPrimaryWeapon = attackerMob instanceof Player
+        final boolean flail = ShutenFlail.equipped(attackerMob);
+        final int committedPrimaryWeapon = flail ? MyWorldItemId.SHUTENS_FLAIL : attackerMob instanceof Player
             ? com.openrsc.server.content.coatings.ScimitarCoatingCatalog.equipped((Player)attackerMob) : -1;
     com.openrsc.server.model.combat.AttackRoll primaryRoll =
         com.openrsc.server.model.combat.AttackRoll.normal(0);
 		int damage;
 		if (attackSuppressed) {
 			damage = 0;
-		} else if (getWorld().getServer().getConfig().OSRS_COMBAT_MELEE) {
+		} else if (getWorld().getServer().getConfig().OSRS_COMBAT_MELEE && !flail && !ShutenDoji.matches(attackerMob)) {
 			damage = OSRSCombatFormula.Melee.doMeleeDamage(attackerMob, targetMob);
 		} else {
-      primaryRoll = CombatFormula.rollMeleeDamage(attackerMob, targetMob);
+      primaryRoll = CombatFormula.rollMeleeDamage(attackerMob, targetMob, sake);
       damage = primaryRoll.getDamage();
 		}
 		if (attackerMob.isPlayer()) {
 			damage = applyPlayerMeleeDamageBuff((Player) attackerMob, damage);
 		}
 		if(!com.openrsc.server.model.combat.NonCorporealState.blocks(attackerMob,targetMob,com.openrsc.server.model.combat.CombatHarmNature.NONMAGICAL)) applyWeaponPoison(attackerMob, targetMob, damage);
-		java.util.List<Player> crescent = !attackSuppressed && FrostSpecter.isSpecter(attackerMob)
+		java.util.List<Player> crescent = !attackSuppressed && FrostSpecter.usesCrescent(attackerMob)
 			? FrostSpecter.secondaries((Npc) attackerMob, targetMob, false) : java.util.Collections.emptyList();
+		java.util.List<Mob> sweep = flail && !attackSuppressed
+			? ShutenFlail.sweep((Player) attackerMob, targetMob) : java.util.Collections.emptyList();
     final DamageResult primarySettlement=inflictDamage(
         attackerMob,
         targetMob,
@@ -338,11 +352,12 @@ public class PvmMeleeEvent extends GameTickEvent {
         primaryRoll);
         final boolean effectsSuppressed=attackSuppressed
             || primarySettlement!=null && primarySettlement.isPvpSafetyBlocked();
+		if (!effectsSuppressed && !sweep.isEmpty()) applyFlailSweep((Player) attackerMob, sweep);
         if(primarySettlement!=null && (primarySettlement.isNonCorporealBlocked()
             || primarySettlement.isPvpSafetyBlocked())) damage=0;
 		for (Player victim : crescent) {
 			if (attackerMob.isRemoved() || attackerMob.getLevel(Skill.HITS.id()) <= 0) break;
-			com.openrsc.server.model.combat.AttackRoll swing = CombatFormula.rollMeleeDamage(attackerMob, victim);
+			com.openrsc.server.model.combat.AttackRoll swing = CombatFormula.rollMeleeDamage(attackerMob, victim, sake);
 			inflictDamage(attackerMob, victim, swing.getDamage(), false, false, -1, swing);
 		}
 		if (com.openrsc.server.content.monsterslayer.NagaCombat.canOffhand(attackerMob, targetMob, effectsSuppressed)) {
@@ -469,7 +484,7 @@ public class PvmMeleeEvent extends GameTickEvent {
 		if (!Summoning.canSummonAttack(hitter, target)) {
 			return null;
 		}
-		boolean crescentHit = target != targetMob && FrostSpecter.isSpecter(hitter);
+		boolean crescentHit = target != targetMob && FrostSpecter.usesCrescent(hitter);
 		if (!offhand && !crescentHit) hitter.incHitsMade();
 		damage = Summoning.applySummonOutgoingDamage(hitter, damage);
 
@@ -526,7 +541,7 @@ public class PvmMeleeEvent extends GameTickEvent {
                 hitter,
                 target,
                 DamageRequest.SourceCategory.ACTOR,
-                crescentHit ? "frost-specter-crescent" : offhand
+                crescentHit ? (ShutenDoji.matches(hitter) ? "shuten-flail-crescent" : "frost-specter-crescent") : offhand
                     ? (com.openrsc.server.content.monsterslayer.TerrorDogCombat.isTerrorDog(hitter)
                         ? "terror-dog-feeding-frenzy"
                         : "naga-melee-offhand")
@@ -552,7 +567,7 @@ public class PvmMeleeEvent extends GameTickEvent {
             hitter,target,committedCoatingWeapon,damageResult.getActualDamage());
         if(!offhand&&!attackSuppressed&&!damageResult.isPvpSafetyBlocked()&&!damageResult.isNonCorporealBlocked())
             com.openrsc.server.content.Bleed.primaryHit(hitter,target,
-                com.openrsc.server.content.coatings.ScimitarCoatingCatalog.severity(committedCoatingWeapon),
+                committedCoatingWeapon == MyWorldItemId.SHUTENS_FLAIL ? 2 : com.openrsc.server.content.coatings.ScimitarCoatingCatalog.severity(committedCoatingWeapon),
                 attackRoll,damageResult.getActualDamage());
         if (damageResult.isPvpSafetyBlocked()) return damageResult;
 		final int damageDealt = damageResult.getLegacyDamageDealt();
@@ -880,6 +895,32 @@ public class PvmMeleeEvent extends GameTickEvent {
 		target.applyFireDefenseDebuff(FIRE_CLAW_FIRE_DEFENSE_DEBUFF_PERCENT);
 	}
 
+	private void applyPvpCleaveRecovery(Player player, Player target, int dealt) {
+		DivineGrace.apply(player, dealt);
+		player.applyBloodAmuletLifesteal(dealt);
+		Summoning.applySummonLifesteal(player, target, dealt);
+	}
+
+	private void applyFlailSweep(Player player, java.util.List<Mob> victims) {
+		for (Mob victim : victims) {
+			if (player.isRemoved() || player.killed || player.getLevel(Skill.HITS.id()) <= 0) break;
+			if (!ShutenFlail.eligible(player, targetMob, victim)) continue;
+			AttackRoll roll = CombatFormula.rollMeleeDamage(player, victim);
+			int damage = applyPlayerMeleeDamageBuff(player, roll.getDamage());
+			if (victim instanceof Npc) {
+				com.openrsc.server.content.monsterslayer.IceFiendCombat.attacked(player, victim);
+				inflictCleaveDamage(player, (Npc) victim, damage, roll);
+			} else {
+				Player target = (Player) victim;
+				int dealt = com.openrsc.server.model.combat.PlayerPvpCombat.secondaryDamage(
+					player, targetMob, target, Summoning.applySummonOutgoingDamage(player, damage),
+					CombatStyle.MELEE, SecondaryEffectPolicy.PVM_MELEE_FLAIL_SWEEP.getStableKey(), getUUID(), roll);
+				com.openrsc.server.content.Bleed.primaryHit(player, target, 2, roll, dealt);
+				applyPvpCleaveRecovery(player, target, dealt);
+			}
+		}
+	}
+
 	private int applyScytheNpcCleave(final Player player, final Npc primaryTarget) {
 		if (Summoning.isPlayerAreaEffectSuppressed(player) || !isScytheEquipped(player)) {
 			return 0;
@@ -941,9 +982,7 @@ public class PvmMeleeEvent extends GameTickEvent {
 			int dealt=com.openrsc.server.model.combat.PlayerPvpCombat.secondaryDamage(player,primary,target,damage,
 				CombatStyle.MELEE,SCYTHE_CLEAVE_POLICY.getStableKey(),getUUID(),
 				com.openrsc.server.model.combat.AttackRoll.normal(damage));
-			DivineGrace.apply(player,dealt);
-			player.applyBloodAmuletLifesteal(dealt);
-			Summoning.applySummonLifesteal(player,target,dealt);
+			applyPvpCleaveRecovery(player, target, dealt);
             if (!CombatEffectUtil.isPlayerOwnedPvpSplashTarget(player,primary,target)) {
                 count++;
                 continue;
@@ -982,20 +1021,26 @@ public class PvmMeleeEvent extends GameTickEvent {
 	}
 
 	private void inflictScytheCleaveDamage(final Player player, final Npc npc, int damage) {
+		inflictCleaveDamage(player, npc, damage, null);
+	}
+
+	/** A flail rolls a wound for each victim. Scythes retain their ordinary secondary damage. */
+	private void inflictCleaveDamage(final Player player, final Npc npc, int damage, AttackRoll flailRoll) {
 		if (Summoning.isSummon(npc)) {
 			return;
 		}
 		if (damage <= 0 || npc.getSkills().getLevel(Skill.HITS.id()) <= 0) {
 			if (damage == 0 && npc.getSkills().getLevel(Skill.HITS.id()) > 0) {
-				applyScytheCleaveSettlement(player, npc, 0);
+				applyCleaveSettlement(player, npc, 0, flailRoll);
 				triggerScytheCleaveAggro(player, npc);
 			}
 			return;
 		}
 		damage = Summoning.applySummonOutgoingDamage(player, damage);
 		final int lastHits = npc.getLevel(Skill.HITS.id());
-		final DamageResult damageResult = applyScytheCleaveSettlement(
-			player, npc, damage);
+		final DamageResult damageResult = applyCleaveSettlement(player, npc, damage, flailRoll);
+		if (flailRoll != null && !damageResult.isAttackSuppressed())
+			com.openrsc.server.content.Bleed.primaryHit(player, npc, 2, flailRoll, damageResult.getActualDamage());
 		final int damageDealt = damageResult.getLegacyDamageDealt();
 		npc.addCombatDamage(player, damageDealt);
 		Summoning.recordOwnerCombatSummonDamage(player, npc, damageDealt);
@@ -1022,11 +1067,13 @@ public class PvmMeleeEvent extends GameTickEvent {
 		}
 	}
 
-	private DamageResult applyScytheCleaveSettlement(final Player player,
-			final Npc npc, final int damage) {
+	private DamageResult applyCleaveSettlement(final Player player,
+			final Npc npc, final int damage, AttackRoll flailRoll) {
+		SecondaryEffectPolicy policy = flailRoll == null ? SCYTHE_CLEAVE_POLICY : SecondaryEffectPolicy.PVM_MELEE_FLAIL_SWEEP;
+		final int mitigated = com.openrsc.server.content.monsterslayer.DarkBeastCombat.mitigate(npc, damage);
 		final DamageRequest damageRequest = DamageRequest.resolvedLegacy(
-			player, npc, DamageRequest.SourceCategory.OWNED_EFFECT,
-			SCYTHE_CLEAVE_POLICY.getStableKey(), com.openrsc.server.content.monsterslayer.DarkBeastCombat.mitigate(npc, damage))
+			player, npc, DamageRequest.SourceCategory.OWNED_EFFECT, policy.getStableKey(), mitigated)
+			.attackRoll(flailRoll == null ? AttackRoll.normal(mitigated) : flailRoll)
 			.eventId(getUUID())
 			.style(CombatStyle.MELEE)
 			.hitSplatType(HitSplat.TYPE_STANDARD)
@@ -1126,7 +1173,7 @@ public class PvmMeleeEvent extends GameTickEvent {
 
 	private void onDeath(final Mob killed, final Mob killer) {
 		killed.setLastCombatState(CombatState.LOST);
-		boolean secondary = killed != targetMob && FrostSpecter.isSpecter(killer);
+		boolean secondary = killed != targetMob && FrostSpecter.usesCrescent(killer);
 		if (!secondary) killer.setLastCombatState(CombatState.WON);
 		killer.setKillType(KillType.COMBAT);
         Summoning.killCredit(killer).setKillType(KillType.COMBAT);
@@ -1297,7 +1344,8 @@ public class PvmMeleeEvent extends GameTickEvent {
 		double weaponMultiplier;
 		switch (weaponSpeed) {
 			case 1:
-				weaponMultiplier = 0.8D;
+				// The normal 0.8 multiplier rounds back to three ticks. The flail needs four.
+				weaponMultiplier = ShutenFlail.equipped(player) ? 0.75D : 0.8D;
 				break;
 			case 2:
 				weaponMultiplier = 0.9D;

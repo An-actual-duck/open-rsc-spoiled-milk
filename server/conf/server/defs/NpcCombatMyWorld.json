@@ -17516,6 +17516,73 @@
         ]
       },
       "specialAttacks": []
+    },
+    {
+      "id": 943,
+      "name": "Shuten-doji",
+      "policy": "canonical",
+      "power": {
+        "melee": 196,
+        "ranged": 0,
+        "magic": 48
+      },
+      "defense": {
+        "melee": 200,
+        "ranged": 190,
+        "magic": 200
+      },
+      "holyPower": 0,
+      "boss": true,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee",
+        "magic"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 75,
+        "magic": 25
+      },
+      "projectileRange": 2,
+      "magicElements": [
+        "fire"
+      ],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "demon",
+        "family.demons"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ],
+        "magic": [
+          "fire",
+          "style.magic"
+        ]
+      },
+      "specialAttacks": [
+        {
+          "key": "bleeding_wound",
+          "dispatch": "existing_special_owner",
+          "damageKind": "dot",
+          "tags": [
+            "physical"
+          ]
+        },
+        {
+          "key": "burn",
+          "dispatch": "existing_special_owner",
+          "damageKind": "dot",
+          "tags": [
+            "fire"
+          ]
+        }
+      ]
     }
   ]
 }

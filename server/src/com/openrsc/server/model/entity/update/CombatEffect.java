@@ -6,6 +6,8 @@ public class CombatEffect {
 	public static final int NONE = 0;
 	// Eight world-facing attack poses share the appearance channel with boss pose events.
 	public static final int ATTACK_POSE_BASE = 120;
+	public static final int SHUTEN_FIRE_BASE = 138;
+	public static final int SHUTEN_DRINK_BASE = 146;
 	public static final int ATTACK_POSES_ENABLED = 128;
 	public static final String ATTACK_POSE_CLIENT = "attack_pose_client";
     public static final int BRIAR_SEED_BURST=116, REVELATION_GAIN=117, BLEED_WOUND=118, POISON_APPLIED=119;
@@ -127,7 +129,8 @@ public class CombatEffect {
 
 	/** Filter before packet counts: blessing cosmetics belong only to their recipient. */
 	public boolean isVisibleTo(com.openrsc.server.model.entity.player.Player viewer) {
-		if (effectType >= ATTACK_POSE_BASE && effectType <= ATTACK_POSES_ENABLED) {
+		if (effectType >= ATTACK_POSE_BASE && effectType <= ATTACK_POSES_ENABLED
+			|| effectType >= SHUTEN_FIRE_BASE && effectType < SHUTEN_DRINK_BASE + 8) {
 			return viewer.getAttribute(ATTACK_POSE_CLIENT, false)
 				&& (effectType != ATTACK_POSES_ENABLED || viewer == target);
 		}

@@ -909,7 +909,8 @@ public enum NpcId {
 	HEADMISTRESS_CHIYO(939),
 	RED_ONI(940),
 	RAIJU(941),
-	BLUE_ONI(942);
+	BLUE_ONI(942),
+	SHUTEN_DOJI(943);
 
 	private int npcId;
 

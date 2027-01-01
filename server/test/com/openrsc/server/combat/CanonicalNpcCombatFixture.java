@@ -31,7 +31,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject data = new JSONObject(new String(Files.readAllBytes(
                 Paths.get("conf/server/defs/NpcCombatMyWorld.json")), StandardCharsets.UTF_8));
             NpcCombatCatalog catalog = h.server().getNpcCombatCatalog();
-            check(catalog.canonicalCount() == 299, "299 canonical definitions");
+            check(catalog.canonicalCount() == 300, "300 canonical definitions");
             for (int i = 0; i < data.getJSONArray("npcs").length(); i++) {
                 JSONObject row = data.getJSONArray("npcs").getJSONObject(i);
                 Npc n = new Npc(h.world(), i, 440, 440, 5);
@@ -105,6 +105,8 @@ public final class CanonicalNpcCombatFixture {
             expectReject(h, missing);
             JSONObject duplicate = new JSONObject(data.toString()); duplicate.getJSONArray("npcs").put(duplicate.getJSONArray("npcs").getJSONObject(23));
             expectReject(h, duplicate);
+            ShutenDojiFixture.run(h);
+            ShutenFlailFixture.run(h);
             zeroAndCompatibility(h);
             tutorialRat(h);
             meleePresentation(h);

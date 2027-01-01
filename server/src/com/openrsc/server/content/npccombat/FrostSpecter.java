@@ -33,8 +33,12 @@ public final class FrostSpecter {
 			&& Integer.signum(facingX) * dx + Integer.signum(facingY) * dy >= 0;
 	}
 
+	public static boolean usesCrescent(Mob mob) {
+		return isSpecter(mob) || ShutenDoji.matches(mob);
+	}
+
 	public static boolean outerReach(Mob source, Mob primary) {
-		return isSpecter(source) && primary != null && source.sharesSpatialDomain(primary)
+		return usesCrescent(source) && primary != null && source.sharesSpatialDomain(primary)
 			&& Math.max(Math.abs(source.getX()-primary.getX()), Math.abs(source.getY()-primary.getY())) == 2
 			&& clear(source, primary);
 	}

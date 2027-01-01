@@ -8,6 +8,7 @@ import com.openrsc.server.constants.Skill;
 import com.openrsc.server.constants.Skills;
 import com.openrsc.server.constants.Spells;
 import com.openrsc.server.content.cleric.runtime.ClericDirectCombatRuntime;
+import com.openrsc.server.content.npccombat.ShutenDoji;
 import com.openrsc.server.model.combat.AttackRoll;
 import com.openrsc.server.model.combat.CriticalHitResolver;
 import com.openrsc.server.model.combat.CombatLuck;
@@ -86,8 +87,20 @@ public class CombatFormula {
     return rollMagicDamage(source, victim, spellPower, false).getDamage();
 	}
 
+  private static AttackRoll primaryRoll(boolean sake, Mob source, Mob victim, int maximum,
+      boolean direct, CombatStyle style, java.util.function.IntSupplier ordinary) {
+    if (sake && ShutenDoji.matches(source)) return ShutenDoji.roll(source, maximum, ordinary);
+    return com.openrsc.server.content.cleric.runtime.ClericCriticalRuntime.primaryRoll(
+        source, victim, maximum, direct, style, ordinary);
+  }
+
   private static AttackRoll rollMagicDamage(
       final Mob source, final Mob victim, final double spellPower, final boolean directAttack) {
+    return rollMagicDamage(source, victim, spellPower, directAttack, false);
+  }
+
+  private static AttackRoll rollMagicDamage(
+      final Mob source, final Mob victim, final double spellPower, final boolean directAttack, boolean sake) {
     if (directAttack && com.openrsc.server.content.npccombat.CanonicalNpcCombat.disabledPrimary(source, CombatStyle.MAGIC)) return AttackRoll.normal(0);
 		int spellMax = Math.max(1, (int) Math.ceil(spellPower));
 		int offenseBonus = offenseBonus(source, source.getMagicOffense());
@@ -96,7 +109,7 @@ public class CombatFormula {
         if(directAttack) attackMax=com.openrsc.server.content.cleric.runtime.ClericDirectCombatRuntime.maximum(source,victim,attackMax,com.openrsc.server.model.combat.CombatStyle.MAGIC);
     final int resolvedMaximum = attackMax;
     AttackRoll roll =
-        com.openrsc.server.content.cleric.runtime.ClericCriticalRuntime.primaryRoll(
+        primaryRoll(sake,
             source, victim,
             resolvedMaximum,
             directAttack,
@@ -277,6 +290,11 @@ public class CombatFormula {
 
   private static AttackRoll rollMeleeDamage(
       final Mob source, final Mob victim, final boolean directAttack, final int capDivisor) {
+    return rollMeleeDamage(source, victim, directAttack, capDivisor, false);
+  }
+
+  private static AttackRoll rollMeleeDamage(
+      final Mob source, final Mob victim, final boolean directAttack, final int capDivisor, boolean sake) {
     if (source.isNpc() && source.getID() == NpcId.SICKLY_HALF_DEAD_RAT.id()) return AttackRoll.normal(0);
     if (directAttack && com.openrsc.server.content.npccombat.CanonicalNpcCombat.disabledPrimary(source, CombatStyle.MELEE)) return AttackRoll.normal(0);
 		int attackMax = getDragonBreathMainAttackMax(source, offenseToMaxHit(source, source.getMeleeOffense())) / capDivisor;
@@ -291,7 +309,7 @@ public class CombatFormula {
     final int resolvedMaximum = scimitar
         ? com.openrsc.server.content.coatings.ScimitarDamage.maximum(attackMax) : attackMax;
     AttackRoll roll =
-        com.openrsc.server.content.cleric.runtime.ClericCriticalRuntime.primaryRoll(
+        primaryRoll(sake,
             source, victim,
             resolvedMaximum,
             directAttack && capDivisor==1,
@@ -370,6 +388,14 @@ public class CombatFormula {
   public static AttackRoll rollSecondaryMagicDamage(
       Mob source, Mob victim, double power, double cap) {
     return rollMagicDamage(source, victim, power, cap, false);
+  }
+
+  public static AttackRoll rollMeleeDamage(Mob source, Mob victim, boolean sake) {
+    return rollMeleeDamage(source, victim, true, 1, sake);
+  }
+
+  public static AttackRoll rollShutenFire(Mob source, Mob victim, double power, boolean sake) {
+    return rollMagicDamage(source, victim, power, true, sake);
   }
 
   public static AttackRoll rollMeleeDamage(Mob source, Mob victim) {

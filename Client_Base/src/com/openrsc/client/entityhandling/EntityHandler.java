@@ -7250,7 +7250,7 @@ public class EntityHandler {
 		setCustomNpcDefinition(880, new NPCDef("Diamond Dragon", "A dragon slowly turning to diamond from within.", "", 174, 153, 166, 173, true, new int[]{144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, 0,0,0,0,452,326,10,7,70,880));
 		setCustomNpcDefinition(881, new NPCDef("Dragonstone Dragon", "A dragon slowly turning to dragonstone from within.", "", 202, 178, 190, 198, true, new int[]{144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, 0,0,0,0,452,326,10,7,70,881));
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
-			if (preview == SlayerMovementPreview.RED_ONI || preview == SlayerMovementPreview.BLUE_ONI || preview == SlayerMovementPreview.RAIJU) continue;
+			if (preview.easternCavern()) continue;
 			if (preview == SlayerMovementPreview.MYSTIC_BLUE_DRAGON) {
 				setCustomNpcDefinition(preview.npcId, new NPCDef(preview.displayName,
 					"An ancient dragon wreathed in glacial mist.", "", 270, 260, 260, 250, true,
@@ -7442,6 +7442,9 @@ public class EntityHandler {
 		setCustomNpcDefinition(942, new NPCDef("Blue Oni", "A towering blue ogre with a thunderous club.", "",
 			94, 94, 104, 84, true, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
 			0, 0, 0, 0, 254, 336, 10, 7, 5, 942));
+		setCustomNpcDefinition(943, new NPCDef("Shuten-doji", "An Oni lord with a heavy flail and a thirst for sake.", "",
+			196, 196, 205, 200, true, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+			0, 0, 0, 0, 542, 434, 10, 7, 5, 943));
 	}
 
 	private static void addMystic(int id, String name, String description, int attack, int strength,
@@ -8659,7 +8662,7 @@ public class EntityHandler {
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
             if(preview == SlayerMovementPreview.STIRGE || preview == SlayerMovementPreview.ICE_FIEND || preview == SlayerMovementPreview.FROST_SPECTER
                 || preview == SlayerMovementPreview.MYSTIC_BLUE_DRAGON
-                || preview == SlayerMovementPreview.RED_ONI || preview == SlayerMovementPreview.BLUE_ONI || preview == SlayerMovementPreview.RAIJU) continue; // Append after all published equipment IDs.
+                || preview.easternCavern()) continue; // Append after all published equipment IDs.
 			slayerPreviewAnimations.put(preview, animations.size());
 			animations.add(new AnimationDef(preview.animationName(), "npc", 0, 0,
 				preview.combatEnabled(), false, 0));
@@ -8775,11 +8778,12 @@ public class EntityHandler {
 			addMysticClothing(0xF6C356); // Chiyo leaves her silver hair uncovered.
 		}
 		for (SlayerMovementPreview preview : SlayerMovementPreview.values()) {
-			if (preview == SlayerMovementPreview.RED_ONI || preview == SlayerMovementPreview.BLUE_ONI || preview == SlayerMovementPreview.RAIJU) {
+			if (preview.easternCavern()) {
 				slayerPreviewAnimations.put(preview, animations.size());
 				animations.add(new AnimationDef(preview.animationName(), "npc", 0, 0, true, false, 0));
 			}
 		}
+		animations.add(new AnimationDef("shutenflail", "equipment", 0, 0, true, false, 0)); // Appearance 1489
 	}
 
 	private static void addMysticRobes(int silk) {
@@ -11138,6 +11142,8 @@ public class EntityHandler {
 			0, -1, "external-png:wasabi@38x28", false, false, 0, 0, false, false, true, 3650));
 		setCustomItemDefinition(3651, new ItemDef("Persimmon", "A plump orange fruit with a leafy cap.", "",
 			0, -1, "external-png:persimmon@25x23", false, false, 0, 0, false, false, true, 3651));
+		setCustomItemDefinition(3652, new ItemDef("Shuten's flail", "A heavy two-handed flail. Sweeps two tiles ahead and can cause Bleed II.", "",
+			360000, -1, "external-png:shuten-flail", false, true, 8216, 0, false, false, true, 3652));
 		loadTextureDefinitions();
 		loadAnimationDefinitions();
 		loadSpellDefinitions();

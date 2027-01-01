@@ -1,5 +1,6 @@
 package com.openrsc.server.model.entity.npc;
 
+import com.openrsc.server.content.npccombat.ShutenDoji;
 import static com.openrsc.server.plugins.Functions.*;
 
 import com.openrsc.server.Server;
@@ -585,6 +586,8 @@ public class NpcBehavior {
                 &&PathValidation.checkAdjacentDistance(npc,target,true,false);
             boolean closeAttack = MysticBlueDragon.matches(npc) ? MysticBlueDragon.canBreathe(npc, target)
                 : adjacent || FrostSpecter.outerReach(npc, target);
+            // Do not hold still waiting for a ranged shot when the crescent has no valid heading.
+            if (ShutenDoji.matches(npc) && !closeAttack) return false;
             com.openrsc.server.model.combat.CombatStyle selected =
                 com.openrsc.server.content.npccombat.CanonicalNpcCombat.select(npc, target, closeAttack, true);
             if (selected == com.openrsc.server.model.combat.CombatStyle.MELEE) {
@@ -631,7 +634,9 @@ public class NpcBehavior {
 			com.openrsc.server.content.monsterslayer.NagaCombat.THROW_TICKS);
 
     final com.openrsc.server.model.combat.AttackCommitment attack =
-        com.openrsc.server.model.combat.AttackState.commitAttack(npc, target);
+        ShutenDoji.matches(npc)
+            ? com.openrsc.server.model.combat.AttackState.commitShutenPose(npc, target, true)
+            : com.openrsc.server.model.combat.AttackState.commitAttack(npc, target);
         com.openrsc.server.content.npccombat.CanonicalNpcCombat.committed(npc,interval.ticks);
 		if (profile.usesRangedProjectiles()) {
 
@@ -661,6 +666,11 @@ public class NpcBehavior {
 		}
 
 		if (profile.usesMagicProjectiles()) {
+			if (ShutenDoji.matches(npc)) {
+				npc.setKillType(KillType.MAGIC);
+				ShutenDoji.cast(npc, target, profile.getMagicSpellPower(), attack);
+				return true;
+			}
 			if (MysticBlueDragon.matches(npc)) {
 				npc.setKillType(frostBreath ? KillType.COMBAT : KillType.MAGIC);
 				MysticBlueDragon.attack(npc, target, frostBreath, profile.getMagicSpellPower(), attack);

@@ -802,7 +802,7 @@ def ensure_runtime_paths_are_wired() -> None:
     projectile_direct = java_method_body(projectile_event, "private void projectileDamage()")
     scythe_cleave = java_method_body(
         pvm_melee,
-        "private void inflictScytheCleaveDamage(final Player player, final Npc npc, int damage)",
+        "private void inflictCleaveDamage(final Player player, final Npc npc, int damage, AttackRoll flailRoll)",
     )
     projectile_chain = java_method_body(
         projectile_event,
@@ -834,8 +834,10 @@ def ensure_runtime_paths_are_wired() -> None:
             "Siphoning should not recurse through chain, blood-robe splash, or summon damage")
     require(
         (combat_event + pvm_melee + projectile_event).count("applyBloodAmuletLifesteal(") == 5
-        and "player.applyBloodAmuletLifesteal(dealt);" in java_method_body(pvm_melee, "private int applyScythePvpCleave("),
-        "Siphoning should have only direct melee, projectile, and explicit scythe-cleave activation points",
+        and "player.applyBloodAmuletLifesteal(dealt);" in java_method_body(pvm_melee, "private void applyPvpCleaveRecovery(")
+        and all(java_method_body(pvm_melee, signature).count("applyPvpCleaveRecovery(") == 1
+                for signature in ("private int applyScythePvpCleave(", "private void applyFlailSweep(")),
+        "Siphoning should have only direct melee, projectile, and explicit scythe and flail cleave activation points",
     )
     require(
         (player + poison_event).count("Leach.heal(") == 2,

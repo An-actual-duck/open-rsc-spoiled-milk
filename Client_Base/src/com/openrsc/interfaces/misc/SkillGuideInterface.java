@@ -762,6 +762,7 @@ public final class SkillGuideInterface {
 				addMeleeTierGuide("Orichalcum 2-handed sword", 62, 2033);
 				addMeleeTierGuide("Rune 2-handed sword", 70, 81);
 				addMeleeTierGuide("Dragon 2-handed sword", 80, 1346);
+				addMeleeTierGuide("Shuten's flail", 80, 3652);
 			} else if (curTab == 4) {
 				addMeleeTierGuide("Tin battle axe", 1, 2002);
 				addMeleeTierGuide("Copper battle axe", 8, 2013);

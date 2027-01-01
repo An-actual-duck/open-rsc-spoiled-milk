@@ -14,6 +14,7 @@ public final class SlayerMovementPreviewFixture {
 		if (!ok) throw new AssertionError(message);
 	}
 	public static void main(String[] args) throws Exception {
+		Config.S_WANT_CUSTOM_SPRITES = true;
 		EntityHandler.load(true);
 		ORSCharacter ghost=new ORSCharacter();
 		require(ghost.specterGlideFrame(1000,10)==0,"stationary spawn");
@@ -93,6 +94,16 @@ public final class SlayerMovementPreviewFixture {
 				"partial solvent examine");
 		}
 		ClientExternalAssetLoader loader = new ClientExternalAssetLoader(Paths.get(args[0]), SlayerMovementPreviewFixture.class);
+		require(EntityHandler.getItemDef(3652).isWieldable()
+			&& loader.getExternalItemSprite(EntityHandler.getItemDef(3652)) != null, "Shuten flail item icon");
+		require("shutenflail".equals(EntityHandler.getAnimationDef(1488).getName()), "Shuten flail appearance");
+		for (int frame=0; frame<18; frame++) {
+			File source = loader.findFirstFile(new String[]{"dev/myworld/assets/runtime/sprites/equipment/shuten-flail/numbered"},
+				String.format(java.util.Locale.ROOT, "%02d.png", frame));
+			BufferedImage image = loader.readAssetImage(source);
+			require(image != null && image.getWidth()==(frame<15 ? 64 : 84) && image.getHeight()==102
+				&& loader.loadExternalEquipmentFrame(source, 0, 0)!=null, "Shuten flail frame " + frame);
+		}
 		ORSCharacter dragon = new ORSCharacter();
 		dragon.npcId = SlayerMovementPreview.MYSTIC_BLUE_DRAGON.npcId;
 		NPCDef boss = EntityHandler.getNpcDef(dragon.npcId);
@@ -163,6 +174,29 @@ public final class SlayerMovementPreviewFixture {
 			Entry entry = loader.loadExternalNpcDirectionSheet(source, preview.animationName(), preview.columnWidths(), 3);
 			require(entry != null && image != null, "Missing " + preview.assetName);
 			entry = preview.withCombatFrames(entry);
+			if (preview == SlayerMovementPreview.SHUTEN_DOJI) {
+				require((Integer) menuLevel.invoke(client, 943) == 210 && entry.getFrames().length == 24
+					&& preview.loadedFrameCount() == 24, "Shuten-doji definition and frames");
+				ORSCharacter shuten = new ORSCharacter();
+				shuten.npcId = 943;
+				for (int action=0; action<3; action++) {
+					int base = new int[]{120,138,146}[action];
+					for (int facing=0; facing<8; facing++) {
+						require(client.receiveAttackPose(shuten, base+facing), "Shuten wire pose");
+						require(shuten.attackDirection(System.currentTimeMillis()) == orsc.enumerations.ORSCharacterDirection.lookup(8+facing),
+							"Shuten pose heading");
+					}
+					require(shuten.shutenFrame(System.currentTimeMillis()) == 15+action*3, "action column");
+					shuten.startShutenPose(3,1000,action);
+					int[] ends = new int[][]{{120,240,360},{240,380,560,700},{200,380,620}}[action];
+					for(int k=0;k<ends.length;k++) {
+						int expected=15+3*action+(k==3?1:k);
+						require(shuten.shutenFrame(999+ends[k])==expected, "Shuten frame timing");
+						require(java.util.Arrays.stream(entry.getFrames()[expected].getPixels()).anyMatch(px->px!=0),"empty pose");
+					}
+					require(shuten.shutenFrame(1000+ends[ends.length-1])==-1,"Shuten attack ends");
+				}
+			}
 			if (preview.npcId >= 940 && preview.npcId <= 942) {
 				int expectedLevel = new int[]{72, 84, 94}[preview.npcId - 940];
 				require((Integer) menuLevel.invoke(client, preview.npcId) == expectedLevel, "cavern combat level");
@@ -270,7 +304,7 @@ public final class SlayerMovementPreviewFixture {
 			}
 			count++;
 		}
-		require(count == 15 && SlayerMovementPreview.forNpc(862) == null, "scope");
-		System.out.println("PASS fifteen previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
+		require(count == 16 && SlayerMovementPreview.forNpc(862) == null, "scope");
+		System.out.println("PASS sixteen previews: definitions, approved source frames, all directions, pixel fidelity, cadence and idle");
 	}
 }

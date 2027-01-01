@@ -68,13 +68,21 @@ public final class AttackState {
   }
 
   public static AttackCommitment commitAttack(Mob mob, Mob target, int heldLayer) {
+    return commitAttack(mob, target, heldLayer, CombatEffect.ATTACK_POSE_BASE);
+  }
+
+  public static AttackCommitment commitShutenPose(Mob mob, Mob target, boolean fire) {
+    return commitAttack(mob, target, 0, fire ? CombatEffect.SHUTEN_FIRE_BASE : CombatEffect.SHUTEN_DRINK_BASE);
+  }
+
+  private static AttackCommitment commitAttack(Mob mob, Mob target, int heldLayer, int poseBase) {
     if (!live(mob)) return AttackCommitment.normal();
     synchronized (mob) {
       if (target != null) {
         com.openrsc.server.content.monsterslayer.IceFiendCombat.attacked(mob, target);
         int facing = Formulae.getDirection(mob, target.getX(), target.getY());
         if (facing < 0) facing = mob.getSprite() & 7;
-        mob.getUpdateFlags().queueAttackPose(new CombatEffect(mob, CombatEffect.ATTACK_POSE_BASE + facing, heldLayer));
+        mob.getUpdateFlags().queueAttackPose(new CombatEffect(mob, poseBase + facing, heldLayer));
       }
       AttackState state = state(mob);
       state.cadence.committed();

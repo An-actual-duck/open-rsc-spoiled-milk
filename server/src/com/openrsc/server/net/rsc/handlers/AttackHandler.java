@@ -156,7 +156,8 @@ public class AttackHandler implements PayloadProcessor<TargetMobStruct, OpcodeIn
 			int approachRadius = RangeUtils.getApproachRadius(attackRadius);
 			int walkRadius = player.withinRange(affectedMob, attackRadius) ? attackRadius : approachRadius;
 			if (player.getConfig().WANT_MYWORLD) {
-				player.walkAdjacentToEntity(affectedMob);
+				if (com.openrsc.server.content.ShutenFlail.outerReach(player, affectedMob)) player.resetPath();
+				else player.walkAdjacentToEntity(affectedMob);
 			} else {
 				player.setFollowing(affectedMob, 0, false, true);
 			}

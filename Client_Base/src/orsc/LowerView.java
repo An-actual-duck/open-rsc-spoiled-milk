@@ -141,8 +141,8 @@ final class LowerView {
             next.projectile = wire.getUnsignedByte();
             next.walkMillis = wire.getShort();
             if (next.walkMillis < 1 || next.walkMillis > 2000) return;
-            if (next.key <= 0 || attack > 8 || (held != 0 && (attack == 0 || next.kind != PLAYER
-                    || (held >>> 12) >= 12 || (held & 4095) > EntityHandler.animationCount()))) return;
+            if (next.key <= 0 || attack > 8 || (held != 0 && (attack == 0 || (next.kind == PLAYER
+                    && ((held >>> 12) >= 12 || (held & 4095) > EntityHandler.animationCount()))))) return;
             if (next.sourceSlot >= players + npcs || (next.sourceSlot < 0 ? next.projectile != 0
                     : next.projectile >= EntityHandler.projectiles.size())) return;
             for (int j = 0; j < i; j++) if (scratch[j].key == next.key) return;
@@ -150,6 +150,8 @@ final class LowerView {
             sprite.direction = ORSCharacterDirection.lookup(direction);
             if (next.kind == NPC) {
                 sprite.npcId = wire.getShort();
+                if (held != 0 && (sprite.npcId != com.openrsc.client.entityhandling.SlayerMovementPreview.SHUTEN_DOJI.npcId
+                        || held < 1 || held > 2)) return;
                 if (sprite.npcId >= EntityHandler.npcCount() || EntityHandler.getNpcDef(sprite.npcId) == null) return;
             } else {
                 sprite.colourHair = wire.getUnsignedByte();
@@ -192,7 +194,10 @@ final class LowerView {
                 sprite.projectileMirrored = old.sprite.projectileMirrored;
                 next.moveFrom(old, next.x, next.z, next.walkMillis, nanos);
             }
-            if (attack != 0) sprite.startThrowPose(attack - 1, now, held);
+            if (attack != 0) {
+                if (next.kind == NPC && held != 0) sprite.startShutenPose(attack - 1, now, held);
+                else sprite.startThrowPose(attack - 1, now, held);
+            }
         }
         for (int i = 0; i < players + npcs; i++) {
             Actor victim = scratch[i];

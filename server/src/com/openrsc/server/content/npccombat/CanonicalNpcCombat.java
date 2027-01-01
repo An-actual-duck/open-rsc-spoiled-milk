@@ -52,6 +52,7 @@ public final class CanonicalNpcCombat {
   /** A decision persists until commitment or eligibility/target changes, never rerolled per poll. */
   public static CombatStyle select(Npc n,Mob target,boolean meleeEligible,boolean shotEligible){
     NpcCombatDefinition d=definition(n);if(d==null||!d.genericDispatch||target==null||!ready(n))return null;
+    if (ShutenDoji.matches(n)) shotEligible = shotEligible && meleeEligible && ShutenDoji.canBreathe(n);
     State s=state(n);boolean same=s.target!=null&&s.target.matches(target);
     if(same&&s.selected!=null&&eligible(s.selected,meleeEligible,shotEligible))return s.selected;
     s.selected=null;s.target=CombatParticipantSnapshot.capture(target);
