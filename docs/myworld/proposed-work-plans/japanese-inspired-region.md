@@ -174,13 +174,20 @@ Plan two distinct dungeons for stronger enemies and higher-tier gathering.
 
   | Floor | Outside mouth on 0 | Inside mouth | First population and resources |
   |---|---|---|---|
-  | M1 · Lower caverns (-14) | Institute trail (1261, 210) | (1264, 210) | Giant bats and deadly red spiders, silver and Heavenly light mushrooms |
-  | M2 · High pass (-13) | North trail (1288, 146) | (1288, 149) | Shadow spiders and ice warriors, mithril, red spider lilies and Foxfire blossoms |
-  | M3 · Summit (-12) | Jewel grove (1285, 177) | (1288, 177) | Ice giants and Frost Specters, adamantite, crystalline roses and Moon bamboo |
+  | M1 · Lower caverns (-14) | Institute trail (1261, 210) | (1264, 210) | 3 Red Oni, silver and Heavenly light mushrooms |
+  | M2 · High pass (-13) | North trail (1288, 146) | (1288, 149) | 2 Red Oni and 2 Raiju, mithril, red spider lilies and Foxfire blossoms |
+  | M3 · Summit (-12) | Jewel grove (1285, 177) | (1288, 177) | 2 Raiju and 2 Blue Oni, adamantite, crystalline roses and Moon bamboo |
 
-  The new regional plants still need their gathering rules. Revisit
-  encounter pockets when the regional monsters have playable definitions,
-  particularly Red Oni below Blue Oni. Keep the grove on level 0.
+  The [cavern roster](../../../dev/myworld/assets/authoring/world/eastern-island/cavern-population.tsv)
+  lists level, X, Y and NPC ID. These eleven spawns replace all eighteen
+  temporary monsters. Keep each within one tile of its post, away from
+  handhold landings and entrances. The grove remains on level 0.
+
+  The first pass uses non-aggressive melee encounters at provisional
+  levels 72 (Red Oni, 940), 84 (Raiju, 941) and 94 (Blue Oni, 942).
+  Each sheet includes the primary attack and the planned special. Wire
+  the ground slams and Thunder Claw separately before balancing drops.
+  The new regional plants still need their gathering rules.
 - **Beneath the capital.** Plan the [Ninja passage](#dirt-paths-and-landmarks)
   from outside the walls to a back lane. Decide whether it connects to
   the harder dungeon. Keep the route independent of palace access. Leave

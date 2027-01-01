@@ -13,7 +13,10 @@ public enum SlayerMovementPreview {
 	MYSTIC_BLUE_DRAGON(895, "Mystic Blue Dragon", "mystic-blue-dragon", 226, 226, 226, 226, 226, 335, 335),
     FROST_SPECTER(894, "Frost Specter", "frost-specter", 72, 72, 72, 72, 72, 176, 100, 100),
     ICE_FIEND(893, "Ice Fiend", "ice-fiend", 106, 106, 106, 106, 106, 106, 106),
-    STIRGE(882, "Stirge", "stirge", 210, 210, 210, 210, 210, 210);
+    STIRGE(882, "Stirge", "stirge", 210, 210, 210, 210, 210, 210),
+	RED_ONI(940, "Red Oni", "oni-red", 106, 106, 106, 106, 106, 182, 182),
+	RAIJU(941, "Raiju", "raiju", 130, 130, 130, 130, 130, 138, 138),
+	BLUE_ONI(942, "Blue Oni", "oni-blue", 106, 106, 106, 106, 106, 182, 182);
 
 	public final int npcId;
 	public final String displayName;
@@ -31,7 +34,7 @@ public enum SlayerMovementPreview {
 	public String animationName() { return "slayer-preview-" + assetName; }
 	public boolean combatEnabled() { return true; }
 	public int loadedFrameCount() {
-		if (this == MYSTIC_BLUE_DRAGON) return 21;
+		if (this == MYSTIC_BLUE_DRAGON || this == RED_ONI || this == BLUE_ONI || this == RAIJU) return 21;
 		if (this == FROST_SPECTER) return 23;
 		return this == ICE_FIEND || this == NAGA || this == BLOODVELD || this == DARK_BEAST || this == ABYSSAL_DEMON ? 21 : 18;
 	}
@@ -47,7 +50,10 @@ public enum SlayerMovementPreview {
 		return result;
 	}
 	public int[] columnWidths() { return columns.clone(); }
-	public int frameHeight() { return this == MYSTIC_BLUE_DRAGON ? 163 : this == FROST_SPECTER ? 130 : this == ICE_FIEND ? 101 : this == STIRGE ? 160 : this == ABYSSAL_DEMON ? 112 : this == BLOODVELD || this == DARK_BEAST ? 110 : 100; }
+	public int frameHeight() {
+		if (this == RED_ONI || this == BLUE_ONI) return 140;
+		if (this == RAIJU) return 99;
+		return this == MYSTIC_BLUE_DRAGON ? 163 : this == FROST_SPECTER ? 130 : this == ICE_FIEND ? 101 : this == STIRGE ? 160 : this == ABYSSAL_DEMON ? 112 : this == BLOODVELD || this == DARK_BEAST ? 110 : 100; }
 	// The boss uses 5.25 world units per native pixel. Keep each actor at one scale across directions.
 	public int cameraWidth() { return this == MYSTIC_BLUE_DRAGON ? 1187 : this == STIRGE ? 315 : columns[0] * 12 / 5; }
 	public int cameraHeight() { return this == MYSTIC_BLUE_DRAGON ? 855 : this == STIRGE ? 240 : frameHeight() * 12 / 5; }

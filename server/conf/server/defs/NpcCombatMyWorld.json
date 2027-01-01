@@ -17390,6 +17390,132 @@
       "name": "Headmistress Chiyo",
       "policy": "noncombat_compatibility",
       "reason": "Noncombat head of the Mystic Arts Institute."
+    },
+    {
+      "id": 940,
+      "name": "Red Oni",
+      "policy": "canonical",
+      "power": {
+        "melee": 72,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 62,
+        "ranged": 40,
+        "magic": 24
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "demon",
+        "family.demons"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 941,
+      "name": "Raiju",
+      "policy": "canonical",
+      "power": {
+        "melee": 84,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 74,
+        "ranged": 46,
+        "magic": 28
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "beast",
+        "family.beasts"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
+    },
+    {
+      "id": 942,
+      "name": "Blue Oni",
+      "policy": "canonical",
+      "power": {
+        "melee": 94,
+        "ranged": 0,
+        "magic": 0
+      },
+      "defense": {
+        "melee": 84,
+        "ranged": 52,
+        "magic": 31
+      },
+      "holyPower": 0,
+      "boss": false,
+      "primaryStyle": "melee",
+      "styles": [
+        "melee"
+      ],
+      "dispatch": "generic",
+      "weights": {
+        "melee": 100
+      },
+      "projectileRange": 5,
+      "magicElements": [],
+      "magicGod": null,
+      "rangedVisual": "arrow",
+      "creatureTags": [
+        "demon",
+        "family.demons"
+      ],
+      "creatureAffinities": [],
+      "attackTags": {
+        "melee": [
+          "delivery.contact",
+          "physical",
+          "style.melee"
+        ]
+      },
+      "specialAttacks": []
     }
   ]
 }

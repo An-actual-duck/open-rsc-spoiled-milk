@@ -31,7 +31,7 @@ public final class CanonicalNpcCombatFixture {
             JSONObject data = new JSONObject(new String(Files.readAllBytes(
                 Paths.get("conf/server/defs/NpcCombatMyWorld.json")), StandardCharsets.UTF_8));
             NpcCombatCatalog catalog = h.server().getNpcCombatCatalog();
-            check(catalog.canonicalCount() == 296, "296 canonical definitions");
+            check(catalog.canonicalCount() == 299, "299 canonical definitions");
             for (int i = 0; i < data.getJSONArray("npcs").length(); i++) {
                 JSONObject row = data.getJSONArray("npcs").getJSONObject(i);
                 Npc n = new Npc(h.world(), i, 440, 440, 5);
@@ -51,6 +51,15 @@ public final class CanonicalNpcCombatFixture {
                     check(profile.usesMagicProjectiles() == d.uses(CombatStyle.MAGIC)
                         && profile.usesRangedProjectiles() == d.uses(CombatStyle.RANGED), "dispatch " + i);
                 }
+            }
+            NpcId[] easternCave = {NpcId.RED_ONI, NpcId.RAIJU, NpcId.BLUE_ONI};
+            int[] caveLevels = {72, 84, 94};
+            for (int rank = 0; rank < easternCave.length; rank++) {
+                Npc member = new Npc(h.world(), easternCave[rank].id(), 440, 440, 5);
+                NpcCombatDefinition combat = CanonicalNpcCombat.definition(member);
+                check(member.getDef().combatLevel == caveLevels[rank] && member.getDef().attackable
+                    && combat.genericDispatch && combat.styles().size() == 1 && combat.uses(CombatStyle.MELEE),
+                    "Eastern mountain melee tier " + rank);
             }
             NpcId[] samurai = {NpcId.SAMURAI_PATROLMAN, NpcId.SAMURAI_SENTRY, NpcId.PALACE_SAMURAI};
             int[] levels = {60, 75, 87};
