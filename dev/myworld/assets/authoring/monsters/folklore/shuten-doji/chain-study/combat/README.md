@@ -6,4 +6,15 @@ Three native Classic combat cels facing screen right. The 308 × 181 canvas adds
 2. Sweep. Drive through the hips. The right arm leads the ball as the links straighten across the fist. The ball is still on the near side of the arc.
 3. Follow-through. Turn the shoulder across, roll off the back heel, brace the left foot and let the weight overtake the hand. The ball traces a broad, mostly horizontal crescent.
 
-Keep the short upright gold-capped handle, orange sake gourd in a curled left hand, dark bracers, horned crown, tusks, mane, shoulder plates, violet beads and tiger wrap. Compare the local Classic demon 15–17 and Red Oni swing, along with the approved front-right and right art. The older camera-facing sweep study used an obsolete grip. This is a new side attack for art review only.
+Keep the short upright gold-capped handle, orange sake gourd in a curled left hand, dark bracers, horned crown, tusks, mane, shoulder plates, violet beads and tiger wrap. Compare the local Classic demon 15–17 and Red Oni swing, along with the approved front-right and right art. The older camera-facing sweep study used an obsolete grip. The side attack was approved on January 1, 2027.
+
+# Shuten-dōji • Sake fire breath
+
+Right-facing combat. Match the approved flail sweep's 308 × 181 px canvas, x154 pivot and y153 rear sole. Preserve the approved walks and sweep. Keep the roughly 130 px tall figure, opaque Classic clusters, iron and gold, tiger wrap, beads, red skin and ivory tusk. Compare Shuten's right profile, sweep and the Classic demon combat frames 15–17.
+
+1. Plant both feet. Arch the chest and tip the head back to drink. The far left arm brings the inverted red-banded gourd to the lips. His near right hand keeps the flail low.
+2. Bend forward and spit a short tongue of fire. Lower the flask, draw the flail behind the hip and keep the chain hanging under its handle.
+3. Drive the head and shoulders farther out. Expand the narrow jet into a broad flame with a hot core and drifting sparks.
+4. Return to the exact second drawing for the shrinking jet, then stop. One cast, three drawings. Preview timing is 240 / 140 / 180 / 140 ms, with a separate 720 ms standing pause only in the demo.
+
+The motion is a proposal for the magic attack. No gameplay timing, damage or targeting is assigned.

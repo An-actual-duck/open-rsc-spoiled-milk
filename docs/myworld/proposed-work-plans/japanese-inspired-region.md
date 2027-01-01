@@ -275,7 +275,7 @@ only to the Oni to catch an incorrectly centered slam.
 
 The [five walking directions](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/walk/README.md)
 are approved. The [flail sweep](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/flail-sweep.aseprite)
-is ready for art review. Combat is still planned.
+is approved. Combat implementation is still planned.
 
 - **Melee.** Sweep a **two-tile half-moon centered on the primary target**.
   The raised fist sends the ball up on slack links. The arm then leads
@@ -283,7 +283,10 @@ is ready for art review. Combat is still planned.
   Treat the three poses as a single attack. Try resolving the hit on the
   follow-through. The standing pause belongs only to the preview.
 - **Buff.** Drink from the sake gourd to strengthen himself.
-- **Magic.** Take a mouthful of sake and spit fire.
+- **Magic.** The [fire breath](../../../dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study/combat/fire-breath.aseprite)
+  uses **1 → 2 → 3 → 2**. Gulp sake, lean forward to spit fire, expand
+  the blast and repeat the smaller flame to finish. The fourth beat is
+  linked to the second drawing. The whole sequence represents one cast.
 
 Decide which way the half-moon faces, whether the sweep knocks players
 back, and how to time and balance all three actions. Check the primary
