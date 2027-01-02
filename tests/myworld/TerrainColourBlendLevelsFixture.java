@@ -187,6 +187,7 @@ public final class TerrainColourBlendLevelsFixture {
         tile(sectors, 31, 30).groundOverlay = 0;
         tile(sectors, 32, 30).groundOverlay = 0;
 
+        TileDef blendedSwamp = definitions.get(129);
         definitions.clear();definitions.add(new TileDef(5,2,0));
         int iceWhite=GenUtil.colorToResource(248,248,248);
         int iceBlue=GenUtil.colorToResource(72,160,216);
@@ -251,6 +252,15 @@ public final class TerrainColourBlendLevelsFixture {
             "Ice shades did not blend with ordinary ground");
 
         int pathX=48,pathZ=64;
+        definitions.add(blendedSwamp);
+        tile(sectors,pathX,pathZ).groundOverlay=(byte)definitions.size();
+        Renderer3DWorldChunkFrame.ChunkMesh isolatedWater=mesh(world,sectors,0);
+        boolean hasMix=false, hasSwamp=false;
+        for(int i=0;i<isolatedWater.getTriangleCount();i++)
+            hasMix |= isolatedWater.getTriangleTerrainVariationMask(i)==Renderer3DWorldChunkFrame.TERRAIN_WATER_MIX;
+        for(int i=0;i<isolatedWater.getReferencedTextureCount();i++)
+            hasSwamp |= isolatedWater.getReferencedTextureId(i)==EntityHandler.SWAMP_TEXTURE;
+        check(hasMix && hasSwamp, "Isolated blended water requests the second texture");
         tile(sectors,pathX,pathZ).groundOverlay=5;
         tile(sectors,pathX,pathZ+1).groundOverlay=5;
         tile(sectors,pathX,pathZ-1).groundOverlay=1;
