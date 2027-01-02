@@ -12,7 +12,7 @@ Names, exact locations, ranks and levels remain adjustable.
 | [Island layout](#island-layout) | [32,108 land tiles](../../../dev/myworld/assets/authoring/world/eastern-island/README.md) in a separate editor project, with the capital and mountain shrine in place | Place the Mystics and reserve habitats and entrances |
 | [Capital and scenery](#scenery-and-the-capital) | Current layout and population complete in the editor | Keep the three approaches open and reserve an alley for the tunnel |
 | [Dungeons](#underground-areas) | Three mountain floors and a planned city passage under the wall | Check both ends of each entrance and leave room for high-tier resources |
-| [Tanuki village](#tanuki) | Hidden community on its own plane, reached with a quest reward | Reserve a woodland entrance and a safe return point |
+| [Tanuki village](#tanuki) | Hidden community on its own plane, reached by playing a drum at the Ancient Tree | Reserve a woodland entrance and a safe return point |
 | [Regional equipment](#regional-equipment) | Fans, turtle shell armor, Mystic robes and clan garb planned | Choose crafting methods, tiers and clan rewards |
 | [Regional plants](#regional-plants) | 13 growing forms paired with depleted scenery | Choose uses, including whether the Horai tree yields a gem |
 | [Fishing](#fishing-locations) | Existing rod and location system available | Place multiple spots and assign catches to rod tiers |
@@ -236,7 +236,7 @@ The hidden village has its own plane, independent of both dungeons.
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
 | [Kirin](#kirin-support-summon) | Support summon unlocked through a Mystic side quest | Bounty, eligible nodes and rates |
 | [Raijū](#raijū) | Melee bite and Thunder Claw with up to four lightning jumps | Trigger chance, jump range and damage |
-| [Tanuki](#tanuki) | Non-hostile NPC with completed idle and walk animations | Place the Ancient Tree and design the village access item |
+| [Tanuki](#tanuki) | Non-hostile NPC with completed idle and walk animations | Place the Ancient Tree and choose the drum parts and tasks |
 | [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only, shelved for now | Individual roles and abilities |
 
 ## Combat goal
@@ -1301,14 +1301,48 @@ attempts say “I shouldn't chop this down”. Treat that flag as the opening
 of the village quest when adding the quest log. Players who have already
 met the Tanuki will need a way to resume the conversation.
 
-**Quest and travel plan.** Replace the provisional signal dialogue once
-the access item is chosen. For example, “If you want to come in, just
-play the flute!” leads to “What flute?” and the Tanuki explaining how to
-obtain one. The flute is an example. Award a unique reusable quest item
-and have the player use it on the tree to enter the village, following
-the fairy village and Dramen staff precedent. Keep a safe way out even
-if the item is lost. The item, recovery method, full dialogue, quest
-stages, placement and teleport endpoints remain open.
+#### Village quest — the belly drum
+
+**Planned opening.** Keep the interruption and plea to spare the tree.
+Replace the provisional exchange about a signal with this scene. The
+Tanuki takes it for granted that everyone has a perfectly good belly
+drum.
+
+> **Tanuki** “If you want to come in, all you gotta do is beat your belly drum.”
+>
+> **Player** “Um… like this?”
+>
+> *The player pats their belly. Pause for a beat.*
+>
+> **Tanuki** “Oh, no, no, no! Make it stop!”
+>
+> **Tanuki** “That's horrible. It sounds like a fish flopping around on land.”
+>
+> **Tanuki** “What's wrong with your belly drum?”
+>
+> **Player** “This is just how a human belly sounds, I guess.”
+>
+> **Tanuki** “Well then, we'll have to make you a drum that sounds like a proper Tanuki belly.”
+>
+> **Tanuki** “You bring me the stuff and I'll put it together.”
+
+**Gathering the parts.** The Tanuki gives the player a list. Mix ordinary
+materials from gathering or monster drops with unique parts earned through
+short tasks. Record the list in the quest log so the player can check what
+they still need. Leave the specific parts, quantities and tasks open.
+
+**Returning to the tree.** The player needs a way to call the same Tanuki
+back to repeat the list or hand over the parts. One option is a quest-only
+**Knock** action on the tree. Players who saw the provisional introduction
+could use it to hear the belly-drum exchange. Keep the existing repeat
+**Chop** warning throughout.
+
+**Reward and travel.** The Tanuki assembles the drum for the player. Its
+beat mimics a Tanuki belly and serves as the village entry signal. Use the
+finished drum on the Ancient Tree to play it and enter the hidden village,
+following the fairy village and Dramen staff precedent. The drum is reusable.
+Keep a safe way out even if the player loses it. Decide how to replace a lost
+drum and where to place the tree, arrival tile and return point.
 
 ## Front poses awaiting gameplay design
 
