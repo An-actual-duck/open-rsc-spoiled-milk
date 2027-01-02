@@ -13,6 +13,20 @@ public class TileDef {
 	private String edgeVariant = "";
 	private String surfaceName = "";
 	private boolean shallowWater;
+	private int mixTexture = -1;
+	private int mixAmount;
+
+	/** The second water material and its share of the surface, from 0 through 255. */
+	public TileDef(int colour, int tileValue, int objectType, String name, int mixTexture, int mixAmount) {
+		this(colour, tileValue, objectType);
+		this.surfaceName = name;
+		this.shallowWater = objectType == 0;
+		this.mixTexture = mixTexture;
+		this.mixAmount = mixAmount;
+	}
+
+	public int getMixTexture() { return mixTexture; }
+	public int getMixAmount() { return mixAmount; }
 
 	/** Walkable continuous water. Keep the original deep and legacy water definitions intact. */
 	public TileDef(int colour, String shallowWaterName) {

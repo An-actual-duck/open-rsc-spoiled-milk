@@ -164,7 +164,7 @@ public final class WorldEditorHandler implements PayloadProcessor<WorldEditorReq
 		int x=s.coordinates.worldX,y=s.coordinates.worldY;TileValue runtime=p.getWorld().getMutableTile(x,y);
 		if(runtime==null)throw new IllegalArgumentException("Terrain tile is outside the runtime world.");
 		if((fieldMask&1)!=0)runtime.elevation=(byte)s.elevation;
-		if((fieldMask&4)!=0){runtime.overlay=(byte)s.groundOverlay;runtime.setTerrainBlocked(overlayBlocks(p,s.groundOverlay));runtime.setTerrainOverlayProjectileBlocked(s.groundOverlay==2||s.groundOverlay==11);}
+		if((fieldMask&4)!=0){runtime.overlay=(byte)s.groundOverlay;runtime.setTerrainBlocked(overlayBlocks(p,s.groundOverlay));runtime.setTerrainOverlayProjectileBlocked(TileValue.blocksOverlayProjectile(s.groundOverlay));}
 		if((fieldMask&16)!=0){applyEastWall(p,x,y,before.horizontalWall,false);runtime.horizontalWallVal=(byte)s.horizontalWall;applyEastWall(p,x,y,s.horizontalWall,true);}
 		if((fieldMask&32)!=0){applyNorthWall(p,x,y,before.verticalWall,false);runtime.verticalWallVal=(byte)s.verticalWall;applyNorthWall(p,x,y,s.verticalWall,true);}
 		if((fieldMask&64)!=0){applyDiagonalWall(p,x,y,before.diagonal,false);runtime.diagWallVal=(short)s.diagonal;applyDiagonalWall(p,x,y,s.diagonal,true);}

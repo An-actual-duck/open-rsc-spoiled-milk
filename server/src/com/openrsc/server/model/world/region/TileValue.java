@@ -6,6 +6,14 @@ import java.util.Arrays;
 public class TileValue {
 	private static final int VOID_OVERLAY_ID = 10;
 
+	// Blended clear water mirrors original water. Swamp water still permits projectiles.
+	private static final int BLENDED_CLEAR_WATER = 119;
+
+	public static boolean blocksOverlayProjectile(int overlay) {
+		int id = overlay & 255;
+		return id == 2 || id == BLENDED_CLEAR_WATER || id == 11;
+	}
+
 	public byte traversalMask = CollisionFlag.FULL_BLOCK;
 	public short diagWallVal = 0;
 	public byte horizontalWallVal = 0;
@@ -182,7 +190,7 @@ public class TileValue {
 
 	private void refreshFullBlock(){
 		// Only ordinary water (including its packed marker) may be crossed.
-		boolean bridged = bridgeDeckCount > 0 && (overlay == 2 || (overlay & 255) == 250);
+		boolean bridged = bridgeDeckCount > 0 && (overlay == 2 || overlay == BLENDED_CLEAR_WATER || (overlay & 255) == 250);
 		if((terrainBlocked && !bridged) || blockingSceneryCount>0)traversalMask|=CollisionFlag.FULL_BLOCK_C;
 		else traversalMask&=~CollisionFlag.FULL_BLOCK_C;
 	}

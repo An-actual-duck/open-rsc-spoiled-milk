@@ -2102,7 +2102,8 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 							if (drawState.terrainTextureRegion != null && drawState.terrainTextureRegion != terrainTextureBound) {
 								terrainTextureBound = drawState.terrainTextureRegion;
 								residentChunkShader.setTerrainTextureBounds(terrainTextureBound,
-									textureCache.getRegion(frame, EntityHandler.SNOW_TEXTURE));
+									textureCache.getRegion(frame, EntityHandler.SNOW_TEXTURE),
+									textureCache.getRegion(frame, EntityHandler.SWAMP_TEXTURE));
 							}
 							if (shaderTextureEnabled == null
 								|| shaderTextureEnabled.booleanValue() != drawState.textureEnabled) {
@@ -2394,8 +2395,9 @@ final class OpenGLWorldChunkRenderer implements AutoCloseable {
 				: WorldChunkBatchDrawState.FLAT_FALLBACK;
 		}
 		int material = effectiveChunkTextureId(frame, batch.textureId, batch.fallbackColor);
-		boolean triplanar = batch.kind == Renderer3DModelKind.TERRAIN && EntityHandler.isTriplanarTerrainTexture(material);
-		return WorldChunkBatchDrawState.textured(region.getTextureId(), triplanar ? region : null);
+		boolean needsBounds = batch.kind == Renderer3DModelKind.TERRAIN
+			&& (material == EntityHandler.WATER_TEXTURE || EntityHandler.isTriplanarTerrainTexture(material));
+		return WorldChunkBatchDrawState.textured(region.getTextureId(), needsBounds ? region : null);
 	}
 
 	private void bindChunkBatchDrawState(
