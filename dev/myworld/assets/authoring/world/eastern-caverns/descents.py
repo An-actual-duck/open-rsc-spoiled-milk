@@ -36,7 +36,51 @@ def stones(mesh):
     return [(verts[i*8:i*8+8], group) for i, group in enumerate(faces)]
 
 
-def build(seed, slopes):
+# Rings in tile units (128 per square), measured from the NW corner of
+# the descent. Negative Z is on the approach. Keep the player centre clear.
+# Each pair of outcrops belongs to the climb so the normal scenery picker
+# and the visible faces share the same action and collision footprint.
+RIMS = {
+    'sm_cavern_descent': (470, [
+        ([(6,-27),(16,-42),(40,-39),(49,-18),(41,3),(10,5)], 50),
+        ([(70,-23),(87,-35),(112,-30),(122,-13),(109,5),(74,2)], 33),
+    ]),
+    'sm_cavern_deep_descent': (840, [
+        ([(2,-27),(8,-43),(29,-41),(38,-26),(24,-3),(5,3)], 57),
+        ([(42,-49),(53,-62),(76,-60),(84,-48),(68,-30),(48,-33)], 48),
+    ]),
+}
+
+
+def add_rim(vertices, faces, material, pivot, slopes, rim):
+    approach, blocks = rim
+    nw, ne, _ = slopes[0]
+
+    def ground(x, z):
+        # The M3 approach folds sharply along the NE-SW diagonal.
+        z = min(0, z)
+        return round(3 * (nw + ((nw-approach)*z + (ne-nw)*max(0, x+z))/128))
+
+    for outline, height in blocks:
+        cx, cz = [sum(axis)//6 for axis in zip(*outline)]
+        base = len(vertices)
+        for x, z in outline:
+            vertices.append((x-64, pivot-ground(x,z)+9, z-64))
+        # A skewed, chipped crown, with its high side facing the climber.
+        for x, z in outline:
+            u = cx + round((x-cx)*0.55) - 2
+            v = cz + round((z-cz)*0.54) + 1
+            top = (ground(cx,cz) + ground(u,v))//2 + height - round((v-cz)*0.48 + (u-cx)*0.18)
+            vertices.append((u-64, pivot-top, v-64))
+        for i in range(6):
+            a, b = base+i, base+(i+1)%6
+            faces.extend([([a,b,b+6],material), ([a,b+6,a+6],material)])
+        for i in range(1,5):
+            faces.append(([base+6,base+6+i,base+7+i],material))
+            faces.append(([base,base+i+1,base+i],material))
+
+
+def build(seed, slopes, rim=None):
     vertices, faces = [], []
     pivot = (slopes[0][1] + slopes[0][2]) * 3 // 2
     for step, (nw, ne, sw) in enumerate(slopes):
@@ -73,6 +117,8 @@ def build(seed, slopes):
                 # Back faces bite four units into the rock. Tips stick out 12.
                 vertices.append((u-64, pivot-3*nw+fall, round(128*step+run)-64+60-z))
             faces.extend(([start+i for i in ids], colour) for ids, colour in polys)
+    if rim is not None:
+        add_rim(vertices, faces, seed[0][1][0][1], pivot, slopes, rim)
     n, f = len(vertices), len(faces)
     result = bytearray(struct.pack(">HH", n, f))
     for axis in zip(*vertices):
@@ -87,15 +133,24 @@ def build(seed, slopes):
 
 if __name__ == '__main__':
     data = archive.read_bytes()
-    old = {int.from_bytes(h[:4], "big"): p for h, p in native["archive_entries"](data)}
-    seed = stones(old[key("climbing_rocks.ob3")])
+    entries = native["archive_entries"](data)
+    indices = {int.from_bytes(h[:4], "big"): i for i, (h, _) in enumerate(entries)}
+    seed = stones(entries[indices[key("climbing_rocks.ob3")]][1])
+    u24 = native["u24"]
     for model, slopes in SLOPES.items():
         name = model + ".ob3"
-        mesh = build(seed, slopes)
-        print(name, int.from_bytes(mesh[:2], "big")//8, "handholds")
-        if key(name) in old:
-            assert old[key(name)] == mesh
+        mesh = build(seed, slopes, RIMS[model])
+        index = indices.get(key(name))
+        if index is not None:
+            # Replace only the original or the already-upgraded handholds.
+            if entries[index][1] not in (build(seed, slopes), mesh):
+                raise ValueError("Unexpected model at " + name)
         else:
-            data = native["append_model"](data, name, mesh)
-    if data != archive.read_bytes():
-        archive.write_bytes(data)
+            index = len(entries)
+            entries.append(None)
+        entries[index] = (struct.pack(">I", key(name)) + u24(len(mesh))*2, mesh)
+        print(name, (int.from_bytes(mesh[:2], "big")-24)//8, "grips and two rim rocks")
+    body = struct.pack(">H", len(entries)) + b"".join(h for h, _ in entries) + b"".join(p for _, p in entries)
+    result = u24(len(body))*2 + body
+    if result != data:
+        archive.write_bytes(result)
