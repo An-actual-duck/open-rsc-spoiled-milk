@@ -7446,7 +7446,7 @@ public class EntityHandler {
 			0, 0, 0, 0, 254, 336, 10, 7, 5, 942));
 		setCustomNpcDefinition(943, new NPCDef("Shuten-doji", "An Oni lord with a heavy flail and a thirst for sake.", "",
 			196, 196, 205, 200, true, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-			0, 0, 0, 0, 542, 434, 10, 7, 5, 943));
+			0, 0, 0, 0, 813, 651, 10, 7, 5, 943));
 		setCustomNpcDefinition(944, new NPCDef("Kappa", "A river dweller with a smooth green shell.", "",
 			1, 1, 1, 1, false, new int[]{0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
 			0, 0, 0, 0, 328, 309, 10, 7, 5, 944));

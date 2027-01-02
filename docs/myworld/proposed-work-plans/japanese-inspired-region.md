@@ -1069,7 +1069,9 @@ and [sprite sheet](../../../dev/myworld/assets/runtime/sprites/npcs/slayer-monst
 are ready for private testing. The [approved masters](https://github.com/An-actual-duck/open-rsc-spoiled-milk/tree/81e124783bfa4ae70875db1f720084b2ce8811a5/dev/myworld/assets/authoring/monsters/folklore/shuten-doji/chain-study)
 contain five three-frame walks and three combat actions.
 [Pack the sheet](../../../dev/myworld/assets/authoring/monsters/eastern-caverns/pack-shuten.lua)
-with the idle frame first in each walk column.
+with the idle frame first in each walk column. Shuten uses 813 × 651
+display bounds (150% of his original size) for movement and combat.
+His attacks still reach two tiles.
 
 | Enemy | Level | HP | Melee power | Magic power | Melee def. | Ranged def. | Magic def. |
 |---|---:|---:|---:|---:|---:|---:|---:|

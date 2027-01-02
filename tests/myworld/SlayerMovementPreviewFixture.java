@@ -175,6 +175,7 @@ public final class SlayerMovementPreviewFixture {
 			require(entry != null && image != null, "Missing " + preview.assetName);
 			entry = preview.withCombatFrames(entry);
 			if (preview == SlayerMovementPreview.SHUTEN_DOJI) {
+				require(npc.getCamera1() == 813 && npc.getCamera2() == 651, "150% Shuten-doji bounds");
 				require((Integer) menuLevel.invoke(client, 943) == 210 && entry.getFrames().length == 24
 					&& preview.loadedFrameCount() == 24, "Shuten-doji definition and frames");
 				ORSCharacter shuten = new ORSCharacter();

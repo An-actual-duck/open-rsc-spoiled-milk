@@ -77,9 +77,16 @@ public enum SlayerMovementPreview {
 		if (this == RED_ONI || this == BLUE_ONI) return 140;
 		if (this == RAIJU) return 99;
 		return this == MYSTIC_BLUE_DRAGON ? 163 : this == FROST_SPECTER ? 130 : this == ICE_FIEND ? 101 : this == STIRGE ? 160 : this == ABYSSAL_DEMON ? 112 : this == BLOODVELD || this == DARK_BEAST ? 110 : 100; }
-	// The boss uses 5.25 world units per native pixel. Keep each actor at one scale across directions.
-	public int cameraWidth() { return this == MYSTIC_BLUE_DRAGON ? 1187 : this == STIRGE ? 315 : columns[0] * 12 / 5; }
-	public int cameraHeight() { return this == MYSTIC_BLUE_DRAGON ? 855 : this == STIRGE ? 240 : frameHeight() * 12 / 5; }
+	// World display bounds apply to every direction and action. Keep the sheet at native size.
+	public int cameraWidth() {
+		if (this == SHUTEN_DOJI) return 813;
+		return this == MYSTIC_BLUE_DRAGON ? 1187 : this == STIRGE ? 315 : columns[0] * 12 / 5;
+	}
+
+	public int cameraHeight() {
+		if (this == SHUTEN_DOJI) return 651;
+		return this == MYSTIC_BLUE_DRAGON ? 855 : this == STIRGE ? 240 : frameHeight() * 12 / 5;
+	}
 
 	/** The fox's tails never return to the resting fan between moving steps. */
 	public int kitsuneFrame(int column, int stepFrame, int walkModel, boolean moving) {
