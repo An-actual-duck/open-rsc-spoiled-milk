@@ -4370,6 +4370,14 @@ public class GraphicsController {
 
 	public final void drawSpriteClipping(Sprite e, int x, int y, int width, int height, int colorMask, int colorMask2, int blueMask,
 										 boolean mirrorX, int topPixelSkew, int dummy, int colourTransform) {
+		drawSpriteClipping(e, x, y, width, height, colorMask, colorMask2, blueMask,
+			mirrorX, topPixelSkew, dummy, colourTransform, Integer.MAX_VALUE);
+	}
+
+	/** Per-sprite waterline, applied after source scaling and before either renderer draws. */
+	public final void drawSpriteClipping(Sprite e, int x, int y, int width, int height, int colorMask, int colorMask2, int blueMask,
+										 boolean mirrorX, int topPixelSkew, int dummy, int colourTransform, int waterline) {
+		int bottom = Math.min(this.clipBottom, waterline);
 		try {
 			try {
 
@@ -4441,10 +4449,11 @@ public class GraphicsController {
 					y = this.clipTop;
 				}
 
-				if (y + height >= this.clipBottom) {
-					height -= 1 + y + height - this.clipBottom;
+				if (y + height >= bottom) {
+					height -= 1 + y + height - bottom;
 				}
 
+				if (height <= 0) return;
 				skipEveryOther = destRowHead / this.width2 & dummy;
 				if (!this.interlace) {
 					skipEveryOther = 2;

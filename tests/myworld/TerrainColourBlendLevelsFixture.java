@@ -5,6 +5,9 @@ import com.openrsc.client.entityhandling.defs.DoorDef;
 import com.openrsc.client.entityhandling.defs.TileDef;
 import com.openrsc.client.model.Sector;
 import com.openrsc.client.model.Tile;
+import com.openrsc.client.model.Sprite;
+import orsc.graphics.three.CastleTownSurfaces;
+import orsc.graphics.two.MudClientGraphics;
 import java.lang.reflect.*;
 import java.util.List;
 import orsc.graphics.three.Renderer3DModelKind;
@@ -95,6 +98,38 @@ public final class TerrainColourBlendLevelsFixture {
         }
         check(matched > 0, "The emitted mesh contains the requested terrain corner");
     }
+    static void shallowWater(World world, Class<?> sourceType, Object source, Sector[] sectors) throws Exception {
+        for (int id : new int[]{2, 7, 25, 117, 118}) {
+            TileDef def = EntityHandler.getTileDef(id - 1);
+            boolean shallow = id == 117 || id == 118;
+            check(def.isShallowWater() == shallow, "Wading flag for " + id);
+            tile(sectors, 47, 30).groundOverlay = (byte)id;
+            Object water = face(world, sourceType, source, 0, 47, 30);
+            check(flag(water, "collisionFullBlock") == (id == 2 || id == 7), "Collision for " + id);
+            check(def.getColour() == (id == 7 || id == 117 ? 25 : 1), "Water material for " + id);
+        }
+        World viewport = world;
+        field(World.class, "crossings").set(viewport, new CastleTownSurfaces());
+        field(World.class, "sectors").set(viewport, sectors);
+        int x = 47 * 128, z = 30 * 128 + 64;
+        tile(sectors, 48, 30).groundOverlay = 117;
+        check(viewport.wadingDepth(x - 1, z, 100) == 0, "Dry bank");
+        check(viewport.wadingDepth(x + 16, z, 100) == 5, "Shore transition");
+        check(viewport.wadingDepth(x + 127, z, 100) == 10 && viewport.wadingDepth(x + 128, z, 100) == 10,
+            "No bob between adjacent water types across a sector boundary");
+        check(viewport.wadingDepth(x + 192, z, 200) == 20, "Swamp depth scales with zoom");
+        viewport.crossings.add(CastleTownSurfaces.BRIDGE, 47, 30, 0, 24);
+        check(viewport.wadingDepth(x + 64, z, 100) == 0, "Bridge deck is dry");
+        tile(sectors, 47, 30).groundOverlay = tile(sectors, 48, 30).groundOverlay = 0;
+
+        MudClientGraphics g = new MudClientGraphics(64, 64, 1);
+        g.beginSoftwareOwnedRenderer2DFrame();
+        Sprite sprite = new Sprite(new int[]{0xd62221}, 1, 1);
+        g.drawSpriteClipping(sprite, 5, 5, 20, 20, 0, 0, 0, false, 0, 1, -1, 21);
+        check(g.pixelData[19 * 64 + 8] != 0 && g.pixelData[20 * 64 + 8] == 0, "Feet clipped at waterline");
+        g.drawSpriteClipping(sprite, 5, 5, 20, 20, 0, 0, 0, false, 0, 1, -1);
+        check(g.pixelData[24 * 64 + 8] != 0, "Other sprites retain full height");
+    }
     public static void main(String[] args)throws Exception {
         Class<?> unsafeType=Class.forName("sun.misc.Unsafe");Object unsafe=field(unsafeType,"theUnsafe").get(null);
         World world=(World)unsafeType.getMethod("allocateInstance",Class.class).invoke(unsafe,World.class);
@@ -110,6 +145,7 @@ public final class TerrainColourBlendLevelsFixture {
         Method loadTiles = EntityHandler.class.getDeclaredMethod("loadTileDefinitions");
         loadTiles.setAccessible(true);
         loadTiles.invoke(null);
+        shallowWater(world, sourceType, source, sectors);
 
         for (int id = 61; id <= 82; id++) {
             TileDef sand = definitions.get(id - 1);

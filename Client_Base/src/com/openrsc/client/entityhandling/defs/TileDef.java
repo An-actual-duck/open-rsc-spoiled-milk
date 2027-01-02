@@ -11,6 +11,18 @@ public class TileDef {
 	private int featherNeighborRgb = -1;
 	private boolean featherEdges;
 	private String edgeVariant = "";
+	private String surfaceName = "";
+	private boolean shallowWater;
+
+	/** Walkable continuous water. Keep the original deep and legacy water definitions intact. */
+	public TileDef(int colour, String shallowWaterName) {
+		this(colour, 3, 0);
+		this.surfaceName = shallowWaterName;
+		this.shallowWater = true;
+	}
+
+	public String getSurfaceName() { return surfaceName; }
+	public boolean isShallowWater() { return shallowWater; }
 
 	/** Optional editor family, placement mode and NESW binding mask. */
 	public TileDef(int colour, int tileValue, int objectType, String edgeVariant) {

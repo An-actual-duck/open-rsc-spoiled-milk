@@ -156,6 +156,10 @@ public final class WorldEditorDefinitionCatalog {
 		if (overlay == 250) {
 			return "Bridge Transition";
 		}
+		if (overlay > 0 && overlay <= EntityHandler.tileCount()) {
+			String name = EntityHandler.getTileDef(overlay - 1).getSurfaceName();
+			if (!name.isEmpty()) return name;
+		}
 		if (overlay < 0 || overlay >= FLOOR_TEXTURE_LABELS.length) {
 			return "Undefined Texture";
 		}
