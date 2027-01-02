@@ -556,6 +556,8 @@ public class EntityHandler {
 		textures.add(new TextureDef("bamboo-mat-13", "", 4153, false, true)); // 108
 		textures.add(new TextureDef("bamboo-mat-14", "", 4154, false, true)); // 109
 		textures.add(new TextureDef("bamboo-mat-15", "", 4155, false, true)); // 110
+		textures.add(new TextureDef("ginkgo-gold", "", 4156)); // 111
+		textures.add(new TextureDef("ginkgo-amber", "", 4157)); // 112
 
 		if (Config.S_WANT_CUSTOM_SPRITES) {
 			loadCustomTextureDefinitions();
@@ -11076,6 +11078,7 @@ public class EntityHandler {
 		objects.add(new GameObjectDef("Cavern handholds (up)", "A well-worn route up the rock face.", "Climb-up", "Examine", 0, 1, 1, 0, "sm_mountain_holds_lower", ++i));
 		objects.add(new GameObjectDef("Cavern handholds (down)", "A line of footholds disappears below the rim.", "Climb-down", "Examine", 0, 1, 1, 0, "sm_cavern_descent", ++i));
 		objects.add(new GameObjectDef("Deep cavern handholds (down)", "Stone grips descend into the depths.", "Climb-down", "Examine", 0, 1, 1, 0, "sm_cavern_deep_descent", ++i));
+		objects.add(new GameObjectDef("Ancient Tree", "Golden leaves rustle high above the gnarled roots.", "Chop", "Examine", 1, 2, 2, 0, "sm_ancient_ginkgo", ++i));
 	}
 
 	public static void load(boolean loadMembers) {
