@@ -1,5 +1,7 @@
 package orsc.graphics.three;
 
+import com.openrsc.client.entityhandling.EntityHandler;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -602,7 +604,7 @@ public final class Renderer3DWorldChunkFrame {
             if(vertexTextureU.length!=vc||vertexTextureV.length!=vc||vertexLights.length!=vc||vertexNormalX.length!=vc||vertexNormalY.length!=vc||vertexNormalZ.length!=vc||vertexTerrainBlendColors.length!=vc||vertexTerrainBlendStrengths.length!=vc)throw new IllegalStateException("Prepared query vertex arrays");
             for(int i:indices)if(i<0||i>=vc)throw new IllegalStateException("Prepared query index");
             triangleModelKinds=new Renderer3DModelKind[tc];triangleMaterialFamilies=new Renderer3DMaterialFamily[tc];Renderer3DModelKind[] kv=Renderer3DModelKind.values();Renderer3DMaterialFamily[] fv=Renderer3DMaterialFamily.values();for(int i=0;i<tc;i++){if(kinds[i]<0||kinds[i]>=kv.length||families[i]<0||families[i]>=fv.length)throw new IllegalStateException("Prepared query enum");triangleModelKinds[i]=kv[kinds[i]];triangleMaterialFamilies[i]=fv[families[i]];}
-            vertexOffsetX=vertexOffsetZ=0;initializeVertexBounds();referencedTextureIds=collectReferencedTextureIds(triangleTextures,triangleFallbackColors);materialFamilyTriangleCounts=countFamilies(triangleMaterialFamilies);shadowCasters=new ShadowCaster[0];glowEmitters=new GlowEmitter[0];roofCoverageBits=new long[0];roofCoverageAxis=roofCoveredTileCount=0;objectChunk=false;chunkRole=CHUNK_ROLE_WORLD;
+            vertexOffsetX=vertexOffsetZ=0;initializeVertexBounds();referencedTextureIds=collectReferencedTextureIds(triangleTextures,triangleFallbackColors,triangleTerrainVariationMasks);materialFamilyTriangleCounts=countFamilies(triangleMaterialFamilies);shadowCasters=new ShadowCaster[0];glowEmitters=new GlowEmitter[0];roofCoverageBits=new long[0];roofCoverageAxis=roofCoveredTileCount=0;objectChunk=false;chunkRole=CHUNK_ROLE_WORLD;
         }
         /** Only immutable prepared CPU query meshes use this; ordinary render rebase rules stay intact. */
         public ChunkMesh rebaseWholeRamQuery(int x,int z,long[] roofBits,int roofAxis,int roofCount){return rebaseWholeRamQuery(x,z,roofBits,roofAxis,roofCount,0,0);}
@@ -822,7 +824,7 @@ public final class Renderer3DWorldChunkFrame {
 				triangleFallbackColors == null ? new int[0] : triangleFallbackColors.clone();
 			this.referencedTextureIds = collectReferencedTextureIds(
 				this.triangleTextures,
-				this.triangleFallbackColors);
+				this.triangleFallbackColors, null);
 			this.triangleModelKinds = normalizeKinds(triangleModelKinds, this.triangleTextures.length);
 			this.triangleMaterialFamilies = normalizeFamilies(
 				null,
@@ -1123,7 +1125,7 @@ public final class Renderer3DWorldChunkFrame {
 				triangleFallbackColors == null ? new int[0] : triangleFallbackColors.clone();
 			this.referencedTextureIds = collectReferencedTextureIds(
 				this.triangleTextures,
-				this.triangleFallbackColors);
+				this.triangleFallbackColors, triangleTerrainVariationMasks);
 			this.triangleModelKinds = normalizeKinds(triangleModelKinds, this.triangleTextures.length);
 			this.triangleMaterialFamilies = normalizeFamilies(
 				triangleMaterialFamilies,
@@ -1465,8 +1467,17 @@ public final class Renderer3DWorldChunkFrame {
 
 		private static int[] collectReferencedTextureIds(
 			int[] triangleTextures,
-			int[] triangleFallbackColors) {
+			int[] triangleFallbackColors, int[] masks) {
 			TextureReferenceSet references = new TextureReferenceSet();
+			// The shader needs both textures even when no ordinary swamp tile is in view.
+			if (masks != null) {
+				for (int mask : masks) {
+					if (mask == TERRAIN_WATER_MIX) {
+						references.add(EntityHandler.SWAMP_TEXTURE);
+						break;
+					}
+				}
+			}
 			for (int triangle = 0; triangle < triangleTextures.length; triangle++) {
 				int textureId = triangleTextures[triangle];
 				references.add(textureId);
