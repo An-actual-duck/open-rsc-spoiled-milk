@@ -112,6 +112,18 @@ public final class TerrainColourBlendLevelsFixture {
         field(World.class, "crossings").set(viewport, new CastleTownSurfaces());
         field(World.class, "sectors").set(viewport, sectors);
         int x = 47 * 128, z = 30 * 128 + 64;
+        tile(sectors, 47, 30).groundOverlay = 119;
+        tile(sectors, 48, 30).groundOverlay = (byte)130;
+        Object deep = face(world, sourceType, source, 0, 47, 30);
+        Object shallow = face(world, sourceType, source, 0, 48, 30);
+        check(flag(deep, "collisionFullBlock") && !flag(shallow, "collisionFullBlock"), "Depth changes collision");
+        int[] left = (int[])field(deep.getClass(), "water").get(deep);
+        int[] right = (int[])field(shallow.getClass(), "water").get(shallow);
+        check(left[0] == 0x800000 && left[3] == 0x800000 && right[1] == 0x80ff00 && right[2] == 0x80ff00,
+            "Equal edge mix but independent centers at a sector and depth boundary");
+        check(viewport.wadingDepth(x + 64, z, 100) == 0 && viewport.wadingDepth(x + 192, z, 100) == 10,
+            "Wading follows the selected depth even for unsigned palette IDs");
+        tile(sectors, 47, 30).groundOverlay = 118;
         tile(sectors, 48, 30).groundOverlay = 117;
         check(viewport.wadingDepth(x - 1, z, 100) == 0, "Dry bank");
         check(viewport.wadingDepth(x + 16, z, 100) == 5, "Shore transition");

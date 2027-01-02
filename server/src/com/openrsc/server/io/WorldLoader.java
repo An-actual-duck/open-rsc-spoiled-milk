@@ -463,7 +463,7 @@ public class WorldLoader {
 					}
 				}
 
-				tile.setTerrainOverlayProjectileBlocked(tile.overlay == 2 || tile.overlay == 11);
+				tile.setTerrainOverlayProjectileBlocked(TileValue.blocksOverlayProjectile(tile.overlay));
 			}
 		}
 		return true;

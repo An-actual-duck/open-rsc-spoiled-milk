@@ -245,7 +245,7 @@ public final class World {
 
 	boolean isBridgeWater(int x, int z) {
 		int raw = getTileDecorationID(x, z, 0);
-		return raw == 2 || raw == 250;
+		return raw == 2 || raw == 119 || raw == 250;
 	}
 
 	public int[][] collisionFlags = new int[LOCAL_TILE_COUNT][LOCAL_TILE_COUNT];
@@ -4959,7 +4959,7 @@ public final class World {
 			new int[] {va.light, vb.light, vc.light},
 			new int[] {face.blendColor(va, qa), face.blendColor(vb, qb), face.blendColor(vc, qc)},
 			new int[] {face.blendStrength(va, qa), face.blendStrength(vb, qb), face.blendStrength(vc, qc)},
-			face.variationMask());
+			face.water != null && fallbackColor != EntityHandler.WATER_TEXTURE ? 0 : face.variationMask());
 	}
 
 	private static void addWallGpuChunkMesh(
@@ -5420,6 +5420,7 @@ public final class World {
 				boolean terrainVariationEligible = plane != 1 && plane != 2
 					&& WorldBuilderTerrainOverlay.usesBaseColor(decorID);
 				TextureFeather feather = null;
+				int[] water = null;
 				boolean lavaGlowEmitter = decorID == LAVA_GLOW_OVERLAY_ID;
 				if (WorldBuilderTerrainOverlay.isBlockingBaseColor(decorID)) {
 					collisionFullBlock = true;
@@ -5428,6 +5429,9 @@ public final class World {
 					int decorType = definition.getTileValue();
 					boolean blendedColour = definition.isBlendedColour();
 					boolean featheredTexture = definition.isFeatheredTexture();
+					if (definition.getMixTexture() == EntityHandler.SWAMP_TEXTURE) {
+						water = waterCorners(source, x, z, definition.getMixAmount());
+					}
 					if (featheredTexture) {
 						feather = plane == 1 || plane == 2 ? TextureFeather.NONE : textureFeather(source, x, z, definition);
 					}
@@ -5490,7 +5494,7 @@ public final class World {
 					slope,
 					source.pickableInvisibleOverlay(x, z),
 					terrainVariationEligible,
-					feather,
+					feather, water,
 					lavaGlowEmitter,
 					Renderer3DMaterialClassifier.classifyTerrain(waterLike, lavaGlowEmitter),
 					collisionFullBlock,
@@ -10100,6 +10104,37 @@ public final class World {
 		}
 	}
 
+	/** Each corner is shared only by members of this palette. No land tint, and no
+	 * dependence on whether the painter selected the deep or wadeable swatch. */
+	private static int waterAmount(TerrainModelInputSource source, int x, int z) {
+		int id = source.tileDecorationID(x, z);
+		TileDef def = id == 0 ? null : EntityHandler.getTileDef(id - 1);
+		return def != null && def.getMixTexture() == EntityHandler.SWAMP_TEXTURE ? def.getMixAmount() : -1;
+	}
+
+	private static int[] waterCorners(TerrainModelInputSource source, int x, int z, int center) {
+		int[] colors = new int[4];
+		for (int q = 0; q < 4; q++) {
+			// Quadrants describe where the tile is relative to this vertex.
+			int nx = x + (q == 0 || q == 3 ? 1 : -1);
+			int nz = z + (q < 2 ? 1 : -1);
+			int sum = center, count = 1;
+			int sideX = waterAmount(source, nx, z), sideZ = waterAmount(source, x, nz);
+			boolean openX = sideX >= 0 && isTerrainFeatherEdgeOpen(source, x, z, nx, z);
+			boolean openZ = sideZ >= 0 && isTerrainFeatherEdgeOpen(source, x, z, x, nz);
+			if (openX) { sum += sideX; count++; }
+			if (openZ) { sum += sideZ; count++; }
+			int diagonal = waterAmount(source, nx, nz);
+			if (diagonal >= 0 && ((openX && isTerrainFeatherEdgeOpen(source, nx, z, nx, nz))
+				|| (openZ && isTerrainFeatherEdgeOpen(source, x, nz, nx, nz)))) {
+				sum += diagonal;
+				count++;
+			}
+			colors[q] = ((sum + count / 2) / count << 16) | (center << 8);
+		}
+		return colors;
+	}
+
 	private static final class TextureFeather {
 		private static final int FLAG = Renderer3DWorldChunkFrame.TERRAIN_FEATHER_FLAG;
 		private static final TextureFeather NONE = new TextureFeather(0, 0, 0, 0);
@@ -10139,6 +10174,7 @@ public final class World {
 		private final boolean pickableInvisibleOverlay;
 		private final boolean terrainVariationEligible;
 		private final TextureFeather feather;
+		private final int[] water;
 		private final boolean lavaGlowEmitter;
 		private final Renderer3DMaterialFamily materialFamily;
 		private final boolean collisionFullBlock;
@@ -10153,7 +10189,7 @@ public final class World {
 			int slope,
 			boolean pickableInvisibleOverlay,
 			boolean terrainVariationEligible,
-			TextureFeather feather,
+			TextureFeather feather, int[] water,
 			boolean lavaGlowEmitter,
 			Renderer3DMaterialFamily materialFamily,
 			boolean collisionFullBlock,
@@ -10167,6 +10203,7 @@ public final class World {
 			this.pickableInvisibleOverlay = pickableInvisibleOverlay;
 			this.terrainVariationEligible = terrainVariationEligible;
 			this.feather = feather;
+			this.water = water;
 			this.lavaGlowEmitter = lavaGlowEmitter;
 			this.materialFamily = materialFamily == null
 				? Renderer3DMaterialFamily.TERRAIN
@@ -10176,6 +10213,7 @@ public final class World {
 		}
 
 		private int variationMask() {
+			if (water != null) return Renderer3DWorldChunkFrame.TERRAIN_WATER_MIX;
 			// 0/1 remain the ordinary material flags. Texture edges use bits 2–5.
 			return feather != null
 				? TextureFeather.FLAG | (feather.edges << 2)
@@ -10184,6 +10222,7 @@ public final class World {
 		}
 
 		private int blendColor(TerrainVertexInput vertex, int quadrant) {
+			if (water != null) return water[quadrant];
 			return feather != null && !vertex.hasBlendColor(quadrant) ? feather.fallbackColor : vertex.blendColor(quadrant);
 		}
 

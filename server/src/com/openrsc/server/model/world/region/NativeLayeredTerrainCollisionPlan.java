@@ -128,7 +128,7 @@ public final class NativeLayeredTerrainCollisionPlan {
 			rawOverlay == 255
 				|| (collisionOverlay > 0 && checkedOverlay.test(collisionOverlay));
 		boolean overlayProjectileBlocked =
-			rawOverlay == 2 || rawOverlay == 11;
+			TileValue.blocksOverlayProjectile(rawOverlay);
 		return new Result(
 			mask,
 			terrainBlocked,

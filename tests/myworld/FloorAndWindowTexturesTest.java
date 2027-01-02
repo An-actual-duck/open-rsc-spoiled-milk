@@ -52,6 +52,16 @@ public final class FloorAndWindowTexturesTest {
         check(floors.getLength() == EntityHandler.tileCount() && floors.getLength() >= 30, "Client/server floor count");
         check(walls.getLength() == EntityHandler.doorCount() && walls.getLength() >= 229, "Client/server boundary count");
 
+        for (int overlay = 119; overlay <= 130; overlay++) {
+            TileDef client = EntityHandler.getTileDef(overlay - 1);
+            Element server = (Element) floors.item(overlay - 1);
+            check(client.isShallowWater() == (overlay >= 125), "Depth " + overlay);
+            check(client.getColour() == 1 && client.getMixTexture() == 25 && client.getMixAmount() == (overlay - 119) % 6 * 51,
+                "Water mix " + overlay);
+            check(value(server, "colour") == client.getColour() && value(server, "unknown") == client.getTileValue()
+                && value(server, "objectType") == client.getObjectType() && client.getObjectType() == (overlay < 125 ? 1 : 0),
+                "Water client/server parity " + overlay);
+        }
         for (int overlay : new int[]{117, 118}) {
             TileDef client = EntityHandler.getTileDef(overlay - 1);
             Element server = (Element) floors.item(overlay - 1);

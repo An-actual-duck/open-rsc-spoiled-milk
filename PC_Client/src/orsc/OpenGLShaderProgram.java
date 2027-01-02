@@ -182,6 +182,8 @@ final class OpenGLShaderProgram implements AutoCloseable {
 		"#version 120\n"
 			+ "uniform sampler2D uTexture;\n"
 			+ "uniform float uBushTexelSize;\n"
+			+ "uniform sampler2D uSwampTexture;\n"
+			+ "uniform vec4 uSwampBounds;\n"
 			+ "uniform sampler2D uSnowTexture;\n"
 			+ "uniform vec4 uSnowBounds;\n"
 			+ "uniform vec4 uTerrainTextureBounds;\n"
@@ -412,6 +414,7 @@ final class OpenGLShaderProgram implements AutoCloseable {
 			+ "\tif (uTerrainVariationEnabled == 0 || transitionMask < 0.5 || uRawMaterialMode != 0 || !(vModelKind > 0.5 && vModelKind < 1.5)) {\n"
 			+ "\t\treturn color;\n"
 			+ "\t}\n"
+			+ "    if (transitionMask == 3.0) return color;\n"
 			+ "\tif (transitionMask > 1.5) {\n"
 			+ "\t\tfloat edges = mod(floor(transitionMask * 0.25), 16.0);\n"
 			+ "\t\tif (edges < 0.5 && transitionMask < 64.0) return color;\n"
@@ -467,6 +470,18 @@ final class OpenGLShaderProgram implements AutoCloseable {
 			+ "}\n"
 			+ "vec4 worldTextureSample() {\n"
 			+ "  vec4 center = texture2D(uTexture, vTexCoord);\n"
+			+ "  // Water mixes before lighting. The red channel meets adjoining corners;\n"
+			+ "  // the green channel preserves the painted color in the middle of a tile.\n"
+			+ "  if (abs(vTerrainVariationMask - 3.0) < 0.5 && uSwampBounds.z > uSwampBounds.x) {\n"
+			+ "    vec2 tile = fract(vTerrainWorldXZ / 128.0);\n"
+			+ "    vec2 edge = min(tile, 1.0 - tile);\n"
+			+ "    float influence = uTerrainVariationEnabled == 0 ? 1.0 : smoothstep(0.0, 0.48, min(edge.x, edge.y));\n"
+			+ "    float amount = mix(vTerrainBlendColor.r, vTerrainBlendColor.g, influence);\n"
+			+ "    vec2 uv = mix(uSwampBounds.xy, uSwampBounds.zw, tile);\n"
+			+ "    vec4 marsh = texture2D(uSwampTexture, uv);\n"
+			+ "    return mix(projectTerrain(uTexture, center, uTerrainTextureBounds),\n"
+			+ "               projectTerrain(uSwampTexture, marsh, uSwampBounds), amount);\n"
+			+ "  }\n"
 			+ "  if (vTerrainVariationMask >= 127.5 && vModelKind > 0.5 && vModelKind < 1.5) {\n"
 			+ "    return projectTerrain(uTexture, center, uTerrainTextureBounds);\n"
 			+ "  }\n"
@@ -533,7 +548,7 @@ final class OpenGLShaderProgram implements AutoCloseable {
 	private final int terrainWorldOffsetZUniformLocation;
 	private final int textureUniformLocation;
 	private final int bushTexelSizeUniform;
-	private final int terrainTextureBoundsUniform, snowBoundsUniform;
+	private final int terrainTextureBoundsUniform, snowBoundsUniform, swampBoundsUniform;
 	private final int shadowMaskUniformLocation;
 	private final int glowMaskUniformLocation;
 	private final int textureEnabledUniformLocation;
@@ -651,6 +666,7 @@ final class OpenGLShaderProgram implements AutoCloseable {
 		this.textureUniformLocation = textureUniformLocation;
 		bushTexelSizeUniform = gl.glGetUniformLocation(programId, "uBushTexelSize");
 		snowBoundsUniform = gl.glGetUniformLocation(programId, "uSnowBounds");
+		swampBoundsUniform = gl.glGetUniformLocation(programId, "uSwampBounds");
 		terrainTextureBoundsUniform = gl.glGetUniformLocation(programId, "uTerrainTextureBounds");
 		this.shadowMaskUniformLocation = shadowMaskUniformLocation;
 		this.glowMaskUniformLocation = glowMaskUniformLocation;
@@ -1094,7 +1110,14 @@ final class OpenGLShaderProgram implements AutoCloseable {
 		}
 	}
 
-	void setTerrainTextureBounds(OpenGLTextureRegion region, OpenGLTextureRegion snow) throws Exception {
+	void setTerrainTextureBounds(OpenGLTextureRegion region, OpenGLTextureRegion snow, OpenGLTextureRegion swamp) throws Exception {
+		if (swampBoundsUniform >= 0) {
+			if (swamp != null && region.getTextureId() == swamp.getTextureId()) {
+				gl.glUniform4f(swampBoundsUniform, swamp.getU0(), swamp.getV0(), swamp.getU1(), swamp.getV1());
+			} else {
+				gl.glUniform4f(swampBoundsUniform, 0, 0, 0, 0);
+			}
+		}
 		// Both materials share the desktop world atlas on sampler zero.
 		if (snowBoundsUniform >= 0) {
 			if (snow != null && region.getTextureId() == snow.getTextureId()) {

@@ -278,6 +278,8 @@ public class EntityHandler {
 	}
 
 	public static final int SNOW_TEXTURE = 82;
+	public static final int WATER_TEXTURE = 1;
+	public static final int SWAMP_TEXTURE = 25;
 
 	public static TileDef getTileDef(int id) {
 		return REGISTRY.tile(id);
@@ -435,6 +437,19 @@ public class EntityHandler {
 		tiles.add(new TileDef(110, 2, 0, "Bamboo mat|smart|15"));
 		tiles.add(new TileDef(25, "Shallow Swamp Water"));
 		tiles.add(new TileDef(1, "Shallow Water"));
+		// Deep 119-124, then the same shades in wadeable water at 125-130.
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 1, "Blended Deep Clear Water", SWAMP_TEXTURE, 0));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 1, "Blended Deep Spring Water", SWAMP_TEXTURE, 51));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 1, "Blended Deep Lagoon Water", SWAMP_TEXTURE, 102));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 1, "Blended Deep River Water", SWAMP_TEXTURE, 153));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 1, "Blended Deep Marsh Water", SWAMP_TEXTURE, 204));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 1, "Blended Deep Swamp Water", SWAMP_TEXTURE, 255));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 0, "Blended Shallow Clear Water", SWAMP_TEXTURE, 0));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 0, "Blended Shallow Spring Water", SWAMP_TEXTURE, 51));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 0, "Blended Shallow Lagoon Water", SWAMP_TEXTURE, 102));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 0, "Blended Shallow River Water", SWAMP_TEXTURE, 153));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 0, "Blended Shallow Marsh Water", SWAMP_TEXTURE, 204));
+		tiles.add(new TileDef(WATER_TEXTURE, 3, 0, "Blended Shallow Swamp Water", SWAMP_TEXTURE, 255));
 	}
 
 	private static void loadElevationDefinitions() {

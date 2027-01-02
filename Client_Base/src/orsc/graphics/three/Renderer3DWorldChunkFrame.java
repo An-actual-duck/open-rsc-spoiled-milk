@@ -9,6 +9,8 @@ import java.util.Map;
 
 public final class Renderer3DWorldChunkFrame {
 	public static final int TERRAIN_FEATHER_FLAG = 2;
+	// Feather masks are even. 3 carries texture weight (red) and painted weight (green).
+	public static final int TERRAIN_WATER_MIX = 3;
 	public static final int TERRAIN_FEATHER_CORNERS_FLAG = 64;
 	public static final int TRIPLANAR_TERRAIN_FLAG = 128;
 	public static final Renderer3DWorldChunkFrame EMPTY =
