@@ -15316,4 +15316,10 @@
     <type>0</type><width>1</width><height>1</height><groundItemVar>0</groundItemVar>
     <objectModel>sm_cavern_deep_descent</objectModel>
   </GameObjectDef>
+  <GameObjectDef>
+    <name>Ancient Tree</name><description>Golden leaves rustle high above the gnarled roots.</description>
+    <command1>Chop</command1><command2>Examine</command2>
+    <type>1</type><width>2</width><height>2</height><groundItemVar>0</groundItemVar>
+    <objectModel>sm_ancient_ginkgo</objectModel>
+  </GameObjectDef>
 </GameObjectDef-array>

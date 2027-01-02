@@ -236,7 +236,7 @@ The hidden village has its own plane, independent of both dungeons.
 | [Nine-tailed Kitsune](#nine-tailed-kitsune-foxfire) | Primary Foxfire and special [illusions](#nine-tailed-kitsune-illusions) | Target priority, copy lifetime and durability |
 | [Kirin](#kirin-support-summon) | Support summon unlocked through a Mystic side quest | Bounty, eligible nodes and rates |
 | [Raijū](#raijū) | Melee bite and Thunder Claw with up to four lightning jumps | Trigger chance, jump range and damage |
-| [Tanuki](#tanuki) | Non-hostile NPC with completed idle and walk animations | Entrance design and unique quest reward |
+| [Tanuki](#tanuki) | Non-hostile NPC with completed idle and walk animations | Place the Ancient Tree and design the village access item |
 | [Other concepts](#front-poses-awaiting-gameplay-design) | Front poses only, shelved for now | Individual roles and abilities |
 
 ## Combat goal
@@ -1287,19 +1287,28 @@ arrival and return point inside the village. Leave room for homes and a
 common clearing. Keep the community non-hostile. An additional summon or
 gift encounter can wait.
 
-**Proposed entrance.** Make a distinctive old hollow tree with a **Chop**
-action. The first attempt brings out a Tanuki before the axe lands. It
-begs the player to spare its home and explains that visitors only need
-a particular item to come inside. This starts the quest. The tree stays
-intact and gives no logs. On completion, award the unique item for repeat
-entry. Keep the way back usable even if the player loses the item. Leave
-the quest steps, dialogue, item recovery and final prop design for later.
+**Ancient Tree (1441).** The entrance is a solitary 2×2 golden ginkgo,
+more than twice the height of an ordinary tree. Keep the gnarled roots
+and trunk intact with no visible door. Leave space around the roots for
+a visitor and a Tanuki. The [native model recipe](../../../scripts/install-ancient-tree.py)
+uses two autumn versions of the classic leaf texture.
 
-**Reward idea.** A leaf matching the cap on the existing sprite could
-reveal a doorway among the roots. Some stories give a shapeshifting Tanuki
-a leaf to place on its forehead, as described in
-[The transformations of tanuki-san](https://doi.org/10.1890/154-9295-10.4.224).
-The concealed doorway and visitor's leaf are game ideas.
+**First Chop.** A non-hostile Tanuki (951) appears before the axe lands,
+pleads with the player to spare its home, and explains that visitors use
+a signal. The encounter gives no logs or Woodcutting XP. The per-character
+flag `tanuki_tree_introduction` records the conversation. Subsequent Chop
+attempts say “I shouldn't chop this down”. Treat that flag as the opening
+of the village quest when adding the quest log. Players who have already
+met the Tanuki will need a way to resume the conversation.
+
+**Quest and travel plan.** Replace the provisional signal dialogue once
+the access item is chosen. For example, “If you want to come in, just
+play the flute!” leads to “What flute?” and the Tanuki explaining how to
+obtain one. The flute is an example. Award a unique reusable quest item
+and have the player use it on the tree to enter the village, following
+the fairy village and Dramen staff precedent. Keep a safe way out even
+if the item is lost. The item, recovery method, full dialogue, quest
+stages, placement and teleport endpoints remain open.
 
 ## Front poses awaiting gameplay design
 
