@@ -52,6 +52,15 @@ public final class FloorAndWindowTexturesTest {
         check(floors.getLength() == EntityHandler.tileCount() && floors.getLength() >= 30, "Client/server floor count");
         check(walls.getLength() == EntityHandler.doorCount() && walls.getLength() >= 229, "Client/server boundary count");
 
+        for (int overlay : new int[]{117, 118}) {
+            TileDef client = EntityHandler.getTileDef(overlay - 1);
+            Element server = (Element) floors.item(overlay - 1);
+            check(client.isShallowWater() && value(server, "colour") == client.getColour(), "Water material " + overlay);
+            check(value(server, "unknown") == client.getTileValue(), "Water surface " + overlay);
+            check(client.getObjectType() == 0 && value(server, "objectType") == 0, "Walkable water " + overlay);
+            check(WorldEditorDefinitionCatalog.floorTextureLabel(overlay).equals(
+                overlay == 117 ? "Shallow Swamp Water" : "Shallow Water"), "Shallow palette label " + overlay);
+        }
         for (int overlay = 29; overlay <= 30; overlay++) {
             TileDef client = EntityHandler.getTileDef(overlay - 1);
             Element server = (Element) floors.item(overlay - 1);

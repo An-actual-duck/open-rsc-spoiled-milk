@@ -433,6 +433,8 @@ public class EntityHandler {
 		tiles.add(new TileDef(108, 2, 0, "Bamboo mat|smart|13"));
 		tiles.add(new TileDef(109, 2, 0, "Bamboo mat|smart|14"));
 		tiles.add(new TileDef(110, 2, 0, "Bamboo mat|smart|15"));
+		tiles.add(new TileDef(25, "Shallow Swamp Water"));
+		tiles.add(new TileDef(1, "Shallow Water"));
 	}
 
 	private static void loadElevationDefinitions() {

@@ -13734,6 +13734,10 @@ public final class mudclient implements Runnable {
 					|| player.colourSkin >= getPlayerSkinColors().length)) return;
 			player.hasSceneScreenAnchor = true;
 			player.sceneScreenCenterX = x + width / 2;
+			// Lower only the appearance. Keep the camera, collision, shadow and picking on the surface.
+			int immersion = below ? 0 : world.wadingDepth(player.currentX, player.currentZ, height);
+			int waterline = immersion == 0 ? Integer.MAX_VALUE : y + height + 1;
+			y += immersion;
 			player.sceneScreenCenterY = y + height / 2;
             player.sceneScreenHeight = height;
 			queueProjectileImpactOverlay(player, x, y, width, height);
@@ -13882,7 +13886,7 @@ public final class mudclient implements Runnable {
 									colourTransform &= 0xFF202020;
 
 								this.getSurface().drawSpriteClipping(sprite, xOffset + x, y + yOffset, spriteWidth,
-									height, colorMask1, colorMask2, blueScaleColor, mirrorX, topPixelSkew, 1, colourTransform);
+									height, colorMask1, colorMask2, blueScaleColor, mirrorX, topPixelSkew, 1, colourTransform, waterline);
 
 									/*if(sprite != 1948 && sprite != 1947 && sprite != 1949) {
 										this.getSurface().drawSpriteClipping(sprite, xOffset + x, y + yOffset, spriteWidth,

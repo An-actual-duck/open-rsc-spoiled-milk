@@ -6635,6 +6635,27 @@ public final class World {
 		tileDirection[x][y] = (byte) dir;
 	}
 
+	private boolean shallowWater(int x, int z) {
+		int overlay = getTileDecorationID(x, z, 0);
+		TileDef tile = overlay == 0 ? null : EntityHandler.getTileDef(overlay - 1);
+		return tile != null && tile.isShallowWater();
+	}
+
+	/** Sprite pixels below the waterline. Ease in over the outer quarter of a shore tile. */
+	public int wadingDepth(int x, int z, int height) {
+		int tx = x >> 7, tz = z >> 7;
+		if (!shallowWater(tx, tz) || crossings.elevation(x, z, Integer.MIN_VALUE) != Integer.MIN_VALUE) {
+			return 0;
+		}
+		int dx = x & 127, dz = z & 127;
+		int depth = 32;
+		if (dx < 32 && !shallowWater(tx - 1, tz)) depth = dx;
+		if (dx > 96 && !shallowWater(tx + 1, tz)) depth = 128 - dx;
+		if (dz < 32 && !shallowWater(tx, tz - 1)) depth = Math.min(depth, dz);
+		if (dz > 96 && !shallowWater(tx, tz + 1)) depth = Math.min(depth, 128 - dz);
+		return (height * depth + 160) / 320;
+	}
+
 	public final int getWalkingElevation(int x, int z) {
 		return crossings.elevation(x, z, getElevation(x, z));
 	}

@@ -223,4 +223,6 @@
   <TileDef><colour>108</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
   <TileDef><colour>109</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
   <TileDef><colour>110</colour><unknown>2</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>25</colour><unknown>3</unknown><objectType>0</objectType></TileDef>
+  <TileDef><colour>1</colour><unknown>3</unknown><objectType>0</objectType></TileDef>
 </TileDef-array>
