@@ -1331,16 +1331,18 @@ materials from gathering or monster drops with unique parts earned through
 short tasks. Record the list in the quest log so the player can check what
 they still need. Leave the specific parts, quantities and tasks open.
 
-**Returning to the tree.** The player needs a way to call the same Tanuki
-back to repeat the list or hand over the parts. One option is a quest-only
-**Knock** action on the tree. Players who saw the provisional introduction
-could use it to hear the belly-drum exchange. Keep the existing repeat
-**Chop** warning throughout.
+**Knock during the quest.** After the first Chop encounter, unlock
+**Knock** on the Ancient Tree. Knocking calls the same Tanuki back so
+the player can hear the list again or hand over the parts. Players who
+saw the provisional introduction can knock to hear the belly-drum
+exchange. Keep the repeat **Chop** warning throughout.
 
-**Reward and travel.** The Tanuki assembles the drum for the player. Its
-beat mimics a Tanuki belly and serves as the village entry signal. Use the
-finished drum on the Ancient Tree to play it and enter the hidden village,
-following the fairy village and Dramen staff precedent. The drum is reusable.
+**Knock after the quest.** The Tanuki assembles a reusable drum whose
+beat mimics a Tanuki belly. With the drum in the player's inventory, a
+single **Knock** automatically plays it and takes the player into the
+hidden village. Using the drum directly on the tree also works. Both
+methods require the drum, and neither consumes it.
+
 Keep a safe way out even if the player loses it. Decide how to replace a lost
 drum and where to place the tree, arrival tile and return point.
 
